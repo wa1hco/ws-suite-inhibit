@@ -1,0 +1,105 @@
+name: Build Windows x86_64
+
+# MSYS2 UCRT64 Qt 5, matching CMakeLists.txt (find_package Qt5, including
+# Qt5AxContainer). The sister repo builds Qt 6 from source; this tree does not.
+# UCRT64 does not ship Hamlib, so the job builds the 4.7.2 tag.
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: "Build the NSIS installer"
+        required: false
+        type: boolean
+        default: false
+      label:
+        description: "Release label without v, required when package is true"
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Build the NSIS installer"
+        required: false
+        type: boolean
+        default: false
+      label:
+        description: "Release label without v, required when package is true"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Disable core.autocrlf before checkout
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          cache: true
+          install: >-
+            git
+            autoconf
+            automake
+            libtool
+            make
+            gettext
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-fortran
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-ccache
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-tools
+            mingw-w64-ucrt-x86_64-qt5-serialport
+            mingw-w64-ucrt-x86_64-qt5-multimedia
+            mingw-w64-ucrt-x86_64-qt5-websockets
+            mingw-w64-ucrt-x86_64-qt5-activeqt
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-boost-libs
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-portaudio
+            mingw-w64-ucrt-x86_64-nsis
+
+      - name: Build and test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          WS_PACKAGE: ${{ inputs.package && '1' || '0' }}
+          WS_RELEASE_LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          hamlib="${PWD}/.deps/hamlib"
+          .github/scripts/build-hamlib-windows.sh 4.7.2 "$hamlib"
+          export PATH="${hamlib}/bin:${PATH}"
+          export PKG_CONFIG_PATH="${hamlib}/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          export CMAKE_PREFIX_PATH="${hamlib}${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+          export CCACHE_DIR="${PWD}/.ccache"
+          export CCACHE_MAXSIZE=2G
+          mkdir -p "$CCACHE_DIR"
+          .github/scripts/build-ws.sh
+
+      - name: Upload Windows installer
+        if: inputs.package
+        uses: actions/upload-artifact@v4
+        with:
+          name: WS-${{ inputs.label }}-win64-installer
+          path: build/WS-${{ inputs.label }}-win64.exe
+          if-no-files-found: error

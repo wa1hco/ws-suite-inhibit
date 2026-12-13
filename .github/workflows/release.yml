@@ -1,0 +1,67 @@
+name: Build Release Candidate
+
+# Tag push builds the Linux .deb and Windows .exe. It does not publish
+# the GitHub release; Build and Publish Public Release does that after
+# this workflow succeeds. A manual run uses the version input and also
+# does not publish.
+on:
+  push:
+    tags:
+      - "v*-inhibit"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release label, with or without a leading v (3.2.1-261010-inhibit)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ws-release-${{ github.ref }}-${{ inputs.version || '' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check release label
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      label: ${{ steps.id.outputs.label }}
+      tag: ${{ steps.id.outputs.tag }}
+      deb: ${{ steps.id.outputs.deb }}
+      exe: ${{ steps.id.outputs.exe }}
+      deb_artifact: ${{ steps.id.outputs.deb_artifact }}
+      exe_artifact: ${{ steps.id.outputs.exe_artifact }}
+      channel: ${{ steps.id.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: id
+        name: Parse release label
+        env:
+          REQUESTED: ${{ inputs.version || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTED" ]; then
+            label="$REQUESTED"
+          else
+            label="${GITHUB_REF_NAME#v}"
+          fi
+          python3 .github/scripts/ws-release-identity.py --github-output --label "$label" >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux x86_64 package
+    needs: prepare
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      package: true
+      label: ${{ needs.prepare.outputs.label }}
+
+  windows:
+    name: Windows x86_64 package
+    needs: prepare
+    uses: ./.github/workflows/build-windows.yml
+    with:
+      package: true
+      label: ${{ needs.prepare.outputs.label }}

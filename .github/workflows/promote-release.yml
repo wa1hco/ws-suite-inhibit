@@ -1,0 +1,61 @@
+name: Promote Release
+
+# Manual gate for a Build Release Candidate run. validate checks the run
+# and the artifact names. promote publishes that .deb and .exe on the
+# GitHub release for the label.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release label, with or without a leading v"
+        required: true
+        type: string
+      candidate_run_id:
+        description: "Successful Build Release Candidate run id"
+        required: true
+        type: string
+      operation:
+        description: "Validate the candidate, or publish it"
+        required: true
+        type: choice
+        options:
+          - validate
+          - promote
+        default: validate
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  promote:
+    name: Promote or validate candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the candidate run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.candidate_run_id }}
+          REQUESTED: ${{ inputs.version }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          set -euo pipefail
+          args=(--run-id "$RUN_ID" --label "$REQUESTED" --dest release-assets)
+          if [ "$OPERATION" = validate ]; then
+            args+=(--check-only)
+          fi
+          .github/scripts/fetch-release-assets.sh "${args[@]}"
+
+      - name: Publish the candidate
+        if: inputs.operation == 'promote'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          label="$(python3 .github/scripts/ws-release-identity.py --label "$REQUESTED" --field label)"
+          sha="$(cat release-assets/SHA)"
+          .github/scripts/publish-ws-release.sh "$sha" release-assets "$label"

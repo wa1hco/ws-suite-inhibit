@@ -1,8 +1,12 @@
 #include <QtTest>
 
+// openpty and TIOCM_* are the Unix pin path. Windows CI still builds this
+// test for the portable pin-level cases below.
+#if !defined(Q_OS_WIN)
 #include <pty.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#endif
 
 #include "TxInhibit/TxInhibitDrop.hpp"
 
@@ -37,10 +41,12 @@ class TestPinCombiner final : public QObject
 private slots:
   void level_ ();
   void six_edges_ ();
+#if !defined(Q_OS_WIN)
   void pty_drop_does_not_fake_a_stamp_ ();
   void separate_pty_does_not_fake_a_stamp_ ();
   void separate_port_stays_open_while_selected_ ();
   void idle_hold_has_no_stamp_ ();
+#endif
   void publish_take_is_one_shot_ ();
 };
 
@@ -88,6 +94,7 @@ void TestPinCombiner::six_edges_ ()
   QCOMPARE (pin.writes (), 6);
 }
 
+#if !defined(Q_OS_WIN)
 namespace
 {
   struct Pty
@@ -190,6 +197,7 @@ void TestPinCombiner::idle_hold_has_no_stamp_ ()
   QCOMPARE (got_pin, qint64 {0});
   TxInhibitDrop::shutdown_here ();
 }
+#endif
 
 void TestPinCombiner::publish_take_is_one_shot_ ()
 {
