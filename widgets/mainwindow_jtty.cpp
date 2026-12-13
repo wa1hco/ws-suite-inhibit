@@ -43,12 +43,14 @@ namespace
   }
 
   Jtty::NativeMacroContext jttyNativeMacroContext(
-      Configuration const& configuration, QString const& hisCall, int serialNumber)
+      Configuration const& configuration, QString const& hisCall, int serialNumber,
+      int snr)
   {
     Jtty::NativeMacroContext context;
     context.myCall = configuration.my_callsign();
     context.hisCall = hisCall;
     context.serialNumber = serialNumber;
+    context.snr = snr;
     context.grid = configuration.my_grid();
     context.exchangeProfile = jttyExchangeProfile(configuration);
 
@@ -83,10 +85,13 @@ namespace
   constexpr int jttyMessageSize = Jtty::maxMessageLength;
   constexpr int jttyUpdateBufferSize = jttyMaxUpdates * jttyMessageSize;
 
-  QString formatJttyDecodeLine (float frequency, QString const& message)
+  // "Freq SNR  Message": SNR plain right-justified, like the other modes' decode lines.
+  QString formatJttyDecodeLine (float frequency, int snr, QString const& message)
   {
     QString const frequencyText = QStringLiteral("%1").arg(qRound(frequency), 4);
-    return message.isEmpty() ? frequencyText : frequencyText + QStringLiteral("  ") + message;
+    QString const snrText = QStringLiteral("%1").arg(snr, 3);
+    return message.isEmpty() ? frequencyText
+      : frequencyText + QStringLiteral(" ") + snrText + QStringLiteral("  ") + message;
   }
 }
 
@@ -101,7 +106,7 @@ extern "C" {
 
   void jtty_get_updates_(char text_blocks[], qint64 message_ids[],
                          float frequencies[], float start_tsync[], bool eom[],
-                         int* count, fortran_charlen_t);
+                         int snr[], int* count, fortran_charlen_t);
 
   void genjtty_profile_(char * msg, int const* exchange_profile,
                        int itone[], int* nsym, fortran_charlen_t);
@@ -149,9 +154,29 @@ void MainWindow::jtty_save_wav()
 void MainWindow::updateJttyDecodeHeadings()
 {
   QString const prefix = ui->cbIncludeTime->isChecked()
-    ? QStringLiteral("  UTC  Freq  ") : QStringLiteral("Freq  ");
+    ? QStringLiteral("  UTC  Freq  dB  ") : QStringLiteral("Freq  dB  ");
   ui->lh_decodes_headings_label->setText(prefix + tr ("Message"));
   ui->rh_decodes_headings_label->setText(prefix + tr ("Message"));
+}
+
+// SNR of the most recent decode line (left pane: all frequencies, right pane:
+// the QSO window) that contains the clicked word -- the report for %R.
+int MainWindow::jttySnrForSelectedWord(QString const& word, bool leftPane) const
+{
+  if (word.isEmpty()) return -10;
+  auto const hasWord = [&word] (QString const& text) {
+    return text.split(QChar {' '}, SkipEmptyParts).contains(word);
+  };
+  if (leftPane) {
+    for (auto it = m_jttyAllFreqLines.crbegin(); it != m_jttyAllFreqLines.crend(); ++it) {
+      if (hasWord(it->text)) return it->snr;
+    }
+  } else {
+    for (auto it = m_jttyQsoLines.crbegin(); it != m_jttyQsoLines.crend(); ++it) {
+      if (hasWord(it->text)) return it->snr;
+    }
+  }
+  return -10;
 }
 
 void MainWindow::on_cbIncludeTime_toggled(bool)
@@ -170,7 +195,7 @@ void MainWindow::renderJttyAllFreqLines()
   QStringList displayLines;
   for (auto const& line : m_jttyAllFreqLines) {
     QString displayLine = formatJttyDecodeLine (
-      line.frequency, Jtty::wrapMessage (line.text));
+      line.frequency, line.snr, Jtty::wrapMessage (line.text));
     if (ui->cbLowerCase->isChecked ()) displayLine = displayLine.toLower ();
     if (ui->cbIncludeTime->isChecked ()) {
       QString const time = Jtty::jttyLineTimeLabel (line.messageStartUtc);
@@ -222,7 +247,7 @@ void MainWindow::renderJttyQsoLines()
   QStringList renderedLines;
   for (auto const& line : m_jttyQsoLines) {
     QString display = formatJttyDecodeLine (
-      line.frequency, Jtty::wrapMessage (line.text));
+      line.frequency, line.snr, Jtty::wrapMessage (line.text));
     if (ui->cbLowerCase->isChecked ()) display = display.toLower ();
     if (ui->cbIncludeTime->isChecked ()) {
       QString const time = Jtty::jttyLineTimeLabel (line.messageStartUtc);
@@ -287,37 +312,39 @@ bool MainWindow::jtty_decode(int k, int istart0, int istop)
       std::array<float, jttyMaxUpdates> frequencies {};
       std::array<float, jttyMaxUpdates> sequenceStarts {};
       std::array<bool, jttyMaxUpdates> complete {};
+      std::array<int, jttyMaxUpdates> snrs {};
       jtty_get_updates_(textBlocks.data(), messageIds.data(), frequencies.data(),
-                        sequenceStarts.data(), complete.data(), &updateCount,
+                        sequenceStarts.data(), complete.data(), snrs.data(), &updateCount,
                         (FCL)jttyUpdateBufferSize);
       for (int i = 0; i < updateCount; ++i) {
           QString const text = QString::fromLatin1(
               textBlocks.data() + i * jttyMessageSize, jttyMessageSize).trimmed();
           if (messageIds[i] <= 0) continue;
           updates.append({messageIds[i], frequencies[i], text,
-                          sequenceStarts[i], complete[i]});
+                          sequenceStarts[i], complete[i], snrs[i]});
       }
   } while (updateCount == jttyMaxUpdates);
 
   bool const allHistoryChanged = Jtty::mergeMessageUpdates(
       m_jttyAllFreqLines, updates,
-      [this, &jttyLineDateTimeUtc, &jttyLineDisplayDateTimeUtc] (Jtty::MessageUpdate const& update) {
-          JttyDecodeLine decodeLine;
-          decodeLine.messageId = update.messageId;
-          decodeLine.frequency = update.frequency;
-          decodeLine.text = update.text;
-          decodeLine.sequenceStart = update.sequenceStart;
-          decodeLine.messageStartUtc = jttyLineDisplayDateTimeUtc (update.sequenceStart);
-          decodeLine.complete = update.complete;
-          decodeLine.allTxtTime = jttyLineDateTimeUtc(update.sequenceStart);
-          return decodeLine;
+      [&jttyLineDateTimeUtc, &jttyLineDisplayDateTimeUtc] (Jtty::MessageUpdate const& update) {
+        JttyDecodeLine decodeLine;
+        decodeLine.messageId = update.messageId;
+        decodeLine.frequency = update.frequency;
+        decodeLine.text = update.text;
+        decodeLine.sequenceStart = update.sequenceStart;
+        decodeLine.messageStartUtc = jttyLineDisplayDateTimeUtc (update.sequenceStart);
+        decodeLine.complete = update.complete;
+        decodeLine.snr = update.snr;
+        decodeLine.allTxtTime = jttyLineDateTimeUtc(update.sequenceStart);
+        return decodeLine;
       });
 
   if (allHistoryChanged) renderJttyAllFreqLines ();
 
   for (auto& known : m_jttyAllFreqLines) {
       if (known.complete && !known.written) {
-          write_all("Rx", formatJttyDecodeLine(known.frequency, known.text), known.allTxtTime);
+          write_all("Rx", formatJttyDecodeLine(known.frequency, known.snr, known.text), known.allTxtTime);
           known.written = true;
       }
   }
@@ -376,7 +403,7 @@ bool MainWindow::jtty_decode(int k, int istart0, int istop)
             ? allLine->messageStartUtc
             : jttyLineDisplayDateTimeUtc (update.sequenceStart);
           m_jttyQsoLines.append({update.messageId, update.frequency, update.text,
-                                 update.sequenceStart, messageStartUtc});
+                                 update.sequenceStart, messageStartUtc, update.snr});
       }
       anyLineChanged = true;
       m_bDecoded = true;
@@ -873,7 +900,7 @@ void MainWindow::flushJttyDecodeLines()
     if (line.written) continue;
     QString const text = line.text.trimmed();
     if (text.isEmpty()) continue;
-    write_all("Rx", formatJttyDecodeLine(line.frequency, text), line.allTxtTime);
+    write_all("Rx", formatJttyDecodeLine(line.frequency, line.snr, text), line.allTxtTime);
     line.written = true;
   }
 }
@@ -906,7 +933,7 @@ bool MainWindow::sendJttyFunctionKey(int index)
   if(macro.simplified().isEmpty()) return false;
 
   auto const context = jttyNativeMacroContext(
-    m_config, m_hisCall, ui->sbSerialNumber_2->value());
+    m_config, m_hisCall, ui->sbSerialNumber_2->value(), m_jttyHisCallSnr);
   auto const compiled=Jtty::compileNativeMacro(macro,context);
   if(compiled.status == Jtty::NativeMacroStatus::LiteralFallback) {
     jtty_tx(compiled.text);
@@ -938,8 +965,31 @@ bool MainWindow::sendJttyFunctionKey(int index)
 QString MainWindow::jtty_msg_expand(QString t)
 {
   auto const context = jttyNativeMacroContext(
-    m_config, m_hisCall, ui->sbSerialNumber_2->value());
+    m_config, m_hisCall, ui->sbSerialNumber_2->value(), m_jttyHisCallSnr);
   return Jtty::expandLiteralMacro(t, context);
+}
+
+void MainWindow::on_comboBoxJttyStyle_currentIndexChanged(int index)
+{
+  auto const previousStyle = static_cast<Jtty::MessageStyle>(m_jttyMessageStyle);
+  auto const newStyle = static_cast<Jtty::MessageStyle>(index);
+  QLineEdit* const msgFields[8] = {ui->msg1, ui->msg2, ui->msg3, ui->msg4,
+                                    ui->msg5, ui->msg6, ui->msg7, ui->msg8};
+
+  m_settings->beginGroup("MainWindow");
+  for (int i = 0; i < 8; ++i) {
+    // Keep the outgoing style's in-session edits before switching away.
+    m_settings->setValue(Jtty::messageStyleSettingsKey(previousStyle, i + 1),
+                         msgFields[i]->text());
+  }
+  for (int i = 0; i < 8; ++i) {
+    int const functionKey = i + 1;
+    msgFields[i]->setText(m_settings->value(
+      Jtty::messageStyleSettingsKey(newStyle, functionKey),
+      Jtty::messageStyleDefaultTemplate(newStyle, functionKey)).toString());
+  }
+  m_settings->endGroup();
+  m_jttyMessageStyle = index;
 }
 
 void MainWindow::on_RxFreqSpinBox_2_valueChanged(int n)
@@ -978,7 +1028,7 @@ QString MainWindow::jttyRejectReasonText(JttyTxRejectReason reason) const
 void MainWindow::handleMmttyTxString(QString message)
 {
   auto const context = jttyNativeMacroContext(
-    m_config, m_hisCall, ui->sbSerialNumber_2->value());
+    m_config, m_hisCall, ui->sbSerialNumber_2->value(), m_jttyHisCallSnr);
   auto const compiled = Jtty::compileN1mmMessage(message, context);
   if (m_mode != "JTTY") {
     if (compiled.status == Jtty::N1mmCompileStatus::Literal) {
@@ -1198,14 +1248,17 @@ void MainWindow::setupJtty()
 void MainWindow::writeJttySettings()
 {
   m_settings->setValue("SerialNumberJTTY",ui->sbSerialNumber_2->value ());
-  m_settings->setValue("JTTY_msg1",ui->msg1->text());
-  m_settings->setValue("JTTY_msg2",ui->msg2->text());
-  m_settings->setValue("JTTY_msg3",ui->msg3->text());
-  m_settings->setValue("JTTY_msg4",ui->msg4->text());
-  m_settings->setValue("JTTY_msg5",ui->msg5->text());
-  m_settings->setValue("JTTY_msg6",ui->msg6->text());
-  m_settings->setValue("JTTY_msg7",ui->msg7->text());
-  m_settings->setValue("JTTY_msg8",ui->msg8->text());
+  m_settings->setValue("JTTY_MessageStyle", ui->comboBoxJttyStyle->currentIndex());
+  {
+    // Only the active style's texts need saving here; the other styles were
+    // saved when switched away from (on_comboBoxJttyStyle_currentIndexChanged).
+    auto const style = static_cast<Jtty::MessageStyle>(ui->comboBoxJttyStyle->currentIndex());
+    QLineEdit* const msgFields[8] = {ui->msg1, ui->msg2, ui->msg3, ui->msg4,
+                                      ui->msg5, ui->msg6, ui->msg7, ui->msg8};
+    for (int i = 0; i < 8; ++i) {
+      m_settings->setValue(Jtty::messageStyleSettingsKey(style, i + 1), msgFields[i]->text());
+    }
+  }
   m_settings->setValue("JTTY_LowerCase",ui->cbLowerCase->isChecked());
   m_settings->setValue("JTTY_IncludeTime",ui->cbIncludeTime->isChecked());
 }
@@ -1216,10 +1269,21 @@ void MainWindow::readJttySettings()
   ui->cbLowerCase->setChecked(m_settings->value("JTTY_LowerCase",false).toBool());
   ui->cbIncludeTime->setChecked(m_settings->value("JTTY_IncludeTime",false).toBool());
   ui->sbSerialNumber_2->setValue (m_settings->value ("SerialNumberJTTY", 1).toInt ());
-  auto const jttyTemplate = [this] (int functionKey) {
-    QString const key = QStringLiteral("JTTY_msg%1").arg(functionKey);
+  int const jttyStyleIndex = qBound(0, m_settings->value("JTTY_MessageStyle", 0).toInt(),
+                                    ui->comboBoxJttyStyle->count() - 1);
+  {
+    // Setting the index would fire on_comboBoxJttyStyle_currentIndexChanged, which
+    // saves/reloads msg1-8 itself and opens its own settings group.
+    QSignalBlocker const blocker {ui->comboBoxJttyStyle};
+    ui->comboBoxJttyStyle->setCurrentIndex(jttyStyleIndex);
+  }
+  m_jttyMessageStyle = jttyStyleIndex;
+  auto const jttyStyle = static_cast<Jtty::MessageStyle>(jttyStyleIndex);
+  auto const jttyTemplate = [this, jttyStyle] (int functionKey) {
+    QString const key = Jtty::messageStyleSettingsKey(jttyStyle, functionKey);
     QString const saved = m_settings->value(
-      key, Jtty::nativeMacroTemplate(functionKey)).toString();
+      key, Jtty::messageStyleDefaultTemplate(jttyStyle, functionKey)).toString();
+    if (jttyStyle != Jtty::MessageStyle::Contest) return saved;
     QString const migrated = Jtty::migratedNativeMacroTemplate(functionKey, saved);
     if (m_settings->contains(key) && migrated != saved) {
       m_settings->setValue(key, migrated);
@@ -1332,7 +1396,7 @@ void MainWindow::set_mode_from_command_line(const QString& mode, bool lock_mode)
 
 void MainWindow::on_pbSendMessage_clicked()
 {
-  submitJttyDraft (ui->Tx_Message->text ().toUpper ());
+  submitJttyDraft (jtty_msg_expand (ui->Tx_Message->text ().toUpper ()));  // %H/%M/... work here too
 }
 
 void MainWindow::on_Tx_Message_returnPressed()

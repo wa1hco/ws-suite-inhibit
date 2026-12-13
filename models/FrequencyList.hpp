@@ -103,6 +103,7 @@ public:
   FrequencyItems frequency_list (QModelIndexList const&) const;
   void frequency_list_merge (FrequencyItems const&);
   void to_json_file(QFile *, QString, QString, FrequencyItems const&);
+  static FrequencyItems const& default_items ();   // the built-in list (suggested frequencies)
   static FrequencyItems from_json_file(QFile *);
 
   // Iterators for the sorted and filtered items

@@ -288,7 +288,14 @@ private:
   // test setups and RX-only stations beside another transmitter.
   bool  m_bWTransmitting {false};      // WSJT-X is keyed right now
   int   m_nWsjtxTxSec {0};             // seconds of WSJT-X Tx seen in this period
+  // UTC start of the period the data in dataSink() belongs to, and the last
+  // ihsym seen there (a smaller one starts the next period).
+  QDateTime m_periodStart;
+  int   m_lastIhsym {0};
   bool  rxMutedByWsjtx() const;        // flag set AND the option allows muting
+  bool  wsjtxKeyed();                  // read WS's Tx flag from the shared segment
+  bool  wsjtxTxPeriod() const;         // WS transmitted in this period: no decode, no save
+  int   m_wsjtxTxHold {0};             // data blocks still muted after WS unkeyed
   void  zapWsjtxTx(int k0, int k);     // zero dd[] frames k0..k-1 (all channels)
   // JT65 shorthand (RO/RRR/73) carries NO callsign and is always forwarded
   // bare (Send-data gate only). This toggle additionally ATTACHES the sender

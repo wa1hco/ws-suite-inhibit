@@ -235,6 +235,7 @@ set (wsjt_qt_CXXSRCS
   models/Bands.cpp
   models/Modes.cpp
   models/FrequencyList.cpp
+  models/FrequencySuggestions.cpp
   models/StationList.cpp
   widgets/FrequencyLineEdit.cpp
   widgets/FrequencyDeltaLineEdit.cpp
@@ -341,6 +342,7 @@ set (wsjtx_CXXSRCS
   widgets/messageaveraging.cpp
   widgets/activeStations.cpp
   widgets/colorhighlighting.cpp
+  widgets/SuggestedFrequenciesDialog.cpp
   WSPR/WsprTxScheduler.cpp
   widgets/mainwindow.cpp
   Configuration.cpp
@@ -430,7 +432,6 @@ set (wsjt_FSRCS
   lib/superfox/julian.f90
   lib/superfox/popen_module.f90
   lib/superfox/qpc/qpc_mod.f90
-  lib/ft8var/fftw_inplace_interface.f90
   lib/ft8var/ft8_decodevar.f90
   lib/jtty/jtty_source_codec.f90
   lib/jtty/jtty_mod.f90
@@ -990,6 +991,7 @@ set_source_files_properties (${WSJTX_ICON_FILE} PROPERTIES MACOSX_PACKAGE_LOCATI
 # suppress intransigent compiler diagnostics
 set_source_files_properties (lib/decoder.f90 PROPERTIES COMPILE_FLAGS "-Wno-unused-dummy-argument")
 set_source_files_properties (lib/filbig.f90 PROPERTIES COMPILE_FLAGS "-Wno-aliasing")
+set_source_files_properties (lib/ft8var/filbigvar.f90 PROPERTIES COMPILE_FLAGS "-Wno-aliasing")
 
 ## disable Qt trace and warning messages from release configurations
 # set_property (DIRECTORY APPEND PROPERTY

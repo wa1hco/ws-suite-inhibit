@@ -172,7 +172,7 @@ extern "C" {
   void gen_cw_wave_(char* msg, int* ifreq, float wave[], fortran_charlen_t);
 
   void genq65_(char* msg, int* ichk, char* msgsent, int itone[],
-              int* i3, int* n3, fortran_charlen_t, fortran_charlen_t);
+              int* i3, int* n3, int* iflag, fortran_charlen_t, fortran_charlen_t);
 
   void genwspr_(char* msg, char* msgsent, int itone[], fortran_charlen_t, fortran_charlen_t);
 
@@ -358,6 +358,7 @@ int m_lastFwdSeq = 0;        // forward-decode read cursor
 // the QSO state machine only once. UTC is in the key, so cross-period false
 // matches are impossible; cleared when the period (UTC) changes.
 QSet<QString> m_fwdSeen;
+QList<qint64> m_txMinutes;   // UTC minutes (since epoch) we transmitted in, newest last
 QString m_fwdSeenUtc;
 
 struct QmapMetaLayout {
@@ -371,6 +372,8 @@ QString m_qmapConfigName;   // cached, only setWindowTitle() when it changes
 namespace
 {
   Radio::Frequency constexpr default_frequency {14074000};
+  // Bit 7 is unused by the legacy nexp_decode contest packing.
+  int constexpr q65PileupDecodeFlag = 1 << 7;
   QRegExp message_alphabet {"[- @A-Za-z0-9+./?#<>;$]*"};
   // grid exact match excluding RR73
   QRegularExpression grid_regexp {"\\A(?![Rr]{2}73)[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2}){0,1}\\z"};
@@ -4086,6 +4089,8 @@ void MainWindow::on_actionSettings_triggered()           // Setup Dialog (Settin
     }
     m_specOp=m_config.special_op_id();
     if(m_specOp!=nContest0) {
+      m_q65PileupDecodedPeriod.clear();
+      m_q65PileupCopiedCallers.clear();
       ui->tx1->setEnabled(true);
       ui->txb1->setEnabled(true);
       set_mode(m_mode);
@@ -4629,7 +4634,12 @@ void MainWindow::stopWCTimeout()
 
 void MainWindow::statusChanged()
 {
+  auto const prior_spec_op = m_specOp;
   m_specOp=m_config.special_op_id();  // update m_specOp
+  if (m_specOp != prior_spec_op) {
+    m_q65PileupDecodedPeriod.clear();
+    m_q65PileupCopiedCallers.clear();
+  }
   if (m_specOp==SpecOp::Q65_PILEUP && m_mode != "Q65") on_actionQ65_triggered();
   QTimer::singleShot (50, [=] {       // only allow Wait & Call where it is appropriate
       if((m_mode.startsWith("JT") or m_mode=="WSPR" or m_mode=="Echo" or m_mode=="FST4W"
@@ -6159,6 +6169,9 @@ void MainWindow::decode()                                       //decode()
   if(dec_data.params.nexp_decode==5) dec_data.params.nexp_decode=1;  //NA VHF, WW Digi, ARRL Digi contests
   if(dec_data.params.nexp_decode==8) dec_data.params.nexp_decode=1;  //and Q65 Pileup all use 4-character
   if(dec_data.params.nexp_decode==9) dec_data.params.nexp_decode=1;  //grid exchange
+  if(m_mode=="Q65" && m_specOp==SpecOp::Q65_PILEUP) {
+    dec_data.params.nexp_decode |= q65PileupDecodeFlag;
+  }
   if(m_config.single_decode()) dec_data.params.nexp_decode += 32;
   if(m_config.enable_VHF_features()) dec_data.params.nexp_decode += 64;
   if(m_mode.startsWith("FST4")) dec_data.params.nexp_decode += 256*(ui->sbNB->value()+3);
@@ -6442,6 +6455,87 @@ void MainWindow::decodeDone ()
   }
 }
 
+// Q65 samples per symbol at 12000 Hz for the current T/R period
+int MainWindow::q65Nsps() const
+{
+  if(m_TRperiod==30) return 3600;
+  if(m_TRperiod==60) return 7200;
+  if(m_TRperiod==120) return 16000;
+  if(m_TRperiod==300) return 41472;
+  return 1800;
+}
+
+// Q65 Pileup: 1 if the station in the DX Call box was decoded in the Rx period
+// right before the current transmission, else 0.
+int MainWindow::q65PileupTxFlag() const
+{
+  if(m_specOp!=SpecOp::Q65_PILEUP || m_mode!="Q65") return 0;
+  QString const dx=Radio::base_callsign(ui->dxCallEntry->text()).toUpper();
+  if(dx.isEmpty()) return 0;
+  qint64 const trMs=qMax(1, int(m_TRperiod))*1000LL;
+  // PTT may come up shortly before the period boundary; the transmission
+  // still belongs to the period that starts there.
+  qint64 const txPeriod=(m_q65TxStartMs+1000)/trMs;
+  return m_q65PileupDecodedPeriod.value(dx, -2)==txPeriod-1 ? 1 : 0;
+}
+
+// Rx period (UTC time / TR period) of a decoded line. File input counts as
+// received just now.
+qint64 MainWindow::q65RxPeriod(DecodedText const& decodedtext) const
+{
+  qint64 const now=QDateTime::currentMSecsSinceEpoch();
+  qint64 const trMs=qMax(1, int(m_TRperiod))*1000LL;
+  if(m_diskData) return now/trMs;
+  // The decode's own time of day, on today's or yesterday's date
+  qint64 const dayMs=86400000LL;
+  qint64 t=now - now%dayMs + qint64(decodedtext.timeInSeconds())*1000;
+  if(t > now+60000) t-=dayMs;
+  return t/trMs;
+}
+
+// Stations that copied my previous transmission according to a Q65 "#":
+// decoded here, or reported by LiveCQ. Kept for the same window as the LiveCQ
+// reports (ceil (45 s / TR) periods), then they expire.
+void MainWindow::updateHeardMeRf()
+{
+  QSet<QString> rf=m_livecqHeardByRf;
+  if(m_mode=="Q65") {
+    int const tr=qMax(1, int(m_TRperiod));
+    qint64 const period=QDateTime::currentMSecsSinceEpoch()/(tr*1000LL);
+    int const periods=qMax(1, (45 + tr - 1)/tr);
+    for(auto it=m_q65FlagHeardMe.cbegin(); it!=m_q65FlagHeardMe.cend(); ++it) {
+      if(it.value() >= period-periods) rf.insert(it.key());
+    }
+  }
+  if(rf==m_heardMeRf) return;
+  m_heardMeRf=rf;
+  if(m_wideGraph) m_wideGraph->setHeardMeRfCalls(m_heardMeRf);
+  if(m_ActiveStationsWidget!=NULL) {
+    m_ActiveStationsWidget->setHeardMeRf(m_heardMeRf);
+    if(q65_caller_list_live(m_mode, m_specOp)) refreshPileupList();
+  }
+}
+
+// Q65 tones and waveform for message; iflag is the spare 78th payload bit.
+void MainWindow::genQ65Tx(char* message, char* msgsent, int iflag)
+{
+  int ichk=0;
+  int i3=-1;
+  int n3=-1;
+  m_q65TxFlag=iflag;
+  genq65_(message, &ichk,msgsent, const_cast<int *>(itone), &i3, &n3, &iflag, (FCL)37, (FCL)37);
+  int nsps=q65Nsps();
+  int nsps4=4*nsps;                           //48000 Hz sampling
+  int nsym=85;
+  float fsample=48000.0;
+  int nwave=(nsym+2)*nsps4;
+  int icmplx=0;
+  float f0=ui->TxFreqSpinBox->value()-m_XIT;
+  double toneSpacing=fsample/nsps4;
+  genwave_(const_cast<int *>(itone),&nsym,&nsps4,&nwave,
+           &fsample,&toneSpacing,&f0,&icmplx,foxcom_.wave,foxcom_.wave);
+}
+
 void MainWindow::refreshPileupList()
 {
   // Update the ActiveStations display for Q65 pileup situation...
@@ -6460,6 +6554,8 @@ void MainWindow::refreshPileupList()
         // LiveCQ green check: this caller decoded MY signal within the
         // aging window (get_q3list line format puts the call at cols 11-16).
         QString caller=t0.mid(11,6).trimmed().toUpper();
+        // Q65 Pileup: '#' = this caller's latest decode flagged that he copied us
+        if(m_q65PileupCopiedCallers.contains(caller)) t0 += " #";
         if(!caller.isEmpty() && m_livecqHeardBy.contains(caller)) {
           t0 += QString(" ") + QChar(0x2713);
         }
@@ -6966,6 +7062,48 @@ void MainWindow::readFromStdout()                             //readFromStdout
       }
       write_all("Rx", line_read.trimmed());
     }   // Filtering out some false decodes, and don't write all.txt for such
+
+      if (m_mode=="Q65" && m_specOp==SpecOp::Q65_PILEUP) {
+        QString deCall;
+        QString deGrid;
+        decodedtext.deCallAndGrid(/*out*/deCall,deGrid);
+        // Keep the Active Stations '#' indication current: a later decode from the same caller without '#' removes it.
+        if (!deCall.isEmpty ()) {
+          if (line_read.trimmed ().endsWith ('#')) {
+            m_q65PileupCopiedCallers.insert (deCall);
+          } else {
+            m_q65PileupCopiedCallers.remove (deCall);
+          }
+        }
+        // Remember the Rx period each station was decoded in; the flag on our
+        // next transmission says whether its DX call was among them.
+        if (!deCall.isEmpty ()) {
+          qint64 const rxPeriod = q65RxPeriod (decodedtext);
+          if (m_q65PileupDecodedPeriod.size () > 500) m_q65PileupDecodedPeriod.clear ();
+          m_q65PileupDecodedPeriod[Radio::base_callsign (deCall).toUpper ()] = rxPeriod;
+          // A slow decode can finish after our next transmission has started;
+          // guiUpdate() then re-encodes it with the flag if it is early enough.
+          if (m_transmitting && 0 == m_q65TxFlag && q65PileupTxFlag ()) m_q65FlagLate = true;
+        }
+      }
+
+      // Q65 "#" (payload bit 78) on a message addressed to me: its sender
+      // decoded my previous transmission. Shown like a LiveCQ report, but
+      // proven over the air, so it needs neither internet nor LiveCQ.
+      if (m_mode=="Q65" && line_read.trimmed ().endsWith ('#')) {
+        QString to = decodedtext.call ();
+        to.remove ('<'); to.remove ('>');
+        QString deCall;
+        QString deGrid;
+        decodedtext.deCallAndGrid(/*out*/deCall,deGrid);
+        if (!deCall.isEmpty () && Radio::base_callsign (to).toUpper () == m_baseCall.toUpper ()) {
+          if (m_q65FlagHeardMe.size () > 500) m_q65FlagHeardMe.clear ();
+          qint64 const rxPeriod = q65RxPeriod (decodedtext);
+          m_q65FlagHeardMe[deCall.toUpper ()] = rxPeriod;
+          m_q65FlagHeardMe[Radio::base_callsign (deCall).toUpper ()] = rxPeriod;
+          updateHeardMeRf ();
+        }
+      }
 
       if ("FST4W" == m_mode)
         {
@@ -8444,8 +8582,12 @@ void MainWindow::liveCQPost (DecodedText const& decodedtext)
     else if (last.contains (grid_regexp)) slot = 1;    // call call grid
   }
   const int flagsVal = slot | (m_diskData ? 8 : 0) | (is73 ? 16 : 0) | (isRR73 ? 32 : 0);
+  // copied=1: the decoded Q65 message carries "#" (payload bit 78), i.e. its
+  // sender decoded the addressee in the period before.
+  bool const copied = isQ65 && "DIR" == msgtype && decodedtext.string ().trimmed ().endsWith ('#');
   QString const flagsParam = "&flags=" + QString::fromLatin1 (
-      QUrl::toPercentEncoding (QString (QChar ('0' + flagsVal))));
+      QUrl::toPercentEncoding (QString (QChar ('0' + flagsVal))))
+      + (copied ? "&copied=1" : "");
 
   // Floor: at most one upload per reported callsign per TR period -- but a
   // QSO-completion message (RRR/RR73/73) gets its own slot in the table. It is
@@ -8572,6 +8714,10 @@ void MainWindow::updateLiveCQHeardBy ()
       m_livecqHeardBy.clear ();
       if (m_wideGraph) m_wideGraph->setHeardMeCalls (m_livecqHeardBy);
     }
+    if (!m_livecqHeardByRf.isEmpty ()) {
+      m_livecqHeardByRf.clear ();
+      updateHeardMeRf ();
+    }
     if (m_ActiveStationsWidget != NULL) m_ActiveStationsWidget->setLiveCQStatus (0, QString {});
     return;
   }
@@ -8646,9 +8792,17 @@ void MainWindow::updateLiveCQHeardBy ()
           + QDateTime::currentDateTimeUtc ().toString ("HH:mm:ss") + "Z");
     }
     QSet<QString> heardBy;
+    QSet<QString> heardByRf;
     for (auto const& v : doc.object ().value ("spots").toArray ()) {
       QString spotter = v.toObject ().value ("spotter").toString ().trimmed ().toUpper ();
-      if (!spotter.isEmpty ()) heardBy.insert (spotter);
+      if (spotter.isEmpty ()) continue;
+      // "rf": the server derived this from a decoded Q65 "#" addressed to me
+      if ("rf" == v.toObject ().value ("via").toString ()) heardByRf.insert (spotter);
+      else heardBy.insert (spotter);
+    }
+    if (heardByRf != m_livecqHeardByRf) {
+      m_livecqHeardByRf = heardByRf;
+      updateHeardMeRf ();
     }
     // Who-heard-me is NOT a pile-up feature. Knowing which stations are
     // copying you is just as useful calling CQ or in a sked, so the answer is
@@ -8949,6 +9103,17 @@ void MainWindow::guiUpdate()
     }
   }
 
+  // Q65 Pileup: the decode proving that we copied the DX call finished after
+  // this transmission started. Re-encode the same message with the flag while
+  // no more than its first 10 of 85 symbols have gone out.
+  if(m_q65FlagLate) {
+    m_q65FlagLate=false;
+    if(m_transmitting && !m_tune && m_mode=="Q65" && 0==m_q65TxFlag && q65PileupTxFlag()
+       && QDateTime::currentMSecsSinceEpoch() - m_q65TxStartMs < 10*1000LL*q65Nsps()/12000) {
+      genQ65Tx(message, msgsent, 1);
+    }
+  }
+
   // Calculate Tx tones when needed
   if((g_iptt==1 && m_iptt0==0) || m_restart) {
 //----------------------------------------------------------------------
@@ -9109,23 +9274,8 @@ void MainWindow::guiUpdate()
           QString t = QString::fromStdString(message).trimmed();
         }
         if(m_mode=="Q65") {
-          int i3=-1;
-          int n3=-1;
-          genq65_(message, &ichk,msgsent, const_cast<int *>(itone), &i3, &n3, (FCL)37, (FCL)37);
-          int nsps=1800;
-          if(m_TRperiod==30) nsps=3600;
-          if(m_TRperiod==60) nsps=7200;
-          if(m_TRperiod==120) nsps=16000;
-          if(m_TRperiod==300) nsps=41472;
-          int nsps4=4*nsps;                           //48000 Hz sampling
-          int nsym=85;
-          float fsample=48000.0;
-          int nwave=(nsym+2)*nsps4;
-          int icmplx=0;
-          float f0=ui->TxFreqSpinBox->value()-m_XIT;
-          double toneSpacing=fsample/nsps4;
-          genwave_(const_cast<int *>(itone),&nsym,&nsps4,&nwave,
-                   &fsample,&toneSpacing,&f0,&icmplx,foxcom_.wave,foxcom_.wave);
+          if(g_iptt==1 && m_iptt0==0) m_q65TxStartMs=QDateTime::currentMSecsSinceEpoch();
+          genQ65Tx(message, msgsent, q65PileupTxFlag());
         }
 
         if(SpecOp::EU_VHF==m_specOp) {
@@ -9473,6 +9623,15 @@ void MainWindow::guiUpdate()
     }
   }
 
+  // The last few minutes we transmitted in, for the forward ingest below.
+  if (m_transmitting) {
+    qint64 const txMin = QDateTime::currentSecsSinceEpoch () / 60;
+    if (m_txMinutes.isEmpty () || m_txMinutes.last () != txMin) {
+      m_txMinutes.append (txMin);
+      while (m_txMinutes.size () > 4) m_txMinutes.removeFirst ();
+    }
+  }
+
   // Item 4: ingest MAP65's forwarded decode stream and run processMessage on
   // each new line -- a parallel receive path alongside WSJT-X's own narrowband
   // decoding (both stay on). De-dupe by HHMM|message so the QSO state machine
@@ -9503,8 +9662,10 @@ void MainWindow::guiUpdate()
     // MAP65 from filling Band Activity with the same old lines (SM4GGC, 260908).
     const QTime nowUtc = QDateTime::currentDateTimeUtc().time();
     const int nowMin = nowUtc.hour() * 60 + nowUtc.minute();
+    const qint64 nowAbsMin = QDateTime::currentSecsSinceEpoch () / 60;
     for (QString l : fresh) {
       if (l.trimmed().isEmpty()) continue;
+      bool ourTxMinute = false;
       {
         const QString hhmm = l.startsWith('*') ? l.mid(1, 4) : l.left(4);
         bool okh = false, okm = false;
@@ -9512,6 +9673,11 @@ void MainWindow::guiUpdate()
         if (okh && okm) {
           const int age = ((nowMin - (hh * 60 + mm)) % 1440 + 1440) % 1440;
           if (age > 2) continue;                    // stale re-emission, not a new decode
+          // With a one-minute T/R, a decode stamped with a minute we
+          // transmitted in cannot be the DX's period. EME65 stamped a late
+          // decode with the next minute, our Tx minute, and processMessage()
+          // turned Tx even/1st round from it (SM4GGC, "SM4GGC DK5YA -20").
+          ourTxMinute = m_TRperiod >= 60 && m_txMinutes.contains (nowAbsMin - age);
         }
       }
       // A leading '*' marks a line whose callsigns MAP65 INFERRED rather than
@@ -9541,7 +9707,25 @@ void MainWindow::guiUpdate()
            m_logBook, m_currentBandPeriod, m_config.ppfx (), false, false, 0.0, false, -99, "", m_muted, QSOgrid);
       }
       // Arrival path for MAP65's copy -> de-dupe against our own decoder.
-      processMessage(d, Qt::NoModifier, true);
+      // Only a message addressed to us drives the sequencer, as auto_sequence()
+      // decides for our own decodes: EME65 forwards every decode that names the
+      // DX Call, and processMessage() takes any line like a double-click. Our own
+      // Tx decoded by EME65 ("UA3PTW SM4GGC JO69") made SM4GGC the DX Call and
+      // flipped Tx even/1st; another station calling our DX did the same (SM4GGC).
+      auto const& fw = d.messageWords();
+      if (!ourTxMinute && fw.size() > 3 && fw.at(2).contains(m_baseCall) && !fw.at(3).contains(m_baseCall)) {
+        // A forwarded line carries the mode's NOMINAL audio frequency (1270 /
+        // 1500), not where the station sits in our passband, and processMessage
+        // moves Rx (and Tx, unless held) there like a double-click would. That
+        // dragged the Wide Graph cursor off the spot the operator had set for
+        // our own decoder and pinned Tx at 1270 (SM4GGC). Only a WS-MAP click
+        // may move the offsets (Uwe) - the click channel does that itself - so
+        // put both back where they were.
+        const int rx0 = ui->RxFreqSpinBox->value (), tx0 = ui->TxFreqSpinBox->value ();
+        processMessage(d, Qt::NoModifier, true);
+        if (ui->RxFreqSpinBox->value () != rx0) ui->RxFreqSpinBox->setValue (rx0);
+        if (ui->TxFreqSpinBox->value () != tx0) ui->TxFreqSpinBox->setValue (tx0);
+      }
 //      QTimer::singleShot (0, [=] {MessageBox::warning_message (this, tr ("From MAP65:"), l);});   // debug
       if (m_mode=="JT65" && ui->cbShMsgs->isChecked() && ui->cbAutoSeq->isChecked() && m_hisCall != "" && m_auto) {
         if (m_ntx==2 && l.contains("1270 #  RO")) QTimer::singleShot (250, [=] {ui->txb4->click();});
@@ -9576,7 +9760,7 @@ void MainWindow::guiUpdate()
   // current in JT65 too, or MAP65 would decode our own JT65 transmissions.
   if(m_mode=="JT65" && ipc_qmap && mem_qmap.isAttached()) {
     mem_qmap.lock();
-    ipc_qmap[4] = m_transmitting ? m_TRperiod : 0;
+    ipc_qmap[4] = (m_transmitting || g_iptt==1) ? m_TRperiod : 0;
     mem_qmap.unlock();
   }
 
@@ -9586,7 +9770,7 @@ void MainWindow::guiUpdate()
     if(m_decoderBusy) n=1;
     ipc_qmap[3]=n;
     n=0;
-    if(m_transmitting) n=m_TRperiod;
+    if(m_transmitting || g_iptt==1) n=m_TRperiod;      //from PTT on, not only once the tones run
     ipc_qmap[4]=n;
     if(ipc_qmap[0] > 0) {             //ndecodes
       memcpy(&qmapcom, (char*)ipc_qmap, sizeof(qmapcom));  //Fetch the new decode(s)
@@ -9608,6 +9792,7 @@ void MainWindow::guiUpdate()
 
 //Once per second (onesec)
   if(nsec != m_sec0) {
+    if(!m_heardMeRf.isEmpty() || !m_q65FlagHeardMe.isEmpty()) updateHeardMeRf();
 
     // reset earlyDecodes for 2-stage or 3-stage decoding, or if QRG > 45 MHz
     if (m_mode=="FT8" && !m_diskData && ((m_multithreadFT8 && m_ft8DecoderStart<2) or m_freqNominal>45000000)) {
@@ -10195,7 +10380,8 @@ void MainWindow::doubleClickOnCall(Qt::KeyboardModifiers modifiers)
   if(m_mode=="JTTY") {
     cursor.select(QTextCursor::WordUnderCursor);
     m_deCall = cursor.selectedText();
-    ui->dxCallEntry->setText(m_deCall);
+    ui->dxCallEntry->setText(m_deCall);  // resets m_jttyHisCallSnr via on_dxCallEntry_textChanged
+    m_jttyHisCallSnr = jttySnrForSelectedWord(m_deCall, m_decodedText2);  // the decode actually clicked
     return;
   }
   DecodedText message {cursor.block().text().trimmed().left(61).remove("TU; ")};
@@ -11619,6 +11805,10 @@ void MainWindow::mousePressEvent(QMouseEvent *event)    // mouse press events
       ui->msk144Button->clearFocus();
   }
   if(ui->q65Button->hasFocus() && (event->button() & Qt::RightButton)) {       // switch to Q65_Pileup mode
+      if (m_specOp != SpecOp::Q65_PILEUP) {
+        m_q65PileupDecodedPeriod.clear();
+        m_q65PileupCopiedCallers.clear();
+      }
       m_config.setSpecial_Q65_Pileup();
       m_specOp=m_config.special_op_id();
       on_actionQ65_triggered();
@@ -11971,6 +12161,7 @@ void MainWindow::on_dxCallEntry_textChanged (QString const& call)
     return;
   }
   set_dateTimeQSO (-1);  // reset the QSO start time when DXCall changes
+  if (m_mode=="JTTY") m_jttyHisCallSnr = -10;  // the stale report belonged to the previous DX call
   m_hisCall = call;
   // DG2YCB 2026-05-12: mirror DX Call entry into WideGraph so the
   // matching waterfall label gets the bright-green active highlight.
@@ -12903,10 +13094,10 @@ void MainWindow::on_actionJT9_triggered()
 void MainWindow::on_actionJT65_triggered()
 {
   if (m_mode=="MSK144") QTimer::singleShot (75, [=] {on_actionJT65_triggered();});
-  QTimer::singleShot (50, [=] {
-    ui->TxFreqSpinBox->setValue(m_settings->value("TxFreq_old",1500).toInt());
-    ui->RxFreqSpinBox->setValue(m_settings->value("RxFreq_old",1500).toInt());
-  });
+//  QTimer::singleShot (50, [=] {
+//    ui->TxFreqSpinBox->setValue(m_settings->value("TxFreq_old",1500).toInt());
+//    ui->RxFreqSpinBox->setValue(m_settings->value("RxFreq_old",1500).toInt());
+//  });
   on_actionJT9_triggered();
   m_mode="JT65";
   if(m_specOp==SpecOp::HOUND) {
@@ -12975,16 +13166,18 @@ void MainWindow::on_actionJT65_triggered()
     ui->cbAutoSeq->setChecked(false);
     ui->respondComboBox->setVisible(false);
   }
+  ui->TxFreqSpinBox->setValue(1270);
+  ui->RxFreqSpinBox->setValue(1270);
   statusChanged();
 }
 
 void MainWindow::on_actionQ65_triggered()
 {
   if (m_mode=="MSK144") QTimer::singleShot (75, [=] {on_actionQ65_triggered();});
-  QTimer::singleShot (50, [=] {
-    ui->TxFreqSpinBox->setValue(m_settings->value("TxFreq_old",1500).toInt());
-    ui->RxFreqSpinBox->setValue(m_settings->value("RxFreq_old",1500).toInt());
-  });
+//  QTimer::singleShot (50, [=] {
+//    ui->TxFreqSpinBox->setValue(m_settings->value("TxFreq_old",1500).toInt());
+//    ui->RxFreqSpinBox->setValue(m_settings->value("RxFreq_old",1500).toInt());
+//  });
   m_mode="Q65";
   if(m_specOp==SpecOp::HOUND) {
     m_config.setSpecial_None();
@@ -13057,6 +13250,8 @@ void MainWindow::on_actionQ65_triggered()
   if (m_config.decode_at_52s() && m_config.auto_astro() && !ui->actionAstronomical_data->isChecked())
     ui->actionAstronomical_data->setChecked (true);
   ui->txFirstCheckBox->setEnabled(true);
+  ui->TxFreqSpinBox->setValue(1500);
+  ui->RxFreqSpinBox->setValue(1500);
   statusChanged();
 }
 
@@ -13283,6 +13478,10 @@ void MainWindow::on_actionFreqCal_triggered()
 
 void MainWindow::switch_mode (Mode mode)
 {
+  if (m_mode != "Q65" || mode != Modes::Q65) {
+    m_q65PileupDecodedPeriod.clear();
+    m_q65PileupCopiedCallers.clear();
+  }
   if (m_config.EraseWhenModeChanged() && last_mode != m_mode) {
     ui->decodedTextBrowser->erase ();
     ui->decodedTextBrowser2->erase ();
@@ -15012,7 +15211,7 @@ void MainWindow::replyToCQ (QTime time, qint32 snr, float delta_time, quint32 de
                                            || (m_TRperiod < 60. && ("`" == mode || ":" == mode))
                                            ? "hhmmss" : "hhmm");
   auto text = message_text;
-  auto ap_pos = text.lastIndexOf (QRegularExpression {R"((?:\?\s)?(?:a[0-9]|q[0-9][0-9]?)$)"});
+  auto ap_pos = text.lastIndexOf (QRegularExpression {R"((?:\?\s)?(?:a[0-9]|q[0-9][0-9]?#?)$)"});
   if (ap_pos >= 0)
     {
       // beware of decodes ending on shorter version of wanted call so

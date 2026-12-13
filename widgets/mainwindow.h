@@ -911,6 +911,15 @@ private:
   QString m_freeTextMsg0;
   QString m_ready2call[50];
   QString m_callers[50];
+  // Q65 Pileup mode: base call of every station decoded -> the Rx period
+  // (UTC time / TR period) it was last decoded in. A Q65 transmission carries
+  // the copied flag when its DX call was decoded in the period right before it.
+  QHash<QString, qint64> m_q65PileupDecodedPeriod;
+  qint64 m_q65TxStartMs {0};   // when the current Q65 tones were generated
+  int m_q65TxFlag {0};         // flag bit carried by the current Q65 tones
+  bool m_q65FlagLate {false};  // the copy was decoded after this Tx started
+  // Q65 Pileup mode: callers whose latest decode carried the copied flag ('#')
+  QSet<QString> m_q65PileupCopiedCallers;
 
   QSet<QString> m_pfx;
   QSet<QString> m_sfx;
@@ -1017,6 +1026,9 @@ private:
   QNetworkAccessManager * m_livecqNAM = nullptr;  //liveCQ uploads (lazily created)
   QHash<QString, qint64> m_livecqSent;  //liveCQ floor: callsign -> last TR period uploaded
   QSet<QString> m_livecqHeardBy;  //liveCQ: stations that decoded MY call in the aging window
+  QSet<QString> m_livecqHeardByRf;  //liveCQ: stations whose "#" flag to me others decoded
+  QHash<QString, qint64> m_q65FlagHeardMe;  //Q65 "#" to me decoded here: sender -> Rx period
+  QSet<QString> m_heardMeRf;        //stations shown as having copied me, proven by "#"
   QTimer m_livecqQueryTimer;      //liveCQ: single-shot, re-armed by armLiveCQPoll()
   DisplayManual m_manual;
   QHash<QString, QVariant> m_pwrBandTxMemory; // Remembers power level by band
@@ -1125,6 +1137,11 @@ private:
   void activeWorked(QString call, QString band);
   void read_log();
   void refreshPileupList();
+  int q65Nsps() const;
+  int q65PileupTxFlag() const;
+  qint64 q65RxPeriod(DecodedText const& decodedtext) const;
+  void updateHeardMeRf();
+  void genQ65Tx(char* message, char* msgsent, int iflag);
   QString userAgent();
   void handleVerifyMsg(int status, QDateTime ts, QString callsign, QString code, unsigned int hz, QString const &response);
   void writeFoxTxMsgs();
@@ -1156,6 +1173,7 @@ public:
   // session carrying it has drained.
   qint64 submitJttyText(QString message);
   void updateJttyDecodeHeadings();
+  int jttySnrForSelectedWord(QString const& word, bool leftPane) const;
 
   Q_SIGNAL void jttyTextAccepted(qint64 requestId) const;
   Q_SIGNAL void jttyTextRejected(qint64 requestId, JttyTxRejectReason reason) const;
@@ -1173,6 +1191,7 @@ private:
   void finishJttyDecodeUi();
   Q_SLOT void on_actionJTTY_triggered();
   Q_SLOT void on_cbIncludeTime_toggled(bool b);
+  Q_SLOT void on_comboBoxJttyStyle_currentIndexChanged(int index);
   Q_SLOT void on_RxFreqSpinBox_2_valueChanged(int n);
   Q_SLOT void on_TxFreqSpinBox_2_valueChanged(int n);
   Q_SLOT void on_sbFtol_2_valueChanged (int n);
@@ -1270,6 +1289,8 @@ private:
   QVector<AcceptedJttyTxRequest> m_acceptedJttyTxRequests;
   JttyDraftAcceptanceTracker m_jttyDraftAcceptanceTracker;
   qint64 m_jttyTxRequestId {0};
+  int m_jttyMessageStyle {0};            // Jtty::MessageStyle of the F1-F8 set shown
+  int m_jttyHisCallSnr = -10;            // SNR of the decode picked as DX call, for %R; reset when the DX call changes
   qint64 m_jttyTciEnqueueId {0};
   struct JttyQsoLine
   {
@@ -1278,6 +1299,7 @@ private:
     QString text;
     float sequenceStart {0.f};
     QDateTime messageStartUtc;
+    int snr {-10};
   };
   QVector<JttyQsoLine> m_jttyQsoLines;
   QTextBlock m_jttyQsoGroupStart;
@@ -1294,6 +1316,7 @@ private:
     QDateTime messageStartUtc;
     bool complete {false};
     bool written {false};
+    int snr {-10};                       // of the message's first frame
     QDateTime allTxtTime;                // message start, for ALL.TXT
   };
   QVector<JttyDecodeLine> m_jttyAllFreqLines;

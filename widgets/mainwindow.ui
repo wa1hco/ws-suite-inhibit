@@ -3685,6 +3685,35 @@ Double-click to reset to the standard 73 message</string>
                  </property>
                 </spacer>
                </item>
+               <item>
+                <widget class="QLabel" name="label_jttyStyle">
+                 <property name="text">
+                  <string>Message style</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="comboBoxJttyStyle">
+                 <property name="toolTip">
+                  <string>F1-F8 message set: Contest (exchange-oriented), FT8 (chat-QSO-oriented, with a %R report) or Custom (your own eight, started from the Contest set). Each set keeps its own edits.</string>
+                 </property>
+                 <item>
+                  <property name="text">
+                   <string>Contest</string>
+                  </property>
+                 </item>
+                 <item>
+                  <property name="text">
+                   <string>FT8</string>
+                  </property>
+                 </item>
+                 <item>
+                  <property name="text">
+                   <string>Custom</string>
+                  </property>
+                 </item>
+                </widget>
+               </item>
               </layout>
              </item>
              <item row="5" column="0">
@@ -3736,7 +3765,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="0">
                   <widget class="QLineEdit" name="msg1">
                    <property name="toolTip">
-                    <string>Macro for F1: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F1: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3746,7 +3775,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="1">
                   <widget class="QLineEdit" name="msg2">
                    <property name="toolTip">
-                    <string>Macro for F2: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F2: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3766,7 +3795,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="3">
                   <widget class="QLineEdit" name="msg4">
                    <property name="toolTip">
-                    <string>Macro for F4: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F4: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3816,7 +3845,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="2">
                   <widget class="QLineEdit" name="msg3">
                    <property name="toolTip">
-                    <string>Macro for F3: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F3: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3846,7 +3875,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="0">
                   <widget class="QLineEdit" name="msg5">
                    <property name="toolTip">
-                    <string>Macro for F5: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F5: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3856,7 +3885,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="1">
                   <widget class="QLineEdit" name="msg6">
                    <property name="toolTip">
-                    <string>Macro for F6: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F6: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3866,7 +3895,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="2">
                   <widget class="QLineEdit" name="msg7">
                    <property name="toolTip">
-                    <string>Macro for F7: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F7: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3876,7 +3905,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="3">
                   <widget class="QLineEdit" name="msg8">
                    <property name="toolTip">
-                    <string>Macro for F8: %M my call, %H his call, %N serial number, %E exchange, %G grid</string>
+                    <string>Macro for F8: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -5520,7 +5549,6 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="separator"/>
     <addaction name="actionJTTY"/>
     <addaction name="actionMSK144"/>
-    <addaction name="actionFSK441"/>
     <addaction name="separator"/>
     <addaction name="actionFST4W"/>
     <addaction name="actionWSPR"/>

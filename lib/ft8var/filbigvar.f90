@@ -8,7 +8,6 @@ subroutine filbigvar(f0,newfft,c4a,n4,sq0,c6a,n2)
   use timer_module, only: timer
   use jt65_mod5 !ref(3413)
   use jt65_mod6 !NPTS=624000 dd(NPTS)
-  use fftw_inplace_interface
 
   parameter (NFFT1=672000,NFFT2=77175,NFFT3=9646,NSZ=3413)
   parameter (NZ2=1000)
@@ -71,11 +70,11 @@ subroutine filbigvar(f0,newfft,c4a,n4,sq0,c6a,n2)
      !$omp critical(fftw) ! serialize non thread-safe FFTW3 calls
      call fftwf_plan_with_nthreads(nthreadsmin)
      plan1=fftwf_plan_dft_r2c_1d(nfft1,rca,ca,nflags)
-     plan2 = fftwf_plan_dft_1d_inplace(nfft2, c4a,   -1, nflags)
-     plan3 = fftwf_plan_dft_1d_inplace(nfft2, cfilt, +1, nflags)
+     plan2=fftwf_plan_dft_1d(nfft2,c4a,c4a,-1,nflags)
+     plan3=fftwf_plan_dft_1d(nfft2,cfilt,cfilt,+1,nflags)
      call fftwf_plan_with_nthreads(1)    
-     plan4 = fftwf_plan_dft_1d_inplace(nfft3, cfilt2,+1, nflags)
-     plan5 = fftwf_plan_dft_1d_inplace(nfft3, c6a,   -1, nflags)
+     plan4=fftwf_plan_dft_1d(nfft3,cfilt2,cfilt2,+1,nflags)
+     plan5=fftwf_plan_dft_1d(nfft3,c6a,c6a,-1,nflags)
      !$omp end critical(fftw)
 
 ! Convert impulse response to filter function

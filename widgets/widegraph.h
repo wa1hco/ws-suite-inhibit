@@ -87,6 +87,7 @@ public:
   // signal within the aging window get a check mark + green outline
   // on their waterfall label. Empty set clears all markers.
   void   setHeardMeCalls(const QSet<QString>& calls);
+  void   setHeardMeRfCalls(const QSet<QString>& calls);
   DecodeLabelFontSize decodeLabelFontSize() const { return m_decodeFontSize; }
   void   setDecodeLabelFontSize(DecodeLabelFontSize sz);
   // Overlay anchor position. View menu offers Top (legacy) / Bottom
@@ -192,6 +193,7 @@ private:
   // Capped at kDecodeLabelMax to protect paint loop on busy bands.
   QList<DecodeLabel> m_decodeLabels;
   QSet<QString> m_heardMeCalls;   // uppercase; see setHeardMeCalls()
+  QSet<QString> m_heardMeRfCalls; // uppercase; see setHeardMeRfCalls()
   QString m_activeCallsign;       // mirror of WSJT-X DX Call entry
   bool   m_decodeLabelsEnabled {true};
   int    m_decodeLabelPeriods  {1};   // default 1 = vanish after one TR period

@@ -141,6 +141,7 @@ namespace Jtty
     NativeExchangeProfile exchangeProfile {NativeExchangeProfile::None};
     QString configuredExchange;
     QString grid;
+    int snr {-10};                       // report for %R: SNR of the decode picked as DX call
 
     NativeMacroContext () = default;
 
@@ -284,6 +285,44 @@ namespace Jtty
     return templates[functionKey - 1];
   }
 
+  // Chat/QSO-style templates for JTTY's "FT8 style" message set (as opposed
+  // to the contest-exchange-oriented templates above). F7/F8 are left blank.
+  inline QString ft8StyleMacroTemplate (int functionKey)
+  {
+    static QString const templates[] {
+      QStringLiteral ("%H %M %G"),
+      QStringLiteral ("%H %M %R"),
+      QStringLiteral ("%H %M R%R"),
+      QStringLiteral ("%H %M RRR"),
+      QStringLiteral ("%H %M 73"),
+      QStringLiteral ("CQ %M %G"),
+      QString {},
+      QString {}
+    };
+    if (functionKey < 1 || functionKey > 8) return {};
+    return templates[functionKey - 1];
+  }
+
+  // The F1-F8 message set in use: Contest and FT8 come with defaults, Custom
+  // is the user's own eight (started from the Contest set). Each set keeps its
+  // own edits under its own settings keys.
+  enum class MessageStyle : qint8 { Contest = 0, Ft8 = 1, Custom = 2 };
+
+  inline QString messageStyleSettingsKey (MessageStyle style, int functionKey)
+  {
+    switch (style) {
+    case MessageStyle::Ft8: return QStringLiteral ("JTTY_FT8_msg%1").arg (functionKey);
+    case MessageStyle::Custom: return QStringLiteral ("JTTY_CUSTOM_msg%1").arg (functionKey);
+    default: return QStringLiteral ("JTTY_msg%1").arg (functionKey);
+    }
+  }
+
+  inline QString messageStyleDefaultTemplate (MessageStyle style, int functionKey)
+  {
+    return style == MessageStyle::Ft8
+      ? ft8StyleMacroTemplate (functionKey) : nativeMacroTemplate (functionKey);
+  }
+
   inline QString nativeGridMacroTemplate (int functionKey)
   {
     switch (functionKey) {
@@ -330,6 +369,11 @@ namespace Jtty
     return configured;
   }
 
+  inline QString formatSnr (int snr)
+  {
+    return QString::asprintf ("%+03d", snr);
+  }
+
   inline QString expandLiteralMacro (QString macroTemplate,
                                      NativeMacroContext const& context)
   {
@@ -338,7 +382,8 @@ namespace Jtty
     macroTemplate.replace (QStringLiteral ("%Q"), context.hisCall);
     macroTemplate.replace (QStringLiteral ("%N"), formatSerialNumber (context.serialNumber));
     macroTemplate.replace (QStringLiteral ("%E"), nativeExchangeFieldText (context));
-    macroTemplate.replace (QStringLiteral ("%G"), context.grid);
+    macroTemplate.replace (QStringLiteral ("%G"), context.grid.trimmed ().toUpper ().left (4));
+    macroTemplate.replace (QStringLiteral ("%R"), formatSnr (context.snr));
     return macroTemplate;
   }
 
@@ -888,6 +933,7 @@ namespace Jtty
     QString text;
     float sequenceStart {0.f};
     bool complete {false};
+    int snr {-10};
   };
 
   inline bool shouldApplyToQsoHistory (bool alreadyPresent, float frequency,

@@ -255,13 +255,14 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
 
   for (const auto& l : sorted) {
     const int x = XfromFreq(static_cast<float>(l.freq_hz));
-    // LiveCQ "heard me" (Q65 pile-up): prefix a check mark so the DX can
-    // pick his next caller from stations demonstrably copying him.
-    const QString disp = l.heard_me
-        ? QString(QChar(0x2713)) + l.callsign   // ✓CALL
-        : l.callsign;
+    // Stations copying me (Q65): "#" = proven over the air by the station's
+    // own Q65 "#", check mark = reported by LiveCQ. The DX can pick his next
+    // caller from stations demonstrably copying him.
+    const QString disp = (l.heard_me_rf ? QString("#") : QString())
+        + (l.heard_me ? QString(QChar(0x2713)) : QString())   // #✓CALL
+        + l.callsign;
     const int text_w = metrics.horizontalAdvance(disp);
-    const int rect_w = text_w + 4;
+    const int rect_w = text_w + ((l.heard_me && l.heard_me_rf) ? 8 : 4);   // room for two outlines
     const int rect_x = x - rect_w / 2;
 
     int row = 0;
@@ -290,11 +291,16 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
       bg = QColor(0, 0, 0, 230);        // black
     }
     painter.fillRect(rect, applyAlpha(bg));
-    // Bright-green outline for stations that decoded me (LiveCQ) —
-    // visible against all three background colours above.
-    if (l.heard_me) {
+    // Outline for stations that decoded me: bright green when their Q65 "#"
+    // proves it over the air, yellow when only LiveCQ reports it; both =
+    // green with a yellow inner line. Visible against all three backgrounds.
+    if (l.heard_me_rf) {
       painter.setPen(QPen(applyAlpha(QColor(0, 255, 0, 255)), 2));
       painter.drawRect(rect.adjusted(1, 1, -1, -1));
+    }
+    if (l.heard_me) {
+      painter.setPen(QPen(applyAlpha(QColor(255, 255, 0, 255)), l.heard_me_rf ? 1 : 2));
+      painter.drawRect(l.heard_me_rf ? rect.adjusted(3, 3, -3, -3) : rect.adjusted(1, 1, -1, -1));
     }
     // Tick from label down to the actual signal x — anchors the eye
     // when stacking is deep. Match the callsign colour for cohesion.

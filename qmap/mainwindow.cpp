@@ -710,7 +710,34 @@ void MainWindow::dataSink(int k)
   if(m_NB) nb=1;
   nfsample=qmap_runtime::activeRateHz();    //was: 96000 hardcoded
 
-  if(m_bWTransmitting) zaptx_(datcom_.d4, &k0, &k);
+  // WS's Tx flag is read with every block, not only once a second in
+  // guiUpdate(): that let up to a second of each transmission into the
+  // spectrum and the decoder. It still trails PTT by up to a GUI tick, so on
+  // the rising edge the previous block is zeroed as well; a block in which a
+  // new minute starts is zeroed from its first sample; one block after WS
+  // unkeys stays muted for the relay and the receiver to settle.
+  static int kprev=0;                     // where the previous block started
+  static bool muted0=false;
+  static int nhold=0;
+  mem_qmap.lock();
+  bool const keyed=ipc_wsjtx[4]>0;
+  mem_qmap.unlock();
+  if(keyed) {
+    nhold=1;
+    m_bWTransmitting=true;
+  } else if(nhold>0) {
+    --nhold;
+    m_bWTransmitting=true;
+  } else {
+    m_bWTransmitting=false;
+  }
+  if(m_bWTransmitting) {
+    int kz0=(muted0 || kprev > k0) ? k0 : kprev;
+    if(kz0 > k) kz0=0;                    // a new minute began with this block
+    zaptx_(datcom_.d4, &kz0, &k);
+  }
+  muted0=m_bWTransmitting;
+  kprev=k0;
   k0=k;
 
   symspec_(&k, &ndiskdat, &nb, &m_NBslider, &nfsample,

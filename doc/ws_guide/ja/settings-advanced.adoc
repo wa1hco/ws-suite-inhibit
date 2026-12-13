@@ -98,7 +98,7 @@ q3レベルの感度をもたらします。6 m EMEのDXペディションで特
 
 |**Fox** / **Hound**
 |FT8 DXペディションモード: DXペディション側は **Fox**、それを呼ぶ側は **Hound**。
-使用前にFT8 DXpedition Mode User Guideを読んでください。
+使用前にFT8 DXペディション Mode User Guideを読んでください。
 
 |**SuperFoxモード**
 |**Fox** または **Hound** と併用: SuperFox波形で送信または受信します。
@@ -132,10 +132,10 @@ Wavelogサーバーに送ります。
 |インストール先のベースアドレスです。末尾のスラッシュは付けません
 (例: `https://log.example.com`)。
 
-|*API Key* / *Station ID*
+|*APIキー* / *ステーションID*
 |書き込み可能なAPIキーと、Cloudlog/Wavelogのステーションプロファイル IDです。
 
-|**API key テスト**
+|**APIキーをテスト**
 |ドライランモードでテストQSOを送ります。キーが書き込み可能ならボタンが緑に、
 読み取り専用ならオレンジに、無効なら赤になります。
 |===

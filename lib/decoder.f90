@@ -67,7 +67,7 @@ subroutine multimode_decoder(ss,id2,params,nfsample)
   data firstsd/.true./ !ft8md
   data lhoundprev/.false./ !ft8md
   real ss(184,NSMAX)
-  logical baddata,newdat65,newdat9,single_decode,bVHF,bad0,newdat,ex
+  logical baddata,newdat65,newdat9,single_decode,bVHF,q65_pileup,bad0,newdat,ex
   logical lprinthash22
   integer, parameter :: FT2_NMAX=23*1728
   integer, parameter :: FT4_NMAX=23*3456
@@ -144,6 +144,7 @@ subroutine multimode_decoder(ss,id2,params,nfsample)
   ncontest=iand(params%nexp_decode,7)
   single_decode=iand(params%nexp_decode,32).ne.0
   bVHF=iand(params%nexp_decode,64).ne.0
+  q65_pileup=iand(params%nexp_decode,128).ne.0  ! bit 7 is reserved for Q65 Pileup
   if(mod(params%nranera,2).eq.0) ntrials=10**(params%nranera/2)
   if(mod(params%nranera,2).eq.1) ntrials=3*10**(params%nranera/2)
   if(params%nranera.eq.0) ntrials=0
@@ -1230,7 +1231,8 @@ subroutine multimode_decoder(ss,id2,params,nfsample)
           params%nfa,params%nfb,logical(params%nclearave),               &
           single_decode,logical(params%nagain),params%max_drift,         &
           logical(params%newdat),params%emedelay,mycall,hiscall,hisgrid, &
-          params%nQSOProgress,ncontest,logical(params%lapcqonly),navg0,nqf)
+          params%nQSOProgress,ncontest,q65_pileup,logical(params%lapcqonly),  &
+          navg0,nqf)
      params%nclearave=.false.
 
      if(.not.params%nagain) then
@@ -1247,7 +1249,8 @@ subroutine multimode_decoder(ss,id2,params,nfsample)
                 params%nfa,params%nfb,logical(params%nclearave),             &
                 .true.,.true.,params%max_drift,                              &
                 .false.,params%emedelay,mycall,hiscall,hisgrid,              &
-                params%nQSOProgress,ncontest,logical(params%lapcqonly),      &
+                params%nQSOProgress,ncontest,q65_pileup,                       &
+                logical(params%lapcqonly),                                     &
                 navg0,nqf)
         enddo
      endif
@@ -1971,7 +1974,7 @@ contains
   end subroutine fst4_decoded
 
   subroutine q65_decoded (this,nutc,snr1,nsnr,dt,freq,decoded,idec,   &
-       nused,ntrperiod)
+       nused,ntrperiod,iflagdec)
 
     use q65_decode
     implicit none
@@ -1986,23 +1989,37 @@ contains
     integer, intent(in) :: idec
     integer, intent(in) :: nused
     integer, intent(in) :: ntrperiod
-    character*3 cflags
+    integer, intent(in) :: iflagdec  !Recovered spare 78th bit (see genq65/q65_ap)
+    character*4 cflags
 
-    cflags='   '
+    cflags='    '
     if(idec.ge.0) then
-       cflags='q  '
+       cflags='q   '
        write(cflags(2:2),'(i1)') idec
        if(nused.ge.2) write(cflags(3:3),'(i1)') nused
+       ! Append '#' (e.g. "q0#", "q3#") when the sender flagged bit78=1,
+       ! copying our last transmission
+       if(iflagdec.eq.1) cflags=trim(cflags)//'#'
     endif
 
     if(ntrperiod.lt.60) then
-       write(*,1001) nutc,nsnr,dt,nint(freq),decoded,cflags
+       if(len_trim(cflags).gt.3) then
+          write(*,1005) nutc,nsnr,dt,nint(freq),decoded,cflags
+       else
+          write(*,1001) nutc,nsnr,dt,nint(freq),decoded,cflags
+       endif
 1001   format(i6.6,i4,f5.1,i5,' : ',1x,a37,1x,a3)
+1005   format(i6.6,i4,f5.1,i5,' : ',1x,a37,1x,a4)
        if(ios13.eq.0) write(13,1002) nutc,nint(snr1),nsnr,dt,freq,0,decoded
 1002   format(i6.6,i4,i5,f6.1,f8.0,i4,3x,a37,' Q65')
     else
-       write(*,1003) nutc,nsnr,dt,nint(freq),decoded,cflags
+       if(len_trim(cflags).gt.3) then
+          write(*,1006) nutc,nsnr,dt,nint(freq),decoded,cflags
+       else
+          write(*,1003) nutc,nsnr,dt,nint(freq),decoded,cflags
+       endif
 1003   format(i4.4,i4,f5.1,i5,' : ',1x,a37,1x,a3)
+1006   format(i4.4,i4,f5.1,i5,' : ',1x,a37,1x,a4)
        if(ios13.eq.0) write(13,1004) nutc,nint(snr1),nsnr,dt,freq,0,decoded
 1004   format(i4.4,i4,i5,f6.1,f8.0,i4,3x,a37,' Q65')
 

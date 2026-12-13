@@ -3182,7 +3182,7 @@ Right click for insert and delete options.</string>
                 <item row="1" column="3">
                  <widget class="QLineEdit" name="highlight_orange_callsigns">
                   <property name="toolTip">
-                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight callsigns or grids or prefixes with orange background color. Callsigns and grids must be separated by a comma, and there must be a comma after each callsign. Prefixes require a semicolon before and after them. Wildcards (*) are only allowed after single-digit prefixes. To exclude 2-or 3-digit prefixes, place an exclamation mark before and after them (e.g., ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight callsigns or grids or prefixes with orange background color. Callsigns and grids must be separated by a comma, and there must be a comma after each callsign. For directional calls, a comma must be placed before and after (e.g. ,DX,YOTA,POTA,). Prefixes require a semicolon before and after them. Wildcards (*) are only allowed after single-digit prefixes. To exclude 2-or 3-digit prefixes, place an exclamation mark before and after them (e.g., ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                   </property>
                  </widget>
                 </item>
@@ -5466,13 +5466,13 @@ Right click for insert and delete options.</string>
   </connection>
  </connections>
  <buttongroups>
-  <buttongroup name="TX_audio_source_button_group"/>
+  <buttongroup name="TX_mode_button_group"/>
+  <buttongroup name="special_op_activity_button_group"/>
   <buttongroup name="split_mode_button_group"/>
-  <buttongroup name="CAT_handshake_button_group"/>
+  <buttongroup name="TX_audio_source_button_group"/>
   <buttongroup name="PTT_method_button_group"/>
   <buttongroup name="CAT_stop_bits_button_group"/>
+  <buttongroup name="CAT_handshake_button_group"/>
   <buttongroup name="CAT_data_bits_button_group"/>
-  <buttongroup name="special_op_activity_button_group"/>
-  <buttongroup name="TX_mode_button_group"/>
  </buttongroups>
 </ui>

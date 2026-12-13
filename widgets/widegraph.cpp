@@ -216,6 +216,7 @@ void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
                            && callsign.compare(m_activeCallsign, Qt::CaseInsensitive) == 0;
 
   const bool heard_me = m_heardMeCalls.contains(callsign.toUpper());
+  const bool heard_me_rf = m_heardMeRfCalls.contains(callsign.toUpper());
 
   // Dedupe by callsign: refresh existing entry's timestamp + freq +
   // period parity (a refreshed entry takes the current decode's period).
@@ -228,6 +229,7 @@ void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
       lab.is_even_period = is_even;
       lab.is_active      = is_active;
       lab.heard_me       = heard_me;
+      lab.heard_me_rf    = heard_me_rf;
       if (is_cq) lab.is_cq = true;
       if (!grid.isEmpty()) lab.grid = grid;
       if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
@@ -240,9 +242,26 @@ void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
   DecodeLabel lab{freq_hz, callsign, now, is_cq, is_even};
   lab.is_active = is_active;
   lab.heard_me  = heard_me;
+  lab.heard_me_rf = heard_me_rf;
   lab.grid      = grid;
   m_decodeLabels.append(lab);
   if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
+}
+
+// Stations whose Q65 "#" proves they decoded my previous transmission.
+void WideGraph::setHeardMeRfCalls(const QSet<QString>& calls)
+{
+  if (calls == m_heardMeRfCalls) return;
+  m_heardMeRfCalls = calls;
+  bool changed = false;
+  for (auto& lab : m_decodeLabels) {
+    const bool hm = m_heardMeRfCalls.contains(lab.callsign.toUpper());
+    if (lab.heard_me_rf != hm) {
+      lab.heard_me_rf = hm;
+      changed = true;
+    }
+  }
+  if (changed && ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
 }
 
 void WideGraph::setHeardMeCalls(const QSet<QString>& calls)

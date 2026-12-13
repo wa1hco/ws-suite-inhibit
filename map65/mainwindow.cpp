@@ -1825,8 +1825,28 @@ void MainWindow::dataSink(int k)
   // Samples that arrived while WSJT-X was keyed carry our own transmitter,
   // not signals: zero them before the spectrum and the decoder see them
   // (QMAP: zaptx). k0 remembers where the previous call left off.
+  // The flag is read with every block (about 0.19 s), not once a second:
+  // that let up to a second of each transmission into the spectrum and the
+  // decoder. It still trails PTT by up to a GUI tick, so on the rising edge
+  // the previous block is zeroed as well; one block after WS unkeys stays
+  // muted for the relay and the receiver to settle.
   static int k0=0;
-  if(rxMutedByWsjtx() && !m_diskData) zapWsjtxTx(k0, k);
+  static int kprev=0;                     // where the previous block started
+  bool const wasMuted=rxMutedByWsjtx();
+  if(!m_diskData) {
+    if(wsjtxKeyed()) {
+      m_bWTransmitting=true;
+      m_wsjtxTxHold=1;
+    } else if(m_wsjtxTxHold > 0) {
+      --m_wsjtxTxHold;
+    } else {
+      m_bWTransmitting=false;
+    }
+  }
+  int zfrom=(wasMuted || kprev > k0) ? k0 : kprev;
+  if(zfrom > k) zfrom=0;                  // a new minute began with this block: it starts at dd(1)
+  if(rxMutedByWsjtx() && !m_diskData) zapWsjtxTx(zfrom, k);
+  kprev=k0;
   k0=k;
 
   symspec_(&k, &nxpol, &ndiskdat, &nb, &m_NBslider, &m_dPhi,
@@ -1927,6 +1947,21 @@ void MainWindow::dataSink(int k)
     n=0;
   }
 
+  // The period this data belongs to, taken when its first block reaches here.
+  // dataSink() runs on the GUI thread, behind the receive thread: when it is a
+  // few seconds late, the decodes for t=52 and 56 s start after the minute has
+  // turned. They must still carry the minute the signals arrived in, or WS
+  // takes the DX's period from the wrong minute and transmits in it (SM4GGC:
+  // "SM4GGC DK5YA -20" of 09:52 stamped 09:53, WS sent at 09:54). The count
+  // of WS Tx seconds follows the same period, so a late decode of a period
+  // in which WS transmitted is still skipped.
+  if(ihsym < m_lastIhsym or !m_periodStart.isValid()) {
+    qint64 const now = QDateTime::currentMSecsSinceEpoch() / 1000;
+    m_periodStart = QDateTime::fromMSecsSinceEpoch(1000 * (now - now % m_TRperiod), Qt::UTC);
+    if(!m_diskData) m_nWsjtxTxSec = 0;
+  }
+  m_lastIhsym = ihsym;
+
   if(ihsym<280) m_RxState=0;
 
   if(m_RxState==0 and ihsym>=280 and !m_diskData) {   //Early decode, t=52 s
@@ -1935,7 +1970,7 @@ void MainWindow::dataSink(int k)
     setNewdat(1);
     setNagain(0);
     setNhsym(ihsym);
-    QDateTime t = QDateTime::currentDateTimeUtc();
+    QDateTime t = m_periodStart;                        // this data's period, not the clock now
     m_dateTime=t.toString("yyyy-MMM-dd hh:mm");
     if (m_wide_graph_window && ui->actionShow_callsigns_on_Waterfall->isChecked()) m_seenLabels.clear();  // Reset m_seenLabels every new period
     decode();                                           //Start the decoder
@@ -1948,11 +1983,11 @@ void MainWindow::dataSink(int k)
     setNewdat(1);
     setNagain(0);
     setNhsym(ihsym);
-    QDateTime t = QDateTime::currentDateTimeUtc();
+    QDateTime t = m_periodStart;                        // this data's period, not the clock now
     m_dateTime=t.toString("yyyy-MMM-dd hh:mm");
     if (m_wide_graph_window && ui->actionShow_callsigns_on_Waterfall->isChecked()) m_seenLabels.clear();  // Reset m_seenLabels every new period
     decode();                                           //Start the decoder
-    if(m_saveAll and !m_diskData) {
+    if(m_saveAll and !m_diskData and !wsjtxTxPeriod()) {
       QString fname=m_saveDir + "/" + t.date().toString("yyMMdd") + "_" +
           t.time().toString("hhmm");
       if(m_xpol) fname += ".tf2";
@@ -1967,7 +2002,7 @@ void MainWindow::dataSink(int k)
     // Past-period decode: keep a 3-deep rotating ring of raw periods in
     // save/ring/ while the feature is enabled, independent of Save All
     // (own subdir, so rotation can never delete a user's own captures).
-    if(m_pastPeriods and !m_diskData) {
+    if(m_pastPeriods and !m_diskData and !wsjtxTxPeriod()) {
       QString ringDir=m_saveDir + "/ring";
       QString tag=t.date().toString("yyMMdd") + "_" + t.time().toString("hhmm");
       QString fnameR=ringDir + "/" + tag + (m_xpol ? ".tf2" : ".iq");
@@ -2934,10 +2969,12 @@ void MainWindow::freezeDecode(int n)                          //freezeDecode()
 
 void MainWindow::decode()                                       //decode()
 {
-  // No point decoding a period in which WSJT-X was keyed for more than a
-  // few seconds: the buffer holds our own transmitter (blanked) and little
-  // else. Same rule and threshold as QMAP. Disk replay is never affected.
-  if(!m_diskData && rxMutedByWsjtx() && m_nWsjtxTxSec>5) {
+  // No point decoding a period in which WS was keyed for more than a few
+  // seconds: the buffer holds our own transmitter (blanked) and little else.
+  // Same rule and threshold as WS-MAP. Disk replay is never affected. Only
+  // the automatic decode is skipped: a Decode press or a waterfall
+  // re-decode (nagain) is the operator asking, as it is in WS (SM4GGC).
+  if(wsjtxTxPeriod() && getNagain()==0) {
     std::fprintf(stderr, "[map65] decode skipped: WSJT-X transmitted %d s of this period\n", m_nWsjtxTxSec);
     return;
   }
@@ -2960,7 +2997,10 @@ void MainWindow::decode()                                       //decode()
 //  QFile f("mockRTfiles.txt");
 //  if(datcom_.nagain==0 && (!m_diskData) && !f.exists()) {
   if(getNagain()==0 && (!m_diskData)) {
-    qint64 ms = QDateTime::currentMSecsSinceEpoch() % 86400000;
+    // The minute of the period being decoded (see dataSink), not of the clock
+    // now: a decode that starts late must not carry the next minute.
+    qint64 ms = (m_periodStart.isValid() ? m_periodStart.toMSecsSinceEpoch()
+                                         : QDateTime::currentMSecsSinceEpoch()) % 86400000;
     int imin=ms/60000;
     int ihr=imin/60;
     imin=imin % 60;
@@ -3422,17 +3462,11 @@ void MainWindow::guiUpdate()
     // seconds of Tx in this period; decode() skips a period that was
     // mostly Tx. Reset the count when a new period starts.
     {
-      static int ntrz=99;
-      const int ntr = nsec % m_TRperiod;
-      bool keyed=false;
-      if(m_qmapShm && m_memQmap.isAttached() && m_syncWsjtx) {
-        m_memQmap.lock();
-        keyed = m_qmapShm->nWTransmitting > 0;
-        m_memQmap.unlock();
-      }
-      if(ntr < ntrz && !m_diskData) m_nWsjtxTxSec=0;
-      ntrz=ntr;
-      m_bWTransmitting=keyed;
+      // While monitoring, dataSink() keeps m_bWTransmitting current with
+      // every block; otherwise read the flag here for the indicator.
+      // dataSink() resets the count when its data starts a new period.
+      if(!m_monitoring || m_diskData) m_bWTransmitting=wsjtxKeyed();
+      bool const keyed=m_bWTransmitting;
       if(keyed) m_nWsjtxTxSec++;
     }
     soundInThread.setForceCenterFreqMHz(m_wide_graph_window->m_dForceCenterFreq);
@@ -3795,14 +3829,36 @@ void MainWindow::handleCallsignClick(const QString& call, double freq_khz, bool 
     on_autoButton_clicked();
 }
 
+// WS writes nWTransmitting (= its T/R period) into the shared segment
+// while it is keyed.
+bool MainWindow::wsjtxKeyed()
+{
+  bool keyed=false;
+  if(m_qmapShm && m_memQmap.isAttached() && m_syncWsjtx) {
+    m_memQmap.lock();
+    keyed = m_qmapShm->nWTransmitting > 0;
+    m_memQmap.unlock();
+  }
+  return keyed;
+}
+
+// WS was keyed for more than 5 s of this period (WS-MAP's rule) and Rx was
+// muted for it. Counted by the second whatever WS does now: a Q65-60
+// transmission ends at about 52 s, before the decodes at 52 and 56 s, so
+// "keyed right now" is not enough.
+bool MainWindow::wsjtxTxPeriod() const
+{
+  return !m_diskData && m_nWsjtxTxSec > 5 && m_syncWsjtx &&
+         !ui->actionContinuous_waterfall->isChecked();
+}
+
 bool MainWindow::rxMutedByWsjtx() const
 {
   return m_bWTransmitting && m_syncWsjtx && !ui->actionContinuous_waterfall->isChecked();
 }
 
 // Zero the raw I/Q frames k0..k-1 in dd[] (4 floats per frame: xi xq yi yq),
-// the stretch that arrived while WSJT-X was keyed. A wrap to a new minute
-// (k < k0) is left alone; the fresh minute starts clean anyway.
+// the stretch that arrived while WSJT-X was keyed.
 void MainWindow::zapWsjtxTx(int k0, int k)
 {
   if(!dd || k <= k0 || k0 < 0) return;

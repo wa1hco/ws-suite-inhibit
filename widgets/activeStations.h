@@ -4,6 +4,7 @@
 
 #include <QWidget>
 #include <QMap>
+#include <QSet>
 
 class QSettings;
 class QFont;
@@ -38,8 +39,11 @@ public:
   // state: 0 = hidden (LiveCQ off / not applicable), 1 = connected (green),
   // 2 = no connection (red). detail: host + last-poll time, or error text.
   void setLiveCQStatus(int state, QString const& detail);
+  // Stations whose Q65 "#" proves they decoded my previous transmission.
+  void setHeardMeRf(QSet<QString> const& calls) {m_heardMeRf = calls;}
 
   bool m_clickOK=false;
+  QSet<QString> m_heardMeRf;
   bool m_bReadyOnly;
   bool m_bWantedOnly;
 

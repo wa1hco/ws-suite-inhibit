@@ -106,12 +106,12 @@
     <message>
         <location filename="../widgets/activeStations.ui" line="207"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Click on a line to call that station. &lt;/p&gt;&lt;p&gt;When using WS-MAP, single click to transfer QSO data and sked frequency to WS, and double click to call that station.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;クリックしてその局をコール. &lt;/p&gt;&lt;p&gt;WS-MAPでは、シングルクリックでQSOデータとスケジュール周波数をWSへ転送、ダブルクリックでその局をコール.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;行をクリックすると、その局をコールします。&lt;/p&gt;&lt;p&gt;WS-MAP使用時は、シングルクリックでQSOデータとスケジュール周波数をWSへ転送し、ダブルクリックでその局をコールします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/activeStations.ui" line="221"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;LiveCQ reporting-site connectivity, verified by the 30-second status poll.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;LiveCQ報告サイトへの接続状態(30秒ごとのステータス確認で検証).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;LiveCQ報告サイトへの接続状態。30秒ごとのステータスポーリングで確認されます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Click on a line to call that station. &lt;/p&gt;&lt;p&gt;When using QMAP, single click to transfer QSO data and sked frequency to WSJT-X, and double click to call that station.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -221,27 +221,27 @@
     <message>
         <location filename="../widgets/astro.ui" line="237"/>
         <source>  kHz</source>
-        <translation type="unfinished">  kHz</translation>
+        <translation>  kHz</translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="259"/>
         <source>Set kHz</source>
-        <translation type="unfinished">kHz設定</translation>
+        <translation>kHz設定</translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="276"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tx shift relative to Rx sked frequency&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;受信スケジュール周波数に対する送信シフト&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;受信スケジュール周波数に対する送信シフト&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="282"/>
         <source>  MHz</source>
-        <translation type="unfinished">  MHz</translation>
+        <translation>  MHz</translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="285"/>
         <source>Tx Shift  </source>
-        <translation type="unfinished">送信シフト  </translation>
+        <translation>送信シフト  </translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="157"/>
@@ -300,12 +300,12 @@
     <message>
         <location filename="../widgets/astro.ui" line="379"/>
         <source>Dither </source>
-        <translation type="unfinished">ディザー </translation>
+        <translation>ディザー </translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="402"/>
         <source>Ctl-Lock Sked Freq</source>
-        <translation type="unfinished">Ctlでスケジュール周波数ロック</translation>
+        <translation>スケジュール周波数をロック（Ctrlで一時解除）</translation>
     </message>
     <message>
         <location filename="../widgets/astro.ui" line="432"/>
@@ -372,7 +372,7 @@
     <message>
         <location filename="../widgets/about.ui" line="9"/>
         <source>About WS</source>
-        <translation type="unfinished">WSについて</translation>
+        <translation>WSについて</translation>
     </message>
     <message>
         <location filename="../widgets/about.ui" line="60"/>
@@ -435,7 +435,7 @@
     <message>
         <location filename="../widgets/CabrilloLogWindow.ui" line="20"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click here for available actions.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ここを右クリックし次の操作を選択&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ここを右クリックすると、利用可能な操作を表示します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/CabrilloLogWindow.ui" line="23"/>
@@ -597,17 +597,17 @@
     <message>
         <location filename="../Configuration.cpp" line="2067"/>
         <source>API key OK</source>
-        <translation>API key OK</translation>
+        <translation>APIキー OK</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="2071"/>
         <source>API key read-only</source>
-        <translation>API key read-only</translation>
+        <translation>APIキー 読み取り専用</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="2075"/>
         <source>API key invalid</source>
-        <translation>API key 無効</translation>
+        <translation>APIキー 無効</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="2194"/>
@@ -704,27 +704,27 @@ Format:
     <message>
         <location filename="../Configuration.cpp" line="3993"/>
         <source>Select Log File</source>
-        <translation type="unfinished">ログファイルを選択</translation>
+        <translation>ログファイルを選択</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="3994"/>
         <source>Log Files (*.adi)</source>
-        <translation type="unfinished">ログファイル (*.adi)</translation>
+        <translation>ログファイル (*.adi)</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="4102"/>
         <source>Error Downloading Callsign States</source>
-        <translation type="unfinished">コールサイン州データのダウンロードエラー</translation>
+        <translation>コールサイン州情報のダウンロードエラー</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="4251"/>
         <source>WS Decoded Text Font Chooser</source>
-        <translation type="unfinished">WSのデコード出力用フォント選択</translation>
+        <translation>WSのデコード出力用フォント選択</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="4298"/>
         <source>Error loading Hamlib DLL file</source>
-        <translation type="unfinished">Hamlib DLLファイルの読み込みエラー</translation>
+        <translation>Hamlib DLLファイルの読み込みエラー</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="4740"/>
@@ -1183,12 +1183,12 @@ DXLab@groups.ioに相談してください.</translation>
     <message>
         <location filename="../models/DecodeHighlightingModel.cpp" line="152"/>
         <source>New US State</source>
-        <translation type="unfinished">新米国州</translation>
+        <translation>新米国州</translation>
     </message>
     <message>
         <location filename="../models/DecodeHighlightingModel.cpp" line="153"/>
         <source>New US State on Band</source>
-        <translation type="unfinished">バンドの新米国州</translation>
+        <translation>バンドの新米国州</translation>
     </message>
     <message>
         <location filename="../models/DecodeHighlightingModel.cpp" line="208"/>
@@ -1846,7 +1846,7 @@ Error: %2 - %3</source>
     <message>
         <location filename="../Configuration.cpp" line="392"/>
         <source>&amp;Frequency (MHz):</source>
-        <translation>周波数MHz(&amp;F):</translation>
+        <translation>周波数(MHz)(&amp;F):</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="393"/>
@@ -1856,7 +1856,7 @@ Error: %2 - %3</source>
     <message>
         <location filename="../Configuration.cpp" line="394"/>
         <source>&amp;Description:</source>
-        <translation>詳細(&amp;D)0:</translation>
+        <translation>説明(&amp;D):</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="395"/>
@@ -2321,37 +2321,37 @@ Error: %2 - %3</source>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="56"/>
         <source>&amp;Language</source>
-        <translation type="unfinished">言語(&amp;L)</translation>
+        <translation>言語(&amp;L)</translation>
     </message>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="79"/>
         <location filename="../widgets/LanguageMenu.cpp" line="94"/>
         <source>Language</source>
-        <translation type="unfinished">言語</translation>
+        <translation>言語</translation>
     </message>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="80"/>
         <source>Restart the WS window now to show it in %1?
 
 Otherwise the new language is used the next time WS starts.</source>
-        <translation type="unfinished">WSのウィンドウを今すぐ再起動して%1で表示しますか?
+        <translation>WSのウィンドウを今すぐ再起動して%1で表示しますか？
 
-再起動しない場合, 新しい言語は次回WSの起動時に使用されます.</translation>
+今すぐ再起動しない場合、新しい言語は次回WSを起動したときに使用されます。</translation>
     </message>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="83"/>
         <source>Restart now</source>
-        <translation type="unfinished">今すぐ再起動</translation>
+        <translation>今すぐ再起動</translation>
     </message>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="84"/>
         <source>Later</source>
-        <translation type="unfinished">後で</translation>
+        <translation>後で</translation>
     </message>
     <message>
         <location filename="../widgets/LanguageMenu.cpp" line="95"/>
         <source>WS is transmitting or tuning. The new language is used the next time WS starts.</source>
-        <translation type="unfinished">WSは送信中またはチューニング中です. 新しい言語は次回WSの起動時に使用されます.</translation>
+        <translation>WSは送信中またはチューニング中です。新しい言語は次回WSを起動したときに使用されます。</translation>
     </message>
 </context>
 <context>
@@ -3262,7 +3262,7 @@ Not available to nonstandard callsign holders.</source>
     <message>
         <location filename="../widgets/mainwindow.ui" line="1410"/>
         <source>Rx All Freqs</source>
-        <translation></translation>
+        <translation>全周波数受信</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2020"/>
@@ -3580,7 +3580,7 @@ Double-click to reset to the standard 73 message</source>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2296"/>
         <source>Now</source>
-        <translation></translation>
+        <translation>今すぐ</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2342"/>
@@ -3842,7 +3842,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="2722"/>
         <source>Call</source>
-        <translation></translation>
+        <translation>コールサイン</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2732"/>
@@ -4150,13 +4150,13 @@ ENTERを押してテキストを登録リストに追加.
         <location filename="../widgets/mainwindow.ui" line="2101"/>
         <location filename="../widgets/mainwindow.ui" line="6446"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Claim exclusive click-to-work rights for the subscribed WS-MAP source. Check this when two or more WS instances watch the same WS-MAP source and only one should act on clicks.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;購読中のWS-MAPソースに対するクリック交信の権限を独占します. 複数のWSインスタンスが同じWS-MAPソースを監視していて、クリックに反応させるのを1つだけにしたい場合にチェックしてください.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;購読中のWS-MAPソースに対して、クリックからQSOを開始する操作権をこのWSだけに割り当てます。複数のWSインスタンスが同じWS-MAPソースを監視していて、クリックに反応させるWSを1つだけにしたい場合にチェックしてください。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2104"/>
         <location filename="../widgets/mainwindow.ui" line="6443"/>
         <source>Claim WS-MAP</source>
-        <translation type="unfinished">WS-MAPを占有</translation>
+        <translation>WS-MAP操作権を取得</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2248"/>
@@ -4172,7 +4172,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="2515"/>
         <source>Send msg</source>
-        <translation></translation>
+        <translation>メッセージ送信</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2522"/>
@@ -4217,7 +4217,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="2742"/>
         <source>Age</source>
-        <translation></translation>
+        <translation>経過時間</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="2747"/>
@@ -4464,52 +4464,52 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="6394"/>
         <source>Download EME Ephemeris Chart</source>
-        <translation type="unfinished">EMEエフェメリスチャートをダウンロード</translation>
+        <translation>EMEエフェメリスチャートをダウンロード</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6402"/>
         <source>Hide AP information</source>
-        <translation type="unfinished">AP情報を非表示</translation>
+        <translation>AP情報を非表示</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6405"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Hide AP information&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;AP情報を非表示&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;AP情報を非表示&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6413"/>
         <source>Highlight Whitelist entries</source>
-        <translation type="unfinished">ホワイトリストの項目をハイライト</translation>
+        <translation>ホワイトリストの項目をハイライト</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6432"/>
         <source>Accept WS-MAP/EME65 click events</source>
-        <translation type="unfinished">WS-MAP/EME65のクリックイベントを受け付ける</translation>
+        <translation>WS-MAP/EME65のクリックイベントを受け付ける</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6460"/>
         <source>Watch WS-MAP&apos;s legacy/default shared-memory segment (mem_qmap). Safe zero-config default -- matches every WS-MAP instance before per-instance IDs existed, and any single WS-MAP running today.</source>
-        <translation type="unfinished">WS-MAPの従来/デフォルト共有メモリセグメント(mem_qmap)を監視します. 設定不要の安全なデフォルト -- インスタンスごとのIDが導入される前のすべてのWS-MAPインスタンス、および現在実行中の単独のWS-MAPに一致します.</translation>
+        <translation>WS-MAPの従来／デフォルトの共有メモリセグメント（mem_qmap）を監視します。設定不要で安全なデフォルトです。インスタンスID導入前のすべてのWS-MAPインスタンス、および現在1つだけ起動しているWS-MAPに一致します。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6471"/>
         <source>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 1 (or left at default -- ID 1 uses the same legacy segment as Auto). Restart WS to apply.</source>
-        <translation type="unfinished">設定ダイアログでインスタンスIDが1に設定された(またはデフォルトのままの -- ID 1はAutoと同じ従来セグメントを使用)WS-MAPインスタンスのみを監視します. 適用するにはWSを再起動してください.</translation>
+        <translation>設定ダイアログのInstance IDが1に設定されているWS-MAP（またはデフォルトのままのWS-MAP）だけを監視します。ID 1はAutoと同じ従来の共有メモリセグメントを使用します。適用するにはWSを再起動してください。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6482"/>
         <source>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 2 (mem_qmap_2). Restart WS to apply.</source>
-        <translation type="unfinished">設定ダイアログでインスタンスIDが2に設定されたWS-MAPインスタンス(mem_qmap_2)のみを監視します. 適用するにはWSを再起動してください.</translation>
+        <translation>設定ダイアログのInstance IDが2に設定されているWS-MAP（mem_qmap_2）だけを監視します。適用するにはWSを再起動してください。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6493"/>
         <source>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 3 (mem_qmap_3). Restart WS to apply.</source>
-        <translation type="unfinished">設定ダイアログでインスタンスIDが3に設定されたWS-MAPインスタンス(mem_qmap_3)のみを監視します. 適用するにはWSを再起動してください.</translation>
+        <translation>設定ダイアログのInstance IDが3に設定されているWS-MAP（mem_qmap_3）だけを監視します。適用するにはWSを再起動してください。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6504"/>
         <source>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 4 (mem_qmap_4). Restart WS to apply.</source>
-        <translation type="unfinished">設定ダイアログでインスタンスIDが4に設定されたWS-MAPインスタンス(mem_qmap_4)のみを監視します. 適用するにはWSを再起動してください.</translation>
+        <translation>設定ダイアログのInstance IDが4に設定されているWS-MAP（mem_qmap_4）だけを監視します。適用するにはWSを再起動してください。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3790"/>
@@ -4664,72 +4664,72 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="5642"/>
         <source>Show decoded callsigns</source>
-        <translation type="unfinished">デコードしたコールサインを表示</translation>
+        <translation>デコードしたコールサインを表示</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5645"/>
         <source>Draw decoded callsigns as labels on top of the audio waterfall at their respective frequencies.</source>
-        <translation type="unfinished">デコードしたコールサインを、それぞれの周波数位置にラベルとしてオーディオウォーターフォール上に描画します.</translation>
+        <translation>デコードしたコールサインを、それぞれのデコード周波数位置にラベルとしてオーディオ・ウォーターフォール上へ表示します。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5656"/>
         <source>Persist 1 period</source>
-        <translation type="unfinished">1周期保持</translation>
+        <translation>1周期保持</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5667"/>
         <source>Persist 2 periods</source>
-        <translation type="unfinished">2周期保持</translation>
+        <translation>2周期保持</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5675"/>
         <source>Persist 3 periods</source>
-        <translation type="unfinished">3周期保持</translation>
+        <translation>3周期保持</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5683"/>
         <source>Persist 4 periods</source>
-        <translation type="unfinished">4周期保持</translation>
+        <translation>4周期保持</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5691"/>
         <source>Persist 5 periods</source>
-        <translation type="unfinished">5周期保持</translation>
+        <translation>5周期保持</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5699"/>
         <source>Small (7 pt)</source>
-        <translation type="unfinished">小 (7 pt)</translation>
+        <translation>小 (7 pt)</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5710"/>
         <source>Normal (8 pt)</source>
-        <translation type="unfinished">標準 (8 pt)</translation>
+        <translation>標準 (8 pt)</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5718"/>
         <source>Medium (10 pt)</source>
-        <translation type="unfinished">中 (10 pt)</translation>
+        <translation>中 (10 pt)</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5726"/>
         <source>Large (12 pt)</source>
-        <translation type="unfinished">大 (12 pt)</translation>
+        <translation>大 (12 pt)</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5734"/>
         <source>Top of waterfall</source>
-        <translation type="unfinished">ウォーターフォール上端</translation>
+        <translation>ウォーターフォール上端</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5742"/>
         <source>Bottom of waterfall (above divider)</source>
-        <translation type="unfinished">ウォーターフォール下端(区切り線の上)</translation>
+        <translation>ウォーターフォール下端（区切り線の上）</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5785"/>
         <source>Reduce false decodes</source>
-        <translation>Falseデコードを軽減</translation>
+        <translation>誤デコードを低減</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5796"/>
@@ -4791,12 +4791,12 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="5854"/>
         <source>Erase list of Q65 callers</source>
-        <translation>Q65 callersの削除リスト</translation>
+        <translation>Q65呼び出し局リストを消去</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5859"/>
         <source>SuperFox User Guide</source>
-        <translation>SuperFoxユーザガイド</translation>
+        <translation>SuperFoxユーザーガイド</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5867"/>
@@ -4958,34 +4958,34 @@ ENTERを押してテキストを登録リストに追加.
         <location filename="../widgets/mainwindow.ui" line="5761"/>
         <location filename="../widgets/mainwindow.ui" line="6201"/>
         <source>Low</source>
-        <translation></translation>
+        <translation>低</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5769"/>
         <location filename="../widgets/mainwindow.ui" line="6212"/>
         <source>Medium</source>
-        <translation></translation>
+        <translation>中</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5777"/>
         <location filename="../widgets/mainwindow.ui" line="6220"/>
         <source>High</source>
-        <translation></translation>
+        <translation>高</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5822"/>
         <source>WS Home Page</source>
-        <translation type="unfinished">WSホームページ</translation>
+        <translation>WSホームページ</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5825"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Go to the WS home page.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSホームページを開く.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSホームページを開きます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5830"/>
         <source>What&apos;s new?</source>
-        <translation type="unfinished">新着情報</translation>
+        <translation>更新内容</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6255"/>
@@ -5015,12 +5015,12 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="6298"/>
         <source>Early</source>
-        <translation></translation>
+        <translation>早め</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6317"/>
         <source>Late</source>
-        <translation></translation>
+        <translation>遅め</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6325"/>
@@ -5035,7 +5035,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="6341"/>
         <source>Skip a8 decodes</source>
-        <translation type="unfinished">a8デコードをスキップ</translation>
+        <translation>a8デコードをスキップ</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="6349"/>
@@ -5318,7 +5318,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="5262"/>
         <source>List of Type 1 prefixes and suffixes</source>
-        <translation>タイプ１プリフィックス、サフィックスのリスト</translation>
+        <translation>タイプ1プリフィックス、サフィックスのリスト</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5267"/>
@@ -5379,92 +5379,92 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="718"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQ or CQ/73 messages only. &lt;br&gt;Right-click for messages with DX Call only.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQまたはCQ/73メッセージのみ. &lt;br&gt;右クリックでDXコールを含むメッセージのみ.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQまたはCQ/73メッセージのみ。&lt;br&gt;右クリックすると、DXコールを含むメッセージのみに切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="728"/>
         <source>Bypass all filters</source>
-        <translation type="unfinished">すべてのフィルタをバイパス</translation>
+        <translation>すべてのフィルタをバイパス</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3216"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG6.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG6のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG6のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3238"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG1.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG1のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG1のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3254"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG2.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG2のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG2のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3264"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG7.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG7のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG7のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3292"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG8 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG8 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG8（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3317"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG5.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG5のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG5のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3333"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG3.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG3のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG3のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3349"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG4.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG4のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG4のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3365"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG8.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックでQRG8のFT8/FT2モードを切り替え.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;右クリックすると、QRG8のFT8/FT2モードを切り替えます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3393"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG7 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG7 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG7（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3427"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG6 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG6 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG6（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3461"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG5 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG5 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG5（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3495"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG4 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG4 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG4（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3529"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG3 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG3 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG3（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3563"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG2 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG2 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG2（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="3597"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG1 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG1 (kHz).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8またはFT2のQRG1（kHz）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4174"/>
@@ -5510,7 +5510,7 @@ ENTERを押してテキストを登録リストに追加.
         <location filename="../widgets/mainwindow.ui" line="4545"/>
         <location filename="../widgets/mainwindow.ui" line="6421"/>
         <source>FT2</source>
-        <translation type="unfinished">FT2</translation>
+        <translation>FT2</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4567"/>
@@ -5540,22 +5540,22 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="4785"/>
         <source>Callsigns on waterfall</source>
-        <translation type="unfinished">ウォーターフォール上のコールサイン</translation>
+        <translation>ウォーターフォール上のコールサイン</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4789"/>
         <source>Font size</source>
-        <translation type="unfinished">フォントサイズ</translation>
+        <translation>フォントサイズ</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4798"/>
         <source>Transparency</source>
-        <translation type="unfinished">透明度</translation>
+        <translation>透明度</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4807"/>
         <source>Position</source>
-        <translation type="unfinished">位置</translation>
+        <translation>位置</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="4845"/>
@@ -5595,12 +5595,12 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="4951"/>
         <source>WS-MAP/EME65 source</source>
-        <translation type="unfinished">WS-MAP/EME65ソース</translation>
+        <translation>WS-MAP/EME65ソース</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5090"/>
         <source>About WS</source>
-        <translation type="unfinished">WSについて</translation>
+        <translation>WSについて</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5162"/>
@@ -5610,7 +5610,7 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.ui" line="5167"/>
         <source>WSJT-X User Guide</source>
-        <translation type="unfinished">WSJT-Xユーザーガイド</translation>
+        <translation>WSJT-Xユーザーガイド</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.ui" line="5236"/>
@@ -5851,12 +5851,12 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.cpp" line="1332"/>
         <source>WS Download Page</source>
-        <translation type="unfinished">WSダウンロードページ</translation>
+        <translation>WSダウンロードページ</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="1341"/>
         <source>WS User Guide</source>
-        <translation type="unfinished">WSユーザーガイド</translation>
+        <translation>WSユーザーガイド</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="1340"/>
@@ -5987,43 +5987,43 @@ ENTERを押してテキストを登録リストに追加.
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4814"/>
         <source>TX Inhibit: a KEY agent is holding PTT off (UDP port %1).</source>
-        <translation type="unfinished">送信禁止: KEYエージェントがPTTをオフに保持しています (UDPポート %1).</translation>
+        <translation>送信抑止：KEYエージェントによりPTTがオフに保持されています（UDPポート %1）。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4815"/>
         <source>TX Inhibit: held by %1 (UDP port %2).</source>
-        <translation type="unfinished">送信禁止: %1 が保持中 (UDPポート %2).</translation>
+        <translation>送信抑止：%1 により保持中（UDPポート %2）。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4820"/>
         <source>TX Inhibit is enabled but NOT listening: no UDP port is bound.
 The rig may be closed, PTT method may not be RTS/DTR, or the bind failed.
 This station is NOT protected.</source>
-        <translation type="unfinished">送信禁止は有効ですが待ち受けていません: UDPポートがバインドされていません.
-無線機が閉じている、PTT方式がRTS/DTRでない、またはバインドに失敗した可能性があります.
-この局は保護されていません.</translation>
+        <translation>送信抑止は有効ですが待ち受けていません。UDPポートがバインドされていません。
+無線機との接続が閉じられている、PTT方式がRTS/DTRではない、またはバインドに失敗した可能性があります。
+この局は保護されていません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4827"/>
         <source>TX Inhibit: listening for KEY-agent holds on UDP port %1.</source>
-        <translation type="unfinished">送信禁止: UDPポート %1 でKEYエージェントの保持要求を待ち受け中.</translation>
+        <translation>送信抑止：UDPポート %1 でKEYエージェントからの保持要求を待ち受けています。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4832"/>
         <source>TX Inhibit: port %1 was busy, so an ephemeral port (%2) is in use.
 A KEY agent aimed at %1 will NOT reach this station.</source>
-        <translation type="unfinished">送信禁止: ポート %1 が使用中のため、一時ポート (%2) を使用しています.
-%1 宛てのKEYエージェントはこの局に届きません.</translation>
+        <translation>送信抑止：ポート %1 が使用中のため、一時ポート（%2）を使用しています。
+%1 宛てのKEYエージェントからはこの局へ届きません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4843"/>
         <source>TX Inhibit: listening on %1, not %2 — a KEY agent aimed at %2 will not reach this station</source>
-        <translation type="unfinished">送信禁止: %2 ではなく %1 で待ち受け中 — %2 宛てのKEYエージェントはこの局に届きません</translation>
+        <translation>送信抑止：%2 ではなく %1 で待ち受けています。%2 宛てのKEYエージェントからはこの局へ届きません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4846"/>
         <source>TX Inhibit is enabled but no UDP port is bound — this station is NOT protected</source>
-        <translation type="unfinished">送信禁止は有効ですがUDPポートがバインドされていません — この局は保護されていません</translation>
+        <translation>送信抑止は有効ですがUDPポートがバインドされていません。この局は保護されていません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="4976"/>
@@ -6143,11 +6143,11 @@ to ensure the signal is clean and not distorted.</source>
 If you make fair use of any part of WS or WSJT-X under terms of the GNU GPLv3, you must display the following copyright notice prominently in your derivative work:
 
 &quot;The algorithms, source code, look-and-feel of WSJT-X and related programs, and protocol specifications for the modes FSK441, FST4, FT8, JT4, JT6M, JT9, JT65, JTMS, QRA64, Q65, MSK144 are Copyright (C) 2001-2025 by one or more of the following authors: Joseph Taylor, K1JT; Bill Somerville, G4WJS; Steven Franke, K9AN; Nico Palermo, IV3NWV; Greg Beam, KI7MT; Michael Black, W9MDB; Edson Pereira, PY2SDR; Philip Karn, KA9Q; Uwe Risse, DG2YCB; Brian Moran, N9ADG; Roger Rehr, W3SZ; and other members of the WSJT Development Group.&quot;</source>
-        <translation type="unfinished">WSは、そのロゴおよびすべてのプログラム構成要素を含め、著作権により保護されており、GNU General Public License (GPL) バージョン3の条件に基づいてライセンスされています. コードまたはその一部の使用・改変(例: 個々のプログラム機能の流用)は、その機能またはコードの出典が明確に示されている場合にのみ許可されます. さらに、WS Home Pageへのハイパーリンクを含む、オリジナルのWS Suiteへの明確に見える形での参照を含めなければなりません. 
+        <translation>WSは、ロゴおよびすべてのプログラム構成要素を含め、著作権で保護され、GNU General Public License (GPL) Version 3の条件に基づいてライセンスされています。コードまたはその一部の使用・改変（例：個々のプログラム機能の流用）は、その機能またはコードの出典を明確に示した場合にのみ許可されます。また、WS Home Pageへのハイパーリンクを含め、オリジナルのWS Suiteへの参照を明確に表示する必要があります。
 
-GNU GPLv3の条件に基づいてWSまたはWSJT-Xの一部をフェアユースする場合は、派生物に次の著作権表示を目立つように表示しなければなりません:
+GNU GPLv3の条件に基づいてWSまたはWSJT-Xの一部をフェアユース（fair use）として利用する場合は、派生物に次の著作権表示を目立つように掲示する必要があります：
 
-&quot;The algorithms, source code, look-and-feel of WSJT-X and related programs, and protocol specifications for the modes FSK441, FST4, FT8, JT4, JT6M, JT9, JT65, JTMS, QRA64, Q65, MSK144 are Copyright (C) 2001-2025 by one or more of the following authors: Joseph Taylor, K1JT; Bill Somerville, G4WJS; Steven Franke, K9AN; Nico Palermo, IV3NWV; Greg Beam, KI7MT; Michael Black, W9MDB; Edson Pereira, PY2SDR; Philip Karn, KA9Q; Uwe Risse, DG2YCB; Brian Moran, N9ADG; Roger Rehr, W3SZ; and other members of the WSJT Development Group.&quot;</translation>
+"The algorithms, source code, look-and-feel of WSJT-X and related programs, and protocol specifications for the modes FSK441, FST4, FT8, JT4, JT6M, JT9, JT65, JTMS, QRA64, Q65, MSK144 are Copyright (C) 2001-2025 by one or more of the following authors: Joseph Taylor, K1JT; Bill Somerville, G4WJS; Steven Franke, K9AN; Nico Palermo, IV3NWV; Greg Beam, KI7MT; Michael Black, W9MDB; Edson Pereira, PY2SDR; Philip Karn, KA9Q; Uwe Risse, DG2YCB; Brian Moran, N9ADG; Roger Rehr, W3SZ; and other members of the WSJT Development Group."</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="5718"/>
@@ -6201,60 +6201,60 @@ GNU GPLv3の条件に基づいてWSまたはWSJT-Xの一部をフェアユース
 
 &lt;/table&gt;</source>
         <extracomment>Keyboard shortcuts help window contents</extracomment>
-        <translation type="unfinished">&lt;table cellspacing=1&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Esc      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;送信停止、QSO 中止、次のコールキューをクリア&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F1       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;オンラインユーザーガイドを開く（Alt: Tx6 送信）&lt;/td&gt;&lt;/tr&gt;
+        <translation>&lt;table cellspacing=1&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Esc      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;送信停止、QSO中止、次のコールキューをクリア&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F1       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;オンラインユーザーガイドを開く（Alt: Tx6を送信）&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F1  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;著作権表示&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F1  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;AWS について&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F2       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;設定ウィンドウを開く（Alt: Tx2 送信）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F3       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;キーボードショートカット一覧を表示（Alt: Tx3 送信）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F4       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;DX Call, DX Grid, Txメッセージ1～4をクリア（Alt: Tx4 送信）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+F4   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;プログラム終了&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F5       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;マウスコマンド一覧を表示（Alt: Tx5 送信）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F6       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;O次のファイルを開く（Alt:「Call 1st」を切替）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F6 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ディレクトリ内の残りファイルを全部デコード&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F7       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;メッセージ平均ウィンドウを表示&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F11      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;受信周波数を 1 Hz 下げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Rx と Tx 周波数を同時に 1 Hz 下げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx周波数を 60 Hz（FT8）または 90 Hz（FT4）下げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ダイヤル周波数を 1000 Hz 下げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F12      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;受信周波数を 1 Hz 上げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Rx と Tx 周波数を同時に 1 Hz 上げる/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx周波数を 60 Hz（FT8）または 90 Hz（FT4）上げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ダイヤル周波数を 1000 Hz 上げる&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+1-6  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;今回の送信メッセージを Tab1 の番号に設定&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctl+1-6  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;次回の送信メッセージを Tab1 の番号に設定&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+A    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;WS-MAP のアクティブ局をクリア&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+B    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「Best S+P」状態切替&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+C    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「Call 1st」チェックボックス切替&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+D    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;QSO 周波数でもう一度デコード&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F1  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;WSについて&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F2       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;設定ウィンドウを開く（Alt: Tx2を送信）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F3       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;キーボードショートカットを表示（Alt: Tx3を送信）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F4       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;DXコール、DXグリッド、Txメッセージ1～4をクリア（Alt: Tx4を送信）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+F4   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;プログラムを終了&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F5       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;特別なマウス操作を表示（Alt: Tx5を送信）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F6       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ディレクトリ内の次のファイルを開く（Alt:「Call 1st」を切り替え）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F6 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ディレクトリ内の残りのファイルをすべてデコード&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F7       &lt;/b&gt;&lt;/td&gt;&lt;td&gt;メッセージ平均化ウィンドウを表示&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F11      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Rx周波数を1 Hz下げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;RxとTxが同一周波数の場合、1 Hz下げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx周波数を60 Hz（FT8）または90 Hz（FT4）下げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+F11 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ダイヤル周波数を1000 Hz下げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;F12      &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Rx周波数を1 Hz上げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;RxとTxが同一周波数の場合、1 Hz上げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx周波数を60 Hz（FT8）または90 Hz（FT4）上げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+F12 &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ダイヤル周波数を1000 Hz上げる&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+1-6  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tab 1の該当番号のメッセージを今回の送信に設定&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctl+1-6  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tab 1の該当番号のメッセージを次回の送信に設定&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+A    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;WS-MAPの「アクティブな局」をクリア&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+B    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「Best S+P」の状態を切り替え&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+C    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「Call 1st」チェックボックスを切り替え&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+D    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;QSO周波数でもう一度デコード&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+D  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;フルデコード（両ウィンドウ）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+E   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;TX even/1st をオンにする&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+E  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;TX even/1st をオフにする&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+E   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;TX even/1stをオン&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Shift+E  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;TX even/1stをオフ&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+E    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;消去&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;フリーテキストメッセージ編集&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+G    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;標準メッセージ生成&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+F   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;フリーテキストメッセージ欄を編集&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+G    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;標準メッセージを生成&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+H    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;送信停止&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+I   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;DX Call を無視リストに追加&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+L   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;コールサインをデータベース検索、標準メッセージ生成&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+M    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;モニタ開始&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+N    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;T「Enable Tx」切替&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+O   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;wav ファイルを開く&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+O    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;オペレータ交代&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+I   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;DXコールを無視リストに追加&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+L   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;コールサインをデータベースで検索し、標準メッセージを生成&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+M    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;モニター開始&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+N    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「送信許可」を切り替え&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+O   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;.wavファイルを開く&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+O    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;オペレータを変更&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+Q    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「Log QSO」ウィンドウを開く&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+R   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx4 を RRR に設定（FT4 では非対応）&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+R    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx4 を RR73 に設定&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+R  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;アクティブ局ウィンドウを更新&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+S    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;モニタ停止&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+T    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;チューニング状態切替&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+Z    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ハングアップしたデコーダをクリア&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+R   &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx4メッセージをRRRに設定（FT4を除く）&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+R    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;Tx4メッセージをRR73に設定&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl+Shift+R  &lt;/b&gt;&lt;/td&gt;&lt;td&gt;「アクティブな局」ウィンドウを更新&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+S    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;モニター停止&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+T    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;チューン状態を切り替え&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;&lt;b&gt;Alt+Z    &lt;/b&gt;&lt;/td&gt;&lt;td&gt;ハングしたデコーダ状態をクリア&lt;/td&gt;&lt;/tr&gt;
 
 &lt;/table&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="8819"/>
         <source>Please choose another Tx frequency. WS will not knowingly transmit another mode in the WSPR sub-band on 30m.</source>
-        <translation type="unfinished">他の送信周波数を使ってください. WSは30mバンドのWSPRサブバンド中の他のモードを受信せずに送信してしまいます.</translation>
+        <translation>別の送信周波数を選んでください。WSは30 mのWSPRサブバンド内では、他のモードを意図的に送信しません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="8837"/>
@@ -6262,30 +6262,28 @@ GNU GPLv3の条件に基づいてWSまたはWSJT-Xの一部をフェアユース
 Must be 3Khz away from %1.
 WS will not operate in Fox mode
 overlapping the standard FT8 sub-bands.</source>
-        <translation type="unfinished">他のダイアル周波数を選んでください.
-%1より3KHz以上離れること.
-WSのFoxモードは標準FT8サブバンド
-と重なることはできません.</translation>
+        <translation>別のダイヤル周波数を選んでください。
+%1から3 kHz以上離してください。
+WSは標準FT8サブバンドと重なる周波数ではFoxモードで動作しません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="8855"/>
         <source>Please choose another dial frequency.
 WS will not operate in Fox mode
 overlapping the WSPR sub-bands.</source>
-        <translation type="unfinished">別のダイヤル周波数を選択してください.
-WS は、WSPR サブバンドと重なる周波数で
- Fox モードで動作しません.</translation>
+        <translation>別のダイヤル周波数を選んでください。
+WSはWSPRサブバンドと重なる周波数ではFoxモードで動作しません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="9880"/>
         <location filename="../widgets/mainwindow.cpp" line="9922"/>
         <source>Inhibit</source>
-        <translation type="unfinished">禁止</translation>
+        <translation>抑止中</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="13793"/>
         <source>Are you sure you want to erase file %1?</source>
-        <translation type="unfinished">本当にファイル %1 を消去してよいですか?</translation>
+        <translation>本当にファイル %1 を消去してよいですか？</translation>
     </message>
     <message>
         <source>If you make fair use of any part of WSJT-X under terms of the GNU General Public License, you must display the following copyright notice prominently in your derivative work:
@@ -6693,7 +6691,7 @@ Check your antenna</source>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18169"/>
         <source>UK stations must transmit below 5358 kHz or above 5362 kHz on 60m.</source>
-        <translation type="unfinished">英国の局は60mでは5358 kHz未満または5362 kHzを超える周波数で送信しなければなりません.</translation>
+        <translation>英国の局は60 mバンドでは5358 kHz未満または5362 kHzを超える周波数で送信しなければなりません。</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18260"/>
@@ -6701,7 +6699,7 @@ Check your antenna</source>
         <location filename="../widgets/mainwindow.cpp" line="18274"/>
         <location filename="../widgets/mainwindow.cpp" line="18281"/>
         <source>Hide stations from %1</source>
-        <translation type="unfinished">%1の局を隠す</translation>
+        <translation>%1の局を隠す</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18261"/>
@@ -6709,22 +6707,22 @@ Check your antenna</source>
         <location filename="../widgets/mainwindow.cpp" line="18275"/>
         <location filename="../widgets/mainwindow.cpp" line="18282"/>
         <source>Highlight stations from %1</source>
-        <translation type="unfinished">%1の局をハイライト</translation>
+        <translation>%1の局をハイライト</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18290"/>
         <source>Hide stations worked today</source>
-        <translation type="unfinished">今日交信した局を隠す</translation>
+        <translation>今日交信した局を隠す</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18291"/>
         <source>Ignore stations worked today</source>
-        <translation type="unfinished">今日交信した局を無視</translation>
+        <translation>今日交信した局を無視</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="18292"/>
         <source>Highlight callsigns worked today</source>
-        <translation type="unfinished">今日交信した局をハイライト</translation>
+        <translation>今日交信したコールサインをハイライト</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="19250"/>
@@ -6767,12 +6765,12 @@ Check your antenna</source>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="5680"/>
         <source>EME Chart</source>
-        <translation type="unfinished">EMEチャート</translation>
+        <translation>EMEチャート</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="5681"/>
         <source>Select Year</source>
-        <translation type="unfinished">年を選択</translation>
+        <translation>年を選択</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="5716"/>
@@ -7215,7 +7213,7 @@ is already in CALL3.TXT, do you wish to replace it?</source>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="13753"/>
         <source>Are you sure you want to erase the list of Q65 callers?</source>
-        <translation>本当にQ65 callersのリストを消去してもいいですか?</translation>
+        <translation>Q65呼び出し局リストを消去してもよろしいですか？</translation>
     </message>
     <message>
         <location filename="../widgets/mainwindow.cpp" line="13762"/>
@@ -7520,7 +7518,7 @@ UDPサーバー %2:%3</translation>
     <message>
         <location filename="../widgets/QSYMessage.ui" line="26"/>
         <source>WS Popup</source>
-        <translation type="unfinished">WSポップアップ</translation>
+        <translation>WSポップアップ</translation>
     </message>
     <message>
         <location filename="../widgets/QSYMessage.ui" line="44"/>
@@ -8219,7 +8217,7 @@ Error(%2): %3</source>
     <message>
         <location filename="../Configuration.cpp" line="484"/>
         <source>&amp;Offset (MHz):</source>
-        <translation>オフセットMHｚ(&amp;O):</translation>
+        <translation>オフセット(MHz)(&amp;O):</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="485"/>
@@ -8494,32 +8492,32 @@ Error(%2): %3</source>
     <message>
         <location filename="../widgets/widegraph.ui" line="644"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Overlay decoded callsigns on the waterfall at their decoded frequency. Mirrors View &amp;rarr; Callsigns on waterfall &amp;rarr; Show decoded callsigns.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;デコードしたコールサインを、デコードした周波数位置のウォーターフォール上に重ねて表示します. 表示 &amp;rarr; ウォーターフォール上のコールサイン &amp;rarr; デコードしたコールサインを表示 と連動します.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;デコードしたコールサインを、それぞれのデコード周波数位置にウォーターフォール上へ重ねて表示します。「表示」→「ウォーターフォール上のコールサイン」→「デコードしたコールサインを表示」と連動します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="647"/>
         <source>Show Callsigns</source>
-        <translation type="unfinished">コールサイン表示</translation>
+        <translation>コールサイン表示</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="659"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;How many TR periods a decoded callsign label persists on the waterfall after its last fresh decode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;最後に新しくデコードされてから、デコードしたコールサインのラベルをウォーターフォール上に何TR周期表示し続けるか.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;最後に新しくデコードされてから、コールサインラベルをウォーターフォール上に何TR周期保持するかを指定します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="665"/>
         <source> × TR</source>
-        <translation type="unfinished"> × TR</translation>
+        <translation> × TR</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="681"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Remove all decoded callsign labels from the waterfall. Future decodes will repopulate.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;デコードしたコールサインのラベルをウォーターフォールからすべて削除します. 以降のデコードで再び表示されます.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;デコードしたコールサインラベルをウォーターフォールからすべて削除します。以後のデコードで再び表示されます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="684"/>
         <source>Clear</source>
-        <translation type="unfinished">クリア</translation>
+        <translation>クリア</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="706"/>
@@ -8575,7 +8573,7 @@ Error(%2): %3</source>
     <message>
         <location filename="../widgets/widegraph.ui" line="86"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Controls&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コントロール&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コントロール&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../widgets/widegraph.ui" line="225"/>
@@ -8832,17 +8830,17 @@ Error(%2): %3</source>
     <message>
         <location filename="../Configuration.ui" line="213"/>
         <source>Full call in Tx1</source>
-        <translation></translation>
+        <translation>Tx1でフルコール</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="218"/>
         <source>Full call in Tx3</source>
-        <translation></translation>
+        <translation>Tx3でフルコール</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="223"/>
         <source>Full call in Tx5 only</source>
-        <translation></translation>
+        <translation>Tx5のみでフルコール</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="249"/>
@@ -8862,7 +8860,7 @@ Error(%2): %3</source>
     <message>
         <location filename="../Configuration.ui" line="255"/>
         <source>Show if decoded stations are new DXCC entities or worked before.</source>
-        <translation>相手局が新しいDXCCかどうか表示.</translation>
+        <translation>デコードした局が新DXCCエンティティか、または交信済みかどうかを表示します。</translation>
     </message>
     <message>
         <source>Show &amp;DXCC, grid, and worked-before status</source>
@@ -9040,7 +9038,7 @@ quiet period when decoding is done.</source>
     <message>
         <location filename="../Configuration.ui" line="258"/>
         <source>Show &amp;DXCC, grid, and worked-before status    </source>
-        <translation>&amp;DXCC, グリッド, workedの状況を表示    </translation>
+        <translation>DXCC、グリッド、交信済み状況を表示(&amp;D)    </translation>
     </message>
     <message>
         <source>Highlight DX Grid in message</source>
@@ -9118,7 +9116,7 @@ quiet period when decoding is done.</source>
     <message>
         <location filename="../Configuration.ui" line="440"/>
         <source>Tune watchdog   </source>
-        <translation>チューンウオッチドッグ   </translation>
+        <translation>チューンウォッチドッグ   </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="447"/>
@@ -9133,7 +9131,7 @@ quiet period when decoding is done.</source>
     <message>
         <location filename="../Configuration.ui" line="479"/>
         <source>Tx watchdog: </source>
-        <translation>送信ウオッチドッグ: </translation>
+        <translation>送信ウォッチドッグ: </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="565"/>
@@ -9827,7 +9825,7 @@ both here.</source>
     <message>
         <location filename="../Configuration.ui" line="1741"/>
         <source>Rig Data</source>
-        <translation></translation>
+        <translation>無線機データ</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1770"/>
@@ -10375,7 +10373,7 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="3233"/>
         <source>Logbook of the World User Validation</source>
-        <translation>LotWユーザー確認</translation>
+        <translation>LoTWユーザー確認</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3239"/>
@@ -10728,12 +10726,12 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="3473"/>
         <source>API Key: </source>
-        <translation></translation>
+        <translation>APIキー: </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3483"/>
         <source>Station ID: </source>
-        <translation></translation>
+        <translation>ステーションID: </translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Test the Cloudlog API key.&lt;/p&gt;&lt;p&gt;The button will turn green if the API key is writable. It will turn orange if the API key is read-only. If the API key is invalid it will turn red.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -10742,7 +10740,7 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="3538"/>
         <source>Test API Key</source>
-        <translation>API key テスト</translation>
+        <translation>APIキーをテスト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3917"/>
@@ -10895,283 +10893,282 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="354"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight DX Call in message.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;メッセージ内のDXコールをハイライト.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;メッセージ内のDXコールをハイライトします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="357"/>
         <source>Highlight DX Call</source>
-        <translation type="unfinished">DXコールをハイライト</translation>
+        <translation>DXコールをハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="364"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight DX Grid in message.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;メッセージ内のDXグリッドをハイライト.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;メッセージ内のDXグリッドをハイライトします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="367"/>
         <source>Highlight DX Grid</source>
-        <translation type="unfinished">DXグリッドをハイライト</translation>
+        <translation>DXグリッドをハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="376"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight RRR/RR73/73 in messages for us.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;自局宛てメッセージのRRR/RR73/73をハイライト.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;自局宛てメッセージのRRR/RR73/73をハイライトします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="379"/>
         <source>Highlight RRR/RR73/73 in messages for us</source>
-        <translation type="unfinished">自局宛てメッセージのRRR/RR73/73をハイライト</translation>
+        <translation>自局宛てメッセージのRRR/RR73/73をハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="746"/>
         <source>Show US States</source>
-        <translation type="unfinished">米国州を表示</translation>
+        <translation>米国州を表示</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="767"/>
         <source>Band hopping every minute</source>
-        <translation type="unfinished">毎分バンドホッピング</translation>
+        <translation>毎分バンドホッピング</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="788"/>
         <source>Erase decodes after mode change</source>
-        <translation type="unfinished">モード変更時、デコードをクリア</translation>
+        <translation>モード変更時、デコードをクリア</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1558"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;TX Inhibit&lt;/b&gt; (RTS/DTR PTT only).&lt;/p&gt;&lt;p&gt;This &lt;b&gt;WS station&lt;/b&gt; is the app, PC, network, radio, and antenna (may be a remote go-box). When enabled, listen for UDP from a KEY agent (default port 22372). The KEY agent &lt;b&gt;tells WS stations not to transmit&lt;/b&gt; while a priority radio is keyed. Physical outcome: &lt;code&gt;assert PTT ⇔ want_tx and not hold&lt;/code&gt;. Sequencing continues; only whether this station may assert PTT is filtered.&lt;/p&gt;&lt;p&gt;Default is off (stock PTT). Co-band multi-op stations that share a band with a priority radio should enable this and run a KEY agent.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;送信禁止&lt;/b&gt; (RTS/DTR PTTのみ).&lt;/p&gt;&lt;p&gt;この&lt;b&gt;WS局&lt;/b&gt;とは、アプリ、PC、ネットワーク、無線機、アンテナ一式を指します(リモートのgo-boxの場合もあります). 有効にすると、KEYエージェントからのUDP(デフォルトポート22372)を待ち受けます. KEYエージェントは、優先無線機が送信している間&lt;b&gt;WS局に送信しないよう指示&lt;/b&gt;します. 物理的な結果: &lt;code&gt;assert PTT ⇔ want_tx and not hold&lt;/code&gt;. シーケンスは継続し、この局がPTTをオンにできるかどうかだけがフィルタされます.&lt;/p&gt;&lt;p&gt;デフォルトはオフ(通常のPTT動作). 優先無線機と同じバンドを共用するマルチオペ局は、これを有効にしてKEYエージェントを実行してください.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;送信抑止&lt;/b&gt;（RTS/DTR PTTのみ）。&lt;/p&gt;&lt;p&gt;ここでいう&lt;b&gt;WS局&lt;/b&gt;とは、アプリ、PC、ネットワーク、無線機、アンテナを含む一式を指します（リモートのgo-boxの場合もあります）。有効にすると、KEYエージェントからのUDPを待ち受けます（デフォルトポート22372）。優先無線機が送信中は、KEYエージェントが&lt;b&gt;WS局へ送信しないよう指示&lt;/b&gt;します。実際の動作は &lt;code&gt;assert PTT ⇔ want_tx and not hold&lt;/code&gt; です。シーケンスは継続し、この局がPTTをオンにできるかどうかだけが抑止されます。&lt;/p&gt;&lt;p&gt;デフォルトはオフ（通常のPTT動作）です。優先無線機と同じバンドを共用するマルチオペ局では、これを有効にしてKEYエージェントを実行してください。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1561"/>
         <source>Enable TX &amp;Inhibit</source>
-        <translation type="unfinished">送信禁止を有効化(&amp;I)</translation>
+        <translation>送信抑止を有効化(&amp;I)</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1747"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Read and display transmit PWR, SWR and ALC of your rig.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;無線機の送信PWR、SWR、ALCを読み取って表示.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;無線機の送信PWR、SWR、ALCを読み取って表示します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1750"/>
         <source>Display PWR, SWR and ALC</source>
-        <translation type="unfinished">PWR、SWR、ALCを表示</translation>
+        <translation>PWR、SWR、ALCを表示</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1780"/>
         <source>Highlight ALC &gt; 50%</source>
-        <translation type="unfinished">ALC &gt; 50% をハイライト</translation>
+        <translation>ALC &gt; 50% をハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="1787"/>
         <source>Highlight ALC &gt; 90%</source>
-        <translation type="unfinished">ALC &gt; 90% をハイライト</translation>
+        <translation>ALC &gt; 90% をハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2145"/>
         <source>Path to which the azel.dat file is saved.</source>
-        <translation type="unfinished">azel.datファイルの保存先パス.</translation>
+        <translation>azel.datファイルの保存先。</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2343"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Check to log dial frequency instead of the actual Tx frequency.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;チェックすると実際の送信周波数ではなくダイアル周波数をログに記録.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;チェックすると、実際の送信周波数ではなくダイヤル周波数をログに記録します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2346"/>
         <source>Log dial frequency instead of Tx frequency</source>
-        <translation type="unfinished">送信周波数の代わりにダイアル周波数をログに記録</translation>
+        <translation>送信周波数の代わりにダイヤル周波数をログに記録</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2392"/>
         <source>Logbook location: </source>
-        <translation type="unfinished">ログブックの場所: </translation>
+        <translation>ログブックの場所: </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2399"/>
         <source>Path to which the wsjtx_log.adi file is saved.</source>
-        <translation type="unfinished">wsjtx_log.adiファイルの保存先パス.</translation>
+        <translation>wsjtx_log.adiファイルの保存先。</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2495"/>
         <source>PSK Reporter</source>
-        <translation type="unfinished">PSK Reporter</translation>
+        <translation>PSK Reporter</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2524"/>
         <source>LiveCQ</source>
-        <translation type="unfinished">LiveCQ</translation>
+        <translation>LiveCQ</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2530"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Master switch for the Q65 LiveCQ service: uploads of your Q65 decodes to the enabled destinations, and the who-heard-me green checks in Q65 Pileup operation. In a pile-up this lets the DX see which callers are actually copying him.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Q65 LiveCQサービスのマスタースイッチ: 有効な送信先へのQ65デコードのアップロード、およびQ65パイルアップ運用でのwho-heard-me(受信確認)緑チェック. パイルアップでは、どの呼び出し局が実際に自分の信号を受信しているかをDXが確認できます.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Q65 LiveCQサービスのマスタースイッチです。有効な送信先へのQ65デコードのアップロードと、Q65 Pileup運用時のwho-heard-me緑チェックを制御します。パイルアップでは、どの呼び出し局が実際に自局の信号を受信しているかをDX局が確認できます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2533"/>
         <source>Enable Q65 LiveCQ</source>
-        <translation type="unfinished">Q65 LiveCQを有効化</translation>
+        <translation>Q65 LiveCQを有効化</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2542"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ-family messages (only) to the W3SZ LiveCQ at w3sz.com — the same reports WS-MAP and EME65 send there.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQ系メッセージ(のみ)をw3sz.comのW3SZ LiveCQへ送信します — WS-MAPやEME65が送信するのと同じレポートです.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQ系メッセージだけをw3sz.comのW3SZ LiveCQへ送信します。WS-MAPやEME65が同サイトへ送信するものと同じレポートです。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2545"/>
         <source>W3SZ (w3sz.com)</source>
-        <translation type="unfinished">W3SZ (w3sz.com)</translation>
+        <translation>W3SZ (w3sz.com)</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2552"/>
         <source>Program name reported to w3sz.com: WSJTX, as before the re-branding, or WS. N6NU and custom destinations always receive WS.</source>
-        <translation type="unfinished">w3sz.comに報告するプログラム名: 名称変更前と同じWSJTX、またはWS. N6NUおよびカスタム送信先には常にWSが送られます.</translation>
+        <translation>w3sz.comへ報告するプログラム名を、名称変更前と同じWSJTXにするか、WSにするかを選びます。N6NUおよびカスタム送信先には常にWSが送られます。</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2556"/>
         <source>WSJTX</source>
-        <translation type="unfinished">WSJTX</translation>
+        <translation>WSJTX</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2561"/>
         <source>WS</source>
-        <translation type="unfinished">WS</translation>
+        <translation>WS</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2571"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Full-featured destination: CQ and directed messages, and the source of the who-heard-me green checks. Required for Q65 Pileup operation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;全機能対応の送信先: CQおよび相手指定メッセージを送信し、who-heard-me緑チェックの情報源になります. Q65パイルアップ運用に必要です.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;全機能に対応した送信先です。CQおよび相手指定メッセージを送信し、who-heard-me緑チェックの情報源にもなります。Q65 Pileup運用には必須です。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2574"/>
         <source>N6NU (livecq.n6nu.org)</source>
-        <translation type="unfinished">N6NU (livecq.n6nu.org)</translation>
+        <translation>N6NU (livecq.n6nu.org)</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2589"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ-family messages (only) to your own LiveCQ endpoint. Does nothing while the URL field is empty.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQ系メッセージ(のみ)を独自のLiveCQエンドポイントへ送信します. URL欄が空の間は何もしません.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CQ系メッセージだけを独自のLiveCQエンドポイントへ送信します。URL欄が空の場合は何もしません。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2592"/>
         <source>Custom:</source>
-        <translation type="unfinished">カスタム:</translation>
+        <translation>カスタム:</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2602"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Full URL of your own LiveCQ endpoint, e.g. http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;独自のLiveCQエンドポイントの完全なURL. 例: http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;独自のLiveCQエンドポイントの完全なURLを入力します。例：http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2655"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enter the service port number of the UDP server that WS should send updates to. If this is zero no updates will be sent.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSがデータを送るUDPサーバーのポート番号を入力. もし0のときはデータを送らない.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSが更新情報を送信するUDPサーバーのサービスポート番号を入力します。0の場合、更新情報は送信されません。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2675"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;When sending updates to a multicast group address it is necessary to specify which network interface(s) to send them to. If the loop-back interface is multicast capable then at least that one will be selected.&lt;/p&gt;&lt;p&gt;For most users the loop-back interface is all that is needed, that will allow multiple other applications on the same machine to interoperate with WS. If applications running on other hosts are to receive status updates then a suitable network interface should be used.&lt;/p&gt;&lt;p&gt;On some Linux systems it may be necessary to enable multicast on the loop-back network interface.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;マルチキャストグループアドレスにデータを送る場合はどのネットワークインターフェイスを使うかを指定する必要があります.&lt;/p&gt;&lt;p&gt;ほとんどのユーザーにはループバックインターフェイスだけ指定すれば問題ありません.そうすれば、同一PC上で走る他のアプリはWSとデータをやり取りできます.もしほかのPCで走るアプリがデータを受信しなければならない場合は正しいネットワークインターフェイスを指定しなければなりません.&lt;/p&gt;&lt;p&gt;
-いくつかのLinuxシステムではループバックネットワークインターフェイスでマルチキャスト機能をオンにしなければならないかもしれません.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;マルチキャストグループアドレスへ更新情報を送信する場合は、使用するネットワークインターフェイスを指定する必要があります。ループバックインターフェイスがマルチキャストに対応している場合は、少なくともそれが選択されます。&lt;/p&gt;&lt;p&gt;ほとんどのユーザーはループバックインターフェイスだけで十分です。これにより、同じPC上で動作する複数のアプリケーションがWSと連携できます。ほかのホスト上で動作するアプリケーションにもステータス更新を送る場合は、適切なネットワークインターフェイスを選択してください。&lt;/p&gt;&lt;p&gt;一部のLinuxシステムでは、ループバックネットワークインターフェイスでマルチキャストを有効にする必要がある場合があります。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2709"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;With this enabled WS will accept certain requests back from a UDP server that receives decode messages.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;オンにすると、WSはUDPサーバーからのデータを受け付けます.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;有効にすると、WSはデコードメッセージを受信しているUDPサーバーから返される特定の要求を受け付けます。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2739"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Identify to UDP servers as WSJT-X instead of WS, for programs that only recognise WSJT-X.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSJT-Xしか認識しないプログラムのために、UDPサーバーに対してWSではなくWSJT-Xとして名乗ります.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSJT-Xしか認識しないプログラムとの互換性のため、UDPサーバーにはWSではなくWSJT-Xとして識別情報を送信します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2742"/>
         <source>WSJT-X compatibility mode</source>
-        <translation type="unfinished">WSJT-X互換モード</translation>
+        <translation>WSJT-X互換モード</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2754"/>
         <source>Secondary UDP Server</source>
-        <translation type="unfinished">セカンダリUDPサーバー</translation>
+        <translation>セカンダリUDPサーバー</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2760"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;When checked, WS will broadcast a logged contact in ADIF format to the configured hostname and port. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ここをチェックすると、WSはADIFフォーマットのログ情報を指定のホストの指定のポートへブロードキャストします. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;チェックすると、ログに記録した交信をADIF形式で、設定したホスト名とポートへブロードキャストします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="2797"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enter the port number that WS should use for UDP broadcasts of ADIF log information. For N1MM Logger+, this value should be 2333. If this is zero,  no updates will be broadcast.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;WSがADIF情報をブロードキャストする先のUDPポート番号. N1MM Logger+のときは2333. ゼロの場合はブロードキャスト停止.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ADIFログ情報をUDPでブロードキャストする際にWSが使用するポート番号を入力します。N1MM Logger+では2333を指定してください。0の場合、更新情報はブロードキャストされません。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3066"/>
         <source>Reset Highlighting to WS default</source>
-        <translation type="unfinished">ハイライト設定をWSデフォルトへリセット</translation>
+        <translation>ハイライト設定をWSデフォルトへリセット</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3140"/>
         <location filename="../Configuration.ui" line="3195"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight callsigns or grids or prefixes with orange background color. Callsigns and grids must be separated by a comma, and there must be a comma after each callsign. Prefixes require a semicolon before and after them. Wildcards (*) are only allowed after single-digit prefixes. To exclude 2-or 3-digit prefixes, place an exclamation mark before and after them (e.g., ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コールサイン、グリッド、プリフィックスをオレンジの背景色でハイライトします. コールサインとグリッドはカンマで区切り、各コールサインの後ろには必ずカンマを付けてください. プリフィックスは前後にセミコロンが必要です. ワイルドカード(*)は1文字のプリフィックスの後にのみ使用できます. 2文字または3文字のプリフィックスを除外するには、前後に感嘆符を付けてください(例: ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コールサイン、グリッド、プリフィックスをオレンジ色の背景でハイライトします。コールサインとグリッドはカンマで区切り、各コールサインの後にもカンマを付けてください。プリフィックスは前後をセミコロンで囲みます。ワイルドカード（*）は1文字のプリフィックスの後にのみ使用できます（例：K*）。2文字または3文字のプリフィックスを除外するには、その前後を感嘆符で囲みます（例：;K*;!KH6!KL!KP!）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3186"/>
         <source>Highlight all messages</source>
-        <translation type="unfinished">すべてのメッセージをハイライト</translation>
+        <translation>すべてのメッセージをハイライト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3202"/>
         <location filename="../Configuration.ui" line="3212"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Highlight callsigns or grids or prefixes with blue background color. Callsigns and grids must be separated by a comma, and there must be a comma after each callsign. Prefixes require a semicolon before and after them. Wildcards (*) are only allowed after single-digit prefixes. To exclude 2-or 3-digit prefixes, place an exclamation mark before and after them (e.g., ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コールサイン、グリッド、プリフィックスを青の背景色でハイライトします. コールサインとグリッドはカンマで区切り、各コールサインの後ろには必ずカンマを付けてください. プリフィックスは前後にセミコロンが必要です. ワイルドカード(*)は1文字のプリフィックスの後にのみ使用できます. 2文字または3文字のプリフィックスを除外するには、前後に感嘆符を付けてください(例: ;K*;!KH6!KL!KP!).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;コールサイン、グリッド、プリフィックスを青色の背景でハイライトします。コールサインとグリッドはカンマで区切り、各コールサインの後にもカンマを付けてください。プリフィックスは前後をセミコロンで囲みます。ワイルドカード（*）は1文字のプリフィックスの後にのみ使用できます（例：K*）。2文字または3文字のプリフィックスを除外するには、その前後を感嘆符で囲みます（例：;K*;!KH6!KL!KP!）。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3360"/>
         <source>Downloads</source>
-        <translation type="unfinished">ダウンロード</translation>
+        <translation>ダウンロード</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3383"/>
         <source>Callsign States DB: </source>
-        <translation type="unfinished">コールサイン州DB: </translation>
+        <translation>コールサイン州情報DB: </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3407"/>
         <source>Download US Callsign States database</source>
-        <translation type="unfinished">米国コールサイン州データベースをダウンロード</translation>
+        <translation>米国コールサイン州情報データベースをダウンロード</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3443"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Upload logged QSOs to Cloudlog or Wavelog.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログしたQSOをCloudlogまたはWavelogへアップロード.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログに記録したQSOをCloudlogまたはWavelogへアップロードします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3446"/>
         <source>Upload QSOs to Cloudlog or Wavelog</source>
-        <translation type="unfinished">QSOをCloudlogまたはWavelogへアップロード</translation>
+        <translation>QSOをCloudlogまたはWavelogへアップロード</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3460"/>
         <location filename="../Configuration.ui" line="3528"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;API URL for Cloudlog or Wavelog.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CloudlogまたはWavelogのAPI URL.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CloudlogまたはWavelogのAPI URL。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3470"/>
         <location filename="../Configuration.ui" line="3521"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Your API key.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;あなたのAPI key.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;APIキー。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3480"/>
         <location filename="../Configuration.ui" line="3508"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Your Station ID.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;あなたのステーションID.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ステーションID。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3535"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Test the Cloudlog or Wavelog API key.&lt;/p&gt;&lt;p&gt;The button will turn green if the API key is writable. It will turn orange if the API key is read-only. If the API key is invalid it will turn red.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CloudlogまたはWavelogのAPI keyをテストします.&lt;/p&gt;&lt;p&gt;API keyが書き込み可能ならボタンが緑に、読み取り専用ならオレンジに、無効なら赤になります.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CloudlogまたはWavelogのAPIキーをテストします。&lt;/p&gt;&lt;p&gt;APIキーが書き込み可能ならボタンが緑色、読み取り専用ならオレンジ色、無効なら赤色になります。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3608"/>
@@ -11238,107 +11235,107 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="3815"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Upload logged QSOs to eqsl.cc.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログしたQSOをeqsl.ccへアップロード.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログに記録したQSOをeQSL.ccへアップロードします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3818"/>
         <source>Upload QSOs to eQSL.cc</source>
-        <translation type="unfinished">QSOをeQSL.ccへアップロード</translation>
+        <translation>QSOをeQSL.ccへアップロード</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3832"/>
         <location filename="../Configuration.ui" line="3876"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Your username.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;あなたのユーザー名.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ユーザー名。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3835"/>
         <source>Username:</source>
-        <translation type="unfinished">ユーザー名:</translation>
+        <translation>ユーザー名:</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3842"/>
         <location filename="../Configuration.ui" line="3869"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Your logon password.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログオンパスワード.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ログオンパスワード。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3845"/>
         <source>Password:</source>
-        <translation type="unfinished">パスワード:</translation>
+        <translation>パスワード:</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3852"/>
         <location filename="../Configuration.ui" line="3862"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Your QTH nickname, if you have more than one QTH.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;複数のQTHがある場合のQTHニックネーム.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;複数のQTHを使用している場合のQTHニックネーム。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="3855"/>
         <source>QTH:</source>
-        <translation type="unfinished">QTH:</translation>
+        <translation>QTH:</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4501"/>
         <source>Alerts</source>
-        <translation></translation>
+        <translation>アラート</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4530"/>
         <source>NOTES</source>
-        <translation type="unfinished">注記</translation>
+        <translation>注記</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4583"/>
         <source>&quot;Wanted callsigns, grids, prefixes and directional calls&quot; uses the entries from &quot;Highlight orange&quot; and &quot;Highlight blue&quot;.</source>
-        <translation type="unfinished">「Wantedコールサイン、グリッド、プリフィックス、地域指定呼出し」は「オレンジにハイライト」と「青くハイライト」の項目を使用します.</translation>
+        <translation>「指定したコールサイン、グリッド、プリフィックス、地域指定呼出し」では、「オレンジにハイライト」と「青くハイライト」に設定した項目を使用します。</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4634"/>
         <location filename="../Configuration.ui" line="4637"/>
         <source>New US State</source>
-        <translation type="unfinished">新米国州</translation>
+        <translation>新米国州</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4661"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Wanted callsigns, grids, prefixes and directional calls. This alert category uses the entries from &amp;quot;Highlight orange&amp;quot; and &amp;quot;Highlight blue&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Wantedコールサイン、グリッド、プリフィックス、地域指定呼出し. このアラートカテゴリは &amp;quot;オレンジにハイライト&amp;quot; と &amp;quot;青くハイライト&amp;quot; の項目を使用します.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;指定したコールサイン、グリッド、プリフィックス、地域指定呼出し。このアラートカテゴリでは、「オレンジにハイライト」と「青くハイライト」に設定した項目を使用します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4664"/>
         <source>Wanted callsigns, grids, prefixes and directional calls</source>
-        <translation type="unfinished">Wantedコールサイン、グリッド、プリフィックス、地域指定呼出し</translation>
+        <translation>指定したコールサイン、グリッド、プリフィックス、地域指定呼出し</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4788"/>
         <location filename="../Configuration.ui" line="4791"/>
         <source>New US State on Band</source>
-        <translation type="unfinished">バンドの新米国州</translation>
+        <translation>バンドの新米国州</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4801"/>
         <source>IMPORTANT </source>
-        <translation type="unfinished">重要 </translation>
+        <translation>重要 </translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4810"/>
         <source>Voices:</source>
-        <translation type="unfinished">音声:</translation>
+        <translation>音声:</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4824"/>
         <source>default</source>
-        <translation type="unfinished">デフォルト</translation>
+        <translation>デフォルト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4845"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Test the alert sounds.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;アラート音をテスト.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;アラート音をテストします。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4848"/>
         <source>Test</source>
-        <translation type="unfinished">テスト</translation>
+        <translation>テスト</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4877"/>
@@ -11425,7 +11422,7 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="4627"/>
         <source>My Call</source>
-        <translation></translation>
+        <translation>自局コール</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4768"/>
@@ -11488,7 +11485,7 @@ Right click for insert and delete options.</source>
     <message>
         <location filename="../Configuration.ui" line="4981"/>
         <source>Territories 1-4 for the Hide checkboxes in the Filters menu</source>
-        <translation type="unfinished">フィルタ メニューにある「非表示」チェックボックス用のテリトリー 1～4</translation>
+        <translation>「フィルタ」メニューの「～の局を隠す」チェックボックスで使用するテリトリー1～4</translation>
     </message>
     <message>
         <location filename="../Configuration.ui" line="4988"/>

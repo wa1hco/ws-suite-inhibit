@@ -22,7 +22,7 @@ WSは、アマチュア無線の微弱信号デジタル通信のためのプロ
 **EME65**(EME向け広帯域JT65/Q65)で構成されます。WSは
 __WSJT-X__ から派生したもので、以前は __WSJT-X Improved__ と呼ばれていました。
 すべてのモードと基本的な運用手順はWSJT-Xと同じです。それらについては
-https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-Xユーザーガイド]
 を参照してください。
 
 このガイドは意図的に簡潔にしています。WSのすべてのメニューとすべての

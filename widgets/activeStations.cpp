@@ -137,8 +137,9 @@ void ActiveStations::displayRecentStations(QString mode, QString const& t)
     reset.setCharFormat (QTextCharFormat {});
   }
 
-//White background for Q65-60x decodes, yellow for Q65-30x, green for
-//stations that decoded me (LiveCQ pile-up check mark):
+//White background for Q65-60x decodes, yellow for Q65-30x; for stations that
+//decoded me green when their Q65 "#" proves it, pale yellow when only LiveCQ
+//reports it (check mark):
   int i0=0;
   int i1=0;
   int npos=0;
@@ -149,10 +150,17 @@ void ActiveStations::displayRecentStations(QString mode, QString const& t)
     i1=t.indexOf("\n",i0);
     npos=t.indexOf(QRegularExpression(" 30[ABCD] "), i0);
     bool bHeardMe = t.mid(i0, i1-i0).contains(QChar(0x2713));
-    if(bHeardMe) {
+    bool bHeardMeRf = m_mode=="Q65-pileup"
+        && m_heardMeRf.contains(t.mid(i0+11, 6).trimmed().toUpper());
+    if(bHeardMeRf) {
       cursor.setPosition(i0+10);
       cursor.select(QTextCursor::LineUnderCursor);
       fmt.setBackground(QBrush(QColor(144,238,144)));   // light green
+      fmt.setForeground(QBrush(Qt::black));
+    } else if(bHeardMe) {
+      cursor.setPosition(i0+10);
+      cursor.select(QTextCursor::LineUnderCursor);
+      fmt.setBackground(QBrush(QColor(255,255,170)));   // pale yellow
       fmt.setForeground(QBrush(Qt::black));
     } else if(npos>0) {
       cursor.setPosition(npos);

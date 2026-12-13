@@ -406,7 +406,7 @@ contains
                      elseif(iseg.eq.2) then
                         smax1=smax
                         ibmin=560
-                        ibmax=1012
+                        ibmax=1266     ! was 1066; 1266 means DT until +1,40s instead +1.02 (JTDX has 1266)
                      elseif(iseg.eq.3) then
                         ibmin=-344
                         ibmax=108

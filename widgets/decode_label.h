@@ -23,13 +23,17 @@ struct DecodeLabel {
     bool    is_active;      // matches WSJT-X's current "DX Call" entry
     bool    heard_me;       // LiveCQ says this station decoded MY signal
                             // within the aging window (Q65 pile-up mode)
+    bool    heard_me_rf;    // a Q65 "#" from this station proves it decoded
+                            // MY previous transmission
 
     DecodeLabel(double f, const QString& c, qint64 t, bool cq, bool even)
         : freq_hz(f), callsign(c), last_seen_ms(t), is_cq(cq),
-          is_even_period(even), is_active(false), heard_me(false) {}
+          is_even_period(even), is_active(false), heard_me(false),
+          heard_me_rf(false) {}
     DecodeLabel()
         : freq_hz(0), last_seen_ms(0), is_cq(false),
-          is_even_period(false), is_active(false), heard_me(false) {}
+          is_even_period(false), is_active(false), heard_me(false),
+          heard_me_rf(false) {}
 };
 
 // Font-size choice for the callsign overlay. Menu values:
