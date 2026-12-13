@@ -24,6 +24,13 @@ add_test (test_qt_helpers test_qt_helpers)
 
 add_executable (test_pin_combiner test_pin_combiner.cpp)
 target_link_libraries (test_pin_combiner Qt5::Test)
+# openpty lives in libutil on glibc. On Windows the header calls Hamlib's
+# ser_set_rts / ser_set_dtr, which are not in Qt.
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_libraries (test_pin_combiner util)
+elseif (WIN32)
+  target_link_libraries (test_pin_combiner Hamlib::Hamlib)
+endif ()
 target_include_directories (test_pin_combiner PRIVATE ${CMAKE_SOURCE_DIR})
 add_test (test_pin_combiner test_pin_combiner)
 

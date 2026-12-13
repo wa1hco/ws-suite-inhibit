@@ -5,3 +5,4 @@
 /plots		export-ignore
 
 callsign_states.tsv text eol=lf
+.github/** text eol=lf

@@ -1,0 +1,70 @@
+name: Build and Publish Public Release
+
+# Attaches the Linux .deb and Windows .exe from a successful tag-triggered
+# Build Release Candidate run. workflow_run is read from the default
+# branch, so this publishes only after that workflow file is on main.
+# A manual run publishes one candidate run id.
+on:
+  workflow_run:
+    workflows: ["Build Release Candidate"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: "Successful Build Release Candidate run id"
+        required: true
+        type: string
+      version:
+        description: "Release label, with or without a leading v"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: ws-public-release-${{ github.event.workflow_run.head_branch || inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish GitHub release
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        startsWith(github.event.workflow_run.head_branch, 'v') &&
+        endsWith(github.event.workflow_run.head_branch, '-inhibit')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download candidate assets
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_run_id || github.event.workflow_run.id }}
+          REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          args=(--run-id "$RUN_ID" --label "$REQUESTED" --dest release-assets)
+          if [ "$EVENT_NAME" = workflow_run ]; then
+            args+=(--require-tag)
+          fi
+          .github/scripts/fetch-release-assets.sh "${args[@]}"
+          echo "sha=$(cat release-assets/SHA)" >> "$GITHUB_OUTPUT"
+          echo "label=$(python3 .github/scripts/ws-release-identity.py --label "$REQUESTED" --field label)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .github/scripts/publish-ws-release.sh \
+            "${{ steps.assets.outputs.sha }}" \
+            release-assets \
+            "${{ steps.assets.outputs.label }}"
