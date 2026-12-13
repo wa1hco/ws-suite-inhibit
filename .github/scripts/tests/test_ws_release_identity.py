@@ -178,6 +178,8 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("build/WS-${{ inputs.label }}-win64.exe", windows)
         self.assertIn("build-hamlib-windows.sh 4.7.2", windows)
         self.assertNotIn("mingw-w64-ucrt-x86_64-hamlib", windows)
+        hamlib = (ROOT / ".github/scripts/build-hamlib-windows.sh").read_text(encoding="utf-8")
+        self.assertIn("#include <assert.h>", hamlib)
         self.assertIn("publish-ws-release.sh", public)
         self.assertIn("fetch-release-assets.sh", public)
         self.assertIn("fetch-release-assets.sh", promote)
