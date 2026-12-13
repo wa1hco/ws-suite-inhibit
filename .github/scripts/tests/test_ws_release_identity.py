@@ -179,6 +179,8 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("build-hamlib-windows.sh 4.7.2", windows)
         self.assertNotIn("mingw-w64-ucrt-x86_64-hamlib", windows)
         self.assertIn("https://www.dxatlas.com/OmniRig/Files/OmniRig.zip", windows)
+        self.assertIn("OMNIRIG_TYPE_LIB", windows)
+        self.assertIn("OMNIRIG_TYPE_LIB", BUILD.read_text(encoding="utf-8"))
         hamlib = (ROOT / ".github/scripts/build-hamlib-windows.sh").read_text(encoding="utf-8")
         self.assertIn("#include <assert.h>", hamlib)
         self.assertIn("publish-ws-release.sh", public)

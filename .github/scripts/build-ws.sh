@@ -94,6 +94,9 @@ cmake_args=(
 if [ "${#launchers[@]}" -gt 0 ]; then
   cmake_args+=("${launchers[@]}")
 fi
+if [ -n "${OMNIRIG_TYPE_LIB:-}" ]; then
+  cmake_args+=(-DOMNIRIG_TYPE_LIB="${OMNIRIG_TYPE_LIB}")
+fi
 
 echo "Configuring ${host} build in ${build_dir}"
 cmake "${cmake_args[@]}"
