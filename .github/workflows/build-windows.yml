@@ -90,6 +90,8 @@ jobs:
           Start-Process -FilePath $setup.FullName -ArgumentList '/VERYSILENT','/NORESTART' -Wait
           $omnirig = Get-ChildItem -Path "C:\Program Files*\Afreet\OmniRig" -Filter "OmniRig.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $omnirig) { throw "OmniRig install failed — OmniRig.exe not found" }
+          Write-Host "OmniRig: $($omnirig.FullName)"
+          Add-Content -Path $env:GITHUB_ENV -Value "OMNIRIG_TYPE_LIB=$($omnirig.FullName)"
 
       - name: Build and test
         env:
@@ -99,6 +101,10 @@ jobs:
         run: |
           set -euo pipefail
           hamlib="${PWD}/.deps/hamlib"
+          if [ -n "${OMNIRIG_TYPE_LIB:-}" ]; then
+            export OMNIRIG_TYPE_LIB="$(cygpath -m "$OMNIRIG_TYPE_LIB")"
+            echo "OmniRig type library: ${OMNIRIG_TYPE_LIB}"
+          fi
           .github/scripts/build-hamlib-windows.sh 4.7.2 "$hamlib"
           export PATH="${hamlib}/bin:${PATH}"
           export PKG_CONFIG_PATH="${hamlib}/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
