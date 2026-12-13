@@ -1,0 +1,56 @@
+name: Build macOS
+
+# Opt-in. Pull-request CI does not run this job. Homebrew qt@5 is the
+# matching toolkit for this tree; a runner without that formula fails
+# the job instead of skipping it.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS arm64
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          brew update
+          brew install cmake ninja pkg-config libusb fftw boost portaudio hamlib gcc
+          brew install qt@5
+
+      - name: Select compilers and Qt 5
+        id: toolchain
+        run: |
+          set -euo pipefail
+          qt="$(brew --prefix qt@5)"
+          gcc_prefix="$(brew --prefix gcc)"
+          if [ ! -x "$gcc_prefix/bin/gfortran" ]; then
+            found="$(find "$gcc_prefix/bin" -name 'gfortran-*' -type f | sort | tail -n 1)"
+            ln -sfn "$found" "$gcc_prefix/bin/gfortran"
+          fi
+          echo "$gcc_prefix/bin" >> "$GITHUB_PATH"
+          echo "$qt/bin" >> "$GITHUB_PATH"
+          {
+            echo "qt=$qt"
+            echo "gfortran=$gcc_prefix/bin/gfortran"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          CMAKE_PREFIX_PATH: ${{ steps.toolchain.outputs.qt }}
+          FC: ${{ steps.toolchain.outputs.gfortran }}
+          WS_PACKAGE: "0"
+        run: |
+          set -euo pipefail
+          export CCACHE_DIR="${PWD}/.ccache"
+          export CCACHE_MAXSIZE=2G
+          mkdir -p "$CCACHE_DIR"
+          .github/scripts/build-ws.sh

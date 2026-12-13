@@ -1,0 +1,61 @@
+name: Build Linux
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: "Build the Ubuntu 24.04 .deb"
+        required: false
+        type: boolean
+        default: false
+      label:
+        description: "Release label without v, required when package is true"
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Build the Ubuntu 24.04 .deb"
+        required: false
+        type: boolean
+        default: false
+      label:
+        description: "Release label without v, required when package is true"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build packages
+        run: .github/scripts/install-linux-deps.sh
+
+      - name: Build and test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          WS_PACKAGE: ${{ inputs.package && '1' || '0' }}
+          WS_RELEASE_LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          export CCACHE_DIR="${PWD}/.ccache"
+          export CCACHE_MAXSIZE=2G
+          mkdir -p "$CCACHE_DIR"
+          .github/scripts/build-ws.sh
+
+      - name: Upload Debian package
+        if: inputs.package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws-${{ inputs.label }}-linux-amd64-deb
+          path: build/ws-${{ inputs.label }}-linux-amd64.deb
+          if-no-files-found: error

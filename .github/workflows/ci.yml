@@ -1,0 +1,53 @@
+name: CI
+
+# Linux and Windows build and run CTest on every pull request and on main.
+# macOS is opt-in (label a pull request full-ci, or run the workflow with
+# full_ci). Packaging is the release workflows, not this one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_ci:
+        description: "Also build macOS"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  release-identity:
+    name: Release identity tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test release labels and workflow contracts
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
+
+  linux:
+    name: Linux x86_64
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      package: false
+
+  windows:
+    name: Windows x86_64
+    uses: ./.github/workflows/build-windows.yml
+    with:
+      package: false
+
+  macos:
+    name: macOS arm64
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.full_ci) ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'full-ci'))
+    uses: ./.github/workflows/build-macos.yml

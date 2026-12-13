@@ -24,6 +24,10 @@ add_test (test_qt_helpers test_qt_helpers)
 
 add_executable (test_pin_combiner test_pin_combiner.cpp)
 target_link_libraries (test_pin_combiner Qt5::Test)
+# openpty lives in libutil on glibc. Windows builds the same test without it.
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_libraries (test_pin_combiner util)
+endif ()
 target_include_directories (test_pin_combiner PRIVATE ${CMAKE_SOURCE_DIR})
 add_test (test_pin_combiner test_pin_combiner)
 
