@@ -79,6 +79,18 @@ jobs:
             mingw-w64-ucrt-x86_64-portaudio
             mingw-w64-ucrt-x86_64-nsis
 
+      - name: Install OmniRig
+        shell: pwsh
+        run: |
+          # CMakeLists.txt runs dumpcpp against the installed OmniRig COM server.
+          Invoke-WebRequest -Uri "https://www.dxatlas.com/OmniRig/Files/OmniRig.zip" -OutFile OmniRig.zip
+          Expand-Archive -Path OmniRig.zip -DestinationPath omnirig-extract
+          $setup = Get-ChildItem -Path omnirig-extract -Filter "*.exe" -Recurse | Select-Object -First 1
+          if (-not $setup) { throw "No installer found in OmniRig.zip" }
+          Start-Process -FilePath $setup.FullName -ArgumentList '/VERYSILENT','/NORESTART' -Wait
+          $omnirig = Get-ChildItem -Path "C:\Program Files*\Afreet\OmniRig" -Filter "OmniRig.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $omnirig) { throw "OmniRig install failed — OmniRig.exe not found" }
+
       - name: Build and test
         env:
           QT_QPA_PLATFORM: offscreen
