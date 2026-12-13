@@ -181,6 +181,8 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("https://www.dxatlas.com/OmniRig/Files/OmniRig.zip", windows)
         self.assertIn("OMNIRIG_TYPE_LIB", windows)
         self.assertIn("OMNIRIG_TYPE_LIB", BUILD.read_text(encoding="utf-8"))
+        cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIn("dumpcpp-qt5", cmake)
         hamlib = (ROOT / ".github/scripts/build-hamlib-windows.sh").read_text(encoding="utf-8")
         self.assertIn("#include <assert.h>", hamlib)
         self.assertIn("publish-ws-release.sh", public)

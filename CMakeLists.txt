@@ -1005,7 +1005,7 @@ if (WIN32)
   # dumpcpp -getfile only sees a registered type library. The 64-bit UCRT
   # dumpcpp does not see OmniRig's 32-bit registration, so a build can pass
   # -DOMNIRIG_TYPE_LIB=<OmniRig.exe> instead.
-  find_program (DUMPCPP dumpcpp)
+  find_program (DUMPCPP NAMES dumpcpp dumpcpp-qt5)
   if (NOT DUMPCPP)
     message (FATAL_ERROR "dumpcpp tool not found")
   endif ()
