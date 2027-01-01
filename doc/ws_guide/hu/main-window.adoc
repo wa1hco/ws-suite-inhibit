@@ -1,0 +1,793 @@
+[[MAIN_WINDOW]]
+== Főablak
+
+A WS főablaka úgy néz ki és úgy működik, mint a WSJT-X főablaka, további
+gombokkal és több egérművelettel. A szabványos kezelőszerveket a WSJT-X
+felhasználói kézikönyve írja le. Ez a fejezet csak azt tárgyalja, ami a WS-ben
+új vagy eltérő: mindazt, amit a menükön és a *Beállítások* párbeszédablakon kívül kezel.
+A menu:Súgó[Speciális egérparancsok] rövid összefoglalót ad.
+
+image::WS.png[A WS főablaka,align="center"]
+
+[[WAIT_FEATURES]]
+=== Várás funkciók
+
+A Várás funkciók befejezik Ön helyett a QSO-t, ha a másik állomás nem
+válaszol azonnal, vagy QSB miatt elhalkul. Mindegyikhez be kell kapcsolni az
+*Auto-Vál.* opciót, valamint az *Általános* fülön a *Várás funkciók engedélyezése*
+opciót (alapértelmezésben be van kapcsolva, lásd
+<<SETTINGS_GENERAL>>).
+
+WARNING: Élesített Várás funkciónál egy vett üzenet adásra kapcsolhatja a
+rádiót anélkül, hogy Ön bármihez hozzányúlna. Tartsa üzemkész állapotban a
+végfokot, az antennaillesztőt és az antennát, vagy kapcsolja ki a funkciót.
+
+[cols="2,5",options="header"]
+|===
+|Funkció |Működés
+
+|*Wait and Reply*
+|Automatikusan élesedik, amíg a *DX Hívójel* mezőben hívójel van és a *Tx enged*
+ki van kapcsolva. Amikor az az állomás hívja Önt (egy üzenet az Ön és az ő hívójelével,
+73 nélkül), a WS bekapcsolja a *Tx enged* gombot és folytatja a QSO-t. Az RR73-at is
+újra elküldi, ha a másik állomás nem vette az elsőt. FT2, FT4, FT8, FST4, JT4, JT9,
+JT65, MSK144 és Q65 módban működik. Az adás 8 periódus után (MSK144-ben 12 után)
+ismét kikapcsol.
+
+|*Wait and Call*
+|Kattintson a *DX Hívójel* gombra (pirosra vált). Amikor a *DX Hívójel* mezőben lévő
+állomás ismét megjelenik CQ, RRR, RR73 vagy 73 üzenettel, a WS legfeljebb háromszor hívja.
+FT2, FT4, FT8, FST4, MSK144 és Q65 módban működik, normál üzemben vagy
+FT8 Vadászként (Hound). Kikapcsolja a *Tx Állj*, a *Stop*, a *Tx enged* kikapcsolása,
+a *DX Hívójel* újbóli megnyomása, vagy az, hogy az állomás válaszol Önnek (a QSO
+ekkor a szokásos módon folytatódik).
+
+|*Wait and Pounce*
+|Válasszon a *CQ: None* kivételével egy *CQ:* módot (lásd <<CQ_SELECTOR>>),
+majd kattintson jobb gombbal a *Tx enged* gombra (narancssárgára vált). A WS a következő CQ-ra válaszol: a
+periódus első, legtávolabbi, legerősebb vagy leggyengébb
+állomására. A kikapcsoláshoz kattintson ismét jobb gombbal a *Tx enged* gombra, vagy nyomja meg a *Tx Állj* vagy a *Stop*
+gombot. Fox szerepben nem használható.
+|===
+
+A Wait and Pounce figyelembe veszi a szűrőket. A WS például csak adott prefixű,
+lokátorú, hívójelű vagy kulcsszót tartalmazó CQ-hívásokra várhat. A *Szűrők használata
+csak a Várás és lecsapás, CQ: First stb. funkciókhoz* opcióval minden dekódolás látható marad, de a Wait and Pounce
+csak a szűrőkön átjutó állomásoknak válaszol (lásd <<SETTINGS_FILTERS>>).
+
+A *Tx enged* és a *DX Hívójel* sárgára vált, amikor egy vett üzenet
+bekapcsolhatja az adást: ha a *DX Hívójel* mezőben hívójel van, az *Auto-Vál.* be van kapcsolva és a Várás
+funkciók engedélyezve vannak, Vadász módban pedig mindig. Jobb kattintás a *DX Hívójel* gombra
+törli a *DX Hívójel* és a *DX QRA* mezőt és a szabványos üzeneteket; ez egyszerre kikapcsolja a Wait
+and Reply és a Wait and Call funkciót.
+
+[[CQ_SELECTOR]]
+=== A CQ: választó és a mellőzési lista
+
+Az *Auto-Vál.* melletti *CQ:* mező akkor látható, ha az *Auto-Vál.* be van kapcsolva.
+
+[cols="2,5",options="header"]
+|===
+|Választás |Eredmény
+
+|*CQ: None*
+|A WSJT-X szokásos működése.
+
+|*CQ: First*
+|Ha Ön hív CQ-t, a WS az elsőként hívó állomásnak válaszol. Wait
+and Pounce esetén az első CQ-ra válaszol.
+
+|*CQ: Max Dist*
+|A legtávolabbi állomást választja (a távolság kiszámításához lokátor kell).
+
+|*CQ: Max dB* / *CQ: Min dB*
+|A legerősebb / leggyengébb állomást választja.
+|===
+
+A *Mellőz* gomb (vagy kbd:[Ctrl+I]) a *DX Hívójel* mezőben lévő hívójelet
+a mellőzési listára teszi. Bekapcsolt menu:Szűrők[A mellőzési listán szereplő állomások mellőzése]
+esetén a *CQ:* módok (Wait and Pounce) kihagyják ezeket az állomásokat;
+a menu:Szűrők[A mellőzési listán szereplő állomások elrejtése] eltávolítja őket a
+Sáv-aktivítás panelből. A listát a menu:Fájl[Mellőzési lista törlése] törli. A további
+mellőzési és elrejtési opciókat lásd:
+<<MENU_FILTERS>>.
+
+[[MOUSE_SHORTCUTS]]
+=== Egér- és gombparancsok
+
+==== Széles-grafikon
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Bal kattintás
+|Beállítja az Rx frekvenciát.
+
+|Jobb kattintás / kbd:[Shift]+bal kattintás
+|Beállítja a Tx frekvenciát.
+
+|Jobb dupla kattintás / kbd:[Ctrl]+bal kattintás
+|Az Rx-et és a Tx-et azonos frekvenciára állítja (Rx = Tx).
+
+|*Oszlopok* jelölőnégyzet
+|Megjeleníti a vízesésen az Rx (zöld) és a Tx (piros) frekvenciasávot.
+
+|*Frekv* jelölőnégyzet
+|Egy buboréksúgó mutatja az egérmutató alatti hangfrekvenciát.
+
+|*Időbélyeg*
+|Kiírja az UTC-t a vízesésre a *Bal* vagy a *Jobb* oldalon, vagy *Ki*.
+|===
+
+A Széles-grafikon ablak átméretezésekor a már megrajzolt vízesés megmarad.
+A billentyűzetes módokban használt dupla kattintást lásd: <<CONVERSATIONAL_MODES>>.
+
+==== Hívójelek a vízesésen
+
+A menu:Nézet[Hívójelek a vízesésen > Dekódolt hívójelek megjelenítése] (vagy a
+Széles-grafikonon a *Hívójelek mutatása*) opcióval a dekódolt hívójelek címkeként jelennek meg a
+vízesésen a saját frekvenciájukon: pirossal a *DX Hívójel* mezőben lévő hívójel, narancssárgával
+az Önt hívó állomás, zölddel a CQ (szürkével a sávon korábban forgalmazott állomás,
+ha be van kapcsolva a menu:Szűrők[A sávon korábban forgalmazott hívójelek kiemelése]),
+feketével a többi. A *× TR* mező adja meg, hány periódusig marad meg egy címke;
+a *Törlés* eltávolít minden címkét. Bal kattintás egy címkére a hívójelet és
+a lokátort a *DX Hívójel* / *DX QRA* mezőbe teszi, az Rx-et arra a jelre állítja, beállítja a *TX páros/1.* opciót
+a válaszhoz, és elkészíti a szabványos üzeneteket. JTTY-ben, RTTY-ben, PSK31-ben és
+CW-ben a kattintás a Tx-et is arra a jelre állítja, így az állomás
+frekvenciáján válaszol; a vízesés más pontjára kattintva csak az Rx mozdul. A betűtípus, az átlátszóság és
+a pozíció a *Nézet* menüben található (lásd <<MENU_VIEW>>). Q65-ben a
+menu:Dekódolás[Kattintások letiltása a vízesésen] kikapcsolja a címkékre kattintást.
+
+==== Gombok
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Jobb kattintás: *Hangolás*
+|CAT-on keresztül elindítja a rádió antennaillesztőjét. A gomb 6 s-ig a *Tuning* feliratot mutatja;
+a leállításhoz kattintson ismét jobb gombbal. Hangolást támogató Hamlib rádiómodell kell hozzá.
+
+|Jobb kattintás: *Tx enged*
+|Élesíti vagy kikapcsolja a Wait and Pounce funkciót (<<WAIT_FEATURES>>).
+
+|Kattintás: *DX Hívójel* / jobb kattintás: *DX Hívójel*
+|Élesíti a Wait and Call funkciót / törli a *DX Hívójel* és a *DX QRA* mezőt és az üzeneteket.
+
+|Jobb kattintás: *Keresés* / *Hozzáad* / *Mellőz*
+|Megkeresi a *DX Hívójel* mezőben lévő hívójelet a qrz.com / hamqth.com / qrzcq.com oldalon a böngészőben.
+
+|*Törlés*
+|Az *Alternatív Törlés gomb működés* opcióval (<<SETTINGS_GENERAL>>): a kattintás
+a Sáv-aktivítás panelt, a jobb kattintás az Rx-frekvencia panelt, a dupla kattintás
+mindkettőt törli.
+
+|Jobb kattintás: *Dekódolás*
+|Feloldja a lefagyott dekódert.
+
+|Jobb kattintás: *Csak CQ*
+|Csak azokat az üzeneteket mutatja, amelyek a *DX Hívójel* mezőben lévő hívójelet tartalmazzák. A mező pirosra vált,
+felirata *DX Hívójel* lesz; a visszatéréshez kattintson ismét jobb gombbal.
+
+|Jobb kattintás: *Tx5*
+|Megtartja a Tx5 szabad szövegét (sárga), így az nem törlődik.
+
+|Jobb kattintás: *TX páros/1.*
+|Rögzíti a jelölőnégyzetet. A feloldáshoz kattintson jobb gombbal az *MSK* gombra.
+// CHECK: Uwe will test whether the FT8 button also unfreezes (Help text and tooltip say so; the code only does it for MSK).
+
+|Jobb kattintás: *H*
+|Be- vagy kikapcsolja a SuperFox módot.
+
+|Jobb kattintás: *FT8*
+|Be- vagy kikapcsolja a legutóbb használt speciális tevékenységet.
+
+|Jobb kattintás: *Q65* / *JT65*
+|Átvált Q65 Pileup módra / JT9-re.
+
+|Jobb kattintás: *JTTY*
+|Átvált RTTY-re. A gomb felirata ekkor *RTTY*, és sárgára vált.
+
+|Jobb kattintás: *PSK*
+|Átvált CW-re. A gomb felirata ekkor *CW*, és sárgára vált. A *PSK*
+gomb az AL elrendezésben mindig látható; a szabványos és a widescreen
+elrendezésben a menu:Nézet[Show PSK Button] menüponttal jeleníthető meg.
+
+|*Log QSO*
+|Fél másodpercre ciánkéken világít fel minden QSO naplózásakor, akkor is, ha a WS
+automatikusan naplózza.
+
+|Egérgörgő a tárcsafrekvencia fölött, vagy bal / jobb kattintás
+|A tárcsafrekvenciát -1 kHz / +1 kHz lépéssel változtatja.
+|===
+
+[[BAND_BUTTONS]]
+=== Sáv gombok
+
+A menu:Nézet[Sáv gombok] egy sor sávválasztó gombot ad hozzá, mindhárom grafikus
+változatban. Egy gombra kattintva a frekvencialistájában az aktuális módhoz tartozó
+frekvenciára lép. FT8, FT4 és FT2 módban a 80 m és 10 m közötti gombokra jobb gombbal kattintva
+az adott sáv FT8 DXpedíciós frekvenciájára lép (6 m: csak FT8).
+A menu:Nézet[VHF / UHF gombok] a sort a 8 m és
+24 GHz közötti sávokra váltja.
+
+2 m-en a jobb kattintás 4 m-re (1. és 3. régió) vagy 1,25 m-re (2. régió) lép;
+70 cm-en a jobb kattintás 23 cm-re lép.
+
+[[BAND_HOPPING]]
+=== Sávugrás saját frekvenciákkal
+
+A főablak jobb oldalán a *3* fül tartalmazza a sávugrás kezelőszerveit:
+sávonként egy jelölőnégyzetet (160 m-től 70 cm-ig), a *Sáv ugrás* gombot és nyolc
+sort *QRG1*-től *QRG8*-ig, mindegyikben egy jelölőnégyzettel és egy kHz-ben megadott frekvenciával.
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Mire szolgál
+
+|Sáv jelölőnégyzetek
+|Azok a sávok, amelyekre a WS ugrik. A WS a sáv preferált FT8 frekvenciájára lép
+(lásd <<SETTINGS_FREQUENCIES>>), és FT8-at használ.
+
+|*QRG1* ... *QRG8*
+|Saját frekvenciák. Írja be a frekvenciát kHz-ben a mezőbe, és jelölje be
+az előtte lévő jelölőnégyzetet, hogy bekerüljön a sávugrásba.
+
+|Jobb kattintás egy *QRG* frekvenciára
+|Kiválasztja az ehhez a frekvenciához tartozó módot: FT8 (alapértelmezés), FT4, FT2, FSK441,
+JTTY, MSK144, PSK31 (PSK/QPSK), RTTY, CW, Q65, JT65, JT9, FST4 vagy PI4. A mező
+felveszi a mód színét; az FT8 színtelen marad. Amikor a WS erre a frekvenciára ugrik,
+erre a módra is átvált.
+
+|*Sáv ugrás*
+|Be- (piros gomb, az állapotsorban piros *Band Hopping On* felirat) vagy
+kikapcsolja a sávugrást. A WS minden második egész percben a következő bejelölt sávra vagy frekvenciára vált,
+a *Sávugrás percenként* opcióval pedig minden percben
+(<<SETTINGS_GENERAL>>). A jelölőnégyzetek módosításai azonnal érvényesek. Nem
+kapcsolható be, amíg a *Tx enged* be van kapcsolva, és amíg a
+WS ad vagy hangol, nincs ugrás.
+
+|Jobb kattintás: *Sáv ugrás*
+|Sávugrás közben: azonnal a következő bejelölt sávra vagy frekvenciára lép.
+Kikapcsolt állapotban: teszthangot játszik le az alapértelmezett hangeszközön.
+|===
+
+[[CONVERSATIONAL_MODES]]
+=== Billentyűzetes módok: JTTY, RTTY, PSK és CW
+
+A JTTY, az RTTY, a PSK (a PSK31 és rokonai) és a CW billentyűzetes módok
+versenyekhez és kötetlen beszélgetésekhez. Közös ablakelrendezést használnak. A többi módtól eltérően
+nincsenek rögzített T/R periódusaik: az adás akkor indul, amikor valamit
+elküld, a szöveg dekódolása pedig érkezés közben történik. Az *Üzemmód*
+menüben vagy a gombokkal választhatók ki:
+
+* *JTTY* gomb: JTTY. Jobb kattintás: RTTY (a gomb felirata ekkor *RTTY*).
+* *PSK* gomb: PSK. Jobb kattintás: CW (a gomb felirata ekkor *CW*). Az AL
+  elrendezésben ez a gomb mindig megvan; a szabványos és a widescreen elrendezés
+  a menu:Nézet[Show PSK Button] menüponttal jeleníti meg.
+
+image::WS-JTTY.png[A WS JTTY módban,align="center"]
+
+A bal oldali *Összes dekódolás* panel az áteresztősávban lévő összes jelet mutatja az
+adott módban; a jobb oldali *QSO frekvencia* panel az *Rx* körüli
+*F Tol* tartományon belüli jeleket, valamint az Ön saját adásait. Egy sor formája
+`[UTC] Freq dB message`; JTTY-ben, RTTY-ben és CW-ben a sor a szöveg érkezésével
+együtt nő.
+
+Minden állomás saját pasztell háttérszínt kap (egyszerre legfeljebb nyolcat), így
+az *Összes dekódolás* panelen követhet egy beszélgetést. Egy állomás megtartja
+a színét, amíg a frekvenciáján marad. A CQ, CQDX vagy QRZ szót tartalmazó sorok
+félkövérek. Az Ön saját adásai sárga háttéren, `Tx` jelöléssel jelennek meg a *QSO
+frekvencia* panelen. A menu:Nézet[Sötét stílus használata] esetén a színek
+sötétebbek, a szöveg fehér.
+
+Ha a WS egy teljes üzenetből ki tudja olvasni a küldő hívójelét, azt a többi
+módhoz hasonlóan címkeként a vízesésen is megjeleníti (lásd
+menu:Nézet[Hívójelek a vízesésen]). Az egyértelmű küldő nélküli szöveg nem kap
+címkét.
+
+Ezekben a módokban a *Tx enged* rejtve van: az *F1*–*F8* és az *Üzenet
+küldése* indítja az adást, a kbd:[Esc] vagy a *Tx Állj* állítja le.
+
+==== Kezelőszervek
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Mire szolgál
+
+|Dupla kattintás egy szóra egy dekódolási panelen
+|A szót (a hívójelet) a *DX Hívójel* mezőbe teszi, vagy ha a szó nem hívójel,
+akkor az üzenet küldőjét. Megkeresi a lokátort, és az *Rx*-et és a *Tx*-et az adott sor
+frekvenciájára állítja, így a *QSO frekvencia* panel követi az állomást, és Ön az
+állomás frekvenciáján válaszol. Az állomás
+utolsó sorának SNR-je lesz a `%R` riport. CW-ben a *TX
+WPM* értékét is az állomás sebességére állítja (a legközelebbi lépésre).
+
+|kbd:[Shift]+dupla kattintás egy szóra egy dekódolási panelen
+|A hívójelet ehelyett a *Következő hívás* mezőbe teszi. A *DX Hívójel* és az *Rx*
+nem változik, így QSO közben előkészítheti a következő állomást.
+
+|*Kisbetűs*
+|JTTY, RTTY és PSK. A JTTY és az RTTY csak nagybetűket visz át: a jelölőnégyzet
+a szövegüket csupa nagybetű és csupa kisbetű között váltja. A PSK a kis- és
+nagybetűket úgy küldi, ahogy beírja őket; a jelölőnégyzet mindent kisbetűssé tesz. CW-ben rejtve van.
+
+|*Idővel*
+|Minden dekódolt sorhoz hozzáadja az UTC kezdési időt.
+
+|*Submode:* / *TX WPM*
+|PSK: az almód (lásd lent: <<PSK_MODE>>). CW: az adási sebesség (lásd lent:
+<<CW_MODE>>). JTTY-ben és RTTY-ben nem látható.
+
+|*Decoder:*
+|Csak CW: *DeepCW* vagy *GT* (lásd lent: <<CW_MODE>>).
+
+|*Squelch:*
+|RTTY, PSK és CW: az e szint alatti dekódolások nem jelennek meg. Minden mód
+saját értéket tárol (lásd lent az egyes módok szakaszait).
+
+|*Üzenetstílus*
+|Kiválasztja az *F1*–*F8* nyolc üzenetének készletét: *Verseny* (a kontrollszám-cserére
+összpontosít), *FT8* (QSO-központú, lokátorral és riporttal), *RTTY* (normál
+RTTY vagy PSK QSO, nem verseny) vagy *Egyéni* (rövid QSO az *F1*–*F4* gombokon;
+az *F5*–*F8* üres marad a saját szövegeinek). Minden készlet megőrzi a saját módosításait.
+A készletek mind a négy módban azonosak.
+
+|*F1* ... *F8* és az alattuk lévő mezők
+|Minden mező egy üzenetet tartalmaz; a gomb vagy a funkcióbillentyű elküldi
+(a billentyűk akkor is működnek, ha a Széles-grafikon ablakon van a fókusz).
+A futó adás közben elküldött üzenetek az adáshoz fűződnek.
+A kbd:[Esc] leállítja az adást.
+
+|Szövegmező és *Üzenet küldése*
+|Elküld bármilyen beírt szöveget (a kbd:[Enter] billentyűvel is). A makrók itt is működnek.
+
+|*Következő hívás*
+|A következőként hívandó állomás: írja be, vagy kattintson rá duplán
+kbd:[Shift] billentyűvel egy dekódolási panelen. Az üzenetekben a `%Q` ezt a hívójelet küldi (például
+*F6* `TU NOW %Q %E`); amint ez az üzenet elment, a hívójel a
+*DX Hívójel* mezőbe kerül (a WS a lokátorát is megkeresi), és a mező ismét üres. Ha a mező üres, a
+`%Q` a *DX Hívójel* tartalmát küldi.
+
+|*Sorszám*
+|A verseny kontrollszámának sorszáma. Eggyel nő minden alkalommal, amikor a
+WS `TU`-val kezdődő üzenetet küld (például a Verseny készlet *F6*
+üzenetét); a WS ilyenkor naplózza is a QSO-t, ahogy a *Log QSO* teszi.
+
+|*Tx* / *Rx* / *F Tol*
+|Az adási és vételi hangfrekvencia, valamint a *QSO frekvencia* panel szélessége,
+mint a többi módban. A nyíl gombok az Rx-et a Tx-be, illetve a Tx-et az Rx-be másolják. A JTTY és a CW
+közös *F Tol* értéket használ, az RTTY és a PSK sajátot (alapértelmezés: JTTY és CW
+20 Hz, RTTY 50 Hz, PSK 20 Hz).
+|===
+
+Makrók az üzenetekben:
+
+[cols="1,5",options="header"]
+|===
+|Makró |Mire cserélődik
+
+|`%M` |Az Ön hívójele.
+|`%H` |A *DX Hívójel* mezőben lévő hívójel. Ha egy állomás Önt hívja, miközben a *DX Hívójel*
+és a *Következő hívás* is üres, a WS magától beírja a hívójelét a *DX Hívójel* mezőbe,
+az első hívása alapján (kivéve, ha ma vagy tegnap már forgalmazta ugyanazon a sávon
+és üzemmódban); egyébként kattintson duplán a hívójelre. Amíg a *DX Hívójel* üres, a helyén
+semmi nem kerül adásba.
+|`%Q` |A következő hívó: a *Következő hívás* mezőben lévő hívójel, vagy a *DX Hívójel*, ha ez a mező üres.
+|`%N` |A sorszám, három számjeggyel (pl. `007`).
+|`%E` |A kontrollszám: a sorszám, vagy az Ön Field Day vagy RTTY Roundup
+kontrollszáma, ha az adott speciális tevékenység aktív (<<SETTINGS_ADVANCED>>).
+|`%G` |Az Ön lokátora: hat karakter az FT8, RTTY és Egyéni készletben (ha a beállításokban hat van), négy a Verseny készletben.
+|`%R` |A riport, pl. `-07`.
+|===
+
+Az alapértelmezett készletek:
+
+[cols="1,2,2,5",options="header"]
+|===
+|Billentyű |Verseny |FT8 |Egyéni
+|F1 |`CQ %M CQ` |`%H %M %G` |`CQ CQ de %M %M CQ`
+|F2 |`%H %E` |`%H %M %R` |`%H de %M %M k`
+|F3 |`%H TU CQ %M CQ` |`%H %M R%R` |`%H de %M tnx ur 599 599 %G %G k`
+|F4 |`%M` |`%H %M RRR` |`%H RRR tnx fr QSO 73 de %M sk`
+|F5 |`%H` |`%H %M 73` |(üres)
+|F6 |`TU NOW %Q %E` |`CQ %M %G` |(üres)
+|F7 |`%H AGN?` |(üres) |(üres)
+|F8 |`%E` |(üres) |(üres)
+|===
+
+Az *RTTY* készlet normál QSO-hoz (az *F5* üres marad a neve és a QTH számára):
+
+[cols="1,7",options="header"]
+|===
+|Billentyű |RTTY
+|F1 |`CQ CQ CQ de %M %M %M pse k`
+|F2 |`%H %H de %M %M %M k`
+|F3 |`%H de %M tnx call ur 599 599 loc %G %G %H de %M k`
+|F4 |`%H de %M r r tnx ur 599 599 loc %G %G %H de %M k`
+|F5 |(üres)
+|F6 |`%H de %M sri no copy pse agn agn %H de %M k`
+|F7 |`QRZ? QRZ? de %M %M k`
+|F8 |`%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk`
+|===
+
+RTTY-ben, PSK-ban és CW-ben a makrókból egyszerű szöveg lesz. Az RTTY és a CW
+nagybetűkkel ad; a PSK a szöveget úgy küldi, ahogy beírta, kis- és nagybetűkkel.
+
+==== Újradekódolás, felvételek és naplózás
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|*Dekódolás*
+|Újra dekódolja az aktuális periódus hangját (legfeljebb 3 percet). CW-ben
+ez eltart egy ideig; a WS közben nem fogad bevitelt.
+
+|Dupla kattintás a vízesésen
+|Újra dekódol a kattintás időpontja előtti kb. 5 s-tól az első
+teljes üzenetig (legfeljebb 40 s), így a vízesésen látható bármely QSO-t elolvashatja
+a jobb oldali panelen. A kbd:[Ctrl]+dupla kattintás az egész periódust újra dekódolja,
+ahogy a *Dekódolás* teszi.
+
+|menu:Fájl[Megnyit]
+|Egy felvett `.wav` fájlt dekódol. CW-ben a teljes fájl beolvasása után egyszerre
+dekódolódik.
+
+|menu:Mentés[Dekódolás mentése (Rx szöveg)] / menu:Mentés[Összes mentése]
+|A WS minden 3 perces periódus végén, valamint az adás indításakor `.wav` fájlba írja
+a hangot. A *Dekódolás mentése (Rx szöveg)* csak akkor tartja meg a fájlt, ha
+valamit dekódolt.
+
+|A *Dekódolás* menü
+|A *Gyors*, a *Normál* és a *Mély* beállításnak ezekben a módokban nincs hatása.
+A WS megőrzi a választását a többi módhoz.
+|===
+
+A hang gyűjtése 3 perces periódusokban történik. A dekóderek a periódushatáron
+át is tovább futnak, így ott nem vész el szöveg; egy éppen érkező sor egyszerűen
+új sorként folytatódik.
+
+A vett sorok akkor kerülnek az `ALL.TXT` fájlba, amikor teljesek, az elküldött szöveg
+pedig akkor, amikor kimegy. A *Log QSO* a QSO-t a következő móddal naplózza: JTTY (az ADIF naplóban MFSK mód,
+JTTY almóddal), RTTY, CW, illetve a PSK almód (pl. PSK63; PSK mód ezzel az almóddal).
+Ha olyan üzenetet küld, amelyben a `73` önálló szóként szerepel, a WS *A QSO naplózásakor
+megerősítést kér* opcióval megnyitja a *Log QSO* ablakot, az *Automatikus naplózás*
+opcióval pedig azonnal naplózza a QSO-t (<<SETTINGS_REPORTING>>).
+
+RTTY-ben, PSK-ban és CW-ben a WS a vett szövegből az adó állomások
+hívójeleit is kiszűri, amint megbízhatóan olvashatók (például
+CQ vagy DE után, vagy többszöri előfordulás esetén). A *Riport* fülön bekapcsolt *PSK Reporter-hez spot küldés
+engedélyezése* opcióval spotolja őket a PSK Reporterbe, és dekódolásként
+elküldi őket az UDP-n kapcsolódó társprogramoknak, például a JTAlertnek vagy a
+GridTrackernek (<<SETTINGS_REPORTING>>). A felvett fájlokból nem megy spot a
+PSK Reporterbe, és a *Dekódolás* semmit sem jelent másodszor.
+
+A munkafrekvencia-lista tartalmaz tárcsafrekvenciákat RTTY-hez (160 m-től 10 m-ig),
+PSK31-hez (160 m-től 23 cm-ig) és CW-hez (2200 m-től 70 cm-ig). Ha saját
+listát használ, a *Javasolt frekvenciák hozzáadása* gombbal adhatja hozzá őket (<<SETTINGS_FREQUENCIES>>).
+
+[[JTTY]]
+==== JTTY
+
+A JTTY kezelése az RTTY-hez hasonló, de sokkal robusztusabb. A
+WSJT-X 3.2-ből származik.
+
+TIP: A JTTY a Verseny készlet formájának megfelelő versenyüzeneteket nagyon
+kevés keretbe tömöríti. Versenyekben tartsa magát ezekhez a formákhoz, így lesznek a legrövidebbek az adások.
+
+Windows alatt a WS JTTY-ben és RTTY-ben RTTY motorként (MMTTY interfész) működik együtt
+az N1MM Logger+ programmal. RTTY-ben az N1MM üzenetei RTTY szövegként mennek ki. Az N1MM a
+`--n1mm-tcp-port <port>` parancssori opcióval indítja a WS-t; a WS ekkor magától JTTY-re vált. Az N1MM
+beállítását a WSJT-X 3.2 felhasználói kézikönyvének JTTY fejezete írja le.
+
+[[RTTY_MODE]]
+==== RTTY
+
+image::WS-RTTY.png[A WS RTTY módban a 20 m-es sávon a Széles-grafikonnal,align="center"]
+
+Szabványos amatőr RTTY: 45,45 Bd, 170 Hz shift, Baudot (csak
+nagybetűk). Az *Rx* és a *Tx* az alsó hang; a mark hang a felső,
+170 Hz-cel magasabb (normál RTTY polaritás, ha a rádió USB-n van). A vízesésen a zöld és piros kapufák és
+az Rx/Tx oszlopok mindkét hangon állnak, ahogy az egeret követő fehér oszlopok
+is.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Mire szolgál
+
+|*Squelch:*
+|*Off* (0), vagy a zaj fölött 1–30 dB, alapértelmezés *Off*. Az Off a dekóder
+legalacsonyabb küszöbe (3 dB), így az 1–3 érték úgy működik, mint az Off. Csak az új jelnek kell
+átjutnia a zajzáron; egy már dekódolt állomást nem vág el, így a QSB nem
+csonkítja a szövegét. Tartsa alacsonyan: magasabb értékeknél elvesznek a gyenge állomások, főleg,
+ha fóniás QRM van az áteresztősávban.
+|===
+
+Minden adás egy rövid üresjárati sorozattal kezdődik, hogy a vevők rászinkronizálhassanak,
+és minden üzenet új sorban kezdődik.
+
+[[PSK_MODE]]
+==== PSK
+
+A menu:Üzemmód[PSK/QPSK] (vagy a *PSK* gomb) választja ki a PSK-t. Az *Rx* és a *Tx*
+a jel alsó széle; a kapufák a jel sávszélességét fogják át. Az állapotsor
+módcímkéje az almódot mutatja.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Mire szolgál
+
+|*Submode:*
+|*PSK31* (alapértelmezés), *PSK63*, *PSK125*, *PSK250*, *QPSK31*, *QPSK63*,
+*QPSK125* vagy *QPSK250*.
+
+|*Squelch:*
+|0–30 dB, alapértelmezés 10 dB; 0 = kikapcsolva.
+|===
+
+Egy PSK sor akkor jelenik meg, amikor az üzenet teljes (legalább három
+karakter), UTC idővel, ha az *Idővel* be van jelölve.
+
+[[CW_MODE]]
+==== CW
+
+A hang a *Tx* frekvencián megy ki, az *Rx* pedig a forgalmazott állomás
+frekvenciája. A kapufák szélessége WPM-enként 2 Hz (legalább
+50 Hz). A *QSO frekvencia* panel az *Rx* körüli *F Tol* tartományon belüli sorokat mutatja, de
+legalább 25 Hz-en belül.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Mire szolgál
+
+|*Decoder:*
+|*DeepCW* (alapértelmezés): neurálishálózat-alapú dekóder. Az *Rx*
+frekvenciát és egyszerre legfeljebb öt további jelet dekódol. ONNX Runtime
+1.23 vagy újabb kell hozzá, amely nem támogatja a Windows 7-et és a 32 bites változatokat;
+ezeken a bejegyzés szürke, a buboréksúgója megmondja, miért, és
+a GT dekódol. +
+*GT*: a GridTracker dekódere. Követi minden adó állomás sebességét, és
+minden rendszeren fut.
+
+|*TX WPM*
+|Adási sebesség, 5–40 WPM, 5-ös lépésekben, alapértelmezés 20.
+
+|*Squelch:*
+|*Off* (alapértelmezés), vagy -19 és 20 dB között. A szint 2500 Hz-re vonatkoztatott dB-ben értendő, ugyanazon
+a skálán, mint a dB oszlop. Sorok csak az e szint fölötti jelekhez
+jelennek meg, az *Rx* frekvencián és máshol is.
+
+|*Noise filter*
+|Alapértelmezésben kikapcsolva. Elrejti a háromnál kevesebb karaktert tartalmazó sorokat (a szóközök
+nem számítanak), hacsak nem tartalmazzák önálló szóként a CQ, DE, TU vagy 73 valamelyikét, így
+a zaj keltette egyes betűk (`E`, `T`, `EE` ...) nem jelennek meg. Egy sor
+akkor jelenik meg, amint három karaktere van. Mindkét dekóderrel működik.
+|===
+
+Adás: az A-Z betűk (valamint Ä, Ö, Å, Ü és ß), számjegyek és
+`. , ? ' ! / ( ) & : ; = + - _ " $ @`. Az összevont jeleket (prosign) csúcsos zárójelben írja be:
+`<SK>`, `<AR>`, `<AS>`, `<KN>`, `<BK>`, `<BT>`, `<CL>`, `<HH>`, `<SN>`,
+`<VE>` és `<KA>`.
+
+Vétel:
+
+* A *DeepCW* csak az A-Z betűket, a számjegyeket, a vesszőt, a pontot, a törtvonalat,
+  a kérdőjelet és a szóközt ismeri. Az általa nem ismert jelek a hozzájuk legközelebbi betűkként
+  jelennek meg: az `=` (`+-...-+`) `BT`-ként, a `+` (`+.-.-.+`) `AR`-ként,
+  a `-` (`+-....-+`) pedig többnyire szintén `BT`-ként. Az Ä, Ö, Å, Ü és
+  ß jelet nem tudja olvasni. Ilyen jeleket tartalmazó szöveghez válassza a *GT*-t.
+* A *GT* az `= + - : ' ( ) " @ !` jeleket, valamint az Ä, Ö, Å, Ü és ß betűt is kiírja.
+
+[[PI4_MODE]]
+=== PI4 jeladók
+
+A PI4 az OZ2M által tervezett Next Generation Beacons jeladók módja, a 10 m-es
+sávtól a mikrohullámokig. Egy jeladó percenként ugyanazt ismétli: az egész perc után 0 és 24,3 s között a PI4
+keretet, majd 25 s-tól a hívójelét CW-ben, és 59,5 s-ig tiszta vivőt.
+A WS a PI4-et csak veszi; a dekóder az MSHV dekóderét követi.
+
+* Válassza a menu:Üzemmód[PI4] menüpontot. A *Tx enged* kikapcsolva marad.
+A kezelőszervek: *Rx*, *F Tol*, *T/R* és *Átl.törlés*. A PI4 nem érhető el,
+amíg speciális tevékenység (Fox, Hound, Field Day, RU, WW Digi, ARRL Digi)
+van kiválasztva.
+* A periódus 30 s. Percenként egyszer, kb. 30 másodperccel az egész perc
+után a WS dekódolja az egész perckor kezdődött periódust; a másik fél percet
+(CW azonosító és vivő) nem dekódolja. Az FT8-hoz hasonlóan a
+számítógép órájának pontosnak kell lennie.
+* A Széles-grafikon helyett a Gyors-grafikon mutatja a teljes áteresztősávot.
+* Az *Rx* (500 és 1500 Hz között, alapértelmezés 1008, mint az MSHV-ben) és
+az *F Tol* (100 és 400 Hz között, alapértelmezés 400) adja meg, hol keresi a
+dekóder a jeladót.
+* A dekódolt sorok színek és riasztások nélkül jelennek meg.
+* Egy gyenge jeladó esetleg csak több perc átlagából dekódolható. Az
+*Átl.törlés* újrakezdi ezt az átlagot.
+
+[cols="2,5",options="header"]
+|===
+|Oszlop |Jelentés
+
+|*UTC*
+|A keret perce.
+
+|*dB*
+|Jel-zaj viszony.
+
+|*DT*
+|A keret kezdete az egész perc után, másodpercben (az MSHV ugyanezt az
+értéket mutatja).
+
+|*Freq*
+|A jeladó hangfrekvenciája Hz-ben.
+
+|*Message*
+|A jeladó hívójele vagy szövege (legfeljebb 8 karakter).
+
+|*Width*
+|A jel mért szélessége Hz-ben.
+
+|*Sync*
+|A szinkronjel és erőssége: `+*+` normál, `#` invertált szinkronmintával,
+`+**+` több perc átlagából dekódolva.
+|===
+
+A frekvencialista (<<SETTINGS_FREQUENCIES>>) PI4 bejegyzéseket tartalmaz
+10 m-től 1,25 cm-ig: 28,2702, 40,0702, 50,4702, 70,0702 (1. régió),
+144,4702, 432,4702, 1296,9292, 2400,9292, 3400,9292, 5760,9292, 10368,9292
+és 24048,9292 MHz. A sávugrásban egy *QRG* is használhatja a PI4-et
+(<<BAND_HOPPING>>).
+
+A menu:Fájl[Megnyit] PI4-ben a teljes felvételt beolvassa, nem csak az első
+30 másodpercét: 12 kHz-es monó fájlokat, vagy 6 kHz-eseket, ahogy OZ2M PI-RX
+rögzítőprogramja írja őket, legfeljebb 10 perc hosszan. A WS minden teljes
+keretet dekódol benne. Az UTC a fájlnévben lévő időpontból származik
+(`yymmdd_hhmmss.wav`, ahogy a WS menti, `band_yymmdd_hhmmss_mmm.wav` a
+PI-RX-től). Ha a névben nincs időpont, a WS az egész fájlban keres
+kereteket, és UTC 000000-t mutat.
+
+[[MAIN_FILTERS]]
+=== Szűrők a főablakban
+
+A bal alsó állapotcímke jelzi, ha szűrők rejtenek el dekódolásokat:
+a zöld *Vétel* feliratból cián *Receiving, Filters On* lesz. A *BP*
+(bypass) bekapcsolásával egy időre az összes szűrőt kikapcsolhatja a beállításaik
+elvesztése nélkül; a címke ekkor *Receiving, Filters bypassed* feliratot mutat. A szűrőlistákat
+a *Szűrők* fülön állíthatja be (<<SETTINGS_FILTERS>>); a
+gyorsszűrők a *Szűrők* menüben vannak (<<MENU_FILTERS>>).
+
+A *DX Hívójel* mezőben lévő hívójelet tartalmazó üzenetek mindig átjutnak: a
+feketelista, a fehérlista, a terület- és kontinensszűrők, *A sávon korábban forgalmazott
+állomások elrejtése*, *A ma vagy tegnap forgalmazott
+állomások elrejtése*, *A mellőzési listán szereplő állomások elrejtése* és a *Csak CQ* soha nem rejti el a
+QSO-partnerét.
+
+[[BAND_ACTIVITY_INFO]]
+=== Távolság, irány és USA államok
+
+Ha egy üzenet érvényes lokátort tartalmaz, a Sáv-aktivítás panel megjelenítheti
+a távolságot és a nagykör szerinti irányszöget, oszlopokba rendezve az országgal együtt.
+Az *USA államok megjelenítése* opcióval az USA állam vagy a kanadai tartomány is megjelenik.
+Ezeket az *Általános* fülön kapcsolhatja be, és ott állíthatja be az oszloptávolságot is
+(<<SETTINGS_GENERAL>>).
+
+[[CONTEST_NAME]]
+=== Versenynév és megjegyzések
+
+A *Haladó* fülön bekapcsolt *CQ egyedi versenynévvel* opcióval és egy legfeljebb 4 betűs *Verseny neve* (pl. PACC)
+megadásával a WS "CQ TEST" vagy
+"CQ RU" helyett "CQ PACC"-t hív, ha speciális tevékenység aktív (FT módok, MSK144,
+Q65; Fox és Vadász szerepben nem).
+
+A *Riport* fülön bekapcsolt *Speciális tevékenység a megjegyzésbe* opcióval
+(<<SETTINGS_REPORTING>>) a *Log QSO* megjegyzés a tevékenység nevével
+töltődik ki, pl. "EU VHF Contest", "ARRL Field Day" vagy egyedi
+versenynévvel "PACC Contest". A megtartott megjegyzések és a *dB riport mentése a
+megjegyzéshez* elsőbbséget élveznek.
+
+[[LIVECQ_CHECKS]]
+=== LiveCQ: ki hallott engem
+
+A *Riport* fülön (<<SETTINGS_REPORTING>>) bekapcsolt *Q65 LiveCQ engedélyezése* opcióval
+Q65 módban a WS periódusonként egyszer megkérdezi a LiveCQ szervert, mely állomások
+dekódolták az Ön hívójelét. Ezek az állomások pipát és élénkzöld
+keretet kapnak a vízesés-címkéjükön, Q65 Pileup módban pedig pipát az Aktív
+állomások ablakban. Így a DX azokat a hívókat választhatja, akik
+valóban veszik őt. Az Aktív állomások ablak alján
+*LiveCQ connected* vagy piros *LiveCQ NO CONNECTION* felirat látható.
+
+[[TX_INHIBIT]]
+=== TX tiltás
+
+A *Rádió* fülön (<<SETTINGS_RADIO>>) bekapcsolt *TX tiltás engedélyezése* opcióval egy másik
+program visszatarthatja a WS-t az adástól, amíg egy ugyanazon a sávon működő, elsőbbséget élvező rádió
+ad. Az állapotcímke ekkor a *Tiltás* feliratot mutatja.
+
+[[RIG_RECONNECT]]
+=== Rig újracsatlakozás és dekódolási felügyelet
+
+TCI rádióval (SDR szoftver, például ExpertSDR, vagy TCI hídon keresztül SmartSDR)
+a WS magától újracsatlakozik, ha a kapcsolat megszakad: 5 másodpercenként
+újra próbálkozik, és az állapotsorban a *Rig: <indok> - újracsatlakozás (<kísérlet>)* felirat
+látható. A *Rig vezérlési hiba* párbeszédablak csak körülbelül két
+perc sikertelen próbálkozás után jelenik meg. Amint a rádió ismét válaszol, az állapotsor
+a *Rig: újra elérhető* feliratot mutatja, és egy nyitott hiba-párbeszédablak magától bezárul. Hamlib
+rádióknál a WS egyszer próbálkozik újra, majd a korábbiakhoz hasonlóan megjeleníti a párbeszédablakot.
+
+FT8, FT4 és FT2 módban egy felügyelet (watchdog) ellenőrzi, hogy vétel közben folyik-e
+a dekódolás. Ha három perióduson át (legalább 30 s-ig;
+FT8 módban 45 s-ig) semmi sem dekódolódott, a WS
+újra beállítja a vételi periódust, és *A dekódolás elakadt; a(z) FT8
+periódus újra beállítva* üzenetet mutat. A beállításai változatlanok maradnak.
+
+[[WSMAP_CLICKS]]
+=== Kattintással forgalmazás a WS-MAP és az EME65 programból
+
+Bekapcsolt menu:Dekódolás[WS összekapcsolása a WS-MAP/EME65-tel] esetén a WS-MAP vagy
+az EME65 programban egy hívójelre kattintva a WS beállítja a *DX Hívójel* és a *DX QRA* mezőt, a frekvenciát, a
+Tx periódust és az almódot. Ott egy dupla kattintás a
+*Tx enged* gombot is bekapcsolhatja. Ez JT65 és Q65 módban működik, bekapcsolt *VHF és almód
+funkciók engedélyezése* mellett. A WS feldolgozza az EME65 által továbbított dekódolásokat is.
+A *DX Hívójel* és a *DX QRA* visszaküldésre kerül, így a WS-MAP vagy az EME65 követni tudja
+őket.
+
+Ha egy olyan JTTY vagy RTTY állomásra kattint, amelyet a WS-MAP a széles módjaiban dekódol,
+a WS JTTY-re vagy RTTY-re vált, úgy hangolja a rádiót, hogy az állomás
+1500 Hz közelébe essen, arra állítja az *Rx*-et és a *Tx*-et, és a hívójelet a *DX Hívójel* mezőbe teszi.
+
+Az EME65 vízesésén végzett dupla kattintás a WS-t arra a jelre hangolja, akkor is, ha az
+EME65 nem dekódolta: Q65 és JT65 módban, és nem adás közben, a
+tárcsafrekvencia úgy mozdul el, hogy a szinkronhang 1500 Hz-re (Q65) vagy 1270 Hz-re (JT65) essen.
+Az üzemmód, a *DX Hívójel* és a Tx változatlan marad.
+
+Ha több WS példány figyeli ugyanazt a forrást, abban kattintson a *WS-MAP lefoglalása* gombra,
+amelyiknek a kattintásokra reagálnia kell. A forrást a
+menu:Dekódolás[WS-MAP/EME65 forrás] menüpontban választhatja ki (lásd <<MENU_DECODE>>).
+
+[[QSY_WINDOWS]]
+=== Üzenetkészítő és QSY figyelő
+
+Ezek az ablakok segítenek QSY-t egyeztetni a QSO-partnerrel, például
+egy EME frekvenciáról egy másik sávra.
+
+[cols="2,5",options="header"]
+|===
+|Ablak |Mire szolgál
+
+|menu:Nézet[Üzenetkészítő]
+|Rövid QSY-kérést állít össze (sáv, mód és kHz) a *DX
+Hívójel* mezőben lévő állomásnak, beteszi a szabad szöveges üzenetbe, és bekapcsolja a *Tx enged* gombot.
+
+|menu:Nézet[Felugró üzenetek engedélyezése]
+|Ha egy vett üzenet QSY-t kér Öntől, egy felugró ablak mutatja a kérést, és
+OKQSY vagy NOQSY válasszal felelhet.
+
+|menu:Nézet[QSY figyelő]
+|Felsorolja az összes hallott QSY-kérést UTC-vel, hívójellel, frekvenciával és móddal.
+|===
+
+[[DIAGNOSTIC_MODE]]
+=== Diagnosztikai mód
+
+A diagnosztikai mód adatokat gyűjt a WS vagy a rádióvezérlés hibáinak
+felderítéséhez (Hamlib-hibák, nem válaszoló COM portok stb.).
+
+. Válassza a menu:Mentés[Diagnosztikai mód] menüpontot.
+. Zárja be és indítsa újra a WS-t, majd idézze elő a hibát.
+. Zárja be a WS-t, amint a hiba jelentkezett: a naplófájlok gyorsan nőnek.
+
+A WS az asztalon létrehoz egy `logs` mappát (`--rig-name` példányonként egy-egy
+almappával), amely a `ws_syslog.log` és a `WS_RigControl.log` fájlt tartalmazza.
+Nyissa meg őket szövegszerkesztővel, vagy küldje el a fejlesztőknek. A diagnosztikai
+mód a WS következő bezárásakor magától kikapcsol; korábbi visszavonásához
+válassza a menu:Mentés[Alapértelmezett eseménynaplózás] menüpontot.
+
+[[DARK_STYLE]]
+=== Sötét stílus
+
+A menu:Nézet[Sötét stílus használata] azonnal, újraindítás nélkül sötét témára váltja a WS-t.
+A vízesés vonalait és a gombok színeit is hozzáigazítja. Sötét
+stílusnál a *Színek* fülön válasszon lágyabb (pasztell) háttérszíneket.
+Lásd <<MENU_VIEW>>.
+
+image::WS-AL_dark_style.png[WS AL sötét stílusban,align="center"]

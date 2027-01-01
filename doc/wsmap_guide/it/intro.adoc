@@ -1,0 +1,56 @@
+[[INTRO]]
+== Primi passi
+
+=== Che cosa serve
+
+* *Una sorgente IQ* (vedere <<IQ_INPUTS>>). Una delle seguenti:
+** un SDR bridge o Linrad che invia a WS-MAP datagrammi UDP Linrad
+   (96, 128, 192 o 256 kHz);
+** una FlexRadio sulla LAN, letta direttamente tramite la rete;
+** una chiavetta RTL-SDR (su Windows la libreria del driver viene installata con WS);
+** un SDRplay RSP (richiede la SDRplay API, da installare da sdrplay.com).
+* *WS* sullo stesso computer, per il click-to-work e per seguire la banda
+  (vedere <<WORKING_WITH_WS>>). WS-MAP funziona anche da solo come ricevitore.
+* *CPU*: la decodifica Q65 viene eseguita una o poche volte al minuto. I modi
+  wide usano più core, vedere <<WIDE_CPU>>.
+
+=== Primo avvio
+
+. Avviare WS-MAP dal menu Start o dal collegamento sul desktop *WS-MAP* (file
+  del programma `wsmap.exe` nella cartella `bin` di WS).
+. Aprire menu:File[Settings ...] (kbd:[F2]). Nella scheda *Station* inserire
+  *My Call* e *My Grid*.
+. Nella scheda *SDR setup* scegliere l'*Input*. Per un bridge o Linrad lasciare
+  *Network (SDR bridge or Linrad)* e controllare la porta nella scheda
+  *I/O Devices*. Fare clic su *OK* e riavviare WS-MAP quando la barra di stato
+  lo richiede.
+. Il *Wideband Waterfall* (Wide Graph) si apre insieme alla finestra
+  principale. Con *Auto Zero* se ne regola la luminosità (vedere <<WIDE_GRAPH>>).
+. Scegliere il modo nel menu *Mode*: un sottomodo Q65 per EME e VHF, oppure
+  uno o più modi wide per l'HF.
+. In WS, attivare menu:Decodifica[Collega WS con WS-MAP/EME65] (attivo per impostazione predefinita).
+
+La finestra principale mostra le decodifiche, il Wide Graph lo spettro con i
+nominativi decodificati. Un clic su un nominativo prepara WS per quella stazione.
+
+[[MODES_OVERVIEW]]
+=== Q65 o modi wide
+
+WS-MAP funziona in uno di due modi, scelto nel menu *Mode*:
+
+[cols="2,5",options="header"]
+|===
+|Modo |Che cosa fa WS-MAP
+
+|*Q65-60A* ... *Q65-60E*
+|Decodifica Q65 sull'intero flusso IQ in periodi di un minuto (EME e
+VHF/UHF/microonde). Con *Also Q65-30x* decodifica anche il sottomodo Q65-30
+indicato nel menu, in entrambi i mezzi minuti. Il sottomodo Q65 scelto viene
+mantenuto mentre è attivo un modo wide e ritorna quando i modi wide vengono disattivati.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Decodifica questi modi terrestri in una finestra della banda, in qualsiasi
+combinazione contemporaneamente. La decodifica Q65 resta sospesa finché è attivo
+un modo wide. La scelta di un sottomodo Q65 disattiva tutti i modi wide.
+Vedere <<WIDE_MODES>>.
+|===

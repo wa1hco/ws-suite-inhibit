@@ -1,0 +1,71 @@
+= EME65 User Guide
+:doctype: book
+:toc: left
+:toclevels: 2
+:icons: font
+:imagesdir: images
+:experimental:
+:notitle:
+
+// The header image belongs to the WS guide; it is read from there.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: images
+
+[discrete]
+== EME65 User Guide
+
+[preface]
+== About this guide
+
+*EME65* is the wideband EME program of _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* and *EME65*). It decodes every JT65 and Q65-60
+signal in a window up to 90 kHz wide (up to 250 kHz at higher sample rates) at once,
+optionally from two polarizations, shows them in the *Messages* and *Band
+Map* windows, and hands the station you click to WS, which runs the QSO.
+
+EME65 grew out of K1JT's _MAP65_. Its decoders, the polarization
+handling and the basic operating procedures are those of MAP65, and the
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+still describes them.
+
+EME65 is built for the one-minute EME modes only: *JT65* (A, B, C) and
+*Q65-60* (A to E). The shorter Q65 periods, FT8 and the other wideband
+modes are the job of WS-MAP.
+
+This guide is deliberately short. It explains every window, every menu
+and every setting of EME65, and what EME65 adds to MAP65: the built-in
+receiver inputs (FlexRadio, RTL-SDR, SDRplay), the link to WS, and the
+newer decoding and display options.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menus
+
+image::menubar.png[EME65 menu bar]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Settings
+
+Open the *Setup / Options* window with menu:Setup[Options] or kbd:[F2].
+*OK* saves the settings; changes of the input take effect at once (some
+changes of the sample rate need a restart).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

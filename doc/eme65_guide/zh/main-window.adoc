@@ -1,0 +1,198 @@
+[[MAIN_WINDOW]]
+== 主窗口
+
+image::EME65.png["正在回放录音的 EME65：Wide Graph、Astronomical Data、Messages 和主窗口",align="center"]
+
+EME65 正在回放一段有二十个 JT65B 电台的录音：顶部横跨的是带呼号标签的
+Wide Graph，其下依次是 **Astronomical Data**、
+**Messages** 窗口和主窗口。
+
+上部窗格显示 QSO 频率上（**Tol** 范围内）的窄带解码结果。
+列标题为 `Freq DF Pol UTC DT dB Message RC DS
+TxPol`：整 MHz 以上的 kHz 数、以 Hz 表示的偏移、极化角、UTC、
+时间偏移、信号报告、信息以及 MAP65 的质量指标。在开启
+**Xpol** 且信息中带有网格时，**TxPol** 是发射应使用的
+极化。JT65 行带有 `#`，Q65 行带有 `:`。
+
+单击某个解码行，会把该电台填入 **DX Call** 和 **DX Grid**
+（见 <<CLICK_ACTIONS>>）。
+
+[[MAIN_CONTROLS]]
+=== 按钮和控件
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**Log QSO**
+|确认后，把该 QSO（日期、时间、DX Call、DX Grid 以及以 MHz 表示的
+频段）追加到 `wsjt.log`。已记录的电台计为已通联（见
+<<BAND_MAP>>）。
+
+|**Stop**
+|停止监听。
+
+|**Monitor**
+|开始和停止监听（开启时为绿色）。EME65 启动时
+监听处于开启状态。
+
+|**Decode**
+|在 QSO 频率上再次解码最近一个周期。在 Wide Graph 上选择了过去的
+周期时，按钮显示该周期的时间
+（**Decode 12:03**），并改为解码保存的那个周期（见 <<MENU_DECODE>>）。
+
+|**Erase**
+|清空主窗口。半秒内点击两次还会清空
+**Messages** 和 **Band Map**。右键点击会清除 **DX Call**、**DX Grid** 和
+发射信息。
+
+|**Enable Tx**
+|EME65 自身的发射功能：在本台的发射
+分钟内发送所选的发射信息（开启时为红色）。由 WS 发射时不需要。
+
+|**Halt Tx**
+|立即停止发射。
+
+|**DX Call**、**DX Grid**
+|正在通联的电台。手工输入或通过单击设置。
+
+|**Lookup**
+|在 `CALL3.TXT` 中查找 **DX Call**，并填入 **DX Grid**。
+
+|**Add**
+|在 `CALL3.TXT` 中添加或替换 **DX Call** 及 **DX Grid**。会询问该
+电台是否已知在 EME 上活动（这些条目由
+menu:Decode[Only EME calls] 使用）。旧文件保留为 `CALL3.OLD`。
+
+|**GenStdMsgs**
+|为 **DX Call** 生成标准信息 Tx1 到 Tx6。
+
+|**Tx first**
+|在第一个（偶数）分钟发射。单击一个在第二分钟发射的
+电台时会自动设置。
+
+|**Tx JT65 #** / **Tx Q65 :**
+|EME65 发射所用的模式。单击可切换。单击某条解码结果会把它
+切换为该解码结果的模式。
+
+|**Set Tx Freq**
+|把发射频率设为 QSO 频率。
+
+|**Max Drift**
+|Q65：解码器搜索的最大频率漂移，单位为
+每次发射的符号速率（0 到 50，默认 0）。
+
+|**NB** 及滑块
+|针对脉冲噪声的噪声消隐器。被消隐的
+采样在两个极化中都置零。滑块（0 到 100，默认
+40）设置门限：越往右，只消隐越强的脉冲。
+
+|**Tol**
+|窄带解码在 QSO 频率附近的频率容差：
+20、50、100、200、500（默认）或 1000 Hz。
+
+|**Tx1** ... **Tx6**
+|发射信息，各带一个选择器和一个按钮。JT65 简短
+信息（RO、RRR、73）为青色背景，自由文本为粉色背景。
+
+|X 和 Y 电平表
+|X（H）通道的接收电平，开启 **Xpol** 时还有 Y（V）通道。
+|===
+
+[[STATUS_BAR]]
+=== 状态栏
+
+[cols="2,5",options="header"]
+|===
+|字段 |含义
+
+|接收状态
+|**Receiving**，并带有表示所到达数据的代码：**I1** / **I2** = 一个或两个
+极化的 16 位网络数据（SDR bridge、Linrad 和内置
+输入），**F1** / **F2** = 同样的数据但为浮点格式，**S1** / **S2** = 声卡，
+**Flex H** / **Flex H+V** = 使用一台或两台接收机的内置 FlexRadio 输入。
+粉色：极化数与 **Xpol** 不一致，或者 **Nil** = 没有
+数据到达。黄色 **WS Transmitting**：WS 发射期间接收被
+静音（见 <<WS_MUTE>>）。EME65 自身发射时，显示正在
+发送的信息。
+
+|**QSO Freq**、**QSO DF**
+|在 Wide Graph 上设置的 QSO 频率（kHz）和偏移（Hz）。
+
+|**Rx noise**
+|X（和 Y）的噪声电平（dB），以及被噪声
+消隐器去除的采样比例。超过 30 % 时为红色。无信号时应约为 20 dB。
+
+|JT65 字段
+|所选的 JT65 子模式。
+
+|**Decodes:**
+|上一个周期的解码数。
+
+|**WS linked** / **WS not linked**
+|仅在开启 **Send data to WS** 时显示：WS 有应答时为绿色，没有应答时为红色。
+其提示信息会说明应检查什么，见 <<WS_LINK>>。
+
+|Q65 字段
+|所选的 Q65 子模式。
+
+|**Avg**
+|已平均的 JT65 周期数。
+
+|采样率
+|例如 **96 kHz** 或 **192 kHz**，在 Settings 中更改后显示。
+|===
+
+内置输入的状态消息（找到电台、已调谐、已校准）
+在右侧显示 30 s。
+
+[[KEYBOARD]]
+=== 键盘快捷键
+
+[cols="1,4",options="header"]
+|===
+|按键 |操作
+
+|kbd:[F1] |打开本指南（menu:Help[EME65 User Guide]）。
+|kbd:[F2] |打开 **Setup / Options**。
+|kbd:[F3] |使 EME65 的发射静音 / 取消静音。
+|kbd:[F4] |清除 **DX Call** 和 **DX Grid**（开启 menu:Setup[F4 sets Tx6] 时还会选中 Tx6）。
+|kbd:[F6] / kbd:[Shift+F6] |打开下一个文件 / 解码文件夹中所有剩余的文件。
+|kbd:[F11] / kbd:[F12] |把 QSO 偏移（DF）向下 / 向上移到下一个 5 Hz 的整数倍。
+|kbd:[Alt+G] |生成标准信息。
+|kbd:[Ctrl+L] |查找 **DX Call** 并生成标准信息。
+|kbd:[Alt+T] |打开 **Tx Tune**。
+|kbd:[Alt+Shift+E] |在编辑器中打开 `wsjt.log`。
+|kbd:[Shift+F10] |打开 **Astronomical Data**。
+|kbd:[Ctrl+F1] |打开 **About EME65**。
+|===
+
+Wide Graph 有自己的缩放按键（见 <<WIDE_GRAPH_MOUSE>>）。
+
+[[CLICK_ACTIONS]]
+=== 单击电台
+
+可以在主窗口、**Messages**、**Band Map** 中单击电台，
+也可以单击 Wide Graph 中的呼号标签。在解码行的任意位置单击，
+选中的都是发送该信息的电台。
+
+[cols="2,5",options="header"]
+|===
+|操作 |结果
+
+|单击
+|把该电台填入 **DX Call**，把其网格填入 **DX Grid**（取自信息，
+否则取自 `CALL3.TXT`），把发射模式切换为该解码结果的模式，并
+生成发射信息。如果该电台已在
+日志中，会警告 "Possible dupe"。在主窗口和 **Messages** 中，还会把 **Tx first**
+设为与该电台相反的分钟；如果信息中含有本台呼号，
+还会选中 Tx2。
+
+|kbd:[Ctrl]+单击
+|主窗口和 **Messages**：与单击相同，并在 JT65 信息中带上该解码结果的信号报告
+（Q65 信息总是带有信号报告）。
+
+|双击
+|仅在开启 menu:View[Double-clicking activates Enable Tx] 时：与单击相同，并且
+开启 EME65 或 WS 中的 **Enable Tx**（见 <<WS_CLICKS>>）。
+|===

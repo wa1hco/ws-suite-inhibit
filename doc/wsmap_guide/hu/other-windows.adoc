@@ -1,0 +1,161 @@
+[[OTHER_WINDOWS]]
+== Band Map, chat- és Astro ablakok
+
+Ezek az ablakok a *View* menüből nyithatók meg. Az az ablak, amely a WS-MAP
+bezárásakor nyitva volt, a következő indításkor ugyanott ismét megnyílik.
+A főablak bezárása mindet bezárja.
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+A Band Map (menu:View[Band Map]) a dekódolt állomásokat egy függőleges
+frekvenciatengely mentén sorolja fel, felül a legalacsonyabb
+frekvenciával. Hosszabb ideig őrzi meg őket, mint a vízesésen lévő
+hívójeleket. Címe a sávval kezdődik, pl. _40m - Band Map_.
+
+Minden bejegyzés a frekvenciát kHz-ben és a hívójelet mutatja. A CQ-t
+hívók zöldek, a Fox állomások narancssárgák, a többiek világosszürkék (Settings,
+*Colors* fül: <<SETTINGS_COLORS>>); egy
+bejegyzés öregedésével egyre szürkébbé halványul. Egy bejegyzésre
+*kattintva* az állomás átkerül a WS-be, *dupla kattintással* az
+összeköttetés is elindul, mint a vízesésen.
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*Retain:*
+|Meddig marad meg egy állomás az utolsó dekódolása után: *10 min*
+(alapértelmezés), *15 min* vagy *30 min*.
+
+|*Clear*
+|Azonnal eltávolít minden állomást. A sávváltás ugyanezt teszi.
+
+|Állomásszám
+|Hány állomás szerepel a listában.
+|===
+
+A menu:View[Band Map columns] egymás melletti oszlopokra osztja a listát,
+mindegyiket saját frekvenciatengellyel:
+
+[cols="2,5",options="header"]
+|===
+|Elrendezés |Oszlopok
+
+|*Single column*
+|Minden egy listában (alapértelmezés).
+
+|*FT8 \| FT4*
+|Balra az FT8 (és a Q65 meg a többi üzemmód), jobbra az FT4, FT2, RTTY
+és JTTY. A fejléc megnevezi az oszlopban lévő üzemmódokat, például
+*FT4/FT2/RTTY*.
+
+|*FT8 \| FT4 \| DX/JTTY*
+|Mint az előző (az RTTY az FT2-vel marad), továbbá egy harmadik oszlop a
+JTTY-nek és a sáv DXpedíció-frekvenciájától felfelé hallott FT8
+állomásoknak.
+
+|*One column per mode*
+|Az FT8, FT4, FT2, JTTY, RTTY, Q65 és minden más üzemmód külön oszlopban;
+nincs DX oszlop.
+|===
+
+Az üres oszlopok rejtve maradnak. Ha az ablak túl keskeny az oszlopokhoz,
+az utolsó oszlopok beolvadnak az elsőbe. Több oszlop esetén mindegyiknek van
+egy fejléce a nevével és az állomások számával.
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat és RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+A menu:View[JTTY Chat] és a menu:View[RTTY Chat] a két skimmer
+olvasóablaka: egy csatorna beszélgetése időrendben, a vétel alatt álló
+üzenet helyben bővül. A jobb oldali lista a csatornán az utolsó 15 percben
+hallott állomásokat mutatja, üzeneteik számával és azzal, mikor hallatszottak
+utoljára. Egy *állomásra kattintva* felveheti vele az összeköttetést: a WS
+JTTY-re, illetve RTTY esetén RTTY üzemmódra (csak vétel) vált, és
+ráhangol.
+
+A JTTY Chat azokat a teljes JTTY üzeneteket mutatja, amelyek átjutottak a
+<<WIDE_MODES>> fejezetben leírt ellenőrzéseken, valamint a megerősített
+csatornákon a bővülő szöveget. Az RTTY Chat minden RTTY-szöveget úgy mutat,
+ahogy vette, akkor is, ha torz: ez egy nyers RTTY-konzol.
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*Channel:*
+|*All channels, by time*: minden üzenet időrendben. *All channels, by
+frequency (QSO flow)*: az üzenetek frekvencia szerint csoportosítva, a
+legalacsonyabbal kezdve. Ezek alatt minden megerősített csatornához egy
+bejegyzés a frekvenciájával és az ott hallott hívójelekkel. A program
+megjegyzi az összes csatornára vonatkozó választást.
+
+|*Follow clicks*
+|Egy kattintás bárhol egy JTTY (RTTY) állomásra (vízesés-címke, Band Map,
+állomáslista) itt kiválasztja annak csatornáját. Alapértelmezésben
+bekapcsolva.
+
+|*Squelch:*
+|Csak az RTTY Chatben. Egy új jel mindkét hangjának mennyivel kell a zaj
+fölött lennie, hogy dekódolásra kerüljön (*Off* vagy 1-30 dB,
+alapértelmezés *Off*). Az Off a dekóder legalacsonyabb küszöbe (3 dB).
+Magasabb érték: kevesebb szemét, de a gyenge állomások elvesznek. A már
+dekódolás alatt álló jelet a zajzár nem vágja el. A változtatás
+újraindítja az RTTY-szeleteket.
+
+|*Clear*
+|Törli a szöveget és az állomáslistát. A sávváltás ugyanezt teszi.
+
+|*Font:*
+|Betűméret, 10-20 pont (alapértelmezés 12).
+|===
+
+Az alsó állapotsor azt mutatja, hány üzenet látható.
+
+[[ASTRO]]
+=== Astro Data
+
+A menu:View[Astro Data] (kbd:[Shift+F10]) a *My Grid* lokátorra és az
+aktuális frekvenciára mutatja: a Hold azimutját és elevációját, a saját
+Dopplert (_SelfDop_), a Hold deklinációját, a Nap azimutját és
+elevációját, a frekvenciát MHz-ben, az égbolt hőmérsékletét (_Tsky_), a
+DX-állomás felé fennálló polarizációs veszteséget (_MNR_, dB) és a degradációt (_Dgrd_). A betűméret a
+Settings *Station* fülén állítható be.
+
+A WS-MAP másodpercenként az *AzEl Directory* mappában lévő `azel.dat`
+fájlba is kiírja a Hold és a Nap helyzetét, a Doppler-értékeket és a
+kiválasztott frekvenciát egy antennaforgató-vezérlő program számára.
+
+A *Pointing Tests* kezelőszervekkel bővül az ablak a Napon végzett
+antennairányítási tesztekhez:
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*1* ... *6*
+|Eltolt pozíciók: *1* / *3* a Naptól balra / jobbra azimutban, *4* /
+*6* alatta / fölötte elevációban, *2, 5* a Napon. Az `azel.dat` fájlba
+írt Nap-pozíció tartalmazza az eltolást.
+
+|*Offset*
+|Az eltolás nagysága (0,5-20 fok, alapértelmezés 2,5).
+
+|*Dwell*
+|Pozíciónkénti időtartam (15-300 s).
+
+|*Auto Cycle*
+|Automatikusan végiglép az 1-6. pozíciókon.
+
+|*On Off*
+|Váltakozik az 1. pozíció (mellette) és a Nap (rajta) között.
+|===
+
+*Auto Cycle* vagy *On Off* esetén a program minden másodperc pozícióját,
+eltolásait és a vételi szintet a példány mappájában lévő `pointing.out`
+fájl végéhez fűzi.

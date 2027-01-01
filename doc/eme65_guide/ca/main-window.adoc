@@ -1,0 +1,207 @@
+[[MAIN_WINDOW]]
+== Finestra principal
+
+image::EME65.png["EME65 reproduint un enregistrament: Wide Graph, Astronomical Data, Messages i finestra principal",align="center"]
+
+EME65 reproduint un enregistrament amb vint estacions JT65B: el Wide Graph
+amb les etiquetes dels indicatius a la part superior, i a sota
+l'*Astronomical Data*, la finestra *Messages* i la finestra principal.
+
+El panell superior mostra les descodificacions de banda estreta a la
+freqüència de QSO (dins de *Tol*). La capçalera de columnes diu `Freq DF Pol UTC DT dB Message RC DS
+TxPol`: kHz per sobre del MHz sencer, desplaçament en Hz, angle de
+polarització, UTC, desplaçament de temps, informe de senyal, missatge i les
+xifres de qualitat de MAP65. Amb *Xpol* i un locator al missatge, *TxPol*
+és la polarització amb què cal transmetre. Les línies JT65 porten un `#`,
+les Q65 un `:`.
+
+Un clic sobre una línia de descodificació posa l'estació a *DX Call* i
+*DX Grid* (vegeu <<CLICK_ACTIONS>>).
+
+[[MAIN_CONTROLS]]
+=== Botons i controls
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*Log QSO*
+|Després d'una confirmació, afegeix el QSO (data, hora, DX Call, DX Grid i
+banda en MHz) a `wsjt.log`. Les estacions registrades compten com a
+treballades (vegeu <<BAND_MAP>>).
+
+|*Stop*
+|Atura el monitoratge.
+
+|*Monitor*
+|Inicia i atura el monitoratge (verd mentre està activat). EME65 s'inicia
+amb el monitoratge activat.
+
+|*Decode*
+|Torna a descodificar el període més recent a la freqüència de QSO. Amb un
+període passat seleccionat al Wide Graph, mostra l'hora d'aquell període
+(*Decode 12:03*) i descodifica en canvi el període desat (vegeu
+<<MENU_DECODE>>).
+
+|*Erase*
+|Esborra la finestra principal. Dos clics en menys de mig segon també
+esborren *Messages* i *Band Map*. Un clic dret esborra *DX Call*, *DX Grid*
+i els missatges de TX.
+
+|*Enable Tx*
+|El transmissor propi d'EME65: transmet el missatge de TX seleccionat al
+teu minut de TX (vermell mentre està activat). No cal quan transmet WS.
+
+|*Halt Tx*
+|Atura la transmissió immediatament.
+
+|*DX Call*, *DX Grid*
+|L'estació que treballes. S'escriu o es posa amb un clic.
+
+|*Lookup*
+|Cerca *DX Call* a `CALL3.TXT` i omple *DX Grid*.
+
+|*Add*
+|Afegeix o substitueix *DX Call* amb *DX Grid* a `CALL3.TXT`. Pregunta si
+se sap que l'estació és activa en EME (aquestes entrades les fa servir
+menu:Decode[Only EME calls]). El fitxer anterior es conserva com a
+`CALL3.OLD`.
+
+|*GenStdMsgs*
+|Genera els missatges estàndard Tx1 a Tx6 per a *DX Call*.
+
+|*Tx first*
+|Transmet al primer minut (parell). Es marca automàticament quan fas clic
+sobre una estació que transmet al segon minut.
+
+|*Tx JT65 #* / *Tx Q65 :*
+|El mode amb què transmet EME65. Fes-hi clic per canviar-lo. Un clic sobre
+una descodificació el canvia al mode de la descodificació.
+
+|*Set Tx Freq*
+|Posa la freqüència de TX a la freqüència de QSO.
+
+|*Max Drift*
+|Q65: la deriva de freqüència més gran que cerca el descodificador, en
+unitats de la velocitat de símbol per transmissió (0 a 50, per defecte 0).
+
+|*NB* i el control lliscant
+|Supressor de sorolls impulsius. Les mostres
+suprimides es posen a zero a totes dues polaritzacions. El control lliscant
+(0 a 100, per defecte 40) fixa el llindar: com més a la dreta, només se
+suprimeixen polsos més forts.
+
+|*Tol*
+|Tolerància de freqüència al voltant de la freqüència de QSO per a la
+descodificació de banda estreta: 20, 50, 100, 200, 500 (per defecte) o
+1000 Hz.
+
+|*Tx1* ... *Tx6*
+|Els missatges de TX, cadascun amb un selector i un botó. Els missatges
+abreujats de JT65 (RO, RRR, 73) tenen el fons cian; el text lliure, rosa.
+
+|Indicadors X i Y
+|Nivell de recepció del canal X (H) i, amb *Xpol*, del canal Y (V).
+|===
+
+[[STATUS_BAR]]
+=== Barra d'estat
+
+[cols="2,5",options="header"]
+|===
+|Camp |Significat
+
+|Estat de recepció
+|*Receiving* amb un codi per a les dades que arriben: *I1* / *I2* = una o
+dues polaritzacions de dades de xarxa de 16 bits (ponts SDR, Linrad i les
+entrades integrades), *F1* / *F2* = el mateix en coma flotant, *S1* /
+*S2* = targeta de so, *Flex H* / *Flex H+V* = l'entrada FlexRadio integrada
+amb un o dos receptors. Rosa: el nombre de polaritzacions no coincideix amb
+*Xpol*, o *Nil* = no arriben dades. *WS Transmitting* en groc: la recepció
+se silencia mentre WS transmet (vegeu <<WS_MUTE>>). Mentre transmet el
+mateix EME65, el missatge que s'està enviant.
+
+|*QSO Freq*, *QSO DF*
+|La freqüència de QSO (kHz) i el desplaçament (Hz) ajustats al Wide Graph.
+
+|*Rx noise*
+|Nivell de soroll de X (i Y) en dB i la part de mostres que ha eliminat el
+supressor de sorolls. Vermell per sobre del 30 %. L'objectiu és uns 20 dB
+sense senyals.
+
+|Camp JT65
+|El submode JT65 seleccionat.
+
+|*Decodes:*
+|El nombre de descodificacions de l'últim període.
+
+|*WS linked* / *WS not linked*
+|Només amb *Send data to WS* activat: verd quan WS respon, vermell quan no.
+El tooltip indica què cal comprovar, vegeu <<WS_LINK>>.
+
+|Camp Q65
+|El submode Q65 seleccionat.
+
+|*Avg*
+|Nombre de períodes JT65 que es fan mitjana.
+
+|Freqüència de mostreig
+|Per exemple *96 kHz* o *192 kHz*, es mostra després d'un canvi a
+Settings.
+|===
+
+Els missatges d'estat de les entrades integrades (equip trobat, sintonitzat,
+calibrat) apareixen a la dreta durant 30 s.
+
+[[KEYBOARD]]
+=== Dreceres de teclat
+
+[cols="1,4",options="header"]
+|===
+|Tecla |Acció
+
+|kbd:[F1] |Obre aquesta guia (menu:Help[EME65 User Guide]).
+|kbd:[F2] |Obre *Setup / Options*.
+|kbd:[F3] |Silencia i reactiva el transmissor d'EME65.
+|kbd:[F4] |Esborra *DX Call* i *DX Grid* (i selecciona Tx6 amb menu:Setup[F4 sets Tx6]).
+|kbd:[F6] / kbd:[Shift+F6] |Obre el fitxer següent / descodifica tots els fitxers restants de la carpeta.
+|kbd:[F11] / kbd:[F12] |Mou el desplaçament de QSO (DF) cap avall / cap amunt fins al múltiple de 5 Hz següent.
+|kbd:[Alt+G] |Genera els missatges estàndard.
+|kbd:[Ctrl+L] |Cerca *DX Call* i genera els missatges estàndard.
+|kbd:[Alt+T] |Obre *Tx Tune*.
+|kbd:[Alt+Shift+E] |Obre `wsjt.log` a l'editor.
+|kbd:[Shift+F10] |Obre *Astronomical Data*.
+|kbd:[Ctrl+F1] |Obre *About EME65*.
+|===
+
+El Wide Graph té les seves pròpies tecles per ampliar (vegeu
+<<WIDE_GRAPH_MOUSE>>).
+
+[[CLICK_ACTIONS]]
+=== Clic sobre una estació
+
+Es pot fer clic sobre una estació a la finestra principal, a *Messages*, a
+*Band Map* i sobre l'etiqueta d'un indicatiu al Wide Graph. Un clic en
+qualsevol punt d'una línia de descodificació agafa l'estació que ha enviat
+el missatge.
+
+[cols="2,5",options="header"]
+|===
+|Acció |Resultat
+
+|Clic
+|Posa l'estació a *DX Call* i el seu locator a *DX Grid* (del missatge, o
+si no de `CALL3.TXT`), canvia el mode de TX al mode de la descodificació i
+genera els missatges de TX. Avisa amb "Possible dupe" quan l'estació és al
+teu log. A la finestra principal i a *Messages* també posa *Tx first* al
+minut contrari al de l'estació i selecciona Tx2 quan el missatge conté el
+teu indicatiu.
+
+|kbd:[Ctrl]+clic
+|Finestra principal i *Messages*: com un clic, amb l'informe de senyal de
+la descodificació als missatges JT65 (els missatges Q65 sempre el porten).
+
+|Doble clic
+|Només amb menu:View[Double-clicking activates Enable Tx]: com un clic, i
+activa *Enable Tx*, a EME65 o a WS (vegeu <<WS_CLICKS>>).
+|===

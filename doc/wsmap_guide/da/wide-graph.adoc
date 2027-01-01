@@ -1,0 +1,221 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+Vinduet *Wideband Waterfall* (menu:View[Wideband Waterfall]) åbner sammen med
+WS-MAP. Titlen begynder med båndet, f.eks. _20m - Wideband Waterfall_,
+efterfulgt af instansen og radioen.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+Vinduet har tre dele:
+
+* det *brede vandfald* øverst, med en frekvensskala i MHz og kHz,
+  de dekodede kaldesignaler og mode-segmenterne;
+* det *zoomede vandfald* nedenunder, nogle få kHz omkring den valgte frekvens
+  i Hz-opløsning, med sin egen skala i kHz;
+* *kontrolrækken* nederst.
+
+=== Kontrolrække
+
+image::widegraph-controls.png[Kontrolrækken i Wide Graph]
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Span* og kHz-feltet
+|Hvor bredt det brede vandfald er. *Span Auto* viser hele IQ-strømmen;
+*Span 20* ... *Span 256* faste bredder; *Span User* gør kHz-feltet
+redigerbart (10-256 kHz). Musehjulet ændrer det også (se nedenfor). Hvert
+bånd beholder sit eget span.
+
+|*View:*
+|Hvilken del af strømmen vandfaldet viser, når spannet er smallere
+end strømmen. *View: stream centre*: midten af strømmen. *View:
+decode window*: midten af wide-mode-dekodningsvinduet (se
+<<FT8_WIDE_SETTINGS>>). *View: manual*: centret i MHz-feltet. Selve
+strømmen flytter sig ikke. Hvert bånd beholder sin egen visning.
+
+|MHz-feltet
+|Visningens center. Redigerbart i *View: manual*, pilene flytter
+visningen i trin på 1 kHz. Ellers viser det det center, der er i brug.
+
+|Områdeetiket
+|Det viste frekvensområde, f.eks. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Antal spektre, der midles pr. vandfaldslinje (1-20, standard 10). Flere
+gør vandfaldet langsommere og glattere.
+
+|*Gain*
+|Vandfaldets kontrast (-20 til 20).
+
+|*Zero*
+|Vandfaldets lysstyrke (-100 til 100). Hvert bånd beholder sit eget Zero.
+
+|*Auto Zero*
+|Indstiller Zero én gang ud fra støjgulvet i de seneste linjer, en anelse
+mørkere end støjen.
+
+|*Auto*
+|WS-MAP indstiller selv Zero: efter hvert båndskift én gang, når de første linjer
+er kommet, og derefter hvert 30. sekund, når støjgulvet har flyttet sig. Mens den er slået til,
+er *Zero* og *Auto Zero* gråtonede. Slået fra: det Zero, du indstiller, gemmes pr.
+bånd.
+
+|*2D Spec*
+|Erstatter det zoomede vandfald med en spektrumgraf over den brede visning
+(grøn; kraftige signaler røde).
+
+|*Center:*
+|Den valgte frekvens i MHz: den grønne markør i det brede vandfald
+plus DF i det zoomede vandfald.
+
+|*IQ rate:*
+|IQ-samplerate, og hvordan den blev valgt (_auto_, _manual_ ...).
+Gul, når raten ikke stemmer med det, SDR-bridgen annoncerer
+(dekodningerne er forvanskede, indtil de to stemmer overens), eller når WS-MAP ikke kunne spørge
+bridgen ved opstart. Grå med _(no stream)_, når der ikke er ankommet IQ-data i
+2 s.
+
+|*Show callsigns*
+|Viser de dekodede kaldesignaler på vandfaldet. Samme som
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Hvor længe et kaldesignal bliver på vandfaldet efter sin seneste dekodning, i
+perioder (1-5, standard 5).
+
+|*Clear*
+|Fjerner alle kaldesignaler fra vandfaldet. De kommer tilbage, når de
+dekodes igen.
+|===
+
+Med IQ-raten sat til *Auto* (se <<SETTINGS_IO>>) genstarter WS-MAP
+af sig selv, når bridgen begynder at sende med en anden rate.
+
+[[CALLSIGN_LABELS]]
+=== Kaldesignaler og segmenter
+
+Dekodede kaldesignaler vises over deres signaler. Deres farver:
+
+[cols="2,5",options="header"]
+|===
+|Etiket |Betydning
+
+|Sort på grøn
+|Stationen kalder CQ.
+
+|Gul på sort
+|Enhver anden meddelelse.
+
+|Sort på orange, med ramme
+|En Fox: en station, der sender meddelelser i DXpeditionsstil (FT8 wide, med
+*Mark Fox-style stations* slået til).
+
+|Hvid på rød
+|Den station, der er valgt til en QSO (DX-kaldesignalet i WS-MAP og i WS).
+|===
+
+Etiketternes gennemsigtighed, skriftstørrelse og placering indstilles i menuen
+*View*. Et bånds kaldesignaler fjernes, når strømmen skifter bånd.
+
+I wide-modes markerer klammer på frekvensskalaen båndets mode-segmenter:
+FT8, FT4, FT2, JTTY, RTTY og DX (FT8-DXpeditions-frekvensen).
+JTTY- og RTTY-klammerne viser det område, som skimmer-slices
+reelt modtager. menu:View[Mode segments (FT8/FT4-wide)] vælger, hvilke der
+vises.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Mus og taster i Q65
+
+[cols="2,5",options="header"]
+|===
+|Handling |Resultat
+
+|Klik i det brede vandfald
+|Vælger den frekvens (grøn markør); det zoomede vandfald viser
+området omkring den.
+
+|kbd:[Ctrl]+klik i det brede vandfald
+|Sætter også VFO'en i WS til den kHz.
+
+|Dobbeltklik i det brede vandfald
+|Vælger frekvensen og dekoder omkring den med en tolerance på 500 Hz.
+
+|Klik i det zoomede vandfald
+|Sætter dekodningsfrekvensen (DF, grøn markør) til det punkt.
+
+|Dobbeltklik i det zoomede vandfald
+|Sætter DF og dekoder der med en tolerance på højst 100 Hz.
+
+|Højreklik i et vandfald
+|Flytter den røde Tx-markør.
+
+|Klik / dobbeltklik på et kaldesignal
+|Overfører stationen til WS / starter også QSO'en (se <<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Mus og taster i wide-modes
+
+I FT8, FT4, FT2, JTTY og RTTY wide kan vandfaldet zoomes og
+flyttes. En oversigt findes også i menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Handling |Resultat
+
+|Musehjul over det brede vandfald
+|Zoomer ind eller ud omkring markøren (sætter *Span User*).
+
+|Træk i frekvensskalaen
+|Flytter visningen op eller ned i båndet.
+
+|Dobbeltklik på frekvensskalaen
+|Båndets standardvisning: centreret om FT8- og FT4-segmenterne, når en
+visning på 20 kHz rummer begge (20 m), ellers om FT8.
+
+|Klik i det brede vandfald
+|Flytter kun det zoomede vandfald derhen. En pixel er bred ved store span,
+så et almindeligt klik tuner ikke WS.
+
+|kbd:[Ctrl]+klik i det brede vandfald
+|Tuner også WS derhen: til en dekodet station inden for ±25 Hz, ellers til
+den rene frekvens.
+
+|Klik på et kaldesignal
+|Vælger stationen og tuner WS til den.
+
+|Dobbeltklik på et kaldesignal
+|... og starter QSO'en.
+
+|Klik i det zoomede vandfald
+|Tuner WS til stationen der, Hz-præcist (eller til frekvensen).
+Dobbeltklik starter QSO'en.
+|===
+
+Klik først i vandfaldet, så flytter disse taster visningen:
+
+[cols="2,5",options="header"]
+|===
+|Tast |Resultat
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Op / ned i båndet med en tiendedel af visningen.
+
+|med kbd:[Shift] / kbd:[Ctrl]
+|Med en halv visning / med 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|Med en hel visning.
+
+|kbd:[+] / kbd:[-]
+|Zoom ind / ud.
+
+|kbd:[Home]
+|Båndets standardvisning.
+|===
+
+Hvert bånd beholder sin egen visning, span og Zero. Et bånd uden egen
+visning starter med sin standardvisning.

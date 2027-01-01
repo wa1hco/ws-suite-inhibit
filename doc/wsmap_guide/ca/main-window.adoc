@@ -1,0 +1,194 @@
+[[MAIN_WINDOW]]
+== Finestra principal
+
+image::WS-MAP.png["WS-MAP a 20 m: Wide Graph, RTTY i JTTY Chat, Band Map i finestra principal",align="center"]
+
+WS-MAP a 20 m amb FT8, FT4, FT2 i RTTY wide: el Wide Graph a la part
+superior, el RTTY Chat i el JTTY Chat a l'esquerra, el Band Map amb una
+columna per mode i la finestra principal a la dreta.
+
+La finestra principal conté la llista de descodificacions, uns quants
+controls del descodificador i la barra d'estat. La barra de títol mostra
+l'identificador i el nom de la instància (vegeu <<MULTI_INSTANCE>>) i, amb
+un equip integrat, l'equip, per exemple _FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Llista de descodificacions
+
+Cada descodificació ocupa una línia. La capçalera mostra les columnes:
+
+[cols="1,5",options="header"]
+|===
+|Columna |Significat
+
+|*UTC*
+|Inici del període (Q65: hhmm o hhmmss; modes amples: hhmmss).
+
+|*Frx*
+|Freqüència del senyal en kHz dins del MHz del flux, p. ex. `177.771` a
+1296 MHz és 1296,177771 MHz.
+
+|*Fsked*
+|Q65: la freqüència de sked en kHz, el dial en què l'estació se sent a
+l'*Offset* d'àudio (Frx menys la meitat del Doppler propi i menys
+l'*Offset*). Modes amples: el dial que posa l'estació a 1500 Hz d'àudio.
+
+|*DT*
+|Desplaçament de temps en segons.
+
+|*dB*
+|Relació senyal/soroll.
+
+|*Q65-* / *Mode*
+|Q65: el submode, p. ex. `60C` o `30B`. En els modes amples la capçalera diu
+*Mode* i la columna mostra FT8, FT4, FT2 o JTTY.
+
+|*Message*
+|El missatge descodificat.
+|===
+
+* En Q65 una línia discontínua separa els minuts. En els modes amples una
+  línia grisa encapçala cada període: hora, banda, mode, nombre de
+  descodificacions, temps del descodificador i temps de CPU.
+* Les descodificacions Q65-30 tenen el fons groc. Les línies que contenen
+  el teu indicatiu prenen el color triat a *Highlight My Call* (vegeu
+  <<SETTINGS_STATION>>). Les línies amb l'estació seleccionada (l'indicatiu
+  DX) són de color vermell clar. Els colors es poden canviar a la pestanya
+  *Colors* (vegeu <<SETTINGS_COLORS>>).
+* El text RTTY no apareix aquí; va a la finestra RTTY Chat
+  (vegeu <<CHAT_WINDOWS>>).
+* La llista conserva les últimes 5000 línies; totes les descodificacions
+  també s'escriuen a `all_qmap.txt` (vegeu <<FILES>>).
+
+Un *clic* sobre una línia transfereix aquella estació a WS; un *doble clic*
+també inicia el QSO, exactament com un clic sobre el seu indicatiu al Wide
+Graph (vegeu <<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*Monitor*
+|Inicia i atura la recepció. Verd mentre rep, groc mentre es desen
+enregistraments (menú *Save*), cian mentre es reprodueix un enregistrament.
+Un clic durant la reproducció l'atura i torna a l'entrada en directe.
+WS-MAP s'inicia amb *Monitor* activat.
+
+|*Decode*
+|Q65: torna a descodificar el període més recent, amb profunditat completa.
+Amb *Also Q65-30x* descodifica per torns les dues meitats del minut. En els
+modes amples (FT8, FT4, FT2, JTTY, RTTY) els descodificadors s'executen sols
+a cada període; el botó només mostra
+_decoding runs automatically every period_ a la barra d'estat.
+
+|*Erase*
+|Esborra la llista de descodificacions. Amb un clic dret esborra
+l'indicatiu seleccionat (DX): l'etiqueta vermella de la cascada i les línies
+de color vermell clar tornen a la normalitat.
+
+|*NB* i el control lliscant
+|Supressor de sorolls impulsius, aplicat a les dades IQ abans de l'espectre
+i dels descodificadors. El control lliscant (0-100, per defecte 40) fixa el
+llindar: com més a la dreta, només se suprimeixen polsos més forts. El
+control lliscant només actua mentre *NB* està marcat. La barra d'estat
+mostra quina proporció se suprimeix.
+
+|*Tol* i la casella de Hz
+|Tolerància de freqüència (20-1000 Hz, per defecte 500) d'una
+descodificació iniciada amb un doble clic a la cascada o amb *Decode*.
+
+|*Max Drift*
+|Velocitat de deriva màxima que cerca el descodificador Q65, en unitats de
+la velocitat de símbol per transmissió (0-50, per defecte 0). La casella es
+posa groga a partir de 5.
+
+|*Offset*
+|El desplaçament d'àudio (500-2000 Hz, per defecte 1500) que es fa servir
+per a la columna *Fsked*. Fes servir el desplaçament anunciat per l'estació
+que crida o el valor habitual de la banda, i posa el mateix valor com a
+desplaçament de RX i TX a WS.
+
+|*Fadd*, *Set*, *Add*
+|Visibles amb menu:View[Fadd controls]. *Fadd* és una llista de
+desplaçaments de freqüència en MHz, del fitxer `fadd.txt`. Triar una entrada
+l'aplica immediatament; *Set* aplica un valor escrit; *Add* a més l'afegeix
+a `fadd.txt`. Vegeu <<FADD>>.
+
+|Indicador de freqüència
+|La freqüència central del flux IQ en MHz (inclòs *Fadd*).
+
+|Indicador UTC
+|Data i hora (UTC).
+
+|Indicador de nivell
+|El nivell de recepció del flux IQ.
+|===
+
+Les tecles de funció funcionen a la finestra principal i al Wide Graph:
+
+[cols="1,5",options="header"]
+|===
+|Tecla |Acció
+
+|kbd:[F11] / kbd:[F12]
+|Q65: mou la freqüència de descodificació a la cascada ampliada (DF) cap
+avall / cap amunt fins al múltiple de 5 Hz següent.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Obre l'enregistrament següent / reprodueix o descodifica tots els
+enregistraments restants de la carpeta (vegeu <<RECORDINGS>>).
+
+|kbd:[F2]
+|Settings.
+
+|kbd:[Shift+F10]
+|Finestra Astro Data.
+
+|kbd:[Ctrl+F1]
+|About WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Barra d'estat
+
+D'esquerra a dreta:
+
+[cols="2,5",options="header"]
+|===
+|Camp |Significat
+
+|Estat de recepció
+|*Receiving* (verd) mentre monitora, amb un codi per a les dades que
+arriben: *I1* = dades de xarxa de 16 bits (ponts SDR, Linrad i les entrades
+integrades), *F1* = el mateix en coma flotant, *S1* = targeta de so. *I2*,
+*F2* i *S2* són dues polaritzacions, que WS-MAP no descodifica. Sobre fons
+rosa, *Receiving Nil* quan no arriben dades IQ. *WS Transmitting* (groc)
+mentre WS transmet (vegeu <<TX_MUTE>>). Durant la reproducció, el fitxer que
+s'està reproduint (verd) o *Waiting* (groc).
+
+|*Rx:*
+|El nivell de recepció en dB i la part de mostres suprimides per *NB*, en
+percentatge. Vermell quan se'n suprimeix més del 30 %.
+
+|Mode
+|El submode Q65, o els modes amples i la seva finestra, p. ex.
+_FT8+FT4 wide 48 kHz_.
+
+|Descodificador
+|Q65: quan es va executar l'última descodificació (segons dins del minut) i
+el nombre de descodificacions i de candidats.
+
+|Desament
+|*Save all* o *Save decoded* (groc) quan es desen enregistraments.
+
+|Velocitat IQ
+|La freqüència de mostreig IQ amb què funciona WS-MAP: 96, 128, 192 o
+256 kHz.
+|===
+
+Els missatges de WS-MAP (connexió amb l'equip, canvis de banda, períodes
+omesos, reproducció) apareixen a la resta de la barra d'estat.
+

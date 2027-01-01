@@ -1,0 +1,220 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+**Wideband Waterfall** 窗口（menu:View[Wideband Waterfall]）随
+WS-MAP 一起打开。其标题以频段开头，例如 __20m - Wideband Waterfall__，
+后面是实例和电台。
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+该窗口分为三部分：
+
+* 顶部的 **宽瀑布图**，带有以 MHz 和 kHz 标注的频率刻度、
+  解码出的呼号和模式分段；
+* 其下方的 **放大瀑布图**，以 Hz 级分辨率显示所选频率附近的几 kHz，
+  有自己的 kHz 刻度；
+* 底部的 **控制栏**。
+
+=== 控制栏
+
+image::widegraph-controls.png[Wide Graph 控制栏]
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**Span** 及 kHz 框
+|宽瀑布图的宽度。**Span Auto** 显示整个 IQ 数据流；
+**Span 20** ... **Span 256** 为固定宽度；**Span User** 使 kHz 框
+可编辑（10-256 kHz）。鼠标滚轮也可以改变它（见下文）。每个
+频段保存各自的 span。
+
+|**View:**
+|span 比数据流窄时，瀑布图显示数据流的哪一部分。**View: stream centre**：
+数据流的中间。**View:
+decode window**：宽带模式解码窗口的中间（见
+<<FT8_WIDE_SETTINGS>>）。**View: manual**：MHz 框中的中心。
+数据流本身不移动。每个频段保存各自的视图。
+
+|MHz 框
+|视图的中心。在 **View: manual** 下可编辑，其箭头以 1 kHz 步进移动
+视图。其他情况下显示当前使用的中心。
+
+|范围标签
+|所显示的频率范围，例如 __14.068 - 14.089 MHz__。
+
+|**N Avg**
+|每行瀑布所平均的频谱数（1-20，默认 10）。数值越大，
+瀑布图越慢、越平滑。
+
+|**Gain**
+|瀑布图的对比度（-20 到 20）。
+
+|**Zero**
+|瀑布图的亮度（-100 到 100）。每个频段保存各自的 Zero。
+
+|**Auto Zero**
+|根据最近几行的底噪设置一次 Zero，比噪声
+略暗一些。
+
+|**Auto**
+|由 WS-MAP 自行设置 Zero：每次换频段后，在最初几行到达时设置一次，
+之后每 30 s 在底噪变化时再设置。开启期间，
+**Zero** 和 **Auto Zero** 显示为灰色。关闭时：手动设置的 Zero 按
+频段保存。
+
+|**2D Spec**
+|用宽视图的频谱曲线替换放大瀑布图
+（绿色；强信号为红色）。
+
+|**Center:**
+|以 MHz 表示的所选频率：宽瀑布图的绿色标记
+加上放大瀑布图的 DF。
+
+|**IQ rate:**
+|IQ 采样率及其选定方式（__auto__、__manual__ ...）。
+采样率与 SDR bridge 公布的不一致时（两者一致之前解码结果都是乱码），
+或者 WS-MAP 启动时未能向
+bridge 查询时，显示为黄色。2 s 内没有 IQ 数据到达时，显示为灰色并带有 __(no stream)__。
+
+|**Show callsigns**
+|在瀑布图上显示解码出的呼号。与
+menu:View[Show callsigns on Waterfall] 相同。
+
+|**× TR**
+|呼号在最后一次解码后在瀑布图上保留的时长，单位为
+周期（1-5，默认 5）。
+
+|**Clear**
+|从瀑布图上移除所有呼号。再次解码时
+它们会重新出现。
+|===
+
+IQ 采样率设为 **Auto** 时（见 <<SETTINGS_IO>>），如果 bridge 开始以
+另一个采样率发送，WS-MAP 会自行重新启动。
+
+[[CALLSIGN_LABELS]]
+=== 呼号与分段
+
+解码出的呼号显示在各自信号的上方。其颜色：
+
+[cols="2,5",options="header"]
+|===
+|标签 |含义
+
+|绿底黑字
+|该电台在呼叫 CQ。
+
+|黑底黄字
+|其他任何信息。
+
+|橙底黑字，带边框
+|狐狸（Fox）：发送 DXpedition 式信息的电台（FT8 wide，且开启
+**Mark Fox-style stations**）。
+
+|红底白字
+|选定进行 QSO 的电台（WS-MAP 和 WS 中的 DX 呼号）。
+|===
+
+标签的透明度、字号和位置在
+**View** 菜单中设置。数据流换频段时，该频段的呼号会被移除。
+
+在宽带模式下，频率刻度上的括号标出频段的模式分段：
+FT8、FT4、FT2、JTTY、RTTY 和 DX（FT8 DXpedition
+频率）。JTTY 和 RTTY 的括号显示 skimmer 接收通道实际
+接收的范围。menu:View[Mode segments (FT8/FT4-wide)] 选择显示
+哪些分段。
+
+[[WIDE_GRAPH_MOUSE]]
+=== Q65 下的鼠标和按键
+
+[cols="2,5",options="header"]
+|===
+|操作 |结果
+
+|在宽瀑布图中单击
+|选择该频率（绿色标记）；放大瀑布图显示其附近的
+区域。
+
+|在宽瀑布图中 kbd:[Ctrl]+单击
+|同时把 WS 的拨盘频率设为该 kHz。
+
+|在宽瀑布图中双击
+|选择该频率，并以 500 Hz 的容差在其附近解码。
+
+|在放大瀑布图中单击
+|把解码频率（DF，绿色标记）设到该点。
+
+|在放大瀑布图中双击
+|设置 DF，并以最多 100 Hz 的容差在该处解码。
+
+|在瀑布图中右键单击
+|移动红色的发射标记。
+
+|单击 / 双击呼号
+|把该电台传给 WS / 同时开始 QSO（见 <<CLICK_TO_WORK>>）。
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== 宽带模式下的鼠标和按键
+
+在 FT8、FT4、FT2、JTTY 和 RTTY wide 下，瀑布图可以缩放和
+移动。menu:Help[FT8/FT4-wide: settings, mouse and keys] 中也有简要汇总。
+
+[cols="2,5",options="header"]
+|===
+|操作 |结果
+
+|在宽瀑布图上滚动鼠标滚轮
+|以光标为中心放大或缩小（设置 **Span User**）。
+
+|拖动频率刻度
+|在频段内向上或向下移动视图。
+
+|双击频率刻度
+|该频段的默认视图：如果 20 kHz 的视图能同时容纳 FT8 和 FT4 分段（20 m），
+则以这两个分段为中心，否则以 FT8 为中心。
+
+|在宽瀑布图中单击
+|只把放大瀑布图移到该处。span 较大时一个像素很宽，
+因此普通单击不会调谐 WS。
+
+|在宽瀑布图中 kbd:[Ctrl]+单击
+|同时把 WS 调谐到该处：调到 ±25 Hz 以内的已解码电台，否则调到
+该频率本身。
+
+|单击呼号
+|选择该电台并把 WS 调谐到该电台。
+
+|双击呼号
+|……并开始 QSO。
+
+|在放大瀑布图中单击
+|把 WS 精确到 Hz 地调谐到该处的电台（或该频率）。
+双击则开始 QSO。
+|===
+
+先在瀑布图中单击，然后用以下按键移动视图：
+
+[cols="2,5",options="header"]
+|===
+|按键 |结果
+
+|kbd:[→] / kbd:[↑]，kbd:[←] / kbd:[↓]
+|在频段内向上 / 向下移动视图宽度的十分之一。
+
+|配合 kbd:[Shift] / kbd:[Ctrl]
+|移动半个视图 / 1 kHz。
+
+|kbd:[Page Up] / kbd:[Page Down]
+|移动一个完整视图。
+
+|kbd:[+] / kbd:[-]
+|放大 / 缩小。
+
+|kbd:[Home]
+|该频段的默认视图。
+|===
+
+每个频段保存各自的视图、span 和 Zero。没有自己视图的频段
+以其默认视图启动。

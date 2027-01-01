@@ -1,0 +1,212 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings, Station tab",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*My Call*
+|Your callsign.
+
+|*My Grid*
+|Your Maidenhead locator, preferably 6 characters (e.g. CM87ux). Doppler
+and the Astro data are calculated from it; decoding recorded files needs
+all 6 characters.
+
+|*ID Interval (min)*
+|Kept from MAP65; EME65 does not use it.
+
+|*PTT Port*
+|Serial port EME65 keys when it transmits itself, or *NONE* (default).
+
+|*Astro Font Size*
+|Font size of the *Astronomical Data* window (12 to 32, default 20).
+
+|*DXCC*
+|Kept from MAP65; EME65 does not use it.
+
+|*Timeout (min)*
+|How long decodes stay in *Messages* and *Band Map* (default 20; 0 also
+means 20). Also sets the age colors (<<MESSAGES>>).
+
+|*Fcal (Hz)*
+|Frequency correction of the receive chain in Hz, applied to the
+frequency scale and the decoder.
+
+|*Fadd (MHz)*
+|Added to the center frequency the input reports, for example the offset
+of a transverter in front of the receiver (default 0.000). With the built-in
+RTL-SDR or SDRplay input use the transverter table on the *I/O Devices*
+tab instead (<<INPUT_XVTR>>).
+
+|*Xpol*
+|Two polarizations (see <<XPOL>>).
+
+|*+* / *x*
+|With *Xpol*: antennas horizontal/vertical (*+*) or at 45° (*x*).
+
+|*Dphi*
+|With *Xpol*: phase offset between the two channels in degrees (see
+<<XPOL>>).
+
+|*Save Directory*
+|Where *Save all* and the past-period ring store recordings (default:
+`save` in the data directory).
+
+|*AzEl Directory*
+|Where EME65 writes `azel.dat` every second (default: the data
+directory).
+
+|*CALL3.TXT file*
+|The callsign database for *Lookup*, *Add* and JT65 deep search. Blank or
+the default: `CALL3.TXT` in the data directory. *...* picks another file;
+its folder must exist.
+
+|*Editor command*
+|Program for menu:File[Edit wsjt.log] (default `notepad`).
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Settings, I/O Devices tab",align="center"]
+
+The controls of the inputs not selected are grayed. See <<INPUTS>> for
+how to set up each input; the pictures there show the tab with the
+FlexRadio, RTL-SDR and SDRplay inputs selected.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Input Source (Rx, Baseband)*
+|*SoundCard*, *Network* (default), *FlexRadio*, *RTL-SDR* or *SDRplay*.
+
+|*Radio*, *H (X)*, *V (Y)*, panadapters, *Calibrate H/V after each retune*
+|FlexRadio input (<<INPUT_FLEX>>).
+
+|*RTL-SDR:*, *Gain*, *Correction*, *AGC*, *Bias-T (LNA power)*, *Level*
+|RTL-SDR input (<<INPUT_RTLSDR>>).
+
+|*SDRplay:*, *Tuner*, *Correction*, *LNA state*, *IF AGC*, *IF gain red.*, *Bias-T (LNA power)*, *Level*
+|SDRplay input (<<INPUT_SDRPLAY>>).
+
+|*Transverter (RTL-SDR, SDRplay)*
+|*SDR IF (MHz)*, *Fill ticked bands* and the band table: Fadd per band for
+the RTL-SDR and SDRplay inputs (<<INPUT_XVTR>>).
+
+|*Swap I/Q*
+|SoundCard only: swaps I and Q (mirrors the spectrum).
+
+|*Gain*
+|SoundCard only: scales the digital I/Q data (-50 to +10 dB, default 0).
+
+|*Port*
+|Network only: the UDP port for the Linrad data (default 50004).
+
+|Input device list
+|SoundCard only: the input device (<<INPUT_SOUNDCARD>>).
+
+|*Sample Rate*
+|*256000 Hz*, *192000 Hz*, *128000 Hz*, *96000 Hz* (default) or *95238 Hz*
+(network only). FlexRadio: only 96000 and 192000 Hz. Changing to or from a
+rate above 96000 Hz needs a restart of EME65.
+
+|*Output Device (Tx Audio)*
+|Sound device for EME65's own transmit audio.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings, Colors tab",align="center"]
+
+Colors of the *Band Map* and *Messages* windows.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Preset*
+|*Classic*, *Black on white*, *White on Blue* (default) or *Custom*. Text
+is bold except in *Classic*.
+
+|*Background*, *Newest*, *2nd*, *3rd*, *Oldest*
+|Red, green and blue (0 to 255) of the background and of the four age
+levels, with a sample. Changing a value switches the preset to *Custom*.
+
+|*Color Selector*
+|Click into the *R*, *G* or *B* box of a row first, then *Color Selector*:
+pick a color, and *OK* writes it into that row (the preset becomes
+*Custom*).
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Settings, Si570 Control tab",align="center"]
+
+For receivers and transmitters tuned by an Si570 oscillator (IQ+). The
+Wide Graph's *Set Rx Freq* button tunes it.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*LO Selection*
+|*IQ+, Generic Si570* (default) or *IQ+ Rx/XT*, which also tunes the
+Si570 for transmitting.
+
+|*Rx frequency multiplier*
+|Si570 frequency = multiplier × receive frequency (1 to 8, default 2).
+
+|*Tx Offset (MHz)*, *Tx frequency multiplier*
+|*IQ+ Rx/XT* only: offset and multiplier for the transmit frequency
+(default 130.900 MHz and 1).
+
+|*Frequency correction (ppm)*
+|Correction of the Si570's frequency.
+
+|*Initialize IQ+ on startup*
+|Sets up the IQ+ and tunes its Si570 when EME65 starts.
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Settings, Reporting tab",align="center"]
+
+EME65 can spot what it decodes to LiveCQ and to PSK Reporter. Both need
+*My Call* and *My Grid*.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Upload decodes to LiveCQ*
+|Master switch (default on). Each CQ decode is uploaded to every enabled
+destination.
+
+|*W3SZ (w3sz.com)*
+|CQ spots to the LiveCQ at w3sz.com (default off). The list next to it is
+the program name reported there: *MAP65* (as before the renaming) or
+*EME65*.
+
+|*N6NU (livecq.n6nu.org)*
+|CQ spots to livecq.n6nu.org (default on). This destination also receives
+the directed messages (calls, reports, RRR, 73) and, marked as such, the
+decodes of recorded files; the others get live CQ spots only.
+
+|*Custom:*
+|CQ spots to your own LiveCQ address, the full URL in the field (for
+example `\http://localhost:3000/api/livecq_update`).
+
+|*Spot to PSK Reporter*
+|CQ decodes to PSK Reporter (default on). Only live signals: a recording
+that is played back is never spotted.
+
+|*Use TCP/IP for PSK Reporter*
+|TCP/IP instead of UDP, for example behind a firewall that blocks UDP.
+|===

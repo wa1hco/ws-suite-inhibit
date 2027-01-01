@@ -1,0 +1,16 @@
+WS is a suite of programs for weak-signal digital communication in amateur
+radio by Uwe Risse DG2YCB, et al. WS grew out of WSJT-X by Joe Taylor K1JT,
+et al., and was formerly known as WSJT-X Improved. 
+.
+The WS Suite consists of three programs:  
+- WS (the main program)  
+- WS-MAP (wideband Q65, FT8, FT4, FT2, JTTY, RTTY monitor)  
+- EME65 (wideband JT65/Q65 for EME)
+.
+The WS main program supports FT8, FT4, FT2, JT4, JT9, JT65, Q65, FST4, FSK441, JTTY,
+MSK144, PSK, QPSK, RTTY, CW, WSPR, FST4W, Echo, and PI4.
+.
+WS is licensed under GNU GPL v3 (https://www.gnu.org/licenses/gpl-3.0.txt).
+.
+Homepage: https://ws-suite.sourceforge.io/
+Support: https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community

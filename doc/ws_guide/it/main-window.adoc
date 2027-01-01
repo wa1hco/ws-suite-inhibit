@@ -1,0 +1,792 @@
+[[MAIN_WINDOW]]
+== Finestra principale
+
+La finestra principale di WS ha l'aspetto e il funzionamento della finestra principale di WSJT-X, con
+pulsanti aggiuntivi e più azioni del mouse. La WSJT-X User Guide descrive i
+controlli standard. Questo capitolo tratta solo ciò che è nuovo o diverso in
+WS: tutto ciò che si utilizza al di fuori dei menu e della finestra *Impostazioni*.
+menu:Aiuto[Comandi speciali mouse] ne fornisce un breve riepilogo.
+
+image::WS.png[Finestra principale di WS,align="center"]
+
+[[WAIT_FEATURES]]
+=== Funzioni di attesa
+
+Le funzioni di attesa completano un QSO al posto dell'operatore quando l'altra stazione non
+risponde subito o svanisce per QSB. Richiedono tutte *Auto Seq* spuntato e
+*Abilita le funzionalità di attesa* nella scheda *Generale* (attivo per impostazione predefinita, vedere
+<<SETTINGS_GENERAL>>).
+
+WARNING: Con una funzione di attesa armata, un messaggio ricevuto può mettere
+l'apparato in trasmissione senza alcun intervento dell'operatore. Tenere pronti amplificatore, accordatore
+e antenna, oppure disarmare la funzione.
+
+[cols="2,5",options="header"]
+|===
+|Funzione |Come funziona
+
+|*Wait and Reply*
+|Si arma automaticamente mentre un nominativo è in *Nominativo DX* e *Abilita Tx* è
+disattivato. Quando quella stazione chiama (un messaggio con il proprio nominativo e il suo,
+senza 73), WS attiva *Abilita Tx* e prosegue il QSO. Invia anche
+di nuovo RR73 se l'altra stazione non ha ricevuto il primo. Funziona
+in FT2, FT4, FT8, FST4, JT4, JT9, JT65, MSK144 e Q65. Il Tx si disattiva
+di nuovo dopo 8 periodi (12 in MSK144).
+
+|*Wait and Call*
+|Fare clic sul pulsante *Nominativo DX* (diventa rosso). Quando la stazione in *Nominativo DX*
+ricompare con CQ, RRR, RR73 o 73, WS la chiama fino a tre volte.
+Funziona in FT2, FT4, FT8, FST4, MSK144 e Q65, in operatività normale o come
+Hound in FT8. Si disarma con *Arresta Tx*, *Stop*, disattivando *Abilita Tx*,
+con un nuovo clic su *Nominativo DX*, oppure non appena la stazione risponde (il QSO
+prosegue allora normalmente).
+
+|*Wait and Pounce*
+|Selezionare un modo *CQ:* diverso da *CQ: None* (vedere <<CQ_SELECTOR>>), poi
+fare clic destro su *Abilita Tx* (diventa arancione). WS risponde al CQ successivo: il
+primo, oppure la stazione più lontana, più forte o più debole del
+periodo. Per disarmare, fare di nuovo clic destro su *Abilita Tx*, oppure fare clic su *Arresta Tx* o *Stop*.
+Non disponibile come Fox.
+|===
+
+Wait and Pounce rispetta i filtri. Per esempio, WS può attendere solo le chiamate CQ
+con un determinato prefisso, locatore, nominativo o parola chiave. Con *Utilizzare i filtri
+solo per Wait and Pounce, CQ: First, ecc.* tutte le decodifiche restano visibili, ma Wait and Pounce risponde
+solo alle stazioni che superano i filtri (vedere <<SETTINGS_FILTERS>>).
+
+*Abilita Tx* e *Nominativo DX* diventano gialli ogni volta che un messaggio ricevuto può
+attivare il Tx: con un nominativo in *Nominativo DX*, *Auto Seq* attivo e le funzioni
+di attesa abilitate, e sempre in modo Hound. Un clic destro su *Nominativo DX*
+svuota *Nominativo DX*, *Griglia DX* e i messaggi standard; questo disarma subito Wait
+and Reply e Wait and Call.
+
+[[CQ_SELECTOR]]
+=== Selettore CQ: ed elenco degli ignorati
+
+Il campo *CQ:* accanto ad *Auto Seq* è visibile quando *Auto Seq* è spuntato.
+
+[cols="2,5",options="header"]
+|===
+|Selezione |Risultato
+
+|*CQ: None*
+|Comportamento standard di WSJT-X.
+
+|*CQ: First*
+|Quando si chiama CQ, WS risponde alla prima stazione che chiama. Con Wait
+and Pounce, risponde al primo CQ.
+
+|*CQ: Max Dist*
+|Sceglie la stazione più lontana (serve un locatore per calcolare la distanza).
+
+|*CQ: Max dB* / *CQ: Min dB*
+|Sceglie la stazione più forte / più debole.
+|===
+
+Il pulsante *Ignorare* (o kbd:[Ctrl+I]) inserisce il nominativo presente in *Nominativo DX*
+nell'elenco degli ignorati. Con menu:Filtri[Ignora le stazioni dall'elenco ignorati]
+spuntato, i modi *CQ:* (Wait and Pounce) saltano queste stazioni;
+menu:Filtri[Nascondi le stazioni dall'elenco ignorati] le rimuove da Attività
+di Banda. L'elenco si svuota con menu:File[Cancella elenco ignorati]. Vedere
+<<MENU_FILTERS>> per le altre opzioni *Ignora* e *Nascondi*.
+
+[[MOUSE_SHORTCUTS]]
+=== Scorciatoie con mouse e pulsanti
+
+==== Grafico Ampio
+
+[cols="2,5",options="header"]
+|===
+|Azione |Risultato
+
+|Clic sinistro
+|Imposta la frequenza Rx.
+
+|Clic destro / kbd:[Shift]+clic sinistro
+|Imposta la frequenza Tx.
+
+|Doppio clic destro / kbd:[Ctrl]+clic sinistro
+|Imposta Rx e Tx sulla stessa frequenza (Rx = Tx).
+
+|Casella *Barre*
+|Mostra sul waterfall le barre delle frequenze Rx (verde) e Tx (rossa).
+
+|Casella *Freq*
+|Un tooltip mostra la frequenza audio sotto il puntatore del mouse.
+
+|*Time stamp*
+|Mostra l'ora UTC sul waterfall: *Sinistro*, *Destro* oppure *Spento*.
+|===
+
+Ridimensionando la finestra Grafico Ampio il waterfall già disegnato viene mantenuto.
+Per il doppio clic nei modi da tastiera vedere <<CONVERSATIONAL_MODES>>.
+
+==== Nominativi sul waterfall
+
+Con menu:Vista[Nominativi sul display a cascata > Mostra i nominativi decodificati] (o *Mostra
+nominativi* nel Grafico Ampio), i nominativi decodificati compaiono come etichette sul
+waterfall alla loro frequenza: rosso per il nominativo in *Nominativo DX*, arancione per
+una stazione che chiama il proprio nominativo, verde per i CQ (grigio per una stazione già lavorata
+sulla banda, con menu:Filtri[Evidenzia i nominativi lavorati in precedenza sulla banda]),
+nero per gli altri. Il campo *× TR* imposta per quanti periodi un'etichetta
+resta visibile; *Cancella* rimuove tutte le etichette. Un clic sinistro su un'etichetta inserisce nominativo e
+locatore in *Nominativo DX* / *Griglia DX*, imposta Rx su quel segnale, imposta *Tx pari/1°*
+per la risposta e genera i messaggi standard. In JTTY, RTTY, PSK31 e
+CW il clic imposta anche Tx su quel segnale, così si risponde sulla frequenza
+della stazione; un clic altrove nel waterfall sposta solo Rx. Carattere, trasparenza e
+posizione si trovano nel menu *Vista* (vedere <<MENU_VIEW>>). In Q65,
+menu:Decodifica[Disabilita i clic sul waterfall] disattiva i clic sulle etichette.
+
+==== Pulsanti
+
+[cols="2,5",options="header"]
+|===
+|Azione |Risultato
+
+|Clic destro su *Accorda*
+|Avvia l'accordatore dell'apparato tramite CAT. Il pulsante indica *Tuning* per 6 s;
+un nuovo clic destro lo arresta. Richiede un modello di rig Hamlib che supporti l'accordatura.
+
+|Clic destro su *Abilita Tx*
+|Arma o disarma Wait and Pounce (<<WAIT_FEATURES>>).
+
+|Clic su *Nominativo DX* / clic destro su *Nominativo DX*
+|Arma Wait and Call / svuota *Nominativo DX*, *Griglia DX* e i messaggi.
+
+|Clic destro su *Ricerca* / *Aggiungi* / *Ignorare*
+|Cerca il nominativo presente in *Nominativo DX* su qrz.com / hamqth.com / qrzcq.com nel browser.
+
+|*Cancella*
+|Con *Comportamento alternativo del pulsante Cancella* (<<SETTINGS_GENERAL>>): il clic
+svuota Attività di Banda, il clic destro svuota Frequenza Rx, il doppio clic svuota
+entrambi.
+
+|Clic destro su *Decodifica*
+|Sblocca un decoder bloccato.
+
+|Clic destro su *Solo CQ*
+|Mostra solo i messaggi che contengono il nominativo presente in *Nominativo DX*. La casella diventa rossa
+e indica *DX Call*; un nuovo clic destro torna indietro.
+
+|Clic destro su *Tx5*
+|Mantiene il testo libero di Tx5 (giallo), in modo che non venga cancellato.
+
+|Clic destro su *Tx pari/1°*
+|Blocca la casella. Un clic destro sul pulsante *MSK* la sblocca.
+// CHECK: Uwe will test whether the FT8 button also unfreezes (Help text and tooltip say so; the code only does it for MSK).
+
+|Clic destro su *H*
+|Attiva o disattiva il modo SuperFox.
+
+|Clic destro su *FT8*
+|Attiva o disattiva l'ultima attività operativa speciale usata.
+
+|Clic destro su *Q65* / *JT65*
+|Passa al modo Q65 Pileup / a JT9.
+
+|Clic destro su *JTTY*
+|Passa a RTTY. Il pulsante indica allora *RTTY* e diventa giallo.
+
+|Clic destro su *PSK*
+|Passa a CW. Il pulsante indica allora *CW* e diventa giallo. Il pulsante *PSK*
+è sempre visibile nella disposizione AL; nelle disposizioni standard e widescreen
+compare con menu:Vista[Show PSK Button].
+
+|*Log QSO*
+|Si illumina in ciano per mezzo secondo ogni volta che un QSO viene registrato, anche quando WS
+lo registra automaticamente.
+
+|Rotella del mouse sulla frequenza di sintonia, oppure clic sinistro / clic destro
+|Cambia la frequenza di sintonia di -1 kHz / +1 kHz.
+|===
+
+[[BAND_BUTTONS]]
+=== Pulsanti di banda
+
+menu:Vista[Pulsanti della banda] aggiunge una fila di pulsanti di banda, in tutte e tre le
+varianti grafiche. Un clic su un pulsante porta alla frequenza del modo attuale
+nel proprio elenco delle frequenze. In FT8, FT4 e FT2, un clic destro da 80 m a 10 m porta
+alla frequenza DXpedition FT8 di quella banda (6 m: solo FT8).
+menu:Vista[Pulsanti VHF / UHF] commuta la fila sulle bande da 8 m a
+24 GHz.
+
+Su 2 m, un clic destro porta a 4 m (Regioni 1 e 3) o a 1,25 m (Regione 2);
+su 70 cm, un clic destro porta a 23 cm.
+
+[[BAND_HOPPING]]
+=== Band hopping con frequenze proprie
+
+La scheda *3* a destra della finestra principale contiene i controlli del band hopping:
+una casella per banda (da 160 m a 70 cm), il pulsante *Band Hopping* e otto
+righe da *QRG1* a *QRG8*, ognuna con una casella e una frequenza in kHz.
+
+[cols="2,5",options="header"]
+|===
+|Controllo |Funzione
+
+|Caselle delle bande
+|Bande su cui saltare. WS va sulla frequenza FT8 preferita della banda
+(vedere <<SETTINGS_FREQUENCIES>>) e usa FT8.
+
+|*QRG1* ... *QRG8*
+|Frequenze proprie. Scrivere la frequenza in kHz nel campo e spuntare
+la casella davanti per includerla nel band hopping.
+
+|Clic destro su una frequenza *QRG*
+|Sceglie il modo per questa frequenza: FT8 (predefinito), FT4, FT2, FSK441,
+JTTY, MSK144, PSK31 (PSK/QPSK), RTTY, CW, Q65, JT65, JT9, FST4 o PI4. Il campo
+assume il colore del modo; FT8 resta senza colore. Quando WS salta su questa frequenza
+passa anche a quel modo.
+
+|*Band Hopping*
+|Attiva il band hopping (pulsante rosso, *Band Hopping On* rosso nella barra
+di stato) o lo disattiva. WS passa alla banda o frequenza spuntata successiva ogni due
+minuti pieni, oppure ogni minuto con *Band hopping ogni minuto*
+(<<SETTINGS_GENERAL>>). Le modifiche alle caselle hanno effetto immediato.
+Non si può attivare mentre *Abilita Tx* è attivo, e non avviene alcun salto mentre
+WS trasmette o accorda.
+
+|Clic destro su *Band Hopping*
+|Durante il band hopping: passa subito alla banda o frequenza spuntata successiva.
+A band hopping disattivato: riproduce un suono di prova sul dispositivo audio predefinito.
+|===
+
+[[CONVERSATIONAL_MODES]]
+=== Modi da tastiera: JTTY, RTTY, PSK e CW
+
+JTTY, RTTY, PSK (PSK31 e i modi affini) e CW sono modi da tastiera per
+contest e conversazioni. Condividono la stessa disposizione della finestra. A differenza degli altri modi
+non hanno periodi T/R fissi: una trasmissione inizia quando si invia
+qualcosa, e il testo viene decodificato man mano che arriva. Si selezionano dal menu *Modo*
+o con i pulsanti:
+
+* Pulsante *JTTY*: JTTY. Clic destro: RTTY (il pulsante indica allora *RTTY*).
+* Pulsante *PSK*: PSK. Clic destro: CW (il pulsante indica allora *CW*). La disposizione
+  AL ha sempre questo pulsante; le disposizioni standard e widescreen lo mostrano
+  con menu:Vista[Show PSK Button].
+
+image::WS-JTTY.png[WS in modo JTTY,align="center"]
+
+Il riquadro sinistro, *Tutte le decodifiche*, mostra ogni segnale del modo nella
+banda passante; il riquadro destro, *Frequenza QSO*, mostra i segnali entro
+*F Tol* da *Rx* e le proprie trasmissioni. Una riga ha la forma
+`[UTC] Freq dB message`; in JTTY, RTTY e CW cresce man mano che il testo
+arriva.
+
+Ogni stazione riceve un proprio colore di sfondo pastello (fino a otto
+contemporaneamente), così si può seguire una conversazione in *Tutte le decodifiche*. Una stazione mantiene
+il suo colore finché resta sulla sua frequenza. Le righe con CQ, CQDX o QRZ sono
+in grassetto. Le proprie trasmissioni compaiono su sfondo giallo in *Frequenza
+QSO*, contrassegnate con `Tx`. Con menu:Vista[Usa lo stile scuro] i colori sono
+più scuri, con testo bianco.
+
+Quando WS riesce a leggere il nominativo del mittente in un messaggio completo, lo mostra
+anche come etichetta sul waterfall, come negli altri modi (vedere
+menu:Vista[Nominativi sul display a cascata]). Un testo senza un mittente chiaro non riceve
+etichetta.
+
+*Abilita Tx* è nascosto in questi modi: *F1* ... *F8* e *Invia
+messaggio* avviano una trasmissione, kbd:[Esc] o *Arresta Tx* la interrompe.
+
+==== Controlli
+
+[cols="2,5",options="header"]
+|===
+|Controllo |Funzione
+
+|Doppio clic su una parola in un riquadro delle decodifiche
+|Inserisce la parola (il nominativo) in *Nominativo DX*, oppure il mittente del messaggio se
+la parola non è un nominativo. Cerca il locatore e imposta *Rx* e *Tx* sulla frequenza di
+quella riga, così *Frequenza QSO* segue la stazione e si risponde sulla sua
+frequenza. L'SNR dell'ultima riga di quella
+stazione diventa il rapporto per `%R`. In CW imposta anche *TX
+WPM* sulla velocità di quella stazione (al passo più vicino).
+
+|kbd:[Shift]+doppio clic su una parola in un riquadro delle decodifiche
+|Inserisce invece il nominativo in *Chiama successivo*. *Nominativo DX* e *Rx* restano
+invariati, così si può preparare la stazione successiva durante un QSO.
+
+|*Minuscolo*
+|JTTY, RTTY e PSK. JTTY e RTTY trasmettono solo maiuscole: la casella commuta
+il loro testo tra tutto maiuscolo e tutto minuscolo. PSK invia maiuscole e
+minuscole così come vengono digitate; la casella rende tutto minuscolo. Nascosto in CW.
+
+|*Includi ora*
+|Aggiunge l'ora UTC di inizio a ogni riga decodificata.
+
+|*Submode:* / *TX WPM*
+|PSK: il sottomodo (vedere <<PSK_MODE>> più sotto). CW: la velocità di trasmissione (vedere
+<<CW_MODE>> più sotto). Non visibile in JTTY e RTTY.
+
+|*Decoder:*
+|Solo CW: *DeepCW* o *GT* (vedere <<CW_MODE>> più sotto).
+
+|*Squelch:*
+|RTTY, PSK e CW: le decodifiche sotto questo livello non vengono mostrate. Ogni modo
+mantiene il proprio valore (vedere le sezioni dei modi più sotto).
+
+|*Stile messaggi*
+|Sceglie la serie di otto messaggi su *F1* ... *F8*: *Contest* (orientata
+allo scambio), *FT8* (orientata al QSO, con locatore e rapporto), *RTTY* (un normale
+QSO in RTTY o PSK, non da contest) o *Personalizzato* (un breve QSO da *F1* a *F4*;
+da *F5* a *F8* restano vuoti per i propri testi). Ogni serie conserva le proprie modifiche.
+Le serie sono le stesse in tutti e quattro i modi.
+
+|*F1* ... *F8* e i campi sottostanti
+|Ogni campo contiene un messaggio; il pulsante o il tasto funzione lo invia
+(i tasti funzionano anche quando il Grafico Ampio ha il focus).
+I messaggi inviati mentre è in corso una trasmissione vengono accodati a questa.
+kbd:[Esc] interrompe una trasmissione.
+
+|Campo di testo e *Invia messaggio*
+|Invia qualsiasi testo digitato (anche con kbd:[Enter]). Anche qui funzionano le macro.
+
+|*Chiama successivo*
+|La stazione da chiamare successivamente: digitarla, oppure fare kbd:[Shift]+doppio clic su di essa in un
+riquadro delle decodifiche. `%Q` nei messaggi invia questo nominativo (per
+esempio *F6* `TU NOW %Q %E`); dopo che il messaggio è stato inviato, il nominativo
+diventa il *Nominativo DX* (WS ne cerca anche il locatore) e il campo torna vuoto. Quando il campo è vuoto,
+`%Q` invia il *Nominativo DX*.
+
+|*Numero seriale*
+|Il numero progressivo per lo scambio di contest. Aumenta di uno ogni volta che
+WS invia un messaggio che inizia con `TU` (per esempio *F6* nella serie
+Contest); WS registra allora anche il QSO, come fa *Log QSO*.
+
+|*Tx* / *Rx* / *F Tol*
+|Frequenza audio Tx e Rx e larghezza del riquadro *Frequenza QSO*, come negli
+altri modi. I pulsanti a freccia copiano Rx in Tx e Tx in Rx. JTTY e CW
+condividono un unico *F Tol*, RTTY e PSK hanno ciascuno il proprio (valori predefiniti: JTTY e CW
+20 Hz, RTTY 50 Hz, PSK 20 Hz).
+|===
+
+Macro nei messaggi:
+
+[cols="1,5",options="header"]
+|===
+|Macro |Sostituita da
+
+|`%M` |Il proprio nominativo.
+|`%H` |Il nominativo in *Nominativo DX*. Quando una stazione chiama il proprio nominativo
+mentre *Nominativo DX* e *Chiama successivo* sono entrambi vuoti, WS inserisce da solo
+il suo nominativo in *Nominativo DX*, dalla sua prima chiamata (non per una stazione
+lavorata oggi o ieri sulla stessa banda e nello stesso modo); altrimenti fare doppio
+clic sul nominativo. Finché *Nominativo DX* è vuoto, al suo posto non viene inviato nulla.
+|`%Q` |Il chiamante successivo: il nominativo in *Chiama successivo*, oppure il *Nominativo DX* quando quel campo è vuoto.
+|`%N` |Il numero progressivo, a tre cifre (ad es. `007`).
+|`%E` |Lo scambio: il numero progressivo, oppure il proprio scambio Field Day o RTTY Roundup
+quando quell'attività operativa speciale è attiva (<<SETTINGS_ADVANCED>>).
+|`%G` |Il proprio locatore: sei caratteri nelle serie FT8, RTTY e Personalizzato (se le impostazioni ne contengono sei), quattro nella serie Contest.
+|`%R` |Il rapporto, ad es. `-07`.
+|===
+
+Le serie predefinite:
+
+[cols="1,2,2,5",options="header"]
+|===
+|Tasto |Contest |FT8 |Personalizzato
+|F1 |`CQ %M CQ` |`%H %M %G` |`CQ CQ de %M %M CQ`
+|F2 |`%H %E` |`%H %M %R` |`%H de %M %M k`
+|F3 |`%H TU CQ %M CQ` |`%H %M R%R` |`%H de %M tnx ur 599 599 %G %G k`
+|F4 |`%M` |`%H %M RRR` |`%H RRR tnx fr QSO 73 de %M sk`
+|F5 |`%H` |`%H %M 73` |(vuoto)
+|F6 |`TU NOW %Q %E` |`CQ %M %G` |(vuoto)
+|F7 |`%H AGN?` |(vuoto) |(vuoto)
+|F8 |`%E` |(vuoto) |(vuoto)
+|===
+
+La serie *RTTY*, per un QSO normale (*F5* resta vuoto per il proprio nome e QTH):
+
+[cols="1,7",options="header"]
+|===
+|Tasto |RTTY
+|F1 |`CQ CQ CQ de %M %M %M pse k`
+|F2 |`%H %H de %M %M %M k`
+|F3 |`%H de %M tnx call ur 599 599 loc %G %G %H de %M k`
+|F4 |`%H de %M r r tnx ur 599 599 loc %G %G %H de %M k`
+|F5 |(vuoto)
+|F6 |`%H de %M sri no copy pse agn agn %H de %M k`
+|F7 |`QRZ? QRZ? de %M %M k`
+|F8 |`%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk`
+|===
+
+In RTTY, PSK e CW le macro diventano testo semplice. RTTY e CW trasmettono in
+maiuscolo; PSK invia il testo così come è stato digitato, in maiuscolo e minuscolo.
+
+==== Nuova decodifica, registrazioni e log
+
+[cols="2,5",options="header"]
+|===
+|Azione |Risultato
+
+|*Decodifica*
+|Decodifica di nuovo l'audio del periodo attuale (fino a 3 minuti). In CW
+richiede un po' di tempo; nel frattempo WS non accetta input.
+
+|Doppio clic sul waterfall
+|Decodifica di nuovo da circa 5 s prima del punto cliccato, fino al primo
+messaggio completo (al massimo 40 s), così si può leggere nel riquadro destro qualsiasi QSO
+visibile sul waterfall. kbd:[Ctrl]+doppio clic decodifica di nuovo l'intero periodo,
+come fa *Decodifica*.
+
+|menu:File[Apri]
+|Decodifica un file `.wav` registrato. In CW l'intero file viene decodificato in una volta
+dopo essere stato letto.
+
+|menu:Salva[Salva decodificato] / menu:Salva[Salva tutto]
+|WS scrive l'audio in un file `.wav` alla fine di ogni periodo di 3 minuti
+e quando si inizia a trasmettere. *Salva decodificato* conserva un file solo se
+è stato decodificato qualcosa.
+
+|Il menu *Decodifica*
+|*Veloce*, *Normale* e *Profondo* non hanno effetto in questi modi. WS conserva la
+scelta per gli altri modi.
+|===
+
+L'audio viene raccolto in periodi di 3 minuti. I decoder continuano a lavorare oltre il
+confine del periodo, quindi lì non si perde testo; una riga in corso semplicemente
+prosegue come nuova riga.
+
+Le righe ricevute vanno in `ALL.TXT` quando sono complete, il testo trasmesso
+quando viene inviato. *Log QSO* registra il QSO con il modo JTTY (come MFSK con
+sottomodo JTTY nel log ADIF), RTTY, CW o il sottomodo PSK (ad es. PSK63,
+come PSK con quel sottomodo). Quando si invia un messaggio con `73` come parola, WS
+apre la finestra *Log QSO* con *Avvisami di registrare il QSO*, oppure registra subito il QSO
+con *Registra automaticamente* (<<SETTINGS_REPORTING>>).
+
+In RTTY, PSK e CW, WS estrae inoltre dal testo ricevuto i nominativi delle stazioni
+che trasmettono, una volta letti in modo affidabile (per
+esempio dopo CQ o DE, o più volte). Con *Abilita rilevamento PSK Reporter*
+nella scheda *Segnalazione* li segnala a PSK Reporter, e li
+invia come decodifiche ai programmi di supporto UDP come JTAlert o
+GridTracker (<<SETTINGS_REPORTING>>). I file registrati non vengono segnalati a
+PSK Reporter, e *Decodifica* non segnala nulla una seconda volta.
+
+L'elenco delle frequenze di lavoro contiene frequenze di sintonia per RTTY (da 160 m a 10 m),
+PSK31 (da 160 m a 23 cm) e CW (da 2200 m a 70 cm). Chi usa un proprio
+elenco può aggiungerle con *Aggiungi frequenze suggerite* (<<SETTINGS_FREQUENCIES>>).
+
+[[JTTY]]
+==== JTTY
+
+Dal punto di vista operativo JTTY è simile a RTTY, ma molto più robusto. Proviene da
+WSJT-X 3.2.
+
+TIP: JTTY comprime i messaggi di contest nella forma della serie Contest in
+pochissimi frame. Nei contest conviene attenersi a queste forme per avere le trasmissioni più brevi.
+
+Su Windows, in JTTY e RTTY WS lavora con N1MM Logger+ come un motore
+RTTY (interfaccia MMTTY). In RTTY, i messaggi di N1MM vengono trasmessi come testo RTTY. N1MM avvia WS con l'opzione da riga di comando
+`--n1mm-tcp-port <port>`; WS passa allora da solo a JTTY. La configurazione
+in N1MM è descritta nel capitolo JTTY della WSJT-X 3.2 User Guide.
+
+[[RTTY_MODE]]
+==== RTTY
+
+image::WS-RTTY.png[WS in RTTY su 20 m con il Grafico Ampio,align="center"]
+
+RTTY radioamatoriale standard: 45,45 Bd, shift di 170 Hz, Baudot (solo lettere
+maiuscole). *Rx* e *Tx* sono il tono inferiore; il tono mark è quello superiore,
+170 Hz più in alto (polarità RTTY normale con l'apparato in USB). I marcatori verde e rosso (goal post) e le
+barre Rx/Tx sul waterfall si trovano su entrambi i toni, così come le barre bianche
+che seguono il mouse.
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Squelch:*
+|*Off* (0) oppure da 1 a 30 dB sopra il rumore, predefinito *Off*. Off corrisponde alla soglia
+più bassa del decoder (3 dB), quindi i valori da 1 a 3 funzionano come Off. Solo un nuovo segnale deve superare
+lo squelch; una stazione già in decodifica non viene interrotta, così il QSB non
+ne tronca il testo. Conviene tenerlo basso: valori più alti perdono le stazioni deboli, soprattutto con
+QRM in fonia nella banda passante.
+|===
+
+Ogni trasmissione inizia con una breve sequenza di idle per l'aggancio dei ricevitori,
+e ogni messaggio inizia su una nuova riga.
+
+[[PSK_MODE]]
+==== PSK
+
+menu:Modo[PSK/QPSK] (o il pulsante *PSK*) seleziona PSK. *Rx* e *Tx* sono
+il bordo inferiore del segnale; i marcatori ne coprono la larghezza di banda. L'etichetta
+del modo nella barra di stato mostra il sottomodo.
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Submode:*
+|*PSK31* (predefinito), *PSK63*, *PSK125*, *PSK250*, *QPSK31*, *QPSK63*,
+*QPSK125* o *QPSK250*.
+
+|*Squelch:*
+|Da 0 a 30 dB, predefinito 10 dB; 0 = disattivato.
+|===
+
+Una riga PSK compare quando il messaggio è completo (almeno tre
+caratteri), con la sua ora UTC quando *Includi ora* è spuntato.
+
+[[CW_MODE]]
+==== CW
+
+Il tono viene trasmesso sulla frequenza *Tx*, e *Rx* è la frequenza della
+stazione con cui si lavora. I marcatori coprono 2 Hz per ogni WPM di velocità (almeno
+50 Hz). *Frequenza QSO* mostra le righe entro *F Tol* da *Rx*, ma
+almeno entro 25 Hz.
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Decoder:*
+|*DeepCW* (predefinito): un decoder a rete neurale. Decodifica la frequenza *Rx*
+e fino ad altri cinque segnali contemporaneamente. Richiede ONNX Runtime
+1.23 o successivo, che non supporta Windows 7 né alcuna build a 32 bit;
+lì la voce è disattivata (grigia), il suo tooltip spiega il motivo, e
+decodifica GT. +
+*GT*: il decoder di GridTracker. Segue la velocità di ciascun trasmittente e funziona su
+qualsiasi sistema.
+
+|*TX WPM*
+|Velocità di trasmissione, da 5 a 40 WPM a passi di 5, predefinita 20.
+
+|*Squelch:*
+|*Off* (predefinito), oppure da -19 a 20 dB. Il livello è in dB su 2500 Hz, la stessa
+scala della colonna dB. Le righe vengono mostrate solo per i segnali sopra
+questo livello, sulla frequenza *Rx* e altrove.
+
+|*Noise filter*
+|Disattivato per impostazione predefinita. Nasconde le righe con meno di tre caratteri (spazi
+esclusi) a meno che contengano CQ, DE, TU o 73 come parola, così
+le lettere isolate prodotte dal rumore (`E`, `T`, `EE` ...) restano fuori. Una riga
+compare non appena ha tre caratteri. Funziona con entrambi i decoder.
+|===
+
+In trasmissione: lettere A-Z (anche Ä, Ö, Å, Ü e ß), cifre e
+`. , ? ' ! / ( ) & : ; = + - _ " $ @`. I prosegni si digitano tra parentesi angolari:
+`<SK>`, `<AR>`, `<AS>`, `<KN>`, `<BK>`, `<BT>`, `<CL>`, `<HH>`, `<SN>`,
+`<VE>` e `<KA>`.
+
+In ricezione:
+
+* *DeepCW* conosce solo le lettere A-Z, le cifre, virgola, punto, barra,
+  punto interrogativo e spazio. I segni che non conosce escono come le
+  lettere più vicine: `=` (`+-...-+`) compare come `BT`, `+` (`+.-.-.+`) come `AR`,
+  e `-` (`+-....-+`) di solito anch'esso come `BT`. Non sa leggere Ä, Ö, Å, Ü né
+  ß. Per testi con questi segni scegliere *GT*.
+* *GT* stampa anche `= + - : ' ( ) " @ !` e Ä, Ö, Å, Ü e ß.
+
+[[PI4_MODE]]
+=== Beacon PI4
+
+PI4 è il modo dei Next Generation Beacons progettati da OZ2M, dai 10 m fino
+alle microonde. Un beacon ripete ogni minuto la stessa sequenza: il frame
+PI4 da 0 a 24,3 s dopo il minuto pieno, poi il suo nominativo in CW da 25 s
+e una portante non modulata fino a 59,5 s. In PI4 WS si limita a ricevere;
+il decoder segue quello di MSHV.
+
+* Selezionare menu:Modo[PI4]. *Abilita Tx* resta disattivato. I controlli
+sono *Rx*, *F Tol*, *T/R* e *Cancella media*. PI4 non è disponibile mentre
+è selezionata un'attività operativa speciale (Fox, Hound, Field Day, RU, WW
+Digi, ARRL Digi).
+* Il periodo è di 30 s. Una volta al minuto, verso il secondo 30, WS
+decodifica il periodo iniziato al minuto pieno; l'altro mezzo minuto (ID CW
+e portante) non viene decodificato. Come per FT8, l'orologio del PC deve
+essere esatto.
+* Il Grafico Veloce mostra l'intera banda passante al posto del Grafico
+Ampio.
+* *Rx* (da 500 a 1500 Hz, predefinito 1008 come in MSHV) e *F Tol* (da 100 a
+400 Hz, predefinito 400) stabiliscono dove il decoder cerca il beacon.
+* Le righe decodificate compaiono senza colori e senza avvisi.
+* Un beacon debole può essere decodificato solo dalla media di più minuti.
+*Cancella media* azzera questa media e la fa ripartire.
+
+[cols="2,5",options="header"]
+|===
+|Colonna |Significato
+
+|*UTC*
+|Il minuto del frame.
+
+|*dB*
+|Rapporto segnale/rumore.
+
+|*DT*
+|Inizio del frame dopo il minuto pieno, in secondi (MSHV mostra lo stesso
+valore).
+
+|*Freq*
+|Frequenza audio del beacon in Hz.
+
+|*Message*
+|Il nominativo o il testo del beacon (fino a 8 caratteri).
+
+|*Width*
+|Larghezza misurata del segnale in Hz.
+
+|*Sync*
+|Il marcatore di sincronismo e la sua intensità: `+*+` normale, `#` con lo
+schema di sincronismo invertito, `+**+` decodificato dalla media di più
+minuti.
+|===
+
+L'elenco delle frequenze (<<SETTINGS_FREQUENCIES>>) contiene voci PI4 da
+10 m a 1,25 cm: 28.2702, 40.0702, 50.4702, 70.0702 (Regione 1), 144.4702,
+432.4702, 1296.9292, 2400.9292, 3400.9292, 5760.9292, 10368.9292 e
+24048.9292 MHz. Anche una *QRG* nel band hopping può usare PI4
+(<<BAND_HOPPING>>).
+
+In PI4 menu:File[Apri] legge l'intera registrazione, non solo i primi
+30 s: file mono a 12 kHz, oppure a 6 kHz come li scrive il registratore
+PI-RX di OZ2M, lunghi fino a 10 minuti. WS decodifica ogni frame completo
+che contiene. L'UTC viene dall'ora nel nome del file (`yymmdd_hhmmss.wav`
+come lo salva WS, `band_yymmdd_hhmmss_mmm.wav` da PI-RX). Senza ora nel
+nome WS cerca i frame in tutto il file e mostra UTC 000000.
+
+[[MAIN_FILTERS]]
+=== Filtri nella finestra principale
+
+L'etichetta di stato in basso a sinistra indica quando i filtri nascondono decodifiche:
+passa dal verde *Ricevendo* al ciano *Receiving, Filters On*. Spuntare *BP*
+(bypass) per disattivare temporaneamente tutti i filtri senza perderne le
+impostazioni; l'etichetta indica allora *Receiving, Filters bypassed*. Le liste dei
+filtri si impostano nella scheda *Filtri* (<<SETTINGS_FILTERS>>); i filtri
+rapidi si trovano nel menu *Filtri* (<<MENU_FILTERS>>).
+
+I messaggi che contengono il nominativo presente in *Nominativo DX* passano sempre: la
+lista Rifiuta, la lista Accetta, i filtri per territorio e continente, *Nascondi
+le stazioni lavorate prima sulla banda*, *Nascondi le stazioni lavorate oggi o
+ieri*, *Nascondi le stazioni dall'elenco ignorati* e *Solo CQ* non nascondono mai il
+corrispondente del QSO.
+
+[[BAND_ACTIVITY_INFO]]
+=== Distanza, azimut e Stati USA
+
+Se un messaggio contiene un locatore valido, Attività di Banda può mostrare la
+distanza e l'azimut ortodromico, allineati in colonne con il paese.
+Con *Mostra Stati USA* viene mostrato anche lo Stato USA o la provincia canadese.
+Queste opzioni si attivano, e la spaziatura delle colonne si imposta, nella scheda *Generale*
+(<<SETTINGS_GENERAL>>).
+
+[[CONTEST_NAME]]
+=== Nome del contest e commenti
+
+Con *CQ con nome specifico del contest* e un *Nome del contest* di massimo 4 lettere (ad es. PACC)
+nella scheda *Avanzate*, WS chiama "CQ PACC" invece di "CQ TEST" o
+"CQ RU" quando è attiva un'attività operativa speciale (modi FT, MSK144,
+Q65; non come Fox o Hound).
+
+Con *Attività operativa speciale ai commenti* nella scheda *Segnalazione*
+(<<SETTINGS_REPORTING>>), il commento di *Log QSO* viene compilato con
+l'attività, ad es. "EU VHF Contest", "ARRL Field Day" o, con un nome di contest
+specifico, "PACC Contest". I commenti mantenuti e *Riporta dB nei
+commenti* hanno la precedenza.
+
+[[LIVECQ_CHECKS]]
+=== LiveCQ: chi mi ha sentito
+
+Con *Abilita LiveCQ Q65* nella scheda *Segnalazione* (<<SETTINGS_REPORTING>>)
+e il modo Q65, WS chiede al server LiveCQ una volta per periodo quali stazioni
+hanno decodificato il proprio nominativo. Queste stazioni ricevono un segno di spunta e una cornice
+verde brillante sulla loro etichetta nel waterfall, e un segno di spunta nella finestra Stazioni
+Attive in modo Q65 Pileup. Così il DX può scegliere i chiamanti che
+lo ricevono davvero. In fondo alla finestra Stazioni Attive compare
+*LiveCQ connected* oppure un *LiveCQ NO CONNECTION* rosso.
+
+[[TX_INHIBIT]]
+=== Inibizione TX
+
+Con *Abilita inibizione TX* nella scheda *Radio* (<<SETTINGS_RADIO>>), un altro
+programma può tenere WS fuori dall'aria mentre una radio prioritaria sulla stessa banda
+trasmette. L'etichetta di stato mostra allora *Inibizione*.
+
+[[RIG_RECONNECT]]
+=== Riconnessione dell'apparato e watchdog di decodifica
+
+Con un rig TCI (software SDR come ExpertSDR o SmartSDR tramite un bridge
+TCI), WS si riconnette da solo quando la connessione cade: riprova
+ogni 5 s e mostra *Rig: <motivo> - riconnessione in corso (<tentativo>)* nella
+barra di stato. La finestra *Errore di controllo rig* compare solo dopo circa due
+minuti senza successo. Non appena l'apparato risponde di nuovo, la barra di stato
+mostra *Rig: di nuovo in linea* e un'eventuale finestra di errore aperta si chiude da sola. Con
+i rig Hamlib, WS riprova una volta e poi mostra la finestra, come in precedenza.
+
+In FT8, FT4 e FT2, un watchdog verifica che la decodifica prosegua durante la
+ricezione. Se non è stato decodificato nulla per tre periodi (almeno 30 s;
+45 s in FT8), WS
+reimposta il periodo di ricezione e mostra *La decodifica si era bloccata; il periodo FT8
+è stato riapplicato*. Le impostazioni restano invariate.
+
+[[WSMAP_CLICKS]]
+=== Click-to-work da WS-MAP ed EME65
+
+Con menu:Decodifica[Collega WS con WS-MAP/EME65] spuntato, un clic su un
+nominativo in WS-MAP o EME65 imposta in WS *Nominativo DX*, *Griglia DX*, la frequenza, il
+periodo Tx e il sottomodo. Lì un doppio clic può anche attivare
+*Abilita Tx*. Questo funziona in JT65 e Q65 con *Abilita le funzioni VHF e
+sottomodalità*. WS elabora anche le decodifiche inoltrate da EME65.
+*Nominativo DX* e *Griglia DX* vengono rimandati indietro, così WS-MAP o EME65 possono
+seguirli.
+
+Un clic su una stazione JTTY o RTTY che WS-MAP decodifica nei suoi modi a banda larga
+porta WS in JTTY o RTTY, sintonizza l'apparato in modo che la stazione si trovi vicino a
+1500 Hz, imposta *Rx* e *Tx* su di essa e inserisce il nominativo in *Nominativo DX*.
+
+Un doppio clic sul waterfall di EME65 sintonizza WS su quel segnale, anche su uno
+che EME65 non ha decodificato: in Q65 e JT65, e non mentre WS trasmette, la
+frequenza di sintonia si sposta in modo che il tono di sincronismo cada a 1500 Hz (Q65) o a 1270 Hz (JT65).
+Modo, *Nominativo DX* e Tx restano invariati.
+
+Se più istanze di WS osservano la stessa sorgente, fare clic su *Rivendica WS-MAP*
+in quella che deve reagire ai clic. La sorgente si sceglie con
+menu:Decodifica[Sorgente WS-MAP/EME65] (vedere <<MENU_DECODE>>).
+
+[[QSY_WINDOWS]]
+=== Creatore di messaggi e Monitor QSY
+
+Queste finestre aiutano a concordare un QSY con il corrispondente, per esempio
+da una frequenza EME a un'altra banda.
+
+[cols="2,5",options="header"]
+|===
+|Finestra |Funzione
+
+|menu:Vista[Creatore di messaggi]
+|Compone una breve richiesta di QSY (banda, modo e kHz) per la stazione in *Nominativo
+DX*, la inserisce nel messaggio a testo libero e attiva *Abilita Tx*.
+
+|menu:Vista[Abilita i popup dei messaggi]
+|Quando un messaggio ricevuto chiede un QSY, un popup mostra la richiesta e
+permette di rispondere OKQSY o NOQSY.
+
+|menu:Vista[Monitor QSY]
+|Elenca tutte le richieste di QSY ricevute, con UTC, nominativo, frequenza e modo.
+|===
+
+[[DIAGNOSTIC_MODE]]
+=== Modalità diagnostica
+
+La modalità diagnostica raccoglie dati per individuare problemi di WS o del suo
+controllo dell'apparato (errori Hamlib, porte COM che non rispondono e così via).
+
+. Selezionare menu:Salva[Modalità diagnostica].
+. Chiudere e riavviare WS, poi riprodurre il guasto.
+. Chiudere WS non appena il guasto si è presentato: i file di log crescono rapidamente.
+
+WS crea sul desktop una cartella `logs` (con una sottocartella per ogni istanza
+`--rig-name`) contenente `ws_syslog.log` e `WS_RigControl.log`.
+Aprirli con un editor di testo, oppure inviarli agli sviluppatori. La modalità
+diagnostica si disattiva da sola alla successiva chiusura di WS; per annullarla prima,
+selezionare menu:Salva[Registrazione predefinita degli eventi].
+
+[[DARK_STYLE]]
+=== Stile scuro
+
+menu:Vista[Usa lo stile scuro] passa subito WS a un tema scuro, senza
+riavvio. Adatta anche le linee del waterfall e i colori dei pulsanti. Con
+lo stile scuro, scegliere nella scheda *Colori* colori di sfondo più tenui (pastello).
+Vedere <<MENU_VIEW>>.
+
+image::WS-AL_dark_style.png[WS AL in stile scuro,align="center"]

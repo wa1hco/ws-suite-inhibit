@@ -1,0 +1,70 @@
+[[FILES]]
+== ファイルと録音
+
+=== データディレクトリ
+
+EME65は設定とファイルを独自のデータディレクトリに保存します。Windowsでは
+`%LOCALAPPDATA%\EME65` です。menu:File[Open EME65 data directory] で開けます。
+EME65は初回起動時に、以前のMAP65のインストールの設定（`map65.ini`）と
+`CALL3.TXT` を引き継ぎます。
+
+2 つ目の EME65 を独自の設定で使うには、名前を付けて起動します。たとえば専用の
+ショートカットのプロパティで `eme65 --rig-name=432`（または `-r 432`）とします。
+その EME65 はデータディレクトリ `%LOCALAPPDATA%\EME65 - 432` を使い、タイトル
+バーに名前を表示します。初回起動時に、名前なしの EME65 の設定と `CALL3.TXT` を
+コピーします。その後、違う部分を変更してください。少なくともネットワーク入力の
+UDP *Port* と menu:WS[Instance ID] は変更が必要です。
+
+[cols="2,5",options="header"]
+|===
+|ファイル |内容
+
+|`eme65.ini`
+|すべての設定。
+
+|`CALL3.TXT`
+|コールサインデータベース: コール、グリッド、EMEフラグ。**Lookup**、**Add**、
+JT65のディープサーチで使われます。**Station** タブで別のファイルを選べます。
+
+|`wsjt.log`
+|**Log QSO** で書き込まれるQSOログ。ここにある局は交信済みとして扱われます。
+
+|`map65_rx.log`
+|すべてのデコード（日付と時刻付き）。
+
+|`map65_tx.log`
+|EME65自身の送信。
+
+|`azel.dat`
+|追尾プログラム用の月、太陽、ドップラーのデータ。毎秒書き込まれます
+（**AzEl Directory** 内）。
+
+|`pointing.out`
+|太陽による指向テストの結果。
+
+|`flexradio.log`
+|内蔵のFlexRadio入力の状態。
+
+|`save\`
+|録音（**Save Directory**）。`save\ring\` には再デコード用に直近の3ピリオドが
+保持されます。
+|===
+
+[[RECORDINGS]]
+=== 録音
+
+menu:Save[Save all] の場合、EME65は受信したすべてのピリオドを **Save
+Directory** に、ピリオドの開始時刻（UTC）にちなんだ名前で書き込みます:
+1偏波では `yyMMdd_hhmm.iq`、**Xpol** では `yyMMdd_hhmm.tf2`。
+ファイルには中心周波数と56秒分のI/Qデータが含まれます。
+
+menu:File[Open] は録音を再生し、ライブデータと同様にデコードします。
+**Open next in directory**（kbd:[F6]）と **Decode remaining files in
+directory**（kbd:[Shift+F6]）でフォルダー内を順に処理します。ファイル名は
+変更しないでください。EME65はファイル名からUTCを取得し、その時刻のドップラーを
+**My Grid** から計算します。再生には6文字のグリッドが必要です。**Xpol** に
+チェックが入っている場合、EME65は `.tf2` ファイルを、それ以外では `.iq` ファイルを
+開きます。
+
+録音のデコードは **Messages** と **Band Map** にも表示され、その旨の印付きで
+livecq.n6nu.orgにも送られます（<<SETTINGS_LIVECQ>> 参照）。

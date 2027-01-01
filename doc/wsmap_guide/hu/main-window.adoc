@@ -1,0 +1,195 @@
+[[MAIN_WINDOW]]
+== Főablak
+
+image::WS-MAP.png["A WS-MAP a 20 m-en: Wide Graph, RTTY és JTTY Chat, Band Map és főablak",align="center"]
+
+A WS-MAP a 20 m-en FT8, FT4, FT2 és RTTY wide üzemmódban: felül a Wide
+Graph, bal oldalon az RTTY Chat és a JTTY Chat, a Band Map üzemmódonként
+egy oszloppal, jobb oldalon a főablak.
+
+A főablakban található a dekódolások listája, néhány dekóder-kezelőszerv és
+az állapotsor. A címsor a példány azonosítóját és nevét mutatja (lásd
+<<MULTI_INSTANCE>>), beépített rádióbemenet esetén a rádiót is, például
+_FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Dekódolási lista
+
+Minden dekódolás egy sor. A fejléc az oszlopokat mutatja:
+
+[cols="1,5",options="header"]
+|===
+|Oszlop |Jelentés
+
+|*UTC*
+|A periódus kezdete (Q65: hhmm vagy hhmmss, széles üzemmódok: hhmmss).
+
+|*Frx*
+|A jel frekvenciája kHz-ben az adatfolyam MHz-én belül, pl. `177.771`
+1296 MHz-en 1296,177771 MHz-et jelent.
+
+|*Fsked*
+|Q65: a sked-frekvencia kHz-ben, vagyis az a tárcsafrekvencia, amelyen az
+állomás az audio *Offset* értéken hallható (Frx mínusz a saját Doppler
+fele és mínusz az *Offset*). Széles üzemmódok: az a tárcsafrekvencia,
+amelyen az állomás 1500 Hz-es hangfrekvencián szól.
+
+|*DT*
+|Időeltolás másodpercben.
+
+|*dB*
+|Jel/zaj viszony.
+
+|*Q65-* / *Mode*
+|Q65: az almód, pl. `60C` vagy `30B`. A széles üzemmódokban a fejléc
+*Mode*, és az oszlop FT8, FT4, FT2 vagy JTTY értéket mutat.
+
+|*Message*
+|A dekódolt üzenet.
+|===
+
+* Q65-ben szaggatott vonal választja el a perceket. A széles
+  üzemmódokban minden periódus egy szürke sorral kezdődik: idő, sáv,
+  üzemmód, a dekódolások száma, a dekóder ideje és a CPU-idő.
+* A Q65-30 dekódolások sárga hátteret kapnak. Az Ön hívójelét tartalmazó
+  sorok a *Highlight My Call* alatt választott színt kapják (lásd
+  <<SETTINGS_STATION>>). A kiválasztott állomás (a DX-hívójel) sorai
+  világospirosak. A színek a *Colors* fülön módosíthatók (lásd <<SETTINGS_COLORS>>).
+* Az RTTY-szöveg nem itt jelenik meg, hanem az RTTY Chat ablakban (lásd
+  <<CHAT_WINDOWS>>).
+* A lista az utolsó 5000 sort őrzi meg; minden dekódolás az
+  `all_qmap.txt` fájlba is bekerül (lásd <<FILES>>).
+
+Egy sorra *kattintva* az állomás átkerül a WS-be, *dupla kattintással* az
+összeköttetés is elindul, pontosan úgy, mint a Wide Graphon a hívójelére
+kattintva (lásd <<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Kezelőszervek
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*Monitor*
+|Elindítja és leállítja a vételt. Vétel közben zöld, felvételek mentése
+közben (*Save* menü) sárga, felvétel lejátszása közben ciánkék.
+Lejátszás alatt rákattintva a lejátszás leáll, és a program visszatér az
+élő bemenetre. A WS-MAP bekapcsolt *Monitor* gombbal indul.
+
+|*Decode*
+|Q65: a legutóbbi periódust újra dekódolja, teljes mélységgel. Az *Also
+Q65-30x* opcióval a két félpercet egymás után dekódolja. A széles
+üzemmódokban (FT8, FT4, FT2, JTTY, RTTY) a dekóderek minden periódusban
+maguktól futnak; a gomb csak a _decoding runs automatically every period_
+üzenetet mutatja az állapotsorban.
+
+|*Erase*
+|Törli a dekódolási listát. Jobb kattintással a kiválasztott (DX)
+hívójelet törli: a vízesésen lévő piros címke és a világospiros sorok
+visszaállnak normálra.
+
+|*NB* és csúszka
+|Zajkioltó (noise blanker) impulzuszajok ellen; az IQ-adatokra hat a spektrum és a dekóderek
+előtt. A csúszka (0-100, alapértelmezés 40) a küszöböt állítja: minél
+jobbra áll, annál inkább csak az erősebb impulzusokat vágja ki. A csúszka
+csak bekapcsolt *NB* mellett működik. Az állapotsor mutatja, mennyi
+kerül kivágásra.
+
+|*Tol* és a Hz mező
+|Frekvenciatűrés (20-1000 Hz, alapértelmezés 500) a vízesésen dupla
+kattintással vagy a *Decode* gombbal indított dekódoláshoz.
+
+|*Max Drift*
+|A Q65 dekóder által keresett legnagyobb sodródási sebesség, a
+szimbólumsebesség egységében adásonként (0-50, alapértelmezés 0). A mező
+5-től felfelé sárgára vált.
+
+|*Offset*
+|Az *Fsked* oszlophoz használt audio-eltolás (500-2000 Hz,
+alapértelmezés 1500). Használja a hívó állomás által bejelentett eltolást
+vagy a sávon szokásos értéket, és a WS-ben az Rx és a Tx eltolást is
+állítsa ugyanerre.
+
+|*Fadd*, *Set*, *Add*
+|A menu:View[Fadd controls] menüponttal jelennek meg. Az *Fadd* MHz-ben
+megadott frekvenciaeltolások listája az `fadd.txt` fájlból. Egy bejegyzés
+kiválasztása azonnal érvényesíti azt; a *Set* egy begépelt értéket
+érvényesít; az *Add* ezenkívül hozzá is fűzi az `fadd.txt` fájlhoz. Lásd
+<<FADD>>.
+
+|Frekvenciakijelző
+|Az IQ-adatfolyam középfrekvenciája MHz-ben (az *Fadd* értékkel együtt).
+
+|UTC-kijelző
+|Dátum és idő (UTC).
+
+|Szintmérő
+|Az IQ-adatfolyam vételi szintje.
+|===
+
+A funkcióbillentyűk a főablakban és a Wide Graphon működnek:
+
+[cols="1,5",options="header"]
+|===
+|Billentyű |Művelet
+
+|kbd:[F11] / kbd:[F12]
+|Q65: a nagyított vízesésen a dekódolási frekvenciát (DF) lefelé / felfelé
+mozgatja az 5 Hz következő többszörösére.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Megnyitja a következő felvételt / lejátssza vagy dekódolja a mappában
+lévő összes további felvételt (lásd <<RECORDINGS>>).
+
+|kbd:[F2]
+|Beállítások.
+
+|kbd:[Shift+F10]
+|Astro Data ablak.
+
+|kbd:[Ctrl+F1]
+|About WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Állapotsor
+
+Balról jobbra:
+
+[cols="2,5",options="header"]
+|===
+|Mező |Jelentés
+
+|Vételi állapot
+|*Receiving* (zöld) vétel közben, a beérkező adatok kódjával: *I1* =
+16 bites hálózati adat (SDR bridge-ek, Linrad és a beépített bemenetek),
+*F1* = ugyanez lebegőpontosan, *S1* = hangkártya. Az *I2*, *F2* és *S2*
+két polarizációt jelent, ezeket a WS-MAP nem dekódolja. Rózsaszín
+háttéren *Receiving Nil*, ha nem érkezik IQ-adat. *WS Transmitting*
+(sárga), amíg a WS ad (lásd <<TX_MUTE>>). Lejátszás közben a lejátszott
+fájl (zöld) vagy *Waiting* (sárga).
+
+|*Rx:*
+|A vételi szint dB-ben és az *NB* által kivágott minták aránya
+százalékban. Piros, ha 30 %-nál több kerül kivágásra.
+
+|Üzemmód
+|A Q65 almód, vagy a széles üzemmódok és ablakuk, pl.
+_FT8+FT4 wide 48 kHz_.
+
+|Dekóder
+|Q65: mikor futott az utolsó dekódolás (hányadik másodpercben a percen
+belül), valamint a dekódolások és a jelöltek száma.
+
+|Mentés
+|*Save all* vagy *Save decoded* (sárga), amikor a program felvételeket
+ment.
+
+|IQ-sebesség
+|Az IQ-mintavételi sebesség, amellyel a WS-MAP fut: 96, 128, 192 vagy
+256 kHz.
+|===
+
+A WS-MAP üzenetei (rádiókapcsolat, sávváltás, kihagyott periódusok,
+lejátszás) az állapotsor fennmaradó részén jelennek meg.

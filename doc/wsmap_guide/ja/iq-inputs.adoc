@@ -1,0 +1,246 @@
+[[IQ_INPUTS]]
+== IQ入力と無線機
+
+WS-MAPはIQストリームをデコードします。その入手元はSettingsの **SDR setup**
+タブにある **Input** で選び（<<SETTINGS_SDR>> 参照）、WS-MAPを再起動します。
+入力の一覧には、現在使用できるものだけが表示されます: LAN上で自分を告知している
+FlexRadio、接続されているRTL-SDRドングルとSDRplay受信機。グレー表示の項目には
+使用できない理由が示されます。例えば
+__RTL-SDR (no dongle found)__ や __SDRplay (the SDRplay API is not installed
+(get it from sdrplay.com))__ です。
+
+[cols="2,2,4",options="header"]
+|===
+|入力 |IQレート |備考
+
+|**Network (SDR bridge or Linrad)**
+|96、128、192、256 kHz
+|SDRブリッジ経由の任意のSDR、またはLinrad。**I/O Devices** タブの
+**Port** へLinrad UDPデータグラムを送ります。
+
+|**FlexRadio**
+|96または192 kHz
+|ネットワーク経由で直接読み込みます（DAX IQ）。WS-MAPは送信を一切行わず、
+スライスも作成しません。
+
+|**RTL-SDR**
+|192 kHz、または設定した **IQ sample rate**
+|USB接続のRTL-SDRドングル。
+
+|**SDRplay**
+|192 kHz、または設定した **IQ sample rate**
+|USB接続のSDRplay RSP。
+|===
+
+内蔵の無線機入力（FlexRadio、RTL-SDR、SDRplay）を使う場合、WS-MAPには他の
+プログラムは不要です。無線機の名前がウィンドウのタイトルに表示されます。
+
+[[IQ_NETWORK]]
+=== ネットワーク: SDRブリッジまたはLinrad
+
+WSスイートのSDRブリッジ（およびLinrad）は、IQデータをLinrad UDPデータグラムとして
+送信します。**I/O Devices** タブで、**Port**（既定値50004）をブリッジのデータ
+ポートに、**Linrad host** と **TCP port**（既定値127.0.0.1と49812）をブリッジの
+パラメーターサーバーに合わせます。
+
+**IQ sample rate** を **Auto (detect from bridge)** にすると、WS-MAPは起動時に
+ブリッジにレートを問い合わせ、後でブリッジが別のレートで送信を始めると自動的に
+再起動します。固定レートを設定するとこれが無効になります。ブリッジと一致しない
+場合は、Wide Graphの **IQ rate** ラベルが黄色になります。
+
+ブリッジは自身のCAT接続でWSのバンドに追従し、WS-MAPはブリッジに追従します。
+トランスバーターにはブリッジのバンド別オフセットを使ってください。
+
+[[IQ_FLEX]]
+=== FlexRadio
+
+WS-MAPはFlexRadioのパンアダプターのIQをLAN経由で読み込みます（DAX IQ）。
+送信は一切行わず、スライスも作成せず、SmartSDRのDAXとCATはWSに任せます。
+無線機は **SDR setup** タブで選びます。LAN上で自分を告知している無線機は
+自動的に表示されます。ディスカバリーで見えない無線機（別のサブネット、
+ルーターの向こう、VPN経由: ディスカバリーのブロードキャストはルーターを
+越えません）の場合は、**FlexRadio at the address below** を選んで
+**Radio address** を入力します。無線機からこのコンピューターへUDPを
+送れる必要があります。ファイアウォールでプライベートネットワークに対して
+`wsmap.exe` を許可してください。許可しないと、タイトルに _no IQ from the radio_
+と表示されます。
+
+IQを得る方法は2つあります（**Panadapter**）。
+
+[cols="2,5",options="header"]
+|===
+|Panadapter |WS-MAPの動作
+
+|**Follow SmartSDR / Maestro**
+|WSが使うスライス（WSで無線機 **FlexRadio (direct)** を使う場合）を持つ
+パンアダプター、それ以外ではSmartSDRのTXスライス、または **Slice** で選んだ
+スライスを持つパンアダプターをストリーミングし、バンドが変わったときや
+WSがスライスを切り替えたときに追従します。無線機にSmartSDRのステーション、
+またはWS独自のスライスが必要です。クライアントスロットは使いません。
+
+|**Own panadapter (band table)**
+|TXスライス（または選んだ **Slice**）のバンドに独自のパンアダプターを開きます
+（無線機のクライアントスロットを1つ使い、スライスは作りません）。各バンドでの
+位置はバンドテーブルで決まります: 空欄 = Auto。バンドの下端にIQレートの半分を
+加えた位置（192 kHzの20 m: 14.000-14.192 MHz）で、スライスがそのウィンドウより
+上に同調されると、スライスの周波数が中心になります。テーブルに入力した中心は、
+そのバンドでは常に優先されます。
+|===
+
+無線機が192 kHzを拒否して96 kHzを送ってきた場合、WS-MAPは自動的に96 kHzで
+再起動します。別のプログラム（SmartSDR DAX、CW Skimmer）が
+DAX IQチャンネルを使用している場合、WS-MAPはその旨を表示し、そのプログラムが
+終了すると再開します。
+
+独自のパンアダプターを使う場合、WS-MAPはそこにスライスも保持します。そのため、
+無線機にSmartSDRもWSもなくても、Antenna Genius（スライスに基づいて切り替える）が
+そのバンドのアンテナを接続します。このとき **Frequency** メニューはその
+パンアダプターを同調させ、menu:Frequency[Follow WS] はWSのバンドに保ちます。
+SmartSDRのパンアダプターに追従する場合、**Frequency** メニューは無効です。
+バンドはSmartSDRが選びます。
+
+[[IQ_RTL]]
+=== RTL-SDR
+
+Windowsでは、RTL-SDRライブラリ（`rtlsdr.dll`）がWSと一緒にインストールされます。
+ドングルにはWinUSBドライバーが必要です（Zadigでインストールします）。
+**SDR setup** タブの設定:
+
+* **Gain**: **AGC** または固定のチューナーゲインステップ。ダイレクトサンプリング
+  では効果がありません。
+* **Frequency correction (ppm)**: <<PPM>> を参照してください。
+* **HF direct sampling below 25 MHz (automatic)**: 25 MHz未満でドングルを
+  ダイレクトサンプリング（Qブランチ）に切り替え、それより上で元に戻します。
+  アップコンバーターやVHF専用ドングルではオフのままにしてください。
+
+192 kHzのウィンドウはバンドテーブルの規則で配置されます: ダイヤル周波数が
+そのウィンドウ内にある間は中心をバンド下端 + 96 kHzとし、それ以外は
+ダイヤル周波数を中心にします。ドングルのLOはウィンドウの50 kHz下にあるため、
+DCスパイクはウィンドウの外になります。
+
+RTL-SDRにはRadio panelはありません。
+
+[[IQ_SDRPLAY]]
+=== SDRplay
+
+SDRplay入力には、sdrplay.comのSDRplay APIが必要です（サービスがインストール
+されます）。APIがないと項目はグレー表示になります。別のプログラムが開いている
+RSPは一覧に表示されません。RSPduoはチューナー1を使います。
+
+ゲインの設定（**SDR setup** タブ、およびRadio panelでライブに）:
+
+* **LNA state**: フロントエンドのゲインステップ。0 = 最大ゲイン。HFではVHFより
+  ステップが少なく、そのバンドにないステップは自動的に下げられます。
+* **IF gain reduction (dB)**: 20 = 最大ゲイン、59 = 最小（既定値40）。AGCが
+  オフの間に使われます。
+* **IF AGC**: APIのIF AGC。既定でオフ。FT8では毎ピリオドの始めに全局が一斉に
+  送信を始めるため、AGCがゲインを下げてノイズフロアが跳ね上がります。
+
+過負荷になると、WS-MAPはステータスバーに __SDRplay: overload - raise the IF gain
+reduction or the LNA state__ と表示します。RSPはゼロIFで動作し、LOは192 kHzの
+ウィンドウの146 kHz下にあるため、DCスパイクはウィンドウの外になります。
+ウィンドウはRTL-SDRと同じように配置されます。
+
+[[PPM]]
+=== 周波数補正
+
+RTL-SDRとSDRplayには **Frequency correction (ppm)** の設定があります（-200～
+200）。受信機が局を低く表示する場合は正の値を入力します。14.080 MHzで20 Hz
+低い場合は20 / 14.08 = +1.42 ppmです。局の周波数を信頼できる受信機と比較して
+ください。例えば、既知の局についてWSのダイヤル周波数にオーディオオフセットを
+加えた値と比べます。
+
+[[SDR_FREQUENCY]]
+=== FrequencyメニューとFollow WS
+
+RTL-SDR、SDRplay、WS-MAP独自のパンアダプターを使うFlexRadioでは、ウィンドウは
+WS-MAPが配置します。
+
+* menu:Frequency[Follow WS] がオン（既定値）の場合、WSのダイヤル周波数で
+  移動します（<<FOLLOW_BAND>> 参照）。
+* **Frequency** メニューのバンド（**160m 1.840 MHz** ... **1296 1296.100 MHz**）または
+  menu:Frequency[Enter frequency ...] でその位置に置き、**Follow
+  WS** をオフにします。**Enter frequency ...** はSettingsを周波数の欄で開きます。
+
+ネットワーク入力と、SmartSDRのパンアダプターに追従するFlexRadioでは、
+**Frequency** メニューはグレー表示になります。
+
+[[FADD]]
+=== トランスバーター: Fadd
+
+**Fadd**（MHz）はIQストリームの周波数に加算されるため、トランスバーターのIFで
+受信する受信機でもRF周波数が表示されます: RF = SDR + Fadd。例えば、2 mの
+トランスバーターの後段にある28 MHzの受信機ではFadd 116が必要です。
+
+* **Station** タブの **Fadd** は全バンド共通の単一のオフセットです。
+* menu:View[Fadd controls] でメインウィンドウにオフセットの一覧を表示し、
+  すばやく切り替えられます（<<MAIN_CONTROLS>> 参照）。
+* 内蔵のRTL-SDRまたはSDRplayでは、**SDR
+  setup** タブの **Transverter** テーブルでバンドごとにFaddを設定できます（後述）。
+* SDRブリッジでは、代わりにブリッジのバンド別オフセットを使ってください。
+
+[[XVTR_TABLE]]
+==== バンド別Fadd（RTL-SDR、SDRplay）
+
+トランスバーターを通るバンドにチェックを入れます。**SDR IF (MHz)**（各バンドの
+下端がトランスバーターから出てくる周波数、例: 28）を入力しておくと、バンドに
+チェックを入れたときにそのFaddが入力されます: バンド下端からIFを引いた値
+（2 m: 144 - 28 = 116）。**Fill ticked bands** は、チェックを入れたすべての行を
+埋めます（上書き）。どのFaddも手で入力できます。
+
+WSのダイヤル周波数（または入力した周波数）のバンドで行が決まります。SDRは
+ダイヤル周波数からFaddを引いた周波数に同調され、スペクトルにはRFが表示されます。
+チェックの入っていないバンドでは **Station** タブの単一のFaddを使います。
+テーブルは **OK** をクリックすると再起動なしで適用されます。入力する周波数は、
+SDR自体が受信できる範囲をはるかに超えるRF周波数でもかまいません。
+
+同調し直すたびに、どの行が使われたかがステータスバーに表示されます。例えば
+__Dial
+1296.065 MHz: SDR 28.065 MHz + Fadd 1268 (23cm transverter)__ や __...no
+transverter row, Fadd 0__ です。
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+menu:View[Radio panel] は内蔵の無線機を表示します。FlexRadioでは、一番上の行の
+右端にあるボックスで表示を選びます: **Full**、**Compact**（既定値）、**Mini**
+（無線機、スライス、送信状態と、出力・SWRメーター1つだけ）。WS-MAPは選んだ表示を
+記憶します。FlexRadioとSDRplay以外の入力では、パネルに
+__The IQ input is not a FlexRadio or an SDRplay__ と表示されます。
+
+// CHECK: no screenshots of the Radio panels yet, see SCREENSHOTS-NEEDED.md
+
+**FlexRadio**: 無線機とその接続、WS-MAPが追従するスライスとその周波数および
+モード、TXスライス、アンテナ、Antenna Geniusのポートとアンテナ（**SDR setup**
+タブで **Antenna Genius** を設定している場合）、送信状態（Ready、Transmitting、
+Tuning、インターロックの理由付きのNot ready）、出力とチューン出力、進行波電力、
+SWR、ALC、PA温度、電圧と電流、Power Genius XLとTuner Genius XLの状態。WS-MAPでは
+このパネルは表示専用です。
+
+**SDRplay**: RSPとその状態（**Not open**、**Streaming**、**Streaming ·
+AGC**、**Overload**）、WS-MAPのダイヤル周波数、ウィンドウとLO、および:
+
+[cols="2,5",options="header"]
+|===
+|コントロール |機能
+
+|**LNA state**
+|**SDR setup** タブと同じ。このRSPがこのバンドで提供する範囲を表示します。
+
+|**IF gain reduction**
+|**SDR setup** タブと同じ。
+
+|**IF AGC**
+|**SDR setup** タブと同じ。
+
+|**System gain**
+|これらの設定に対してAPIが報告する総合ゲイン。
+
+|**Level**
+|RSPのストリーム全体のRMSレベルとピークレベル（dBFS）。バンドノイズで
+ウォーターフォールの底が数dB持ち上がるまでゲインを上げます。それ以上上げても
+ヘッドルームが減るだけです。過負荷になったら、IF gain reductionまたは
+LNA stateを上げてください。
+|===
+
+パネルでの変更はすぐに適用され、保存されます。

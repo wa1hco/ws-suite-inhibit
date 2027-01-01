@@ -1,0 +1,122 @@
+[[WORKING_WITH_WS]]
+== 與 WS 搭配使用
+
+WS-MAP 與 WS 在同一部電腦上透過共用記憶體溝通；除了 WS 中的兩個開關之外，
+沒有其他需要設定的項目：
+
+* menu:解碼[連接 WS 與 WS-MAP/EME65]（預設為開啟）就是全部的
+  連結。關閉時，該 WS 不會與 WS-MAP 交換任何資料。
+* menu:解碼[WS-MAP/EME65 來源] 選擇 WS-MAP 實例：**1**（預設）至
+  **4**，與 WS-MAP 的 **Instance ID** 編號相同（請參閱
+  <<MULTI_INSTANCE>>）。
+
+在 WS-MAP 中，menu:View[Click to synchronize WS]（預設為開啟）可開啟或關閉
+點選功能。
+
+WS 使用者指南說明 WS 這一端的操作（menu:解碼[獨佔 WS-MAP] 用於
+多個 WS 實例共用一個 WS-MAP 的情況）。
+
+[[CLICK_TO_WORK]]
+=== 點選通聯（Click-to-work）
+
+在瀑布圖上、Band Map 中、聊天視窗的電臺清單中，或在
+解碼清單的某一行上按一下呼號：
+
+* **按一下**會將該電臺傳送到 WS：**DX 呼號**、**DX 網格**（若
+  訊息中含有網格）、頻率、模式或子模式，以及回覆該電臺所用的 Tx
+  週期（偶數／奇數）；
+* **按兩下**則同時開始 QSO：若 WS 的設定
+  **雙擊呼號條啟用發送**為開啟，WS 會開啟**啟用發送**。
+
+WS 如何處理頻率，取決於模式：
+
+[cols="2,5",options="header"]
+|===
+|模式 |WS 收到的內容
+
+|Q65
+|sked 頻率（**Fsked**）：WS 設定其刻度頻率，使該電臺位於
+**Offset** 處。在 WS 的 Q65 模式下且開啟**啟用甚高頻和子模式功能**時有效。
+
+|FT8、FT4、FT2 wide
+|該電臺本身的 RF 頻率。WS 依
+**Click tunes WS**（<<FT8_WIDE_SETTINGS>>）中的選擇設定刻度頻率與音訊偏移。
+在 Fox 的訊號範圍內按一下，會以一般模式將 WS 調諧到該 Fox 最低的那一路訊號。
+不論 WS 處於哪種模式，這些點選都有效。
+
+|JTTY wide
+|WS 切換到 JTTY 並調諧到該電臺。
+
+|RTTY wide
+|WS 切換到 RTTY 並調諧到該電臺（僅接收）。
+|===
+
+在瀑布圖上離任何解碼都有一段距離的地方按一下（在寬瀑布圖中
+kbd:[Ctrl]+按一下，或在放大瀑布圖中按一下），會將 WS 調諧到該
+頻率，但不帶呼號。
+
+所選電臺在瀑布圖上以紅色顯示，其所在的行則為
+淺紅色。WS 會將自己的 **DX 呼號**回傳：當您在 WS 中變更或清除它時，
+WS-MAP 會跟著改變。在 **Erase** 上按右鍵可清除 WS-MAP 中的選取。
+
+[[FOLLOW_BAND]]
+=== WS 換波段，WS-MAP 跟隨
+
+WS-MAP 的接收機如何跟隨 WS，取決於 IQ 輸入：
+
+[cols="2,5",options="header"]
+|===
+|輸入 |跟隨方式
+
+|SDR 橋接程式
+|橋接程式跟隨 WS 的波段（透過它自己的 CAT 連線），WS-MAP 則跟隨
+橋接程式的資料流。
+
+|FlexRadio
+|WS-MAP 跟隨 WS 所用的 slice：WS 的無線電設備為 **FlexRadio (direct)** 時，
+WS 會告知 WS-MAP 是哪一個 slice，在 WS 的 Radio panel 中切換 slice 或
+WS 使用自己的 slice 時也一樣。使用其他無線電設備時：跟隨 TX slice，或在
+**Slice** 中設定的 slice。請參閱 <<IQ_FLEX>>。
+
+|RTL-SDR、SDRplay
+|開啟 menu:Frequency[Follow WS] 時，WS-MAP 會讀取 WS 的刻度頻率，並將其
+192 kHz 視窗移到該處。若 15 秒內都沒有從 WS 收到刻度頻率，狀態列
+會顯示提示：請檢查 WS 中的**連接 WS 與 WS-MAP/EME65**與 **WS-MAP/EME65 來源**，
+或在 **Frequency** 選單中選擇一個頻率。
+|===
+
+資料流換波段時，寬頻模式解碼視窗、Wide Graph
+檢視範圍與 Band Map 都會跟著移動（請參閱 <<WIDE_MODES>>）。
+
+[[TX_MUTE]]
+=== WS 發射期間
+
+WS 發射時會通知 WS-MAP。WS-MAP 接著會
+
+* 將 IQ 資料靜音，讓您自己的訊號不會進入頻譜或
+  解碼器（靜音會稍微提早開始，並在 WS
+  停止後再延後一個區塊才結束，讓接收機能夠恢復）；
+* 停止瀑布圖，除非勾選了 menu:View[Continuous Waterfall]；
+* 在狀態列中顯示 **WS Transmitting**；
+* 略過 WS 發射期間的 Q65 半分鐘或一分鐘，以及寬頻模式週期
+  （請參閱 <<SKIPPED_PERIODS>>）。
+
+[[MULTI_INSTANCE]]
+=== 多個 WS-MAP
+
+最多可同時執行四個 WS-MAP 實例，例如每個
+波段或每部接收機各一個。每個實例需要：
+
+* 自己的設定檔：以 `wsmap --rig-name <name>` 啟動（使用
+  `wsmap-<name>.ini`，寫法與 WS 本身的 `--rig-name` 相同），或以
+  `wsmap --config <file>` 啟動；
+* 自己的 **Instance ID**（1-4），以及可視需要設定的 **Name**（**I/O Devices**
+  分頁）；兩者都會顯示在視窗標題中；
+* 使用網路輸入時，需要自己的 UDP **Port**，並與橋接程式對應。
+
+每個實例都有自己的工作資料夾（`instance-2` ... `instance-4`，請參閱
+<<FILES>>）。在 WS 中，menu:解碼[WS-MAP/EME65 來源] 用來選擇某個 WS
+實例要搭配哪個 WS-MAP 實例。
+
+H/V、兩部電臺與兩個波段的配置：
+link:ws-main_zh_TW.html#HV_INSTANCES[WS 使用者指南, H/V 與多個執行個體]。

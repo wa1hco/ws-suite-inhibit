@@ -1,0 +1,219 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings, Station fül",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*My Call*
+|Az Ön hívójele.
+
+|*My Grid*
+|Az Ön Maidenhead-lokátora, lehetőleg 6 karakterrel (pl. CM87ux). A
+Doppler és az Astro adatok ebből kerülnek kiszámításra; a rögzített
+fájlok dekódolásához mind a 6 karakter szükséges.
+
+|*ID Interval (min)*
+|A MAP65-ből maradt meg; az EME65 nem használja.
+
+|*PTT Port*
+|A soros port, amelyet az EME65 kulcsol, amikor maga ad, vagy *NONE*
+(alapértelmezés).
+
+|*Astro Font Size*
+|Az *Astronomical Data* ablak betűmérete (12-32, alapértelmezés 20).
+
+|*DXCC*
+|A MAP65-ből maradt meg; az EME65 nem használja.
+
+|*Timeout (min)*
+|Meddig maradnak a dekódolások a *Messages* és a *Band Map* ablakban
+(alapértelmezés 20; a 0 is 20-at jelent). A korszíneket is ez határozza
+meg (<<MESSAGES>>).
+
+|*Fcal (Hz)*
+|A vételi lánc frekvenciakorrekciója Hz-ben; a frekvenciaskálára és a
+dekóderre érvényes.
+
+|*Fadd (MHz)*
+|Hozzáadódik a bemenet által jelentett középfrekvenciához, például a vevő
+előtti transverter eltolása (alapértelmezés 0.000). A beépített RTL-SDR vagy
+SDRplay bemenetnél helyette az *I/O Devices* fül transvertertáblázatát
+használja (<<INPUT_XVTR>>).
+
+|*Xpol*
+|Két polarizáció (lásd <<XPOL>>).
+
+|*+* / *x*
+|*Xpol* esetén: vízszintes/függőleges (*+*) vagy 45°-os (*x*) antennák.
+
+|*Dphi*
+|*Xpol* esetén: a két csatorna közötti fáziseltolás fokban (lásd
+<<XPOL>>).
+
+|*Save Directory*
+|Ahová a *Save all* és a korábbi periódusok gyűrűtára a felvételeket
+menti (alapértelmezés: `save` az adatmappában).
+
+|*AzEl Directory*
+|Ahová az EME65 másodpercenként kiírja az `azel.dat` fájlt
+(alapértelmezés: az adatmappa).
+
+|*CALL3.TXT file*
+|A hívójel-adatbázis a *Lookup*, az *Add* és a JT65 mélykeresés számára.
+Üresen vagy alapértelmezésben: `CALL3.TXT` az adatmappában. A *...* másik
+fájlt választ; annak mappájának léteznie kell.
+
+|*Editor command*
+|A menu:File[Edit wsjt.log] által használt program (alapértelmezés
+`notepad`).
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Settings, I/O Devices fül",align="center"]
+
+A nem kiválasztott bemenetek kezelőszervei szürkék. Az egyes bemenetek
+beállítását lásd: <<INPUTS>>; az ottani képek a fület kiválasztott
+FlexRadio, RTL-SDR és SDRplay bemenettel mutatják.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Input Source (Rx, Baseband)*
+|*SoundCard*, *Network* (alapértelmezés), *FlexRadio*, *RTL-SDR* vagy
+*SDRplay*.
+
+|*Radio*, *H (X)*, *V (Y)*, panadapterek, *Calibrate H/V after each retune*
+|FlexRadio bemenet (<<INPUT_FLEX>>).
+
+|*RTL-SDR:*, *Gain*, *Correction*, *AGC*, *Bias-T (LNA power)*, *Level*
+|RTL-SDR bemenet (<<INPUT_RTLSDR>>).
+
+|*SDRplay:*, *Tuner*, *Correction*, *LNA state*, *IF AGC*, *IF gain red.*, *Bias-T (LNA power)*, *Level*
+|SDRplay bemenet (<<INPUT_SDRPLAY>>).
+
+|*Transverter (RTL-SDR, SDRplay)*
+|*SDR IF (MHz)*, *Fill ticked bands* és a sávtáblázat: sávonkénti Fadd az
+RTL-SDR és az SDRplay bemenethez (<<INPUT_XVTR>>).
+
+|*Swap I/Q*
+|Csak SoundCard: felcseréli az I-t és a Q-t (tükrözi a spektrumot).
+
+|*Gain*
+|Csak SoundCard: a digitális I/Q-adatok skálázása (-50 és +10 dB között,
+alapértelmezés 0).
+
+|*Port*
+|Csak Network: a Linrad-adatok UDP-portja (alapértelmezés 50004).
+
+|Bemeneti eszközök listája
+|Csak SoundCard: a bemeneti eszköz (<<INPUT_SOUNDCARD>>).
+
+|*Sample Rate*
+|*256000 Hz*, *192000 Hz*, *128000 Hz*, *96000 Hz* (alapértelmezés) vagy
+*95238 Hz* (csak Network). FlexRadio: csak 96000 és 192000 Hz. A 96000 Hz
+fölötti sebességre vagy arról való váltás az EME65 újraindítását igényli.
+
+|*Output Device (Tx Audio)*
+|Hangeszköz az EME65 saját adási hangjához.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings, Colors fül",align="center"]
+
+A *Band Map* és a *Messages* ablak színei.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Preset*
+|*Classic*, *Black on white*, *White on Blue* (alapértelmezés) vagy
+*Custom*. A *Classic* kivételével a szöveg félkövér.
+
+|*Background*, *Newest*, *2nd*, *3rd*, *Oldest*
+|A háttér és a négy korfokozat vörös, zöld és kék összetevője (0-255),
+mintával. Egy érték módosítása *Custom* értékre váltja az előbeállítást.
+
+|*Color Selector*
+|Először kattintson egy sor *R*, *G* vagy *B* mezőjébe, majd a *Color
+Selector* gombra: válasszon színt, és az *OK* beírja azt abba a sorba (az
+előbeállítás *Custom* lesz).
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Settings, Si570 Control fül",align="center"]
+
+Si570 oszcillátorral hangolt vevőkhöz és adókhoz (IQ+). A Wide Graph *Set
+Rx Freq* gombja hangolja.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*LO Selection*
+|*IQ+, Generic Si570* (alapértelmezés) vagy *IQ+ Rx/XT*, amely az Si570-et
+adáshoz is hangolja.
+
+|*Rx frequency multiplier*
+|Si570-frekvencia = szorzó × vételi frekvencia (1-8, alapértelmezés 2).
+
+|*Tx Offset (MHz)*, *Tx frequency multiplier*
+|Csak *IQ+ Rx/XT*: az adási frekvencia eltolása és szorzója
+(alapértelmezés 130.900 MHz és 1).
+
+|*Frequency correction (ppm)*
+|Az Si570 frekvenciájának korrekciója.
+
+|*Initialize IQ+ on startup*
+|Az EME65 indulásakor beállítja az IQ+ egységet, és hangolja annak
+Si570-ét.
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Settings, Reporting fül",align="center"]
+
+Az EME65 a dekódolásait spotként elküldheti a LiveCQ-nak és a PSK
+Reporternek. Mindkettőhöz a *My Call* és a *My Grid* szükséges.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Upload decodes to LiveCQ*
+|Főkapcsoló (alapértelmezésben bekapcsolva). Minden CQ-dekódolás minden
+engedélyezett célhoz feltöltésre kerül.
+
+|*W3SZ (w3sz.com)*
+|CQ-spotok a w3sz.com LiveCQ-jához (alapértelmezésben kikapcsolva). A
+mellette lévő lista az ott jelentett programnév: *MAP65* (mint az
+átnevezés előtt) vagy *EME65*.
+
+|*N6NU (livecq.n6nu.org)*
+|CQ-spotok a livecq.n6nu.org oldalra (alapértelmezésben bekapcsolva). Ez
+a cél a címzett üzeneteket (hívások, jelentések, RRR, 73) és megjelölve a
+rögzített fájlok dekódolásait is megkapja; a többiek csak élő
+CQ-spotokat kapnak.
+
+|*Custom:*
+|CQ-spotok a saját LiveCQ-címére, a teljes URL a mezőben (például
+`\http://localhost:3000/api/livecq_update`).
+
+|*Spot to PSK Reporter*
+|CQ-dekódolások a PSK Reporterhez (alapértelmezésben bekapcsolva). Csak
+élő jelek: visszajátszott felvételt a program soha nem jelent.
+
+|*Use TCP/IP for PSK Reporter*
+|TCP/IP UDP helyett, például UDP-t blokkoló tűzfal mögött.
+|===

@@ -1,0 +1,97 @@
+[[RECORDINGS]]
+== Enregistrements
+
+WS-MAP peut sauvegarder les données IQ qu'il reçoit sous forme de fichiers `.qm` et les relire
+plus tard, par exemple pour essayer d'autres réglages ou pour montrer une ouverture de bande.
+
+=== Enregistrement
+
+Faites votre choix dans le menu *Save* :
+
+[cols="2,5",options="header"]
+|===
+|Élément |Ce qui est enregistré
+
+|*None*
+|Rien (par défaut).
+
+|*Save decoded*
+|Seulement les périodes au cours desquelles quelque chose a été décodé.
+
+|*Save all*
+|Toutes les périodes.
+|===
+
+Pendant l'enregistrement, le bouton *Monitor* est jaune et la barre d'état affiche
+*Save decoded* ou *Save all*. Les fichiers vont dans le *Save Directory* de
+l'onglet *Station* (par défaut : le dossier `save` de l'instance, voir <<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Mode |Fichiers
+
+|Q65
+|Un fichier par minute, nommé `yyMMdd_hhmm.qm`.
+
+|Modes larges
+|Un fichier par période de 15 s au débit IQ du flux, nommé
+`yyMMdd_hhmmss.qm` (jusqu'à 7,7 Mo par fichier à 256 kHz). Seules des
+périodes entières sont enregistrées : la première commence à la période qui suit
+l'activation de *Monitor*. Avec *Save decoded*, une période est écrite lorsque
+quelque chose a été décodé pendant celle-ci ou juste après. Le fichier enregistre aussi
+quels modes larges étaient actifs.
+|===
+
+Rien n'est enregistré pendant la lecture d'un enregistrement.
+
+[[PLAYBACK]]
+=== Ouverture et lecture
+
+menu:File[Open] arrête *Monitor* et demande un fichier `.qm` ou `.iq`.
+
+Les *enregistrements Q65* (une minute) sont lus, dessinés sur la cascade et
+décodés, comme dans QMAP. menu:File[Open next in directory] (kbd:[F6]) prend le
+fichier suivant du dossier, menu:File[Decode remaining files in directory]
+(kbd:[Shift+F6]) décode tous les fichiers suivants l'un après l'autre.
+
+Les *enregistrements des modes larges* sont lus comme un flux en direct, en temps réel :
+
+* WS-MAP active les modes larges avec lesquels l'enregistrement a été réalisé.
+* L'enregistrement doit avoir été réalisé au débit IQ auquel WS-MAP fonctionne ;
+  sinon un message indique le débit avec lequel démarrer WS-MAP.
+* La lecture commence à la prochaine période de même parité (paire ou impaire) que celle
+  de l'enregistrement du fichier, de sorte que la parité reste correcte. Jusque-là, la barre d'état affiche en rouge
+  _<file>: waiting for the next full even/odd period (hh:mm:ss)_, puis
+  _Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss_. La
+  cascade ne défile que pendant la lecture d'un fichier.
+* *Monitor* reste désactivé et devient cyan. Cliquez sur *Monitor* pour arrêter la
+  lecture et revenir à l'entrée en direct.
+* *Open* lit un fichier. *Open next in directory* et *Decode remaining
+  files in directory* lisent le fichier suivant ou tous les suivants ; utilisés
+  pendant la lecture d'un fichier, ils sont mis en file d'attente derrière lui, si bien que la lecture continue
+  sans interruption. Les périodes consécutives sont lues bout à bout : un texte qui
+  chevauche une limite de période reste entier.
+* La lecture se fait au niveau enregistré.
+* Les décodages ressemblent à ceux du direct, mais ne sont envoyés ni à WS ni à PSK Reporter.
+* Lorsque le dossier ne contient plus de fichiers, la barre d'état indique _Playback no more
+  recordings in the folder_.
+
+=== Autres éléments de fichier
+
+[cols="2,5",options="header"]
+|===
+|Élément |Effet
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Après confirmation, supprime les enregistrements du *Save Directory* : les
+fichiers Q65 (`yyMMdd_hhmm`) et les fichiers des modes larges (`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, pour un enregistrement ouvert : écrit le signal à la fréquence sélectionnée
+dans un fichier `.wav` à 12 kHz (`000000_nnnnnn.wav` dans le dossier de l'instance) que
+WS peut ouvrir.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|La même chose pour la première ou la seconde demi-minute (Q65-30).
+|===
+

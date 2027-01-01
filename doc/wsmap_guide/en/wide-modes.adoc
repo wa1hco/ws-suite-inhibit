@@ -1,0 +1,162 @@
+[[WIDE_MODES]]
+== Wide modes
+
+In the wide modes WS-MAP is a skimmer for terrestrial work: it decodes
+FT8, FT4, FT2, JTTY and RTTY in a window of the band instead of in a
+3 kHz receiver. Switch them on in the *Mode* menu, any combination at
+once. Q65 decoding is parked while any wide mode is on; picking a Q65
+submode switches them all off.
+
+The decoders follow the band of the IQ stream. When the stream moves to
+another band (WS changes band, see <<FOLLOW_BAND>>), the decode window,
+the Wide Graph view and the segment brackets move with it, and the
+callsigns, the Band Map and the chat windows of the old band are cleared.
+
+[cols="2,5",options="header"]
+|===
+|Mode |How it decodes
+
+|*FT8 wide (max. 48 kHz)*
+|FT8 in 15 s periods across the decode window (default 48 kHz). The
+decode starts about 14 s into the period.
+
+|*FT4 wide (max. 48 kHz)*
+|FT4 across the same window, both 7.5 s halves of every 15 s.
+
+|*FT2 wide (around the FT2 dial)*
+|FT2 (3.75 s periods, four per 15 s), only from 1 kHz below to 4 kHz above
+the band's FT2 dial, e.g. 14.084, 7.052, 21.144 MHz. On a band without an
+FT2 dial the status bar says _nothing to decode_. FT2 shares the FT4
+column of the Band Map.
+
+|*JTTY wide (around the JTTY dial)*
+|Skims JTTY continuously from 0.2 kHz below to 3 kHz above the band's JTTY
+dial (14.090, 7.078, 21.090 MHz ...), one decoder process per 2.6 kHz
+slice. JTTY has no periods, so text appears as it is received.
+
+|*RTTY wide (around the RTTY dial)*
+|Skims RTTY (45.45 Bd, 170 Hz shift) continuously from the band's RTTY
+dial in WS to 3 kHz above it (20 m: 14.087, 17 m: 18.106, 40 m: 7.040,
+160 m: 1.835 MHz; 30 m: 10.140-10.146 MHz). No RTTY on bands without an
+RTTY dial (6 m and up). Frequencies are those of the lower tone (space), as
+in WS. Receive only: a click tunes WS to the station in RTTY mode.
+
+|*JTTY contest window*
+|JTTY wide covers the band's RTTY contest range instead of the dial, e.g.
+20 m 14.080-14.150 MHz, about 27 slices.
+
+|*RTTY contest window*
+|RTTY wide (and its brackets) cover the ranges where the major RTTY
+contests are: 80 m 3.550-3.620, 40 m 7.030-7.074 and 7.078-7.115, 20 m
+14.078-14.145, 15 m 21.078-21.135, 10 m 28.078-28.135 MHz. Needs an IQ
+stream of at least 192 kHz; at 96 kHz most of 80 and 40 m is outside it.
+On bands without contest ranges the dial window stays.
+
+|*FT8 wide settings...*
+|The decode window and the click behavior, see <<FT8_WIDE_SETTINGS>>.
+|===
+
+All windows are clipped to the IQ stream: a part of the band outside the
+stream is not decoded.
+
+The IQ stream itself can be up to 256 kHz wide; the wide modes decode only
+the window inside it (default 48 kHz, see <<FT8_WIDE_SETTINGS>>).
+
+=== What is shown
+
+* FT8, FT4, FT2 and JTTY decodes go to the decode list, the Wide Graph
+  labels and the Band Map. RTTY text goes only to the RTTY Chat window
+  (RTTY has no error correction, so its text can be garbage); RTTY
+  callsigns that are confirmed (below) are also labeled and listed.
+* A *JTTY* message is shown when it is complete and either longer than
+  one frame or on a confirmed channel: a channel where a callsign has been
+  decoded twice within ten minutes, or where three complete messages
+  arrived within three minutes. Other one-frame messages are held back
+  and expire after ten minutes. This keeps out the occasional false
+  decode of the wide search.
+* An *RTTY* channel is confirmed when a message carries the same callsign
+  twice (_CQ TEST DL1ABC DL1ABC_) or a callsign was decoded there twice.
+* The decodes are also forwarded to WS, where they appear in the *Active
+  Stations* window, and, if enabled, to PSK Reporter (see <<SETTINGS_IO>>).
+  Decodes of a recording that is played back go to neither.
+
+[[SKIPPED_PERIODS]]
+=== Skipped periods
+
+The status bar tells you when a period is not decoded:
+
+* _period ... skipped, WS transmitted_: WS transmitted during the period
+  (see <<TX_MUTE>>);
+* _period ... skipped, the stream moved_: the IQ stream changed frequency
+  during the period, so it holds two bands. A move right at the start of
+  the period (a band change in WS) is decoded with the rest of the period.
+
+A new period is skipped as well while the decode of the previous one is
+still running (_period ... skipped, previous decode still running_).
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide settings
+
+menu:Mode[FT8 wide settings...] applies to all wide modes.
+
+image::dialog-ft8-wide-settings.png[FT8 wide settings,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Window centre (band)*
+|Where the FT8/FT4 decode window sits on the current band, kept per band.
+*Auto* covers the band's FT8, FT4 and DXpedition frequencies (where they
+do not fit into the width: FT8 and DXpedition). *Bridge centre (follows
+the stream)*: the middle of the IQ stream. *Manual*: the center in the MHz
+box below.
+
+|*Window width*
+|Width of the decode window, 5 to 48 kHz (default 48 kHz). The IQ stream
+and the Wide Graph can be wider.
+
+|*Decode depth (jt9 -d)*
+|1-3, default 2. Depth 3 costs about twice the CPU of depth 2.
+
+|*Worker processes*
+|How many decoder processes run at once; *auto (cores)* uses one per CPU
+core.
+
+|*jt9 executable*
+|The decoder program. Empty: the `jt9` installed with WS. If it is not
+found, the status bar says _jt9 NOT found_.
+
+|*Mark Fox-style stations (DXpedition messages)*
+|On by default. Stations that send DXpedition-mode messages (_K1ABC RR73;
+W9XYZ <KH7Z> -11_) or several streams under one call are shown in orange.
+Marking only: a click does not put WS in Hound mode. In the normal FT8
+segment such stations are mostly multi-answer stations worked in normal
+mode; for a real Fox/Hound DXpedition switch Hound on in WS.
+
+|*Click tunes WS*
+|Where a clicked station lands in WS's passband: *Auto* (1500 Hz; with
+Hound switched on in WS: Rx 500 / Tx 1500), *1500 Hz* or *500 Hz*. WS keeps
+its standard dial when the station fits, otherwise it moves the dial in
+3 kHz steps.
+|===
+
+The window is cut into slices of 4.5 kHz with 500 Hz overlap, one `jt9`
+per slice.
+
+[[WIDE_CPU]]
+=== CPU needed
+
+Measured on 20 m with a 256 kHz stream; scale for your computer:
+
+* *FT8 wide*, 48 kHz, depth 3: about 15 CPU seconds per 15 s period, one
+  core on average, but wanted as a burst right after the period.
+* *FT4 wide*: about 2 CPU seconds per 7.5 s; *FT2 wide*: well under one
+  CPU second per quarter period.
+* *JTTY wide* around the dial: about 0.2 core continuously. *JTTY contest
+  window* on 20 m: 2-3 cores continuously on a busy band. The JTTY and
+  RTTY workers run at low priority, so the period decoders keep their CPU
+  and the skimmers lag when the computer is fully loaded.
+
+Rule of thumb: 4 cores for FT8, FT4 and FT2 wide plus JTTY around the
+dial; 8 or more for the contest window.

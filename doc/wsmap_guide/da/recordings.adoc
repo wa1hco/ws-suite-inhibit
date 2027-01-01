@@ -1,0 +1,96 @@
+[[RECORDINGS]]
+== Optagelser
+
+WS-MAP kan gemme de IQ-data, den modtager, som `.qm`-filer og afspille dem
+senere, for eksempel for at prøve andre indstillinger eller for at vise en båndåbning.
+
+=== Gemme
+
+Vælg i menuen *Save*:
+
+[cols="2,5",options="header"]
+|===
+|Punkt |Hvad der gemmes
+
+|*None*
+|Intet (standard).
+
+|*Save decoded*
+|Kun perioder, hvor noget blev dekodet.
+
+|*Save all*
+|Hver periode.
+|===
+
+Mens der gemmes, er knappen *Monitor* gul, og statuslinjen viser
+*Save decoded* eller *Save all*. Filerne lægges i *Save Directory* fra
+fanen *Station* (standard: instansens mappe `save`, se <<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Mode |Filer
+
+|Q65
+|Én fil pr. minut, med navnet `yyMMdd_hhmm.qm`.
+
+|Wide-modes
+|Én fil pr. periode på 15 s ved strømmens IQ-rate, med navnet
+`yyMMdd_hhmmss.qm` (op til 7,7 MB pr. fil ved 256 kHz). Kun hele
+perioder gemmes, så den første begynder ved den næste periode, efter at
+*Monitor* blev slået til. Med *Save decoded* skrives en periode, når
+noget blev dekodet i løbet af den eller lige efter den. Filen registrerer også,
+hvilke wide-modes der var slået til.
+|===
+
+Intet gemmes, mens en optagelse afspilles.
+
+[[PLAYBACK]]
+=== Åbning og afspilning
+
+menu:File[Open] stopper *Monitor* og beder om en `.qm`- eller `.iq`-fil.
+
+*Q65-optagelser* (et minut) læses ind, tegnes på vandfaldet og
+dekodes, som i QMAP. menu:File[Open next in directory] (kbd:[F6]) tager den
+næste fil i mappen, menu:File[Decode remaining files in directory]
+(kbd:[Shift+F6]) dekoder alle følgende filer, den ene efter den anden.
+
+*Wide-mode-optagelser* afspilles som en live-strøm, i realtid:
+
+* WS-MAP slår de wide-modes til, som optagelsen blev lavet med.
+* Optagelsen skal være lavet ved den IQ-rate, WS-MAP kører med;
+  ellers nævner en meddelelse den rate, WS-MAP skal startes med.
+* Afspilningen starter ved den næste lige eller ulige periode, som filen blev
+  optaget i, så lige/ulige forbliver korrekt. Indtil da viser statuslinjen med rødt
+  _<file>: waiting for the next full even/odd period (hh:mm:ss)_, derefter
+  _Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss_.
+  Vandfaldet kører kun, mens en fil afspilles.
+* *Monitor* forbliver slået fra og bliver cyan. Klik på *Monitor* for at stoppe
+  afspilningen og vende tilbage til live-input.
+* *Open* afspiller én fil. *Open next in directory* og *Decode remaining
+  files in directory* afspiller den næste fil eller alle følgende; bruges de,
+  mens en fil afspilles, sættes de i kø bag den, så afspilningen fortsætter
+  uden hul. På hinanden følgende perioder afspilles i forlængelse af hinanden, så tekst, der løber
+  over en periodegrænse, forbliver hel.
+* Afspilningen sker ved det optagne niveau.
+* Dekodninger ser ud som live-dekodninger, men sendes ikke til WS eller til PSK Reporter.
+* Når mappen ikke har flere filer, skriver statuslinjen _Playback no more
+  recordings in the folder_.
+
+=== Andre filpunkter
+
+[cols="2,5",options="header"]
+|===
+|Punkt |Funktion
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Sletter efter en bekræftelse optagelserne i *Save Directory*:
+Q65-filerne (`yyMMdd_hhmm`) og wide-mode-filerne (`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, for en åbnet optagelse: skriver signalet ved den valgte frekvens
+som en 12 kHz-`.wav`-fil (`000000_nnnnnn.wav` i instansmappen), som
+WS kan åbne.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|Det samme for det første eller andet halve minut (Q65-30).
+|===

@@ -1,0 +1,176 @@
+[[SETTINGS_REPORTING]]
+=== Segnalazione
+
+image::settings-reporting.png["Impostazioni, scheda Segnalazione",align="center"]
+
+==== Registrazione
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Posizione del logbook* / *Seleziona*
+|Il file ADIF in cui WS scrive i QSO. Il valore predefinito è `wsjtx_log.adi` nella
+directory dei dati di WS. *Seleziona* sceglie un file `.adi` esistente o assegna il nome a uno nuovo.
+Dopo *OK*, WS passa a quel file e lo rilegge per lo stato di già collegato.
+
+|*Condividi logbook*
+|Più istanze di WS, o più PC tramite un'unità di rete, registrano in un unico file ADIF e
+vedono i QSO delle altre entro pochi secondi (già collegato, Stazioni
+Attive). Se spuntato, *Posizione del logbook* mostra il log condiviso, per impostazione predefinita
+il log del WS avviato senza `--rig-name`; impostare lo stesso file in ogni
+istanza. Se non spuntato, questa istanza usa di nuovo il proprio log.
+
+|*Avvisami di registrare il QSO*
+|Apre la finestra *Log QSO* parzialmente compilata quando si invia 73 o un messaggio
+a testo libero. Disattiva *Registra automaticamente*.
+
+|*Nominativo Op*
+|Il nominativo dell'operatore, se diverso da quello della stazione. Viene inserito
+nel campo *Operatore* della voce di log.
+
+|*Registra automaticamente*
+|Registra un QSO completato senza mostrare la finestra *Log QSO*. Disattiva *Avvisami
+di registrare il QSO*.
+
+|*Solo in Contest*
+|Con *Registra automaticamente*: registra automaticamente solo durante un'attività
+di contest (NA VHF, EU VHF, WW Digi, ARRL Digi, Field Day, RTTY Roundup).
+Gli altri QSO aprono la finestra *Log QSO*. I QSO in modo Fox vengono sempre registrati automaticamente.
+
+|*Riempi le griglie mancanti con 'ZZ00'*
+|Registra `ZZ00` come locatore quando l'altra stazione non ne ha inviato uno.
+
+|*Registra griglie a 4 cifre*
+|Accorcia nel log i locatori di 6 caratteri a 4 caratteri.
+
+|*Registra la frequenza di sintonia invece della frequenza Tx*
+|Registra la frequenza di sintonia dell'apparato. Senza spunta, WS registra la frequenza di sintonia più
+l'offset audio Tx.
+
+|*Convertire la modalità in RTTY*
+|Registra i QSO JT9 con modo RTTY, per i programmi di log che non conoscono JT9.
+
+|*Riporta dB nei commenti*
+|Scrive in *Commenti* il modo e i rapporti inviati e ricevuti
+(ad es. `FT8  Sent: -10  Rcvd: -12`), per i programmi di log che rifiutano questi
+rapporti.
+
+|*Attività operativa speciale ai commenti*
+|Scrive in *Commenti* l'attività operativa speciale attiva, ad es.
+"EU VHF Contest" o "F/H mode". Con un nome di contest specifico come
+PACC si usa "PACC Contest". Non viene applicato quando *Riporta dB nei commenti* è
+attivo o il commento viene mantenuto nella finestra *Log QSO*.
+|===
+
+TIP: Il caricamento su Cloudlog o Wavelog si configura nella scheda *Avanzate*.
+
+==== PSK Reporter
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Abilita rilevamento PSK Reporter*
+|Invia i dati della propria stazione e le stazioni decodificate a
+https://pskreporter.info[PSK Reporter]. Il testo dell'antenna proviene da
+*Informazioni Stazione* nella scheda *Frequenze*, per la banda attuale.
+Le decodifiche da file registrati non vengono segnalate. In RTTY, PSK e CW, WS segnala
+i nominativi che legge nel testo ricevuto (vedere <<CONVERSATIONAL_MODES>>).
+
+|*Usa la connessione TCP/IP*
+|Usa TCP invece di UDP. Serve solo se i rapporti UDP vanno persi lungo il percorso.
+|===
+
+==== LiveCQ
+
+LiveCQ è un servizio web che elenca in tempo reale l'attività Q65 (e JT65 in VHF) e
+mostra chi sente chi.
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Abilita LiveCQ Q65*
+|Interruttore generale (attivo per impostazione predefinita). Carica le proprie decodifiche Q65, e le decodifiche JT65
+da 50 MHz in su, verso le destinazioni spuntate sotto. In Q65 scarica anche
+le spunte verdi "chi mi ha sentito".
+
+|*W3SZ (w3sz.com)* e nome del programma
+|Invia solo i messaggi di tipo CQ al LiveCQ di W3SZ, gli stessi rapporti che WS-MAP ed
+EME65 inviano lì. L'elenco a discesa sceglie il nome del programma comunicato:
+*WSJTX* (come prima del cambio di nome) o *WS*.
+
+|*N6NU (livecq.n6nu.org)*
+|Destinazione completa (attiva per impostazione predefinita): messaggi CQ e diretti. È la fonte
+delle spunte verdi ed è necessaria per l'operatività *Q65 Pileup* (scheda *Avanzate*).
+
+|*Personalizzato:* e URL
+|Invia solo i messaggi di tipo CQ al proprio server LiveCQ, ad es.
+`\http://localhost:3000/api/livecq_update`. Non fa nulla finché l'URL è vuoto.
+Con *N6NU* disattivato, le spunte verdi vengono scaricate da questo server.
+
+|*Polarizzazione Rx:*
+|Per l'EME H/V con un'istanza di WS per polarizzazione: la polarizzazione
+che riceve questa istanza di WS, `H` o `V` (`--` = non impostata). Il LiveCQ
+N6NU la mostra con le tue decodifiche, così i tuoi rapporti H e V della stessa
+stazione si distinguono. Impostala una volta in ogni istanza.
+|===
+
+NOTE: Le decodifiche da file registrati vanno solo al server N6NU, contrassegnate in modo che il
+sito le nasconda per impostazione predefinita.
+
+==== UDP Server
+
+WS invia il proprio stato, le decodifiche e i QSO registrati via UDP a programmi di supporto
+come JTAlert o GridTracker.
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*UDP Server*
+|Indirizzo del programma ricevente, normalmente `127.0.0.1` (predefinito). Con un
+indirizzo di gruppo multicast (ad es. `239.255.0.1`) più programmi possono ascoltare
+contemporaneamente. Solo indirizzi IPv4.
+
+|*Porta del Server UDP*
+|Porta del programma ricevente, predefinita 2237. 0 = nessun messaggio UDP.
+
+|*Interfacce di uscita* / *Multicast.TTL*
+|Compaiono solo con un indirizzo multicast. L'interfaccia di loopback basta per
+programmi sullo stesso computer. Lasciare il TTL a 1 in modo che il traffico resti nella
+rete locale.
+
+|*Accetta richieste UDP*
+|Consente al programma di supporto di controllare WS, ad es. di avviare un QSO con una stazione
+cliccata lì. Senza spunta, le richieste vengono ignorate.
+
+|*Notifica su richiesta UDP accettata*
+|Porta in primo piano la finestra di WS quando una richiesta viene accettata. L'effetto
+dipende dal sistema operativo.
+
+|*Richieste UDP accettate ripristinano la finestra*
+|Ripristina una finestra di WS ridotta a icona quando una richiesta viene accettata.
+
+|*Modalità compatibilità WSJT-X*
+|Identifica WS come "WSJT-X" invece che "WS" (ad es. "WSJT-X - rig"), per
+i programmi che riconoscono solo WSJT-X. Ha effetto immediato.
+|===
+
+==== Server UDP secondario
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Abilita trasmissione ADIF del contatto registrato*
+|Invia ogni QSO registrato come record ADIF via UDP, ad es. a N1MM Logger+.
+
+|*Nome server o indirizzo IP*
+|Indirizzo del programma ricevente, di solito `127.0.0.1`.
+
+|*Numero porta Server*
+|Porta UDP del programma ricevente; 2333 per N1MM Logger+ (predefinita).
+0 = non viene inviato nulla.
+|===

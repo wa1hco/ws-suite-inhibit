@@ -1,0 +1,70 @@
+[[FILES]]
+== Fichiers et enregistrements
+
+=== Dossier de données
+
+EME65 conserve ses réglages et ses fichiers dans son propre dossier de données,
+sous Windows `%LOCALAPPDATA%\EME65`. menu:File[Open EME65 data directory]
+l'ouvre. Au premier démarrage, EME65 reprend les réglages (`map65.ini`) et le
+`CALL3.TXT` d'une installation antérieure de MAP65.
+
+Pour utiliser un second EME65 avec ses propres paramètres, lancez-le avec un
+nom, par exemple `eme65 --rig-name=432` (ou `-r 432`) dans les propriétés d'un
+raccourci dédié. Il utilise alors le répertoire de données
+`%LOCALAPPDATA%\EME65 - 432` et affiche le nom dans sa barre de titre. Au
+premier lancement, il copie les paramètres et le `CALL3.TXT` de l'EME65 sans
+nom ; modifiez ensuite ce qui diffère, au moins le *Port* UDP d'une entrée
+réseau et menu:WS[Instance ID].
+
+[cols="2,5",options="header"]
+|===
+|Fichier |Contenu
+
+|`eme65.ini`
+|Tous les réglages.
+
+|`CALL3.TXT`
+|Base d'indicatifs : indicatif, locator, marque EME. Utilisée par *Lookup*, *Add* et la
+recherche approfondie JT65. Un autre fichier peut être choisi dans l'onglet *Station*.
+
+|`wsjt.log`
+|Votre journal de QSO, écrit par *Log QSO*. Les stations qui y figurent comptent comme contactées.
+
+|`map65_rx.log`
+|Tous les décodages, avec date et heure.
+
+|`map65_tx.log`
+|Les émissions propres d'EME65.
+
+|`azel.dat`
+|Données Lune, Soleil et Doppler pour les programmes de poursuite, chaque seconde (dans le
+*AzEl Directory*).
+
+|`pointing.out`
+|Résultats des tests de pointage sur le Soleil.
+
+|`flexradio.log`
+|État de l'entrée FlexRadio intégrée.
+
+|`save\`
+|Enregistrements (*Save Directory*) ; `save\ring\` contient les trois dernières périodes
+pour un nouveau décodage.
+|===
+
+[[RECORDINGS]]
+=== Enregistrements
+
+Avec menu:Save[Save all], EME65 écrit chaque période reçue dans le *Save
+Directory*, sous un nom correspondant au début de la période en UTC :
+`yyMMdd_hhmm.iq` pour une polarisation, `yyMMdd_hhmm.tf2` avec *Xpol*.
+Le fichier contient la fréquence centrale et 56 s de données I/Q.
+
+menu:File[Open] relit un enregistrement et le décode comme des données en direct ;
+*Open next in directory* (kbd:[F6]) et *Decode remaining files in
+directory* (kbd:[Shift+F6]) parcourent un dossier. Conservez les noms de fichiers :
+EME65 en tire l'heure UTC et calcule le Doppler de ce moment
+à partir de *My Grid*, qui doit comporter 6 caractères pour la lecture. Avec *Xpol*
+coché, EME65 ouvre les fichiers `.tf2`, sinon les fichiers `.iq`.
+
+Les décodages d'un enregistrement apparaissent aussi dans *Messages* et *Band Map* et,
+marqués comme tels, sur livecq.n6nu.org (voir <<SETTINGS_LIVECQ>>).

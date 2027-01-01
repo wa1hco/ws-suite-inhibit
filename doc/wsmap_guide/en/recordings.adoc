@@ -1,0 +1,97 @@
+[[RECORDINGS]]
+== Recordings
+
+WS-MAP can save the IQ data it receives as `.qm` files and play them
+back later, for example to try other settings or to show a band opening.
+
+=== Saving
+
+Choose in the *Save* menu:
+
+[cols="2,5",options="header"]
+|===
+|Item |What is saved
+
+|*None*
+|Nothing (default).
+
+|*Save decoded*
+|Only periods in which something was decoded.
+
+|*Save all*
+|Every period.
+|===
+
+While saving, the *Monitor* button is yellow and the status bar shows
+*Save decoded* or *Save all*. The files go to the *Save Directory* of the
+*Station* tab (default: the `save` folder of the instance, see <<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Mode |Files
+
+|Q65
+|One file per minute, named `yyMMdd_hhmm.qm`.
+
+|Wide modes
+|One file per 15 s period at the stream's IQ rate, named
+`yyMMdd_hhmmss.qm` (up to 7.7 MB per file at 256 kHz). Only whole
+periods are saved, so the first one starts at the next period after
+*Monitor* was switched on. With *Save decoded* a period is written when
+anything was decoded during it or right after it. The file also records
+which wide modes were on.
+|===
+
+Nothing is saved while a recording plays.
+
+[[PLAYBACK]]
+=== Opening and playing back
+
+menu:File[Open] stops *Monitor* and asks for a `.qm` or `.iq` file.
+
+*Q65 recordings* (one minute) are read in, drawn on the waterfall and
+decoded, as in QMAP. menu:File[Open next in directory] (kbd:[F6]) takes the
+next file of the folder, menu:File[Decode remaining files in directory]
+(kbd:[Shift+F6]) decodes all following files one after the other.
+
+*Wide-mode recordings* are played as a live stream, in real time:
+
+* WS-MAP switches on the wide modes the recording was made with.
+* The recording must have been made at the IQ rate WS-MAP runs at;
+  otherwise a message names the rate to start WS-MAP at.
+* Playback starts at the next even or odd period in which the file was
+  recorded, so even/odd stay right. Until then the status bar shows in red
+  _<file>: waiting for the next full even/odd period (hh:mm:ss)_, then
+  _Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss_. The
+  waterfall runs only while a file is playing.
+* *Monitor* stays off and turns cyan. Click *Monitor* to stop the
+  playback and go back to live input.
+* *Open* plays one file. *Open next in directory* and *Decode remaining
+  files in directory* play the next file or all following ones; used
+  while a file plays, they are queued behind it so playback continues
+  without a gap. Consecutive periods play back to back, so text that runs
+  over a period boundary stays whole.
+* Playback is at the recorded level.
+* Decodes look like live ones, but are not sent to WS or to PSK Reporter.
+* When the folder has no more files, the status bar says _Playback no more
+  recordings in the folder_.
+
+=== Other file items
+
+[cols="2,5",options="header"]
+|===
+|Item |What it does
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|After a confirmation, deletes the recordings in the *Save Directory*: the
+Q65 files (`yyMMdd_hhmm`) and the wide-mode files (`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, for an opened recording: writes the signal at the selected frequency
+as a 12 kHz `.wav` file (`000000_nnnnnn.wav` in the instance folder) that
+WS can open.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|The same for the first or second half minute (Q65-30).
+|===
+

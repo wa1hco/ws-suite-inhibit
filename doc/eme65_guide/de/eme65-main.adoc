@@ -1,0 +1,79 @@
+= EME65-Benutzerhandbuch
+:doctype: book
+:lang: de
+:toc: left
+:toc-title: Inhalt
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+
+// Das Kopfbild gehört zum WS-Handbuch und wird von dort gelesen.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== EME65-Benutzerhandbuch
+
+[preface]
+== Über dieses Handbuch
+
+*EME65* ist das Breitband-EME-Programm der _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* und *EME65*). Es dekodiert alle JT65- und
+Q65-60-Signale in einem bis zu 90 kHz breiten Fenster (bis zu 250 kHz
+bei höheren Abtastraten) gleichzeitig, wahlweise aus zwei Polarisationen,
+zeigt sie in den Fenstern *Messages* und *Band Map* an und übergibt die
+angeklickte Station an WS, das das QSO abwickelt.
+
+EME65 ist aus K1JTs _MAP65_ hervorgegangen. Dekoder,
+Polarisationsverarbeitung und die grundlegenden Betriebsabläufe sind die
+von MAP65; das
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+beschreibt sie weiterhin.
+
+EME65 ist nur für die einminütigen EME-Betriebsarten gebaut: *JT65* (A, B,
+C) und *Q65-60* (A bis E). Die kürzeren Q65-Perioden, FT8 und die übrigen
+Breitband-Betriebsarten sind Aufgabe von WS-MAP.
+
+Dieses Handbuch ist bewusst kurz gehalten. Es erklärt jedes Fenster, jedes
+Menü und jede Einstellung von EME65 sowie das, was EME65 gegenüber MAP65
+hinzufügt: die eingebauten Empfängereingänge (FlexRadio, RTL-SDR,
+SDRplay), die Verbindung zu WS und die neueren Dekodier- und
+Anzeigeoptionen.
+
+NOTE: EME65 hat keine deutsche Oberfläche. Menüs und Bedienelemente stehen
+deshalb hier mit ihren englischen Namen, so wie EME65 sie anzeigt.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menüs
+
+image::menubar.png[EME65-Menüleiste]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Einstellungen
+
+Das Fenster *Setup / Options* öffnen Sie mit menu:Setup[Options] oder
+kbd:[F2]. *OK* speichert die Einstellungen; Änderungen am Eingang wirken
+sofort (manche Wechsel der Abtastrate brauchen einen Neustart).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

@@ -1,0 +1,151 @@
+[[OTHER_WINDOWS]]
+== Band Map、聊天和 Astro 窗口
+
+这些窗口从 **View** 菜单打开。WS-MAP 关闭时处于打开状态的窗口，
+下次启动时会在原来的位置重新打开。关闭
+主窗口会同时关闭所有这些窗口。
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+Band Map（menu:View[Band Map]）沿一条竖直的频率轴列出解码出的电台，
+最低频率在最上方。它保留电台的时间比瀑布图上的呼号
+更长。其标题以频段开头，例如
+__40m - Band Map__。
+
+每个条目显示以 kHz 表示的频率和呼号。呼叫 CQ 的电台为
+绿色，狐狸（Fox）电台为橙色，其他均为浅灰色（Settings，**Colors**
+选项卡：<<SETTINGS_COLORS>>）；条目越旧，颜色越
+趋向灰色。**单击** 条目可将该电台传给 WS，
+**双击** 还会同时开始 QSO，与在瀑布图上的操作相同。
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**Retain:**
+|电台在最后一次解码后保留的时长：**10 min**（默认）、
+**15 min** 或 **30 min**。
+
+|**Clear**
+|立即移除所有电台。换频段时也会如此。
+
+|电台数
+|列出的电台数量。
+|===
+
+menu:View[Band Map columns] 把列表分成并排的若干列，
+每列有自己的频率轴：
+
+[cols="2,5",options="header"]
+|===
+|布局 |列
+
+|**Single column**
+|全部放在一个列表中（默认）。
+
+|**FT8 \| FT4**
+|FT8（以及 Q65 和其他模式）在左，FT4、FT2、RTTY 和 JTTY 在右。
+表头列出该列中的模式，例如 **FT4/FT2/RTTY**。
+
+|**FT8 \| FT4 \| DX/JTTY**
+|同上（RTTY 仍与 FT2 在一起），另加第三列，用于 JTTY 以及
+该频段 DXpedition 频率及以上的 FT8 电台。
+
+|**One column per mode**
+|FT8、FT4、FT2、JTTY、RTTY、Q65 和任何其他模式各占一列；
+没有 DX 列。
+|===
+
+空列会被隐藏。窗口太窄放不下所有列时，
+最后几列会折回到第一列中。有多列时，每列
+都有一个显示列名和电台数的表头。
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat 和 RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+menu:View[JTTY Chat] 和 menu:View[RTTY Chat] 是两个 skimmer 的
+阅读窗口：按时间顺序显示一个通道上的对话，正在接收的信息
+在原处逐渐增长。右侧列表显示最近 15 分钟内在该通道上
+听到的电台，以及它们的信息数和最后一次
+听到的时间。**单击电台** 即可与之通联：WS 切换到
+JTTY，或者对 RTTY 切换到 RTTY 模式（仅接收），并调谐到该电台。
+
+JTTY Chat 显示通过 <<WIDE_MODES>> 中所述检查的完整 JTTY 信息，
+以及已确认通道上正在增长的文本。RTTY Chat
+显示接收到的全部 RTTY 文本，即使是乱码：它是一个原始的 RTTY
+控制台。
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**Channel:**
+|**All channels, by time**：按时间顺序显示所有信息。**All channels, by
+frequency (QSO flow)**：按频率分组显示信息，最低频率在前。其下
+每个已确认的通道各有一个条目，显示其频率和在该处听到的
+呼号。所有通道的选项会被记住。
+
+|**Follow clicks**
+|在任何位置（瀑布图标签、Band Map、
+电台列表）单击某个 JTTY（RTTY）电台，都会在这里选中其通道。默认开启。
+
+|**Squelch:**
+|仅 RTTY Chat。新信号的两个音调都必须高出
+噪声多少才会被解码（**Off** 或 1-30 dB，默认 **Off**）。Off 即
+解码器的最低门限（3 dB）。设得越高：杂乱信息越少，但会漏掉弱电台。
+已在解码中的信号不会被静噪切断。
+更改此项会重新启动 RTTY 接收通道。
+
+|**Clear**
+|清空文本和电台列表。换频段时也会如此。
+
+|**Font:**
+|文字大小，10-20 磅（默认 12）。
+|===
+
+底部的状态行显示当前显示的信息数量。
+
+[[ASTRO]]
+=== Astro Data
+
+menu:View[Astro Data]（kbd:[Shift+F10]）针对 **My Grid** 和
+当前频率显示：月球方位角和仰角、自身多普勒（__SelfDop__）、
+月球赤纬、太阳方位角和仰角、以 MHz 表示的频率、天空
+温度（__Tsky__）、与 DX 电台之间的极化损耗（__MNR__，dB）和劣化
+（__Dgrd__）。字号在 Settings 的 **Station** 选项卡中设置。
+
+WS-MAP 还每秒把月球和太阳的位置、多普勒
+值以及所选频率写入 **AzEl Directory** 中的 `azel.dat`，
+供天线跟踪程序使用。
+
+**Pointing Tests** 增加用于以太阳进行天线指向测试的控件：
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**1** ... **6**
+|偏移位置：**1** / **3** 在方位上位于太阳左侧 / 右侧，**4** /
+**6** 在仰角上位于下方 / 上方，**2、5** 对准太阳。写入
+`azel.dat` 的太阳位置包含该偏移。
+
+|**Offset**
+|偏移量（0.5-20 度，默认 2.5）。
+
+|**Dwell**
+|每个位置的停留时间（15-300 s）。
+
+|**Auto Cycle**
+|自动依次经过位置 1 到 6。
+
+|**On Off**
+|在位置 1（偏离）和对准太阳之间交替。
+|===
+
+使用 **Auto Cycle** 或 **On Off** 时，每秒的位置、偏移和
+接收电平会追加到实例文件夹中的 `pointing.out`。

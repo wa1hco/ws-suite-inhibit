@@ -1,0 +1,186 @@
+[[MAIN_WINDOW]]
+== Hovedvindue
+
+image::WS-MAP.png["WS-MAP på 20 m: Wide Graph, RTTY og JTTY Chat, Band Map og hovedvindue",align="center"]
+
+WS-MAP på 20 m med FT8, FT4, FT2 og RTTY wide: Wide Graph hen over
+toppen, RTTY Chat og JTTY Chat til venstre, Band Map med én
+kolonne pr. mode, og hovedvinduet til højre.
+
+Hovedvinduet rummer listen over dekodninger, nogle få dekoderkontroller og
+statuslinjen. Titellinjen viser instans-ID og navn (se
+<<MULTI_INSTANCE>>) og, med en indbygget radio, radioen, for eksempel
+_FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Dekodningsliste
+
+Hver dekodning er én linje. Overskriften viser kolonnerne:
+
+[cols="1,5",options="header"]
+|===
+|Kolonne |Betydning
+
+|*UTC*
+|Periodens start (Q65: hhmm eller hhmmss, wide-modes: hhmmss).
+
+|*Frx*
+|Signalets frekvens i kHz inden for strømmens MHz, f.eks.
+`177.771` på 1296 MHz er 1296,177771 MHz.
+
+|*Fsked*
+|Q65: sked-frekvensen i kHz, den VFO-frekvens, hvor stationen høres ved
+lyd-*Offset* (Frx minus den halve egen-Doppler og minus
+*Offset*). Wide-modes: den VFO-frekvens, der placerer stationen ved 1500 Hz lyd.
+
+|*DT*
+|Tidsforskydning i sekunder.
+
+|*dB*
+|Signal-støj-forhold.
+
+|*Q65-* / *Mode*
+|Q65: submoden, f.eks. `60C` eller `30B`. I wide-modes hedder overskriften
+*Mode*, og kolonnen viser FT8, FT4, FT2 eller JTTY.
+
+|*Message*
+|Den dekodede meddelelse.
+|===
+
+* I Q65 adskiller en stiplet linje minutterne. I wide-modes indleder en grå
+  linje hver periode: tid, bånd, mode, antal dekodninger, dekodertid
+  og CPU-tid.
+* Q65-30-dekodninger har gul baggrund. Linjer, der indeholder dit kaldesignal,
+  får den farve, der er valgt under *Highlight My Call* (se <<SETTINGS_STATION>>).
+  Linjer med den station, du har valgt (DX-kaldesignalet), er lyserøde.
+  Farverne kan ændres på fanen *Colors* (se <<SETTINGS_COLORS>>).
+* RTTY-tekst vises ikke her; den går til vinduet RTTY Chat
+  (se <<CHAT_WINDOWS>>).
+* Listen beholder de seneste 5000 linjer; alle dekodninger skrives også til
+  `all_qmap.txt` (se <<FILES>>).
+
+*Klik* på en linje for at overføre stationen til WS, *dobbeltklik* for også at starte
+QSO'en, præcis som et klik på dens kaldesignal i Wide Graph (se
+<<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Kontroller
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Monitor*
+|Starter og stopper modtagelsen. Grøn under modtagelse, gul mens
+optagelser gemmes (menuen *Save*), cyan mens en optagelse afspilles.
+Et klik under afspilning stopper afspilningen og vender tilbage til
+live-input. WS-MAP starter med *Monitor* slået til.
+
+|*Decode*
+|Q65: dekoder den seneste periode igen med fuld dybde. Med *Also
+Q65-30x* dekoder den begge halve minutter efter tur. I wide-modes (FT8, FT4, FT2, JTTY, RTTY) kører
+dekoderne af sig selv hver periode; knappen viser blot
+_decoding runs automatically every period_ i statuslinjen.
+
+|*Erase*
+|Rydder dekodningslisten. Højreklik for at rydde det valgte (DX-)kaldesignal:
+den røde etiket på vandfaldet og de lyserøde linjer bliver normale igen.
+
+|*NB* og skyder
+|Støjblanker mod impulsstøj, anvendt på IQ-dataene før
+spektret og dekoderne. Skyderen (0-100, standard 40) indstiller
+tærsklen: længere til højre blanker kun kraftigere impulser. Skyderen virker
+kun, når *NB* er markeret. Statuslinjen viser, hvor meget der blankes.
+
+|*Tol* og Hz-feltet
+|Frekvenstolerance (20-1000 Hz, standard 500) for en dekodning, som du starter
+ved at dobbeltklikke på vandfaldet eller med *Decode*.
+
+|*Max Drift*
+|Den maksimale driftrate, som Q65-dekoderen søger, i enheder af symbolraten
+pr. transmission (0-50, standard 0). Feltet bliver gult ved 5 og derover.
+
+|*Offset*
+|Lyd-offset (500-2000 Hz, standard 1500), der bruges til kolonnen *Fsked*.
+Brug det offset, som den kaldende station har annonceret, eller den gængse
+værdi for båndet, og sæt Rx- og Tx-offset i WS til samme værdi.
+
+|*Fadd*, *Set*, *Add*
+|Vises med menu:View[Fadd controls]. *Fadd* er en liste over
+frekvensoffsets i MHz fra filen `fadd.txt`. Valg af en post anvender den med det
+samme; *Set* anvender en værdi, du har indtastet; *Add* tilføjer den også til
+`fadd.txt`. Se <<FADD>>.
+
+|Frekvensvisning
+|IQ-strømmens centerfrekvens i MHz (inklusive *Fadd*).
+
+|UTC-visning
+|Dato og klokkeslæt (UTC).
+
+|Niveaumåler
+|IQ-strømmens modtageniveau.
+|===
+
+Funktionstasterne virker i hovedvinduet og i Wide Graph:
+
+[cols="1,5",options="header"]
+|===
+|Tast |Handling
+
+|kbd:[F11] / kbd:[F12]
+|Q65: flytter dekodningsfrekvensen i det zoomede vandfald (DF) ned / op til
+nærmeste multiplum af 5 Hz.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Åbn den næste optagelse / afspil eller dekod alle resterende optagelser i
+mappen (se <<RECORDINGS>>).
+
+|kbd:[F2]
+|Settings.
+
+|kbd:[Shift+F10]
+|Vinduet Astro Data.
+
+|kbd:[Ctrl+F1]
+|About WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Statuslinje
+
+Fra venstre mod højre:
+
+[cols="2,5",options="header"]
+|===
+|Felt |Betydning
+
+|Modtagestatus
+|*Receiving* (grøn) under monitorering, med en kode for de data, der
+ankommer: *I1* = 16-bit netværksdata (SDR-bridges, Linrad og de indbyggede
+inputs), *F1* = det samme i flydende komma, *S1* = lydkort. *I2*, *F2*
+og *S2* er to polarisationer, som WS-MAP ikke dekoder. På lyserød baggrund
+*Receiving Nil*, når der ikke ankommer IQ-data. *WS Transmitting* (gul), mens WS sender (se
+<<TX_MUTE>>). Under afspilning den fil, der afspilles (grøn), eller
+*Waiting* (gul).
+
+|*Rx:*
+|Modtageniveauet i dB og andelen af samples, der blankes af *NB*, i
+procent. Rød, når mere end 30 % blankes.
+
+|Mode
+|Q65-submoden, eller wide-modes og deres vindue, f.eks.
+_FT8+FT4 wide 48 kHz_.
+
+|Dekoder
+|Q65: hvornår den seneste dekodning kørte (sekunder inde i minuttet), og antallet af
+dekodninger og kandidater.
+
+|Gemning
+|*Save all* eller *Save decoded* (gul), når optagelser gemmes.
+
+|IQ-rate
+|Den IQ-samplerate, WS-MAP kører med: 96, 128, 192 eller 256 kHz.
+|===
+
+Meddelelser fra WS-MAP (radioforbindelse, båndskift, oversprungne perioder,
+afspilning) vises i resten af statuslinjen.

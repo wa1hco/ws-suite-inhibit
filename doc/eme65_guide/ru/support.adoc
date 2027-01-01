@@ -1,0 +1,12 @@
+[[SUPPORT]]
+== Поддержка
+
+Лучше всего обращаться за помощью в список рассылки
+https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community/[wsjt-x-improved-community]
+или в https://groups.io/g/wsjtgroup[WSJT Group]. Скорее всего, кто-то с
+похожими интересами и оборудованием уже решил ту же проблему. Чтобы
+писать в список, нужно сначала подписаться на него.
+
+Сообщения об ошибках и пожелания лучше всего направлять в список
+wsjt-x-improved-community. При проблемах со встроенным входом FlexRadio
+приложите `flexradio.log` из папки данных.

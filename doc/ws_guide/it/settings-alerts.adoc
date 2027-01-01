@@ -1,0 +1,83 @@
+[[SETTINGS_ALERTS]]
+=== Notifiche
+
+image::settings-alerts.png["Impostazioni, scheda Notifiche",align="center"]
+
+WS può annunciare determinate decodifiche con brevi avvisi vocali ("New DXCC",
+"My Call" e così via). Le notifiche fanno parte di ogni installazione di WS e vengono
+sempre riprodotte sul dispositivo audio predefinito del computer, di solito il suo
+altoparlante.
+
+WARNING: Le notifiche sonore richiedono un secondo dispositivo audio. L'apparato *non*
+deve essere collegato tramite il dispositivo audio predefinito, altrimenti le notifiche vengono trasmesse.
+Un apparato con scheda audio USB integrata (IC-7300, FT-991 e simili) soddisfa
+questo requisito. Verificare prima di attivarle (vedere *Prova* più sotto).
+
+==== Notifiche sonore
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Voci*
+|Seleziona la voce delle notifiche. Un'installazione standard ha una sola voce, *predefinita*.
+
+|*Prova*
+|Riproduce un annuncio di prova sul dispositivo audio predefinito, per verificare
+da dove escono le notifiche.
+
+|*Nuovo DXCC* / *Nuovo DXCC sulla Banda*
+|Un'entità DXCC non ancora collegata / non ancora collegata sulla banda attuale.
+
+|*Nuovo Continente* / *Nuovo Continente sulla Banda*
+|Un continente non ancora collegato / non ancora collegato su questa banda.
+
+|*Nuova Zona CQ* / *Nuova Zona CQ sulla Banda*
+|Una zona CQ non ancora collegata / non ancora collegata su questa banda.
+
+|*Nuova Zona ITU* / *Nuovo Zona ITU sulla Banda*
+|Una zona ITU non ancora collegata / non ancora collegata su questa banda.
+
+|*Nuovo Stato USA* / *Nuovo Stato USA sulla Banda*
+|Uno dei 50 Stati USA non ancora collegato / non ancora collegato su questa banda.
+Lo Stato viene ricavato dal nominativo, oppure dal locatore se questo indica un solo Stato.
+
+|*Nuova Griglia* / *Nuova Griglia sulla Banda*
+|Un locatore non ancora collegato / non ancora collegato su questa banda. Contano solo i messaggi con locatore.
+
+|*Il mio Nominativo*
+|Un messaggio indirizzato al proprio nominativo.
+
+|*Chiamata DX o Griglia DX nel messaggio*
+|Il nominativo nel campo *Nominativo DX* o il locatore nel campo *Griglia DX* compare in una decodifica.
+
+|*CQ nel messaggio*
+|Qualsiasi chiamata CQ.
+
+|*Nominativi, griglie, prefissi e chiamate direzionali ricercati*
+|Una decodifica corrisponde alle voci di *Evidenzia in arancione* o *Evidenzia in blu*
+della scheda *Colori* (solo mentre quell'evidenziazione è attiva), oppure a una voce
+della lista Accetta mentre menu:Filtri[Evidenzia le voci della lista Accetta] è spuntato.
+
+|*Messaggio.ricevuto*
+|Arriva un messaggio QSY per il proprio nominativo o per il Nominativo DX. Solo i messaggi QSY
+fanno scattare questa notifica, che resta quindi rara.
+
+|*Abilita Notifiche sonore*
+|Interruttore generale: quando è disattivato non suona alcuna notifica. Il pulsante diventa verde
+quando è attivo. Su Windows, WS riproduce allora anche un breve suono di prova all'avvio.
+|===
+
+Le categorie sopra la linea di separazione richiedono che sulla scheda *Generale* sia
+spuntato *Mostra DXCC, griglia e stato lavorato prima*.
+
+Le notifiche funzionano indipendentemente dall'evidenziazione della scheda *Colori*. Però
+si vede quale decodifica ha fatto scattare una notifica solo se lì è attivata l'evidenziazione
+corrispondente, quindi conviene attivare le stesse categorie su entrambe le schede.
+
+NOTE: Le stazioni nell'elenco degli ignorati (aggiunte con il pulsante *Ignorare* sotto
+*Griglia DX*) non fanno scattare notifiche, tranne *Il mio Nominativo*, a meno che la casella
+*BP* (bypass) sia spuntata. L'elenco si svuota con menu:File[Cancella elenco ignorati].
+
+TIP: Con il band hopping disattivato, un clic destro sul pulsante *Band Hopping* della
+finestra principale avvia una prova più lunga del dispositivo audio predefinito.

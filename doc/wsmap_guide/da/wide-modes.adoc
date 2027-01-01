@@ -1,0 +1,162 @@
+[[WIDE_MODES]]
+== Wide-modes
+
+I wide-modes er WS-MAP en skimmer til terrestrisk trafik: den dekoder
+FT8, FT4, FT2, JTTY og RTTY i et vindue af båndet i stedet for i en
+3 kHz-modtager. Slå dem til i menuen *Mode*, i en vilkårlig kombination på
+én gang. Q65-dekodningen er sat på pause, så længe en wide-mode er slået til; valg af en
+Q65-submode slår dem alle fra.
+
+Dekoderne følger IQ-strømmens bånd. Når strømmen flytter til
+et andet bånd (WS skifter bånd, se <<FOLLOW_BAND>>), flytter dekodningsvinduet,
+visningen i Wide Graph og segmentklammerne med, og det gamle bånds
+kaldesignaler, Band Map og chatvinduer ryddes.
+
+[cols="2,5",options="header"]
+|===
+|Mode |Sådan dekoder den
+
+|*FT8 wide (max. 48 kHz)*
+|FT8 i perioder på 15 s over dekodningsvinduet (standard 48 kHz).
+Dekodningen starter ca. 14 s inde i perioden.
+
+|*FT4 wide (max. 48 kHz)*
+|FT4 over det samme vindue, begge halvdele på 7,5 s af hver 15 s.
+
+|*FT2 wide (around the FT2 dial)*
+|FT2 (perioder på 3,75 s, fire pr. 15 s), kun fra 1 kHz under til 4 kHz over
+båndets FT2-frekvens, f.eks. 14.084, 7.052, 21.144 MHz. På et bånd uden
+FT2-frekvens skriver statuslinjen _nothing to decode_. FT2 deler
+FT4-kolonnen i Band Map.
+
+|*JTTY wide (around the JTTY dial)*
+|Skimmer JTTY kontinuerligt fra 0,2 kHz under til 3 kHz over båndets
+JTTY-frekvens (14.090, 7.078, 21.090 MHz ...), én dekoderproces pr. slice på 2,6 kHz.
+JTTY har ingen perioder, så teksten vises, efterhånden som den modtages.
+
+|*RTTY wide (around the RTTY dial)*
+|Skimmer RTTY (45,45 Bd, 170 Hz shift) kontinuerligt fra båndets
+RTTY-frekvens i WS til 3 kHz over den (20 m: 14.087, 17 m: 18.106, 40 m: 7.040,
+160 m: 1.835 MHz; 30 m: 10.140-10.146 MHz). Ingen RTTY på bånd uden
+RTTY-frekvens (6 m og op). Frekvenserne er den nederste tones (space), som
+i WS. Kun modtagelse: et klik tuner WS til stationen i RTTY-mode.
+
+|*JTTY contest window*
+|JTTY wide dækker båndets RTTY-contestområde i stedet for VFO-frekvensen, f.eks.
+20 m 14.080-14.150 MHz, ca. 27 slices.
+
+|*RTTY contest window*
+|RTTY wide (og dens klammer) dækker de områder, hvor de store
+RTTY-contester foregår: 80 m 3.550-3.620, 40 m 7.030-7.074 og 7.078-7.115, 20 m
+14.078-14.145, 15 m 21.078-21.135, 10 m 28.078-28.135 MHz. Kræver en
+IQ-strøm på mindst 192 kHz; ved 96 kHz ligger det meste af 80 og 40 m uden for den.
+På bånd uden contestområder bevares vinduet omkring VFO-frekvensen.
+
+|*FT8 wide settings...*
+|Dekodningsvinduet og klikadfærden, se <<FT8_WIDE_SETTINGS>>.
+|===
+
+Alle vinduer beskæres til IQ-strømmen: en del af båndet uden for
+strømmen dekodes ikke.
+
+Selve IQ-strømmen kan være op til 256 kHz bred; wide-modes dekoder kun
+vinduet inden i den (standard 48 kHz, se <<FT8_WIDE_SETTINGS>>).
+
+=== Hvad der vises
+
+* FT8-, FT4-, FT2- og JTTY-dekodninger går til dekodningslisten, etiketterne i
+  Wide Graph og Band Map. RTTY-tekst går kun til vinduet RTTY Chat
+  (RTTY har ingen fejlkorrektion, så teksten kan være vrøvl);
+  RTTY-kaldesignaler, der er bekræftet (se nedenfor), får også etiket og står på listerne.
+* En *JTTY*-meddelelse vises, når den er komplet og enten længere end
+  én frame eller på en bekræftet kanal: en kanal, hvor et kaldesignal er
+  dekodet to gange inden for ti minutter, eller hvor tre komplette meddelelser
+  ankom inden for tre minutter. Andre meddelelser på én frame holdes tilbage
+  og udløber efter ti minutter. Det holder de lejlighedsvise falske
+  dekodninger fra den brede søgning ude.
+* En *RTTY*-kanal er bekræftet, når en meddelelse indeholder det samme kaldesignal
+  to gange (_CQ TEST DL1ABC DL1ABC_), eller et kaldesignal er dekodet der to gange.
+* Dekodningerne videresendes også til WS, hvor de vises i vinduet *Aktive
+  stationer*, og, hvis det er slået til, til PSK Reporter (se <<SETTINGS_IO>>).
+  Dekodninger fra en optagelse, der afspilles, går ingen af stederne hen.
+
+[[SKIPPED_PERIODS]]
+=== Oversprungne perioder
+
+Statuslinjen fortæller, når en periode ikke dekodes:
+
+* _period ... skipped, WS transmitted_: WS sendte i perioden
+  (se <<TX_MUTE>>);
+* _period ... skipped, the stream moved_: IQ-strømmen skiftede frekvens
+  i løbet af perioden, så den indeholder to bånd. Et skift lige ved
+  periodens start (et båndskift i WS) dekodes med resten af perioden.
+
+En ny periode springes også over, mens dekodningen af den forrige stadig
+kører (_period ... skipped, previous decode still running_).
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide settings
+
+menu:Mode[FT8 wide settings...] gælder for alle wide-modes.
+
+image::dialog-ft8-wide-settings.png[FT8 wide settings,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Window centre (band)*
+|Hvor FT8/FT4-dekodningsvinduet ligger på det aktuelle bånd, gemt pr. bånd.
+*Auto* dækker båndets FT8-, FT4- og DXpeditions-frekvenser (hvor de ikke
+kan rummes inden for bredden: FT8 og DXpedition). *Bridge centre (follows
+the stream)*: midten af IQ-strømmen. *Manual*: centret i MHz-feltet
+nedenunder.
+
+|*Window width*
+|Dekodningsvinduets bredde, 5 til 48 kHz (standard 48 kHz). IQ-strømmen
+og Wide Graph kan være bredere.
+
+|*Decode depth (jt9 -d)*
+|1-3, standard 2. Dybde 3 koster ca. dobbelt så meget CPU som dybde 2.
+
+|*Worker processes*
+|Hvor mange dekoderprocesser der kører på én gang; *auto (cores)* bruger én pr.
+CPU-kerne.
+
+|*jt9 executable*
+|Dekoderprogrammet. Tom: den `jt9`, der er installeret med WS. Hvis den ikke
+findes, skriver statuslinjen _jt9 NOT found_.
+
+|*Mark Fox-style stations (DXpedition messages)*
+|Slået til som standard. Stationer, der sender meddelelser i DXpedition-mode (_K1ABC RR73;
+W9XYZ <KH7Z> -11_) eller flere strømme under ét kaldesignal, vises i orange.
+Kun markering: et klik sætter ikke WS i Hound-mode. I det normale
+FT8-segment er sådanne stationer for det meste stationer, der besvarer flere ad gangen i normal
+mode; til en rigtig Fox/Hound-DXpedition slår du Hound til i WS.
+
+|*Click tunes WS*
+|Hvor en klikket station havner i WS' pasbånd: *Auto* (1500 Hz; med
+Hound slået til i WS: Rx 500 / Tx 1500), *1500 Hz* eller *500 Hz*. WS beholder
+sin standard-VFO-frekvens, når stationen passer ind, ellers flytter den VFO'en i
+trin på 3 kHz.
+|===
+
+Vinduet deles i slices på 4,5 kHz med 500 Hz overlap, én `jt9`
+pr. slice.
+
+[[WIDE_CPU]]
+=== Nødvendig CPU
+
+Målt på 20 m med en strøm på 256 kHz; skalér efter din computer:
+
+* *FT8 wide*, 48 kHz, dybde 3: ca. 15 CPU-sekunder pr. periode på 15 s, én
+  kerne i gennemsnit, men behovet kommer som en spids lige efter perioden.
+* *FT4 wide*: ca. 2 CPU-sekunder pr. 7,5 s; *FT2 wide*: et godt stykke under ét
+  CPU-sekund pr. kvart periode.
+* *JTTY wide* omkring VFO-frekvensen: ca. 0,2 kerne kontinuerligt. *JTTY contest
+  window* på 20 m: 2-3 kerner kontinuerligt på et travlt bånd. JTTY- og
+  RTTY-workers kører med lav prioritet, så periodedekoderne beholder deres CPU,
+  og skimmerne halter bagefter, når computeren er fuldt belastet.
+
+Tommelfingerregel: 4 kerner til FT8, FT4 og FT2 wide plus JTTY omkring
+VFO-frekvensen; 8 eller flere til contest-vinduet.

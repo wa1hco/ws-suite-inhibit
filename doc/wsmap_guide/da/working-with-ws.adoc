@@ -1,0 +1,123 @@
+[[WORKING_WITH_WS]]
+== Sammen med WS
+
+WS-MAP og WS kommunikerer gennem delt hukommelse på samme computer; der er
+intet at konfigurere bortset fra to kontakter i WS:
+
+* menu:Dekod[Forbind WS med WS-MAP/EME65] (slået til som standard) er hele
+  forbindelsen. Slået fra udveksler den pågældende WS intet med WS-MAP.
+* menu:Dekod[WS-MAP/EME65-kilde] vælger WS-MAP-instansen: *1* (standard) til
+  *4*, det samme nummer som WS-MAP's *Instance ID* (se
+  <<MULTI_INSTANCE>>).
+
+I WS-MAP slår menu:View[Click to synchronize WS] (slået til som standard)
+klikkene til og fra.
+
+WS-brugervejledningen beskriver WS-siden (menu:Dekod[Reservér WS-MAP] til
+flere WS-instanser på én WS-MAP).
+
+[[CLICK_TO_WORK]]
+=== Click-to-work
+
+Klik på et kaldesignal på vandfaldet, i Band Map, i et chatvindues
+stationsliste eller på en linje i dekodningslisten:
+
+* et *enkeltklik* overfører stationen til WS: *DX kaldesignal*, *DX Grid* (når
+  meddelelsen indeholdt en), frekvensen, mode eller submode og den
+  Tx-periode (lige/ulige), der svarer stationen;
+* et *dobbeltklik* starter også QSO'en: WS slår *Aktiver Tx* til, når
+  indstillingen *Dobbelt-klik på et kaldesignal Aktivere Tx* er slået til.
+
+Hvad WS gør med frekvensen, afhænger af mode:
+
+[cols="2,5",options="header"]
+|===
+|Mode |WS får
+
+|Q65
+|Sked-frekvensen (*Fsked*): WS indstiller sin VFO, så stationen ligger ved
+*Offset*. Virker i WS i Q65 med *Aktiver VHF and submode funktioner*.
+
+|FT8, FT4, FT2 wide
+|Stationens egen RF-frekvens. WS indstiller VFO og lyd-offset som valgt
+under *Click tunes WS* (<<FT8_WIDE_SETTINGS>>). Et klik inden for
+signalerne fra en Fox tuner WS til Fox'ens laveste strøm, i normal mode.
+Disse klik virker, uanset hvilken mode WS er i.
+
+|JTTY wide
+|WS skifter til JTTY og tuner til stationen.
+
+|RTTY wide
+|WS skifter til RTTY og tuner til stationen (kun modtagelse).
+|===
+
+Et klik på vandfaldet væk fra enhver dekodning (kbd:[Ctrl]+klik i det
+brede vandfald eller et klik i det zoomede vandfald) tuner WS til den
+frekvens uden kaldesignal.
+
+Den valgte station vises med rødt på vandfaldet og dens linjer med
+lyserødt. WS sender sit eget *DX kaldesignal* tilbage: når du ændrer eller rydder det i
+WS, følger WS-MAP med. Højreklik på *Erase* for at rydde valget i WS-MAP.
+
+[[FOLLOW_BAND]]
+=== WS skifter bånd, WS-MAP følger med
+
+Hvordan WS-MAP's modtager følger WS, afhænger af IQ-inputtet:
+
+[cols="2,5",options="header"]
+|===
+|Input |Sådan følger den med
+
+|SDR-bridge
+|Bridgen følger WS' bånd (sin egen CAT-forbindelse), WS-MAP følger
+bridgens strøm.
+
+|FlexRadio
+|WS-MAP følger den slice, WS bruger: med radiomodellen *FlexRadio
+(direct)* giver WS besked til WS-MAP om, hvilken slice det er, også når
+du skifter den i WS' Radio panel, eller når WS bruger sin egen slice. Med
+en anden radiomodel: TX-slicen eller den slice, der er valgt under
+*Slice*. Se <<IQ_FLEX>>.
+
+|RTL-SDR, SDRplay
+|Med menu:Frequency[Follow WS] slået til læser WS-MAP WS' VFO-frekvens og flytter sit
+192 kHz-vindue derhen. Hvis der ikke er kommet nogen VFO-frekvens fra WS i 15 s, siger
+statuslinjen det: kontrollér *Forbind WS med WS-MAP/EME65* og *WS-MAP/EME65-kilde* i
+WS, eller vælg en frekvens i menuen *Frequency*.
+|===
+
+Når strømmen skifter bånd, flytter wide-mode-dekodningsvinduet, visningen i Wide Graph
+og Band Map med (se <<WIDE_MODES>>).
+
+[[TX_MUTE]]
+=== Mens WS sender
+
+WS fortæller WS-MAP, når den sender. WS-MAP
+
+* dæmper så IQ-dataene, så dit eget signal ikke når spektret eller
+  dekoderne (dæmpningen starter lidt tidligt og slutter en blok efter, at WS
+  stopper, så modtageren kan komme sig);
+* stopper vandfaldet, medmindre menu:View[Continuous Waterfall] er markeret;
+* viser *WS Transmitting* i statuslinjen;
+* springer Q65-halvminuttet eller -minuttet og de wide-mode-perioder over,
+  hvor WS sendte (se <<SKIPPED_PERIODS>>).
+
+[[MULTI_INSTANCE]]
+=== Flere WS-MAP
+
+Op til fire WS-MAP-instanser kan køre samtidig, for eksempel én pr.
+bånd eller én pr. modtager. Hver skal have:
+
+* sin egen indstillingsfil: start den med `wsmap --rig-name <name>` (bruger
+  `wsmap-<name>.ini`, samme stavemåde som WS' egen `--rig-name`) eller med
+  `wsmap --config <file>`;
+* sit eget *Instance ID* (1-4) og, hvis du vil, et *Name* (fanen
+  *I/O Devices*); begge vises i vinduestitlerne;
+* med et netværksinput sin egen UDP-*Port*, som bridgen er indstillet til.
+
+Hver instans har sin egen arbejdsmappe (`instance-2` ... `instance-4`, se
+<<FILES>>). I WS vælger menu:Dekod[WS-MAP/EME65-kilde] den instans, en WS-instans
+arbejder med.
+
+Opsætninger til H/V, to radioer og to bånd:
+link:ws-main_da.html#HV_INSTANCES[WS brugervejledning, H/V og flere instanser].

@@ -1,0 +1,161 @@
+[[WIDE_MODES]]
+== 寬頻模式
+
+在寬頻模式下，WS-MAP 是用於地面通訊的 skimmer：它在波段中的一個視窗範圍內
+解碼 FT8、FT4、FT2、JTTY 與 RTTY，而不是只在
+3 kHz 的接收機頻寬內解碼。請在 **Mode** 選單中開啟這些模式，可任意組合同時
+執行。只要有任一寬頻模式開啟，Q65 解碼就會暫停；選擇 Q65
+子模式則會關閉所有寬頻模式。
+
+解碼器會跟隨 IQ 資料流所在的波段。當資料流移到
+其他波段時（WS 換波段，請參閱 <<FOLLOW_BAND>>），解碼視窗、
+Wide Graph 的檢視範圍與區段括號都會跟著移動，而舊波段的
+呼號、Band Map 與聊天視窗內容則會被清除。
+
+[cols="2,5",options="header"]
+|===
+|模式 |解碼方式
+
+|**FT8 wide (max. 48 kHz)**
+|以 15 秒為週期，在整個解碼視窗（預設 48 kHz）中解碼 FT8。
+解碼約在週期開始後 14 秒開始。
+
+|**FT4 wide (max. 48 kHz)**
+|在同一視窗中解碼 FT4，涵蓋每 15 秒中的兩個 7.5 秒半段。
+
+|**FT2 wide (around the FT2 dial)**
+|FT2（3.75 秒週期，每 15 秒四個），只解碼該波段 FT2 刻度頻率
+下方 1 kHz 至上方 4 kHz 的範圍，例如 14.084、7.052、21.144 MHz。在沒有
+FT2 刻度頻率的波段上，狀態列會顯示 __nothing to decode__。FT2 與 FT4
+共用 Band Map 中的同一欄。
+
+|**JTTY wide (around the JTTY dial)**
+|從該波段 JTTY 刻度頻率下方 0.2 kHz 至上方 3 kHz，以 skimmer 方式持續接收 JTTY
+（14.090、7.078、21.090 MHz ...），每 2.6 kHz 的
+接收通道使用一個解碼器程序。JTTY 沒有週期，因此文字會隨接收即時顯示。
+
+|**RTTY wide (around the RTTY dial)**
+|從 WS 中該波段的 RTTY 刻度頻率至其上方 3 kHz，以 skimmer 方式持續接收 RTTY（45.45 Bd，170 Hz 頻移）
+（20 m：14.087，17 m：18.106，40 m：7.040，
+160 m：1.835 MHz；30 m：10.140-10.146 MHz）。沒有
+RTTY 刻度頻率的波段（6 m 以上）不解碼 RTTY。頻率以低音調（space）為準，與
+WS 相同。僅供接收：按一下會讓 WS 以 RTTY 模式調諧到該電臺。
+
+|**JTTY contest window**
+|JTTY wide 改為涵蓋該波段的 RTTY 競賽範圍，而非刻度頻率附近，例如
+20 m 的 14.080-14.150 MHz，約 27 個接收通道。
+
+|**RTTY contest window**
+|RTTY wide（及其括號）涵蓋主要 RTTY
+競賽使用的範圍：80 m 3.550-3.620、40 m 7.030-7.074 與 7.078-7.115、20 m
+14.078-14.145、15 m 21.078-21.135、10 m 28.078-28.135 MHz。需要至少
+192 kHz 的 IQ 資料流；在 96 kHz 下，80 m 與 40 m 的大部分範圍都在資料流之外。
+在沒有競賽範圍的波段上，仍維持刻度頻率附近的視窗。
+
+|**FT8 wide settings...**
+|解碼視窗與按一下時的行為，請參閱 <<FT8_WIDE_SETTINGS>>。
+|===
+
+所有視窗都會被裁切到 IQ 資料流的範圍內：波段中位於
+資料流之外的部分不會被解碼。
+
+IQ 資料流本身最寬可達 256 kHz；寬頻模式只解碼
+其中的視窗範圍（預設 48 kHz，請參閱 <<FT8_WIDE_SETTINGS>>）。
+
+=== 顯示的內容
+
+* FT8、FT4、FT2 與 JTTY 的解碼會顯示在解碼清單、Wide Graph
+  標籤與 Band Map 中。RTTY 文字只會顯示在 RTTY Chat 視窗中
+  （RTTY 沒有錯誤更正，因此文字可能是亂碼）；已確認（見下文）的 RTTY
+  呼號也會加上標籤並列出。
+* **JTTY** 訊息在完整收到，且長度超過
+  一個訊框或位於已確認的通道上時才會顯示：已確認的通道是指十分鐘內
+  同一呼號被解碼兩次，或三分鐘內收到三則完整訊息的通道。
+  其他單一訊框的訊息會被保留，
+  十分鐘後失效。如此可排除寬頻搜尋偶爾產生的錯誤
+  解碼。
+* 當一則訊息中同一呼號出現兩次
+  （__CQ TEST DL1ABC DL1ABC__），或在該通道上某呼號被解碼兩次時，**RTTY** 通道即視為已確認。
+* 解碼結果也會轉送到 WS，顯示在 **活動電臺**
+  視窗中；若有啟用，也會轉送到 PSK Reporter（請參閱 <<SETTINGS_IO>>）。
+  播放錄製檔時的解碼不會轉送到任何一方。
+
+[[SKIPPED_PERIODS]]
+=== 略過的週期
+
+週期未被解碼時，狀態列會告訴您：
+
+* __period ... skipped, WS transmitted__：WS 在該週期中發射過
+  （請參閱 <<TX_MUTE>>）；
+* __period ... skipped, the stream moved__：IQ 資料流在該週期中
+  改變了頻率，因此包含兩個波段。在週期剛開始時的移動
+  （WS 換波段）會與該週期的其餘部分一起解碼。
+
+若前一個週期的解碼仍在執行，新的週期也會被略過
+（__period ... skipped, previous decode still running__）。
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide settings
+
+menu:Mode[FT8 wide settings...] 適用於所有寬頻模式。
+
+image::dialog-ft8-wide-settings.png[FT8 wide settings,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |功能
+
+|**Window centre (band)**
+|FT8/FT4 解碼視窗在目前波段上的位置，依波段保留。
+**Auto** 涵蓋該波段的 FT8、FT4 與 DXpedition 頻率（若寬度
+容納不下：只涵蓋 FT8 與 DXpedition）。**Bridge centre (follows
+the stream)**：IQ 資料流的中間。**Manual**：下方 MHz
+方塊中的中心頻率。
+
+|**Window width**
+|解碼視窗的寬度，5 至 48 kHz（預設 48 kHz）。IQ 資料流
+與 Wide Graph 可以更寬。
+
+|**Decode depth (jt9 -d)**
+|1-3，預設 2。深度 3 的 CPU 用量約為深度 2 的兩倍。
+
+|**Worker processes**
+|同時執行的解碼器程序數；**auto (cores)** 每個 CPU
+核心使用一個。
+
+|**jt9 executable**
+|解碼器程式。留空：使用隨 WS 安裝的 `jt9`。若
+找不到，狀態列會顯示 __jt9 NOT found__。
+
+|**Mark Fox-style stations (DXpedition messages)**
+|預設為開啟。發送 DXpedition 模式訊息（__K1ABC RR73;
+W9XYZ <KH7Z> -11__），或以同一呼號發送多路訊號的電臺會以橘色顯示。
+僅作標示：按一下不會讓 WS 進入獵犬模式。在一般 FT8
+區段中，這類電臺大多是以一般模式通聯、同時回覆多個電臺的電臺；
+若是真正的 Fox/Hound DXpedition，請在 WS 中開啟「獵犬」。
+
+|**Click tunes WS**
+|按一下的電臺在 WS 通帶中的落點：**Auto**（1500 Hz；若在 WS 中
+開啟了「獵犬」：Rx 500 / Tx 1500）、**1500 Hz** 或 **500 Hz**。只要電臺落在範圍內，
+WS 就保持其標準刻度頻率，否則以 3 kHz 為步進移動刻度頻率。
+|===
+
+此視窗會切分成 4.5 kHz、重疊 500 Hz 的接收通道，每個
+接收通道使用一個 `jt9`。
+
+[[WIDE_CPU]]
+=== 所需的 CPU
+
+在 20 m 上以 256 kHz 資料流測得；請依您的電腦比例換算：
+
+* **FT8 wide**，48 kHz，深度 3：每 15 秒週期約 15 CPU 秒，平均
+  一個核心，但需要在週期結束後立即集中使用。
+* **FT4 wide**：每 7.5 秒約 2 CPU 秒；**FT2 wide**：每四分之一週期
+  遠低於 1 CPU 秒。
+* 刻度頻率附近的 **JTTY wide**：持續約 0.2 個核心。20 m 上的 **JTTY contest
+  window**：在熱鬧的波段上持續 2-3 個核心。JTTY 與
+  RTTY 的工作程序以低優先權執行，因此電腦滿載時，週期解碼器仍保有其 CPU，
+  而 skimmer 則會延遲。
+
+經驗法則：FT8、FT4 與 FT2 wide 加上刻度頻率附近的 JTTY 需要 4 個核心；
+競賽視窗需要 8 個以上。

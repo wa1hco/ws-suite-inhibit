@@ -1,0 +1,107 @@
+[[RECORDINGS]]
+== Felvételek
+
+A WS-MAP a vett IQ-adatokat `.qm` fájlokba mentheti, és később
+visszajátszhatja, például más beállítások kipróbálásához vagy egy
+sávnyitás bemutatásához.
+
+=== Mentés
+
+Válasszon a *Save* menüben:
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Mi kerül mentésre
+
+|*None*
+|Semmi (alapértelmezés).
+
+|*Save decoded*
+|Csak azok a periódusok, amelyekben valamit dekódolt a program.
+
+|*Save all*
+|Minden periódus.
+|===
+
+Mentés közben a *Monitor* gomb sárga, és az állapotsor a *Save decoded*
+vagy a *Save all* feliratot mutatja. A fájlok a *Station* fülön megadott
+*Save Directory* mappába kerülnek (alapértelmezés: a példány `save`
+mappája, lásd <<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Üzemmód |Fájlok
+
+|Q65
+|Percenként egy fájl, `yyMMdd_hhmm.qm` néven.
+
+|Széles üzemmódok
+|15 s-os periódusonként egy fájl az adatfolyam IQ-sebességével,
+`yyMMdd_hhmmss.qm` néven (256 kHz-nél fájlonként legfeljebb 7,7 MB).
+Csak teljes periódusok kerülnek mentésre, így az első a *Monitor*
+bekapcsolását követő periódusban kezdődik. *Save decoded* esetén egy
+periódus akkor íródik ki, ha alatta vagy közvetlenül utána valamit
+dekódolt a program. A fájl azt is rögzíti, mely széles üzemmódok voltak
+bekapcsolva.
+|===
+
+Felvétel lejátszása közben semmi nem kerül mentésre.
+
+[[PLAYBACK]]
+=== Megnyitás és lejátszás
+
+A menu:File[Open] leállítja a *Monitor* funkciót, és egy `.qm` vagy `.iq`
+fájlt kér.
+
+A *Q65 felvételeket* (egy perc) a program beolvassa, megrajzolja a
+vízesésen és dekódolja, mint a QMAP. A menu:File[Open next in directory]
+(kbd:[F6]) a mappa következő fájlját veszi, a
+menu:File[Decode remaining files in directory] (kbd:[Shift+F6]) egymás
+után dekódolja az összes következő fájlt.
+
+A *széles üzemmódú felvételeket* a program élő adatfolyamként, valós
+időben játssza le:
+
+* A WS-MAP bekapcsolja azokat a széles üzemmódokat, amelyekkel a felvétel
+  készült.
+* A felvételnek azzal az IQ-sebességgel kell készülnie, amellyel a WS-MAP
+  fut; ellenkező esetben egy üzenet megnevezi, milyen sebességgel kell a
+  WS-MAP-et elindítani.
+* A lejátszás a következő olyan páros vagy páratlan periódusban kezdődik,
+  amelyben a fájl rögzült, így a páros/páratlan helyes marad. Addig az
+  állapotsor pirossal a _<file>: waiting for the next full even/odd period
+  (hh:mm:ss)_, majd a _Playback: <file> (recorded hh:mm:ss) plays since
+  hh:mm:ss_ üzenetet mutatja. A vízesés csak fájl lejátszása közben fut.
+* A *Monitor* kikapcsolva marad, és ciánkékre vált. A lejátszás
+  leállításához és az élő bemenetre való visszatéréshez kattintson a
+  *Monitor* gombra.
+* Az *Open* egy fájlt játszik le. Az *Open next in directory* és a *Decode
+  remaining files in directory* a következő vagy az összes további fájlt
+  játssza le; ha fájl lejátszása közben használja őket, sorba állnak mögötte,
+  így a lejátszás szünet nélkül folytatódik. Az egymást követő periódusok
+  közvetlenül egymás után szólnak, így a periódushatáron átnyúló szöveg
+  egyben marad.
+* A lejátszás a rögzített szinten történik.
+* A dekódolások ugyanúgy néznek ki, mint az élők, de nem kerülnek sem a
+  WS-be, sem a PSK Reporterhez.
+* Ha a mappában nincs több fájl, az állapotsor a _Playback no more
+  recordings in the folder_ üzenetet mutatja.
+
+=== További fájlműveletek
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Megerősítés után törli a felvételeket a *Save Directory* mappában: a Q65
+fájlokat (`yyMMdd_hhmm`) és a széles üzemmódú fájlokat (`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, megnyitott felvételnél: a kiválasztott frekvencián lévő jelet
+12 kHz-es `.wav` fájlba írja (`000000_nnnnnn.wav` a példány mappájában),
+amelyet a WS meg tud nyitni.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|Ugyanez az első vagy a második félpercre (Q65-30).
+|===

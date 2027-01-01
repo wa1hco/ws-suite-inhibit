@@ -1,0 +1,158 @@
+[[OTHER_WINDOWS]]
+== Finestres Band Map, xat i Astro
+
+Aquestes finestres s'obren des del menú *View*. Una finestra que estava
+oberta quan es va tancar WS-MAP es torna a obrir a l'inici següent, al
+mateix lloc. En tancar la finestra principal es tanquen totes.
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+El Band Map (menu:View[Band Map]) llista les estacions descodificades al
+llarg d'un eix de freqüència vertical, amb la freqüència més baixa a dalt.
+Les hi conserva més temps que els indicatius de la cascada. El títol
+comença amb la banda, p. ex. _40m - Band Map_.
+
+Cada entrada mostra la freqüència en kHz i l'indicatiu. Les estacions que
+criden CQ són verdes, les estacions Fox taronges i totes les altres gris
+clar (Settings, pestanya *Colors*: <<SETTINGS_COLORS>>); una entrada es va tornant
+grisa a mesura que envelleix. Un *clic*
+sobre una entrada transfereix l'estació a WS; un *doble clic* també inicia
+el QSO, com a la cascada.
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*Retain:*
+|Quant de temps es queda una estació després de l'última descodificació:
+*10 min* (per defecte), *15 min* o *30 min*.
+
+|*Clear*
+|Treu ara mateix totes les estacions. Un canvi de banda fa el mateix.
+
+|Nombre d'estacions
+|Quantes estacions hi ha a la llista.
+|===
+
+menu:View[Band Map columns] divideix la llista en columnes una al costat de
+l'altra, cadascuna amb el seu propi eix de freqüència:
+
+[cols="2,5",options="header"]
+|===
+|Disposició |Columnes
+
+|*Single column*
+|Tot en una sola llista (per defecte).
+
+|*FT8 \| FT4*
+|FT8 (i Q65 i altres modes) a l'esquerra; FT4, FT2, RTTY i JTTY a la dreta.
+La capçalera indica els modes de la columna, per exemple *FT4/FT2/RTTY*.
+
+|*FT8 \| FT4 \| DX/JTTY*
+|Com l'anterior (RTTY es queda amb FT2), més una tercera columna per a JTTY
+i per a les estacions FT8 des de la freqüència de DXpedició de la banda
+cap amunt.
+
+|*One column per mode*
+|FT8, FT4, FT2, JTTY, RTTY, Q65 i qualsevol altre mode, cadascun a la seva
+pròpia columna; sense columna DX.
+|===
+
+Les columnes buides s'amaguen. Quan la finestra és massa estreta per a les
+columnes, les últimes es pleguen sobre la primera. Amb més d'una columna,
+cadascuna té una capçalera amb el nom i el nombre d'estacions.
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat i RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+menu:View[JTTY Chat] i menu:View[RTTY Chat] són finestres de lectura per
+als dos skimmers: la conversa d'un canal en ordre cronològic, amb el
+missatge que s'està rebent creixent al seu lloc. La llista de la dreta
+mostra les estacions sentides al canal en els últims 15 minuts, amb el
+nombre de missatges i quan es van sentir per última vegada. Fes *clic sobre
+una estació* per treballar-la: WS passa a JTTY, o en el cas de RTTY al mode
+RTTY (només recepció), i s'hi sintonitza.
+
+El JTTY Chat mostra els missatges JTTY complets que han superat les
+comprovacions de <<WIDE_MODES>> i el text que creix als canals confirmats.
+El RTTY Chat mostra tot el text RTTY tal com es rep, fins i tot quan surt
+malmès: és una consola RTTY en brut.
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*Channel:*
+|*All channels, by time*: tots els missatges en ordre cronològic. *All
+channels, by frequency (QSO flow)*: missatges agrupats per freqüència, de
+la més baixa a la més alta. A sota, una entrada per cada canal confirmat
+amb la seva freqüència i els indicatius que s'hi han sentit. L'opció de
+tots els canals es recorda.
+
+|*Follow clicks*
+|Un clic sobre una estació JTTY (RTTY) en qualsevol lloc (etiqueta de la
+cascada, Band Map, llista d'estacions) en selecciona aquí el canal.
+Activat per defecte.
+
+|*Squelch:*
+|Només al RTTY Chat. Quant han de superar el soroll els dos tons d'un
+senyal nou abans que es descodifiqui (*Off* o 1-30 dB, per defecte *Off*).
+Off és el llindar més baix del descodificador (3 dB). Més alt: menys
+brossa, però es perden les estacions febles. Un senyal que ja s'està
+descodificant no el talla l'squelch. Un canvi reinicia els canals RTTY.
+
+|*Clear*
+|Esborra el text i la llista d'estacions. Un canvi de banda fa el mateix.
+
+|*Font:*
+|Mida del text, 10-20 punts (per defecte 12).
+|===
+
+La línia d'estat de la part inferior mostra quants missatges es mostren.
+
+[[ASTRO]]
+=== Astro Data
+
+menu:View[Astro Data] (kbd:[Shift+F10]) mostra, per a *My Grid* i la
+freqüència actual: azimut i elevació de la Lluna, Doppler propi
+(_SelfDop_), declinació de la Lluna, azimut i elevació del Sol, la
+freqüència en MHz, la temperatura del cel (_Tsky_), la pèrdua de polarització
+cap a l'estació DX (_MNR_, dB) i la degradació (_Dgrd_). La mida de la lletra s'ajusta a la
+pestanya *Station* de Settings.
+
+Cada segon WS-MAP també escriu les posicions de la Lluna i del Sol, els
+valors de Doppler i la freqüència seleccionada a `azel.dat` a l'*AzEl
+Directory*, per a un programa de seguiment d'antena.
+
+*Pointing Tests* afegeix controls per a proves d'apuntament de l'antena
+sobre el Sol:
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*1* ... *6*
+|Posicions desplaçades: *1* / *3* a l'esquerra / a la dreta del Sol en
+azimut, *4* / *6* per sota / per sobre en elevació, *2, 5* sobre el Sol. La
+posició del Sol escrita a `azel.dat` inclou el desplaçament.
+
+|*Offset*
+|Mida del desplaçament (0,5-20 graus, per defecte 2,5).
+
+|*Dwell*
+|Temps per posició (15-300 s).
+
+|*Auto Cycle*
+|Recorre automàticament les posicions 1 a 6.
+
+|*On Off*
+|Alterna entre la posició 1 (fora) i sobre el Sol.
+|===
+
+Amb *Auto Cycle* o *On Off*, la posició de cada segon, els desplaçaments i
+el nivell rebut s'afegeixen a `pointing.out` a la carpeta de la instància.

@@ -1,0 +1,261 @@
+[[IQ_INPUTS]]
+== IQ-Eingänge und Funkgeräte
+
+WS-MAP dekodiert einen IQ-Datenstrom. Woher er kommt, wählt *Input* auf
+der Registerkarte *SDR setup* der Settings (siehe <<SETTINGS_SDR>>);
+danach WS-MAP neu starten. Die Liste zeigt nur, was jetzt nutzbar ist:
+einen FlexRadio, der sich im LAN meldet, angesteckte RTL-SDR-Sticks und
+SDRplay-Empfänger. Ein ausgegrauter Eintrag sagt, warum er nicht nutzbar
+ist, zum Beispiel _RTL-SDR (no dongle found)_ oder _SDRplay (the SDRplay
+API is not installed (get it from sdrplay.com))_.
+
+[cols="2,2,4",options="header"]
+|===
+|Eingang |IQ-Rate |Hinweise
+
+|*Network (SDR bridge or Linrad)*
+|96, 128, 192 oder 256 kHz
+|Jedes SDR über eine SDR-Bridge, oder Linrad: Linrad-UDP-Datagramme an
+den *Port* der Registerkarte *I/O Devices*.
+
+|*FlexRadio*
+|96 oder 192 kHz
+|Direkt über das Netzwerk gelesen (DAX IQ). WS-MAP sendet nie und legt
+keinen Slice an.
+
+|*RTL-SDR*
+|192 kHz oder die von Ihnen eingestellte *IQ sample rate*
+|Ein RTL-SDR-Stick am USB.
+
+|*SDRplay*
+|192 kHz oder die von Ihnen eingestellte *IQ sample rate*
+|Ein SDRplay-RSP am USB.
+|===
+
+Mit einem eingebauten Funkgerät (FlexRadio, RTL-SDR, SDRplay) braucht
+WS-MAP kein weiteres Programm; der Name des Geräts erscheint in den
+Fenstertiteln.
+
+[[IQ_NETWORK]]
+=== Netzwerk: SDR-Bridge oder Linrad
+
+Die SDR-Bridges der WS-Suite (und Linrad) senden die IQ-Daten als
+Linrad-UDP-Datagramme. Stellen Sie auf der Registerkarte *I/O Devices* den
+*Port* (Standard 50004) auf den Datenport der Bridge und *Linrad host* und
+*TCP port* (Standard 127.0.0.1 und 49812) auf den Parameter-Server der
+Bridge.
+
+Mit *IQ sample rate* auf *Auto (detect from bridge)* fragt WS-MAP die
+Bridge beim Start nach ihrer Rate und startet von selbst neu, wenn die
+Bridge später mit einer anderen Rate sendet. Eine feste Rate hat Vorrang;
+passt sie nicht zur Bridge, wird die Anzeige *IQ rate* im Wide Graph gelb.
+
+Die Bridge folgt dem Band von WS über ihre eigene CAT-Verbindung, WS-MAP
+folgt der Bridge. Für einen Transverter verwenden Sie die Versätze pro Band
+der Bridge.
+
+[[IQ_FLEX]]
+=== FlexRadio
+
+WS-MAP liest die IQ-Daten eines FlexRadio-Panadapters über das LAN (DAX
+IQ). Es sendet nie, legt keinen Slice an und überlässt DAX und CAT von
+SmartSDR weiterhin WS. Wählen Sie das Gerät auf der Registerkarte *SDR
+setup*: Geräte, die sich im LAN melden, erscheinen von selbst. Für ein
+Gerät, das die Suche nicht sieht (in einem anderen Subnetz, hinter einem
+Router oder über ein VPN: der Discovery-Broadcast überquert keine Router),
+wählen Sie *FlexRadio at the address below* und tragen seine *Radio
+address* ein. Das Gerät muss UDP an diesen Rechner senden können:
+`wsmap.exe` in der Firewall für private Netzwerke zulassen, sonst zeigt
+der Titel _no IQ from the radio_.
+
+Zwei Wege zu den IQ-Daten (*Panadapter*):
+
+[cols="2,5",options="header"]
+|===
+|Panadapter |Was WS-MAP tut
+
+|*Follow SmartSDR / Maestro*
+|Streamt den Panadapter mit dem Slice, den WS benutzt (WS mit dem
+Funkgerät *FlexRadio (direct)*), sonst den mit dem TX-Slice von SmartSDR
+oder dem unter *Slice* gewählten, und folgt ihm beim Bandwechsel und wenn
+WS den Slice wechselt. Braucht eine SmartSDR-Station am Gerät oder den
+eigenen Slice von WS; belegt keinen Client-Platz.
+
+|*Own panadapter (band table)*
+|Öffnet einen eigenen Panadapter (einen der Client-Plätze des Geräts, ohne
+Slice) auf dem Band des TX-Slice (oder des gewählten *Slice*). Die
+Bandtabelle legt fest, wo er auf jedem Band liegt: leer = Auto, Bandanfang
+plus halbe IQ-Rate (20 m bei 192 kHz: 14,000-14,192 MHz), und die Frequenz
+des Slice als Mitte, sobald der Slice über dieses Fenster hinaus abgestimmt
+ist. Eine in der Tabelle eingetragene Mitte hat auf ihrem Band immer
+Vorrang.
+|===
+
+Lehnt das Gerät 192 kHz ab und sendet 96 kHz, startet WS-MAP von selbst
+mit 96 kHz neu. Belegt ein anderes Programm (SmartSDR DAX, CW Skimmer) den
+DAX-IQ-Kanal, meldet WS-MAP das und macht weiter, sobald dieses Programm
+endet.
+
+Auf einem eigenen Panadapter hält WS-MAP dort auch einen eigenen Slice.
+Dadurch schaltet ein Antenna Genius (der nach Slices schaltet) die Antenne
+des Bandes auch dann, wenn weder SmartSDR noch WS am Gerät sind. Das Menü
+*Frequency* stimmt dann diesen Panadapter ab, und menu:Frequency[Follow WS]
+hält ihn auf dem Band von WS. Folgt WS-MAP dem Panadapter von SmartSDR, ist
+das Menü *Frequency* aus: SmartSDR wählt das Band.
+
+[[IQ_RTL]]
+=== RTL-SDR
+
+Die RTL-SDR-Bibliothek (`rtlsdr.dll`) wird unter Windows mit WS
+installiert. Der Stick braucht den WinUSB-Treiber (mit Zadig installieren).
+Einstellungen auf der Registerkarte *SDR setup*:
+
+* *Gain*: *AGC* oder eine feste Verstärkungsstufe des Tuners. Ohne Wirkung
+  bei Direct Sampling.
+* *Frequency correction (ppm)*: siehe <<PPM>>.
+* *HF direct sampling below 25 MHz (automatic)*: schaltet den Stick unter
+  25 MHz auf Direct Sampling (Q-Zweig) und darüber zurück. Lassen Sie es mit
+  einem Upconverter oder einem reinen VHF-Stick aus.
+
+Das 192-kHz-Fenster liegt nach der Regel der Bandtabelle: Bandanfang plus
+96 kHz, solange die Skalenfrequenz in diesem Fenster liegt, sonst mittig
+auf der Skalenfrequenz. Der LO des Sticks liegt 50 kHz unter dem Fenster,
+so bleibt seine DC-Spitze draußen.
+
+Der RTL-SDR hat kein Radio panel.
+
+[[IQ_SDRPLAY]]
+=== SDRplay
+
+Der SDRplay-Eingang braucht die SDRplay API von sdrplay.com (sie installiert
+einen Dienst). Ohne sie ist der Eintrag ausgegraut. Ein RSP, den ein anderes
+Programm geöffnet hat, wird nicht gelistet. Ein RSPduo verwendet Tuner 1.
+
+Verstärkung, auf der Registerkarte *SDR setup* und live im Radio panel:
+
+* *LNA state*: Verstärkungsstufe des Eingangs, 0 = größte Verstärkung. KW
+  bietet weniger Stufen als VHF; eine Stufe, die das Band nicht hat, wird
+  von selbst abgesenkt.
+* *IF gain reduction (dB)*: 20 = größte, 59 = kleinste Verstärkung
+  (Standard 40). Gilt, solange die AGC aus ist.
+* *IF AGC*: die ZF-AGC der API. Standardmäßig aus: In FT8 beginnt jede
+  Periode mit allen Stationen gleichzeitig, die AGC regelt zurück und der
+  Rauschboden springt.
+
+Bei einer Übersteuerung meldet WS-MAP in der Statusleiste _SDRplay:
+overload - raise the IF gain reduction or the LNA state_. Der RSP arbeitet
+mit Null-ZF, sein LO liegt 146 kHz unter dem 192-kHz-Fenster, so bleibt die
+DC-Spitze draußen; das Fenster liegt wie beim RTL-SDR.
+
+[[PPM]]
+=== Frequenzkorrektur
+
+RTL-SDR und SDRplay haben eine Einstellung *Frequency correction (ppm)*
+(-200 bis 200). Tragen Sie einen positiven Wert ein, wenn der Empfänger
+Stationen zu tief zeigt: 20 Hz zu tief bei 14,080 MHz ergibt 20 / 14,08 =
++1,42 ppm. Vergleichen Sie die Frequenz einer Station mit einem Empfänger,
+dem Sie vertrauen, z. B. Skalenfrequenz plus Audio-Offset einer bekannten
+Station in WS.
+
+[[SDR_FREQUENCY]]
+=== Menü Frequency und Follow WS
+
+Beim RTL-SDR, beim SDRplay und bei einem FlexRadio auf einem eigenen
+Panadapter von WS-MAP legt WS-MAP das Fenster fest:
+
+* Mit eingeschaltetem menu:Frequency[Follow WS] (Standard) bewegt die
+  Skalenfrequenz von WS das Fenster (siehe <<FOLLOW_BAND>>).
+* Ein Band im Menü *Frequency* (*160m 1.840 MHz* ... *1296 1296.100 MHz*) oder
+  menu:Frequency[Enter frequency ...] setzt es dorthin und schaltet *Follow
+  WS* aus. *Enter frequency ...* öffnet die Settings am Frequenzfeld.
+
+Beim Netzwerk-Eingang und bei einem FlexRadio, das dem Panadapter von
+SmartSDR folgt, ist das Menü *Frequency* ausgegraut.
+
+[[FADD]]
+=== Transverter: Fadd
+
+*Fadd* (MHz) wird zur Frequenz des IQ-Datenstroms addiert, damit ein
+Empfänger auf einer Transverter-ZF die HF-Frequenz zeigt: HF = SDR + Fadd.
+Ein Empfänger auf 28 MHz hinter einem 2-m-Transverter braucht zum Beispiel
+Fadd 116.
+
+* *Fadd* auf der Registerkarte *Station* ist der eine Versatz für alle
+  Bänder.
+* menu:View[Fadd controls] zeigt im Hauptfenster eine Liste von Versätzen
+  zum schnellen Umschalten (siehe <<MAIN_CONTROLS>>).
+* Mit eingebautem RTL-SDR oder SDRplay gibt die Tabelle *Transverter* der
+  Registerkarte *SDR setup* jedem Band ein eigenes Fadd (unten).
+* Mit einer SDR-Bridge verwenden Sie stattdessen die Versätze pro Band der
+  Bridge.
+
+[[XVTR_TABLE]]
+==== Fadd pro Band (RTL-SDR, SDRplay)
+
+Haken Sie die Bänder an, die über einen Transverter laufen. Tragen Sie die
+*SDR IF (MHz)* ein, auf der der Anfang jedes Bandes aus seinem Transverter
+kommt (z. B. 28); das Anhaken eines Bandes füllt dann sein Fadd aus:
+Bandanfang minus ZF (2 m: 144 - 28 = 116). *Fill ticked bands* füllt
+(überschreibt) alle angehakten Zeilen. Jedes Fadd lässt sich von Hand
+eintragen.
+
+Das Band der Skalenfrequenz von WS (oder der eingegebenen Frequenz) wählt
+die Zeile: Das SDR wird auf Skalenfrequenz minus Fadd abgestimmt, das
+Spektrum zeigt die HF. Ein nicht angehaktes Band verwendet das eine Fadd
+der Registerkarte *Station*. Die Tabelle gilt beim Klick auf *OK*, ohne
+Neustart. Die eingegebene Frequenz darf eine HF-Frequenz weit oberhalb
+dessen sein, was das SDR selbst empfängt.
+
+Bei jedem Abstimmen zeigt die Statusleiste, welche Zeile gilt, z. B. _Dial
+1296.065 MHz: SDR 28.065 MHz + Fadd 1268 (23cm transverter)_ oder _...no
+transverter row, Fadd 0_.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+menu:View[Radio panel] zeigt das eingebaute Funkgerät. Bei einem FlexRadio
+wählt das Auswahlfeld am Ende der obersten Zeile die Ansicht, die sich WS-MAP
+merkt: *Full*, *Compact* (Standard) oder *Mini* (Funkgerät, Slice,
+Sendezustand und eine Anzeige für Leistung und SWR). Bei einem anderen Eingang meldet das Panel _The IQ input is not a
+FlexRadio or an SDRplay_.
+
+// CHECK: no screenshots of the Radio panels yet, see SCREENSHOTS-NEEDED.md
+
+*FlexRadio*: Gerät und Verbindung, der Slice, dem WS-MAP folgt, mit
+Frequenz und Betriebsart, der TX-Slice, die Antenne, Port und Antenne eines
+Antenna Genius (wenn *Antenna Genius* auf der Registerkarte *SDR setup*
+eingetragen ist), der Sendezustand (Ready, Transmitting, Tuning, Not ready
+mit dem Grund der Sendesperre), Sende- und Tune-Leistung,
+Vorwärtsleistung, SWR, ALC, Temperatur, Spannung und Strom der Endstufe sowie
+der Zustand eines Power Genius XL und Tuner Genius XL. In WS-MAP ist dieses
+Panel nur zum Ansehen.
+
+*SDRplay*: der RSP und sein Zustand (*Not open*, *Streaming*, *Streaming ·
+AGC*, *Overload*), die Skalenfrequenz von WS-MAP, das Fenster und der LO,
+sowie:
+
+[cols="2,5",options="header"]
+|===
+|Element |Funktion
+
+|*LNA state*
+|Wie auf der Registerkarte *SDR setup*; zeigt den Bereich, den dieser RSP
+auf diesem Band bietet.
+
+|*IF gain reduction*
+|Wie auf der Registerkarte *SDR setup*.
+
+|*IF AGC*
+|Wie auf der Registerkarte *SDR setup*.
+
+|*System gain*
+|Die Gesamtverstärkung, die die API für diese Einstellungen meldet.
+
+|*Level*
+|RMS- und Spitzenpegel des gesamten Datenstroms des RSP in dBFS. Erhöhen
+Sie die Verstärkung, bis das Bandrauschen den Boden des Wasserfalls um
+einige dB anhebt; mehr kostet nur Aussteuerungsreserve. Bei einer
+Übersteuerung erhöhen Sie die IF gain reduction oder den LNA state.
+|===
+
+Änderungen im Panel gelten sofort und werden gespeichert.

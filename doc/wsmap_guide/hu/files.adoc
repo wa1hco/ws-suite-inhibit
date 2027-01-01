@@ -1,0 +1,60 @@
+[[FILES]]
+== Fájlok és mappák
+
+A WS-MAP a fájljait saját adatmappájában tárolja: Windowson
+`%LOCALAPPDATA%\WSMAP` (a menu:File[Open WS-MAP data directory] nyitja
+meg). Egy régebbi QMAP-telepítés beállításait az első indításkor egyszer
+átveszi.
+
+[cols="2,5",options="header"]
+|===
+|Fájl vagy mappa |Tartalom
+
+|`wsmap.ini`
+|A beállítások (adatmappa). A `--rig-name <name>` kapcsolóval indított
+WS-MAP a `wsmap-<name>.ini` fájlt használja.
+
+|`instance-1` ... `instance-4`
+|Az egyes példányok munkamappája (az *Instance ID* szerint). Ide kerülnek
+a felvételek, az exportált `.wav` fájlok, az `fadd.txt`, az `azel.dat` és
+a `pointing.out`.
+
+|`instance-N\save`
+|A felvételek alapértelmezett *Save Directory* mappája.
+
+|`all_qmap.txt`
+|Minden dekódolás, soronként egy: Q65 és a széles üzemmódok (FT8, FT4,
+FT2, JTTY, RTTY). Az 1. példánynál az adatmappában, a 2-4. példánynál a
+példány mappájában.
+
+|`wsmap.log`
+|Diagnosztika, bekapcsolt menu:File[Write log file] mellett: az 1.
+példánynál az adatmappában, a 2-4. példánynál a példány mappájában. Az
+előző munkamenet naplója `wsmap.log.1` néven megmarad.
+
+|`fadd.txt`
+|Az *Fadd* kezelőszervek listája, soronként egy érték (MHz).
+
+|`azel.dat`
+|A Hold és a Nap helyzete, a Doppler és a kiválasztott frekvencia,
+antennakövetéshez (az *AzEl Directory* mappában).
+|===
+
+=== Parancssor
+
+[cols="2,5",options="header"]
+|===
+|Kapcsoló |Funkció
+
+|`--rig-name <name>`
+|A `wsmap-<name>.ini` beállításfájlt használja, egy második példányhoz.
+
+|`--config <file>`
+|A megadott beállításfájlt használja.
+
+|`--samplerate <Hz>`
+|Ezzel az IQ-sebességgel fut, felülbírálva a beállítást.
+
+|`--open <file>`
+|Induláskor megnyit egy felvételt, ahogy a menu:File[Open] tenné.
+|===

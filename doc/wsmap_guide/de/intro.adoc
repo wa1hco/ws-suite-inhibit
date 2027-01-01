@@ -1,0 +1,61 @@
+[[INTRO]]
+== Erste Schritte
+
+=== Was Sie brauchen
+
+* *Eine IQ-Quelle* (siehe <<IQ_INPUTS>>), eine der folgenden:
+** eine SDR-Bridge oder Linrad, die Linrad-UDP-Datagramme an WS-MAP sendet
+   (96, 128, 192 oder 256 kHz);
+** einen FlexRadio im LAN, direkt über das Netzwerk gelesen;
+** einen RTL-SDR-Stick (die Treiberbibliothek wird unter Windows mit WS
+   installiert);
+** einen SDRplay-RSP (braucht die SDRplay API, zu installieren von
+   sdrplay.com).
+* *WS* auf demselben Rechner, für Click-to-work und zum Mitführen des Bandes
+  (siehe <<WORKING_WITH_WS>>). WS-MAP läuft auch allein als Empfänger.
+* *CPU*: Die Q65-Dekodierung läuft ein- bis wenige Male pro Minute. Die
+  Wide-Modes nutzen mehrere Kerne, siehe <<WIDE_CPU>>.
+
+=== Erster Start
+
+. Starten Sie WS-MAP über das Startmenü oder die Desktop-Verknüpfung
+  *WS-MAP* (Programmdatei `wsmap.exe` im Ordner `bin` von WS).
+. Öffnen Sie menu:File[Settings ...] (kbd:[F2]). Tragen Sie auf der
+  Registerkarte *Station* *My Call* und *My Grid* ein.
+. Wählen Sie auf der Registerkarte *SDR setup* den *Input*. Für eine Bridge
+  oder Linrad bleibt *Network (SDR bridge or Linrad)*; prüfen Sie den Port
+  auf der Registerkarte *I/O Devices*. Klicken Sie *OK* und starten Sie
+  WS-MAP neu, wenn die Statusleiste dazu auffordert.
+. Der *Wideband Waterfall* (Wide Graph) öffnet sich mit dem Hauptfenster.
+  Stellen Sie seine Helligkeit mit *Auto Zero* ein (siehe <<WIDE_GRAPH>>).
+. Wählen Sie die Betriebsart im Menü *Mode*: einen Q65-Submodus für EME und
+  VHF oder einen oder mehrere Wide-Modes für KW.
+. Aktivieren Sie in WS menu:Dekodieren[WS mit WS-MAP/EME65 verbinden]
+  (standardmäßig an).
+
+Das Hauptfenster zeigt die Dekodierungen, der Wide Graph das Spektrum mit
+den dekodierten Rufzeichen. Ein Klick auf ein Rufzeichen richtet WS für
+diese Station ein.
+
+[[MODES_OVERVIEW]]
+=== Q65 oder Wide-Modes
+
+WS-MAP arbeitet auf eine von zwei Arten, gewählt im Menü *Mode*:
+
+[cols="2,5",options="header"]
+|===
+|Betriebsart |Was WS-MAP tut
+
+|*Q65-60A* ... *Q65-60E*
+|Dekodiert Q65 über den ganzen IQ-Datenstrom in Perioden von einer Minute
+(EME und VHF/UHF/Mikrowelle). Mit *Also Q65-30x* dekodiert es zusätzlich
+den im Menü genannten Q65-30-Submodus in beiden halben Minuten. Der
+gewählte Q65-Submodus bleibt erhalten, während ein Wide-Mode läuft, und
+kehrt zurück, wenn Sie die Wide-Modes ausschalten.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Dekodiert diese terrestrischen Betriebsarten in einem Fenster des Bandes,
+in beliebiger Kombination gleichzeitig. Solange ein Wide-Mode an ist, ruht
+die Q65-Dekodierung. Die Wahl eines Q65-Submodus schaltet alle Wide-Modes
+aus. Siehe <<WIDE_MODES>>.
+|===

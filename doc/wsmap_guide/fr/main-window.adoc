@@ -1,0 +1,187 @@
+[[MAIN_WINDOW]]
+== Fenêtre principale
+
+image::WS-MAP.png["WS-MAP sur 20 m : Wide Graph, RTTY Chat et JTTY Chat, Band Map et fenêtre principale",align="center"]
+
+WS-MAP sur 20 m avec FT8, FT4, FT2 et RTTY wide : le Wide Graph en haut,
+le RTTY Chat et le JTTY Chat à gauche, la Band Map avec une colonne par
+mode, et la fenêtre principale à droite.
+
+La fenêtre principale contient la liste des décodages, quelques commandes
+du décodeur et la barre d'état. La barre de titre indique l'ID et le nom de
+l'instance (voir <<MULTI_INSTANCE>>) et, avec une radio intégrée, la radio,
+par exemple _FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Liste des décodages
+
+Chaque décodage occupe une ligne. L'en-tête indique les colonnes :
+
+[cols="1,5",options="header"]
+|===
+|Colonne |Signification
+
+|*UTC*
+|Début de la période (Q65 : hhmm ou hhmmss, modes larges : hhmmss).
+
+|*Frx*
+|Fréquence du signal en kHz à l'intérieur du MHz du flux, par exemple
+`177.771` sur 1296 MHz correspond à 1296,177771 MHz.
+
+|*Fsked*
+|Q65 : la fréquence de sked en kHz, la fréquence dial sur laquelle la station
+est entendue à l'*Offset* audio (Frx moins la moitié du Doppler propre et moins
+l'*Offset*). Modes larges : la fréquence dial qui place la station à 1500 Hz audio.
+
+|*DT*
+|Décalage temporel en secondes.
+
+|*dB*
+|Rapport signal/bruit.
+
+|*Q65-* / *Mode*
+|Q65 : le sous-mode, par exemple `60C` ou `30B`. Dans les modes larges, l'en-tête
+indique *Mode* et la colonne affiche FT8, FT4, FT2 ou JTTY.
+
+|*Message*
+|Le message décodé.
+|===
+
+* En Q65, une ligne pointillée sépare les minutes. Dans les modes larges, une ligne
+  grise ouvre chaque période : heure, bande, mode, nombre de décodages, temps du
+  décodeur et temps CPU.
+* Les décodages Q65-30 ont un fond jaune. Les lignes contenant votre indicatif
+  prennent la couleur choisie sous *Highlight My Call* (voir <<SETTINGS_STATION>>).
+  Les lignes de la station que vous avez sélectionnée (l'indicatif DX) sont rouge clair. Les
+  couleurs peuvent être modifiées dans l'onglet *Colors* (voir <<SETTINGS_COLORS>>).
+* Le texte RTTY n'apparaît pas ici ; il va dans la fenêtre RTTY Chat
+  (voir <<CHAT_WINDOWS>>).
+* La liste conserve les 5000 dernières lignes ; tous les décodages sont aussi écrits dans
+  `all_qmap.txt` (voir <<FILES>>).
+
+Un *clic* sur une ligne transfère cette station à WS, un *double-clic* lance en plus
+le QSO, exactement comme un clic sur son indicatif dans le Wide Graph (voir
+<<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Commandes
+
+[cols="2,5",options="header"]
+|===
+|Commande |Effet
+
+|*Monitor*
+|Démarre et arrête la réception. Vert pendant la réception, jaune pendant
+l'enregistrement (menu *Save*), cyan pendant la lecture d'un enregistrement.
+Un clic pendant la lecture arrête celle-ci et revient à l'entrée en direct.
+WS-MAP démarre avec *Monitor* activé.
+
+|*Decode*
+|Q65 : décode de nouveau la période la plus récente, en profondeur maximale. Avec *Also
+Q65-30x*, il décode tour à tour les deux demi-minutes. Dans les modes larges (FT8, FT4, FT2, JTTY, RTTY), les
+décodeurs s'exécutent d'eux-mêmes à chaque période ; le bouton affiche seulement
+_decoding runs automatically every period_ dans la barre d'état.
+
+|*Erase*
+|Efface la liste des décodages. Un clic droit efface l'indicatif sélectionné (DX) :
+l'étiquette rouge sur la cascade et les lignes rouge clair redeviennent normales.
+
+|*NB* et curseur
+|Noise blanker contre les parasites impulsionnels, appliqué aux données IQ avant le
+spectre et les décodeurs. Le curseur (0-100, 40 par défaut) règle le
+seuil : plus à droite, seules les impulsions plus fortes sont supprimées. Le curseur n'agit
+que lorsque *NB* est coché. La barre d'état indique la part supprimée.
+
+|*Tol* et la case Hz
+|Tolérance en fréquence (20-1000 Hz, 500 par défaut) d'un décodage lancé
+par un double-clic sur la cascade ou avec *Decode*.
+
+|*Max Drift*
+|Dérive maximale recherchée par le décodeur Q65, en unités de la rapidité de symbole
+par émission (0-50, 0 par défaut). La case devient jaune à partir de 5.
+
+|*Offset*
+|L'offset audio (500-2000 Hz, 1500 par défaut) utilisé pour la colonne *Fsked*.
+Utilisez l'offset annoncé par la station appelante ou la valeur
+habituelle sur la bande, et réglez les offsets Rx et Tx de WS sur la même valeur.
+
+|*Fadd*, *Set*, *Add*
+|Affichés avec menu:View[Fadd controls]. *Fadd* est une liste de décalages de
+fréquence en MHz, issue du fichier `fadd.txt`. Choisir une entrée l'applique
+immédiatement ; *Set* applique une valeur saisie ; *Add* l'ajoute en plus à
+`fadd.txt`. Voir <<FADD>>.
+
+|Affichage de fréquence
+|La fréquence centrale du flux IQ en MHz (*Fadd* compris).
+
+|Affichage UTC
+|Date et heure (UTC).
+
+|Indicateur de niveau
+|Le niveau de réception du flux IQ.
+|===
+
+Les touches de fonction agissent dans la fenêtre principale et dans le Wide Graph :
+
+[cols="1,5",options="header"]
+|===
+|Touche |Action
+
+|kbd:[F11] / kbd:[F12]
+|Q65 : déplace la fréquence de décodage dans la cascade zoomée (DF) vers le bas / le haut
+jusqu'au multiple de 5 Hz suivant.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Ouvre l'enregistrement suivant / lit ou décode tous les enregistrements restants du
+dossier (voir <<RECORDINGS>>).
+
+|kbd:[F2]
+|Réglages.
+
+|kbd:[Shift+F10]
+|Fenêtre Astro Data.
+
+|kbd:[Ctrl+F1]
+|À propos de WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Barre d'état
+
+De gauche à droite :
+
+[cols="2,5",options="header"]
+|===
+|Champ |Signification
+
+|État de réception
+|*Receiving* (vert) pendant l'écoute, avec un code pour les données
+reçues : *I1* = données réseau 16 bits (bridges SDR, Linrad et entrées
+intégrées), *F1* = la même chose en virgule flottante, *S1* = carte son. *I2*, *F2*
+et *S2* correspondent à deux polarisations, que WS-MAP ne décode pas. Sur fond rose,
+*Receiving Nil* lorsqu'aucune donnée IQ n'arrive. *WS Transmitting* (jaune) pendant que WS émet (voir
+<<TX_MUTE>>). Pendant la lecture, le fichier en cours (vert) ou
+*Waiting* (jaune).
+
+|*Rx:*
+|Le niveau de réception en dB et la part des échantillons supprimés par *NB*, en
+pourcentage. Rouge lorsque plus de 30 % sont supprimés.
+
+|Mode
+|Le sous-mode Q65, ou les modes larges et leur fenêtre, par exemple
+_FT8+FT4 wide 48 kHz_.
+
+|Décodeur
+|Q65 : le moment du dernier décodage (secondes dans la minute) et le nombre de
+décodages et de candidats.
+
+|Enregistrement
+|*Save all* ou *Save decoded* (jaune) lorsque des enregistrements sont sauvegardés.
+
+|Débit IQ
+|La fréquence d'échantillonnage IQ de WS-MAP : 96, 128, 192 ou 256 kHz.
+|===
+
+Les messages de WS-MAP (connexion radio, changements de bande, périodes sautées,
+lecture) apparaissent dans le reste de la barre d'état.
+

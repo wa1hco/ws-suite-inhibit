@@ -1,0 +1,60 @@
+[[GETTING_STARTED]]
+== Getting started
+
+=== The windows
+
+[cols="2,5",options="header"]
+|===
+|Window |What it shows
+
+|*Main window* (<<MAIN_WINDOW>>)
+|The decodes at the QSO frequency, the Tx messages, the buttons for
+monitoring, decoding and transmitting, and the status bar.
+
+|*Wide Graph* (<<WIDE_GRAPH>>)
+|The waterfall of the whole receive window (top) and a zoomed waterfall
+around the QSO frequency (bottom), with the decoded callsigns on it.
+Always opened at startup.
+
+|*Messages* (<<MESSAGES>>)
+|Every decode of the whole window from the last minutes, by frequency.
+
+|*Band Map* (<<BAND_MAP>>)
+|One line per station: frequency (kHz) and callsign.
+
+|*Astronomical Data* (<<ASTRO>>)
+|Moon and Sun position, Doppler, sky temperature.
+
+|*Radio* (<<RADIO_PANEL>>)
+|The FlexRadio and its two receivers, when it is the input.
+|===
+
+EME65 remembers which windows were open and their positions.
+
+=== First start
+
+. Open menu:Setup[Options] (kbd:[F2]). On the *Station* tab enter *My Call*
+and *My Grid*, preferably with 6 characters (needed to decode recorded
+files).
+. On the *I/O Devices* tab choose the input source and the sample rate
+(see <<INPUTS>>). With two polarizations check *Xpol* on the *Station* tab.
+. Choose the modes to decode in the *Mode* menu (default JT65B and Q65B).
+. Set the receive frequency: with an SDR bridge or Linrad it comes with
+the stream; with a built-in input type it into the center frequency
+field of the Wide Graph (<<WIDE_GRAPH_CONTROLS>>).
+. To work stations with WS, check menu:WS[Send data to WS] here and
+menu:Decode[Connect WS with WS-MAP/EME65] in WS (see <<WS_LINK>>).
+
+=== How decoding works
+
+EME65 works in one-minute periods, synchronized to the computer clock.
+It starts decoding each period twice: at about second 52 and again at
+second 56, when the whole Q65 transmission has arrived. JT65 and Q65 are
+decoded in the same period when both are selected in the *Mode* menu.
+
+* The *wideband* decodes cover the whole window that *Span* and *Offset*
+select on the Wide Graph. They go to *Messages* and *Band Map*.
+* The *narrowband* decodes at the QSO frequency (within *Tol*) go to the
+main window.
+
+Keep the computer clock accurate to within a second.

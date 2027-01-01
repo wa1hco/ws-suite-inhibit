@@ -1,0 +1,178 @@
+[[WIDE_MODES]]
+== Széles üzemmódok
+
+A széles üzemmódokban a WS-MAP skimmerként szolgál földi
+összeköttetésekhez: az FT8, FT4, FT2, JTTY és RTTY jeleket nem egy 3 kHz-es
+vevőben, hanem a sáv egy ablakában dekódolja. A *Mode* menüben kapcsolhatók
+be, tetszőleges kombinációban egyszerre. Amíg bármelyik széles üzemmód be
+van kapcsolva, a Q65 dekódolás szünetel; egy Q65 almód kiválasztása
+mindet kikapcsolja.
+
+A dekóderek követik az IQ-adatfolyam sávját. Amikor az adatfolyam másik
+sávra lép (a WS sávot vált, lásd <<FOLLOW_BAND>>), vele mozog a dekódolási
+ablak, a Wide Graph nézete és a szegmenszárójelek, a régi sáv hívójelei, a
+Band Map és a chatablakok pedig törlődnek.
+
+[cols="2,5",options="header"]
+|===
+|Üzemmód |Hogyan dekódol
+
+|*FT8 wide (max. 48 kHz)*
+|FT8 15 s-os periódusokban a dekódolási ablak teljes szélességében
+(alapértelmezés 48 kHz). A dekódolás nagyjából a periódus 14.
+másodpercében indul.
+
+|*FT4 wide (max. 48 kHz)*
+|FT4 ugyanabban az ablakban, minden 15 s mindkét 7,5 s-os felében.
+
+|*FT2 wide (around the FT2 dial)*
+|FT2 (3,75 s-os periódusok, 15 s alatt négy), csak a sáv FT2
+tárcsafrekvenciája alatti 1 kHz-től a fölötte lévő 4 kHz-ig, pl. 14,084,
+7,052, 21,144 MHz. FT2 tárcsafrekvencia nélküli sávon az állapotsor
+_nothing to decode_ üzenetet ír. Az FT2 a Band Map FT4 oszlopán osztozik.
+
+|*JTTY wide (around the JTTY dial)*
+|A JTTY-t folyamatosan figyeli a sáv JTTY tárcsafrekvenciája (14,090,
+7,078, 21,090 MHz ...) alatti 0,2 kHz-től a fölötte lévő 3 kHz-ig,
+2,6 kHz-es szeletenként egy dekóderfolyamattal. A JTTY-nek nincsenek
+periódusai, ezért a szöveg vétel közben folyamatosan jelenik meg.
+
+|*RTTY wide (around the RTTY dial)*
+|Az RTTY-t (45,45 Bd, 170 Hz shift) folyamatosan figyeli a sáv WS-beli RTTY
+tárcsafrekvenciájától 3 kHz-cel fölötte (20 m: 14,087, 17 m: 18,106,
+40 m: 7,040, 160 m: 1,835 MHz; 30 m: 10,140-10,146 MHz). RTTY
+tárcsafrekvencia nélküli sávokon (6 m-től felfelé) nincs RTTY. A
+frekvenciák az alsó hangra (space) vonatkoznak, mint a WS-ben. Csak vétel:
+egy kattintás RTTY üzemmódban ráhangolja a WS-t az állomásra.
+
+|*JTTY contest window*
+|A JTTY wide a tárcsafrekvencia helyett a sáv RTTY-versenytartományát
+fedi le, pl. 20 m-en 14,080-14,150 MHz, kb. 27 szelet.
+
+|*RTTY contest window*
+|Az RTTY wide (és zárójelei) azokat a tartományokat fedik le, ahol a nagy
+RTTY-versenyek zajlanak: 80 m 3,550-3,620, 40 m 7,030-7,074 és
+7,078-7,115, 20 m 14,078-14,145, 15 m 21,078-21,135, 10 m
+28,078-28,135 MHz. Legalább 192 kHz-es IQ-adatfolyam kell hozzá; 96 kHz-en
+a 80 és a 40 m nagy része kívül esik rajta. Versenytartomány nélküli
+sávokon a tárcsafrekvencia körüli ablak marad.
+
+|*FT8 wide settings...*
+|A dekódolási ablak és a kattintás viselkedése, lásd <<FT8_WIDE_SETTINGS>>.
+|===
+
+Minden ablakot az IQ-adatfolyam határol: a sáv adatfolyamon kívül eső
+része nem kerül dekódolásra.
+
+Maga az IQ-adatfolyam legfeljebb 256 kHz széles lehet; a széles
+üzemmódok csak a benne lévő ablakot dekódolják (alapértelmezés 48 kHz,
+lásd <<FT8_WIDE_SETTINGS>>).
+
+=== Mi jelenik meg
+
+* Az FT8, FT4, FT2 és JTTY dekódolások a dekódolási listába, a Wide Graph
+  címkéi közé és a Band Mapbe kerülnek. Az RTTY-szöveg csak az RTTY Chat
+  ablakba kerül (az RTTY-nek nincs hibajavítása, így szövege lehet
+  értelmetlen); a megerősített (lásd lent) RTTY-hívójelek címkét is
+  kapnak, és a listákban is megjelennek.
+* Egy *JTTY* üzenet akkor jelenik meg, ha teljes, és vagy egy keretnél
+  hosszabb, vagy megerősített csatornán érkezett: olyan csatornán, ahol
+  egy hívójelet tíz percen belül kétszer dekódoltak, vagy ahol három
+  percen belül három teljes üzenet érkezett. A többi egykeretes üzenetet
+  a program visszatartja, és tíz perc után elveti. Ez kiszűri a széles
+  keresés alkalmi hamis dekódolásait.
+* Egy *RTTY* csatorna akkor megerősített, ha egy üzenet kétszer
+  tartalmazza ugyanazt a hívójelet (_CQ TEST DL1ABC DL1ABC_), vagy ha ott
+  egy hívójelet kétszer dekódoltak.
+* A dekódolások a WS-be is továbbítódnak, ahol az *Aktív állomások*
+  ablakban jelennek meg, és ha engedélyezve van, a PSK Reporterhez is
+  (lásd <<SETTINGS_IO>>). Egy visszajátszott felvétel dekódolásai egyik
+  helyre sem kerülnek.
+
+[[SKIPPED_PERIODS]]
+=== Kihagyott periódusok
+
+Az állapotsor jelzi, ha egy periódus nem kerül dekódolásra:
+
+* _period ... skipped, WS transmitted_: a WS a periódus alatt adott (lásd
+  <<TX_MUTE>>);
+* _period ... skipped, the stream moved_: az IQ-adatfolyam frekvenciája a
+  periódus alatt megváltozott, így az két sávot tartalmaz. A periódus
+  legelején történő váltást (sávváltás a WS-ben) a program a periódus
+  többi részével együtt dekódolja.
+
+Kimarad az új periódus is, amíg az előző dekódolása még fut
+(_period ... skipped, previous decode still running_).
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide beállítások
+
+A menu:Mode[FT8 wide settings...] minden széles üzemmódra vonatkozik.
+
+image::dialog-ft8-wide-settings.png[FT8 wide beállítások,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Window centre (band)*
+|Hol helyezkedik el az FT8/FT4 dekódolási ablak az aktuális sávon;
+sávonként tárolva. Az *Auto* lefedi a sáv FT8, FT4 és DXpedíció
+frekvenciáit (ha nem férnek bele a szélességbe: az FT8-at és a
+DXpedíciót). *Bridge centre (follows the stream)*: az IQ-adatfolyam közepe.
+*Manual*: az alatta lévő MHz mezőben megadott közép.
+
+|*Window width*
+|A dekódolási ablak szélessége, 5-48 kHz (alapértelmezés 48 kHz). Az
+IQ-adatfolyam és a Wide Graph lehet szélesebb.
+
+|*Decode depth (jt9 -d)*
+|1-3, alapértelmezés 2. A 3-as mélység nagyjából kétszer annyi CPU-t
+igényel, mint a 2-es.
+
+|*Worker processes*
+|Hány dekóderfolyamat fut egyszerre; az *auto (cores)* CPU-magonként
+egyet használ.
+
+|*jt9 executable*
+|A dekóderprogram. Üresen: a WS-sel telepített `jt9`. Ha nem található,
+az állapotsor _jt9 NOT found_ üzenetet ír.
+
+|*Mark Fox-style stations (DXpedition messages)*
+|Alapértelmezésben bekapcsolva. Azok az állomások, amelyek DXpedíció
+üzemmódú üzeneteket (_K1ABC RR73; W9XYZ <KH7Z> -11_) vagy egy hívójel
+alatt több adatfolyamot küldenek, narancssárgán jelennek meg. Csak
+jelölés: egy kattintás nem kapcsolja a WS-t Hound üzemmódba. A normál FT8
+szegmensben ezek többnyire normál üzemben dolgozó, egyszerre több
+állomásnak válaszoló állomások; valódi Fox/Hound DXpedícióhoz kapcsolja be
+a Hound üzemmódot a WS-ben.
+
+|*Click tunes WS*
+|Hová kerül a kattintott állomás a WS áteresztősávjában: *Auto* (1500 Hz;
+a WS-ben bekapcsolt Hound esetén: Rx 500 / Tx 1500), *1500 Hz* vagy
+*500 Hz*. A WS megtartja a szokásos tárcsafrekvenciáját, ha az állomás
+belefér, különben 3 kHz-es lépésekben elhangolja azt.
+|===
+
+Az ablak 4,5 kHz-es, 500 Hz-cel átfedő szeletekre van osztva, szeletenként
+egy `jt9` folyamattal.
+
+[[WIDE_CPU]]
+=== CPU-igény
+
+20 m-en, 256 kHz-es adatfolyammal mérve; arányosítsa a saját
+számítógépére:
+
+* *FT8 wide*, 48 kHz, 3-as mélység: kb. 15 CPU-másodperc 15 s-os
+  periódusonként, átlagosan egy mag, de egy lökésben, közvetlenül a
+  periódus után.
+* *FT4 wide*: kb. 2 CPU-másodperc 7,5 s-onként; *FT2 wide*: jóval kevesebb
+  mint egy CPU-másodperc negyedperiódusonként.
+* *JTTY wide* a tárcsafrekvencia körül: folyamatosan kb. 0,2 mag. *JTTY
+  contest window* 20 m-en: forgalmas sávon folyamatosan 2-3 mag. A JTTY és
+  RTTY dekóderfolyamatok alacsony prioritással futnak, így a periodikus
+  dekóderek megkapják a CPU-t, a skimmerek pedig késnek, ha a számítógép
+  teljesen le van terhelve.
+
+Ökölszabály: 4 mag az FT8, FT4 és FT2 wide, valamint a tárcsafrekvencia
+körüli JTTY számára; 8 vagy több a versenyablakhoz.

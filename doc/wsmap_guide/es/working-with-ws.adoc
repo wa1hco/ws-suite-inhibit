@@ -1,0 +1,122 @@
+[[WORKING_WITH_WS]]
+== Trabajar con WS
+
+WS-MAP y WS se comunican mediante memoria compartida en el mismo ordenador; no hay
+nada que configurar aparte de dos opciones en WS:
+
+* menu:Decodificar[Conectar WS con WS-MAP/EME65] (activado por defecto) es todo el
+  enlace. Desactivado, ese WS no intercambia nada con WS-MAP.
+* menu:Decodificar[Fuente WS-MAP/EME65] elige la instancia de WS-MAP: de *1* (predeterminado) a
+  *4*, el mismo número que el *Instance ID* de WS-MAP (véase
+  <<MULTI_INSTANCE>>).
+
+En WS-MAP, menu:View[Click to synchronize WS] (activado por defecto) activa y desactiva
+los clics.
+
+La Guía del usuario de WS describe el lado de WS (menu:Decodificar[Reclamar WS-MAP] para
+varias instancias de WS con un solo WS-MAP).
+
+[[CLICK_TO_WORK]]
+=== Click-to-work
+
+Haga clic en un indicativo en la cascada, en el Band Map, en la lista de estaciones de una
+ventana de chat o en una línea de la lista de decodificaciones:
+
+* un *clic simple* transfiere la estación a WS: *Indicativo DX*, *Locator DX* (cuando
+  el mensaje lo llevaba), la frecuencia, el modo o submodo y el período de Tx
+  (par/impar) que responde a la estación;
+* un *doble clic* además inicia el QSO: WS marca *Activar TX* cuando
+  su ajuste *Doble clic en indicativo activa TX* está activado.
+
+Lo que WS hace con la frecuencia depende del modo:
+
+[cols="2,5",options="header"]
+|===
+|Modo |WS recibe
+
+|Q65
+|La frecuencia de sked (*Fsked*): WS ajusta su dial para que la estación quede en el
+*Offset*. Funciona en WS en Q65 con *Habilitar funciones de VHF y submodo*.
+
+|FT8, FT4, FT2 wide
+|La propia frecuencia de RF de la estación. WS ajusta el dial y el desplazamiento de audio según lo elegido
+en *Click tunes WS* (<<FT8_WIDE_SETTINGS>>). Un clic dentro de las
+señales de un Fox sintoniza WS en el flujo más bajo del Fox, en modo normal.
+Estos clics funcionan sea cual sea el modo en que esté WS.
+
+|JTTY wide
+|WS cambia a JTTY y sintoniza en la estación.
+
+|RTTY wide
+|WS cambia a RTTY y sintoniza en la estación (solo recepción).
+|===
+
+Un clic en la cascada lejos de cualquier decodificación (kbd:[Ctrl]+clic en la
+cascada ancha, o un clic en la cascada ampliada) sintoniza WS en esa
+frecuencia sin indicativo.
+
+La estación seleccionada se muestra en rojo en la cascada y sus líneas en
+rojo claro. WS devuelve su propio *Indicativo DX*: cuando se cambia o se borra en
+WS, WS-MAP lo sigue. Con clic derecho en *Erase* se borra la selección en WS-MAP.
+
+[[FOLLOW_BAND]]
+=== WS cambia de banda, WS-MAP lo sigue
+
+Cómo sigue el receptor de WS-MAP a WS depende de la entrada IQ:
+
+[cols="2,5",options="header"]
+|===
+|Entrada |Cómo sigue
+
+|SDR bridge
+|El bridge sigue la banda de WS (con su propia conexión CAT), WS-MAP sigue el
+flujo del bridge.
+
+|FlexRadio
+|WS-MAP sigue el slice que usa WS: con el equipo *FlexRadio (direct)*, WS
+le indica a WS-MAP qué slice es, también cuando lo cambia en el Radio panel
+de WS o cuando WS usa un slice propio. Con otro equipo: el slice de TX, o el
+slice fijado en *Slice*. Véase <<IQ_FLEX>>.
+
+|RTL-SDR, SDRplay
+|Con menu:Frequency[Follow WS] activado, WS-MAP lee el dial de WS y mueve allí su
+ventana de 192 kHz. Si no llega ningún dial de WS durante 15 s, la barra de estado
+lo indica: compruebe *Conectar WS con WS-MAP/EME65* y *Fuente WS-MAP/EME65* en
+WS, o elija una frecuencia en el menú *Frequency*.
+|===
+
+Cuando el flujo cambia de banda, la ventana de decodificación de los modos wide, la vista del
+Wide Graph y el Band Map se mueven con él (véase <<WIDE_MODES>>).
+
+[[TX_MUTE]]
+=== Mientras WS transmite
+
+WS avisa a WS-MAP cuando transmite. Entonces WS-MAP
+
+* silencia los datos IQ, para que su propia señal no llegue al espectro ni a los
+  decodificadores (el silencio empieza un poco antes y termina un bloque después de que WS
+  pare, para que el receptor pueda recuperarse);
+* detiene la cascada, salvo que menu:View[Continuous Waterfall] esté marcado;
+* muestra *WS Transmitting* en la barra de estado;
+* omite el medio minuto o minuto de Q65 y los períodos de los modos wide en los que
+  WS transmitió (véase <<SKIPPED_PERIODS>>).
+
+[[MULTI_INSTANCE]]
+=== Varios WS-MAP
+
+Pueden funcionar a la vez hasta cuatro instancias de WS-MAP, por ejemplo una por
+banda o una por receptor. Cada una necesita:
+
+* su propio archivo de ajustes: arránquela con `wsmap --rig-name <name>` (usa
+  `wsmap-<name>.ini`, la misma forma que el propio `--rig-name` de WS) o con
+  `wsmap --config <file>`;
+* su propio *Instance ID* (1-4) y, si se desea, un *Name* (pestaña *I/O Devices*);
+  ambos aparecen en los títulos de las ventanas;
+* con una entrada de red, su propio *Port* UDP, configurado igual en el bridge.
+
+Cada instancia tiene su propia carpeta de trabajo (`instance-2` ... `instance-4`, véase
+<<FILES>>). En WS, menu:Decodificar[Fuente WS-MAP/EME65] elige la instancia con la que trabaja una
+instancia de WS.
+
+Configuraciones para H/V, dos equipos y dos bandas:
+link:ws-main_es.html#HV_INSTANCES[Guía del usuario de WS, H/V y varias instancias].

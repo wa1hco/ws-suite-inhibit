@@ -1,0 +1,61 @@
+[[GETTING_STARTED]]
+== Primi passi
+
+=== Le finestre
+
+[cols="2,5",options="header"]
+|===
+|Finestra |Che cosa mostra
+
+|*Finestra principale* (<<MAIN_WINDOW>>)
+|Le decodifiche sulla frequenza del QSO, i messaggi Tx, i pulsanti per il
+monitoraggio, la decodifica e la trasmissione, e la barra di stato.
+
+|*Wide Graph* (<<WIDE_GRAPH>>)
+|Il waterfall dell'intera finestra di ricezione (in alto) e un waterfall ingrandito
+attorno alla frequenza del QSO (in basso), con i nominativi decodificati.
+Sempre aperto all'avvio.
+
+|*Messages* (<<MESSAGES>>)
+|Tutte le decodifiche dell'intera finestra degli ultimi minuti, per frequenza.
+
+|*Band Map* (<<BAND_MAP>>)
+|Una riga per stazione: frequenza (kHz) e nominativo.
+
+|*Astronomical Data* (<<ASTRO>>)
+|Posizione di Luna e Sole, Doppler, temperatura del cielo.
+
+|*Radio* (<<RADIO_PANEL>>)
+|La FlexRadio e i suoi due ricevitori, quando è lei l'ingresso.
+|===
+
+EME65 ricorda quali finestre erano aperte e le loro posizioni.
+
+=== Primo avvio
+
+. Aprire menu:Setup[Options] (kbd:[F2]). Nella scheda *Station* inserire *My Call*
+e *My Grid*, preferibilmente con 6 caratteri (necessario per decodificare file
+registrati).
+. Nella scheda *I/O Devices* scegliere la sorgente d'ingresso e la frequenza di
+campionamento (vedere <<INPUTS>>). Con due polarizzazioni spuntare *Xpol* nella
+scheda *Station*.
+. Scegliere i modi da decodificare nel menu *Mode* (predefiniti JT65B e Q65B).
+. Impostare la frequenza di ricezione: con un SDR bridge o Linrad arriva con
+il flusso; con un ingresso integrato va digitata nel campo della frequenza
+centrale del Wide Graph (<<WIDE_GRAPH_CONTROLS>>).
+. Per lavorare stazioni con WS, spuntare qui menu:WS[Send data to WS] e
+in WS menu:Decodifica[Collega WS con WS-MAP/EME65] (vedere <<WS_LINK>>).
+
+=== Come funziona la decodifica
+
+EME65 lavora in periodi di un minuto, sincronizzati con l'orologio del computer.
+Avvia la decodifica di ogni periodo due volte: verso il secondo 52 e di nuovo al
+secondo 56, quando è arrivata l'intera trasmissione Q65. JT65 e Q65 vengono
+decodificati nello stesso periodo quando sono selezionati entrambi nel menu *Mode*.
+
+* Le decodifiche *a banda larga* coprono l'intera finestra selezionata da *Span* e
+*Offset* sul Wide Graph. Vanno in *Messages* e *Band Map*.
+* Le decodifiche *a banda stretta* sulla frequenza del QSO (entro *Tol*) vanno nella
+finestra principale.
+
+Mantenere l'orologio del computer preciso entro un secondo.

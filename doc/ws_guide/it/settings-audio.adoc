@@ -1,0 +1,79 @@
+[[SETTINGS_AUDIO]]
+=== Audio
+
+image::settings-audio.png["Impostazioni, scheda Audio",align="center"]
+
+==== Scheda audio
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Ingresso* / *Uscita*
+|La scheda audio collegata alla radio (ad es. il CODEC audio USB dell'apparato),
+impostata a 48000 Hz, 16 bit. Il campo a destra seleziona il canale:
+di solito *Mono*, oppure *Sinistro*, *Destro* o *Entrambi* in configurazioni particolari.
+
+|*Ricaricare*
+|Ricarica l'elenco dei dispositivi, ad es. dopo aver collegato una radio USB.
+
+|*Utilizzare TCI Audio (riavvio richiesto)* / *Rx 0 dB*
+|Compare solo con un apparato TCI (ad es. un SDR). L'audio arriva allora tramite la
+connessione TCI invece che da una scheda audio, e come dispositivi compare *TCI audio*.
+Con il rig *FlexRadio (direct)* come dispositivi compare *FlexRadio audio*:
+l'audio arriva dalla radio, vedere <<FLEXRADIO>>.
+*Rx* abbassa il livello dell'audio ricevuto (da 0 a -50 dB). Dopo una modifica
+riavviare WS.
+
+|*Ordina alfabeticamente*
+|Ordina alfabeticamente i nomi dei dispositivi ed elenca solo quelli in grado di
+registrare o riprodurre audio PCM. Se non spuntato, vale l'ordine del sistema.
+
+|*Nascondi i sottodispositivi ALSA CARD (solo Linux)*
+|Nasconde le voci `CARD=`, di solito inutilizzabili. Funziona solo con
+*Ordina alfabeticamente* spuntato.
+|===
+
+IMPORTANT: Se il dispositivo di uscita è anche il dispositivo audio predefinito del
+computer, disattivare tutti i suoni di sistema. Altrimenti vengono trasmessi in aria.
+
+==== Salva directory
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Posizione* / *Seleziona*
+|Cartella per i file `.wav` scritti da menu:Salva[]. Per impostazione predefinita è la cartella `save`
+nella directory dei log.
+|===
+
+==== AzEl Directory
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Posizione* / *Seleziona*
+|Cartella per `azel.dat`, che contiene posizione e Doppler di Sole e Luna per i
+programmi di inseguimento d'antenna. Il file viene aggiornato ogni secondo mentre la
+finestra Dati Astronomici è aperta.
+
+|*Abilita riga extra in azel.dat*
+|Aggiunge una riga con Dpol, MNR, Dgrd e le larghezze dell'eco, per i programmi
+di inseguimento che leggono questi valori.
+|===
+
+==== Ricorda le impostazioni di potenza per banda
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Trasmetti*
+|Memorizza il cursore *Pwr* per ogni banda e lo ripristina al cambio di banda.
+
+|*Accorda*
+|Mantiene per *Accorda* un'impostazione *Pwr* separata per ogni banda. Al termine
+dell'accordatura il cursore torna alla potenza di trasmissione.
+|===

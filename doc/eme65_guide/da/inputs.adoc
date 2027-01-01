@@ -1,0 +1,280 @@
+[[INPUTS]]
+== Modtagerinputs
+
+EME65 kræver I/Q-data fra et vindue på 96 kHz (eller 128, 192 eller 256 kHz). Vælg
+kilden på fanen *I/O Devices* i Settings (<<SETTINGS_IO>>).
+
+[cols="2,5",options="header"]
+|===
+|Input |Bruges til
+
+|*Network* (standard)
+|UDP-data i Linrad-format fra en SDR-bridge (FlexRadio, SDRplay, RTL-SDR
+og pakkens andre bridges) eller fra Linrad. En eller to
+polarisationer. Centerfrekvensen kommer med strømmen.
+
+|*SoundCard*
+|En modtager med I/Q-lydudgang til et lydkort: to kanaler pr.
+polarisation, fire med *Xpol*.
+
+|*FlexRadio*
+|En FlexRadio direkte fra netværket, ingen bridge. Med *Xpol* på en radio
+med to SCU'er: H og V på radioens to modtagere.
+
+|*RTL-SDR*
+|En RTL-SDR-dongle på USB, ingen bridge. Én polarisation.
+
+|*SDRplay*
+|En SDRplay RSP på USB, ingen bridge. Med *Xpol* på en RSPduo: H og V på dens
+to tunere.
+|===
+
+Sampleraten (*96000 Hz*, *128000 Hz*, *192000 Hz*, *256000 Hz* eller
+*95238 Hz* til Linrad på
+netværket) er en indstilling i EME65: EME65 tager den ikke fra strømmen, så
+indstil bridgen eller Linrad til samme rate. Skift til eller fra en rate
+over 96000 Hz kræver en genstart af EME65.
+
+[[INPUT_NETWORK]]
+=== Network (SDR-bridges, Linrad)
+
+Indstil bridgens Linrad-udgang (eller Linrads netværksudgang) til at sende til
+denne computer på den *Port*, der er indstillet her (standard 50004), ved den samplerate,
+der er indstillet her. Strømmens centerfrekvens plus *Fadd* (<<SETTINGS_STATION>>)
+er centret i Wide Graph, medmindre *Force Center Freq* er markeret
+der. Statuslinjen viser *Receiving I1* (én polarisation) eller *I2*
+(to); se <<STATUS_BAR>>.
+
+[[INPUT_SOUNDCARD]]
+=== SoundCard
+
+Vælg inputenheden i listen (kolonner: enhedsnummer, kanaler,
+API og navn). På Windows tilbyder listen MME-enheder og, når det
+installerede PortAudio-bibliotek understøtter det, ASIO-enheder: nogle lydkort med fire
+kanaler til to polarisationer leverer kun alle fire inputs via ASIO.
+Kun enheder, der understøtter den valgte samplerate, vises. *Swap
+I/Q* og *Gain* gælder kun for lydkortet. Indstil modtagefrekvensen
+med *Force Center Freq* i Wide Graph (ellers antager EME65
+144,125 MHz).
+
+[[INPUT_FLEX]]
+=== FlexRadio
+
+image::settings-io_devices-flex.png["I/O Devices med FlexRadio valgt",align="center"]
+
+EME65 forbinder selv til radioen. Vælg radioen i listen *Radio*:
+de radioer, der høres på netværket (deres værktøjstip fortæller, om SmartSDR kører på
+dem, og om en klientplads er ledig), *First radio found* eller *At this
+address:* med en IP-adresse i feltet, til en radio, som broadcastet ikke
+når (et andet subnet, en VPN).
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*H (X)*
+|Antenneport for modtager 1, H- (X-)polarisationen: ANT1, ANT2, RX_A, RX_B
+eller en transverterport (XVTA, XVTB). Standard ANT1.
+
+|*V (Y)*
+|Antenneport for modtager 2, V- (Y-)polarisationen, bruges med *Xpol*.
+Standard ANT2. Den skal ligge på radioens anden SCU (FLEX-6600, 6700, 8600):
+RX_A og XVTA deler én SCU, RX_B og XVTB den anden; ANT1 og ANT2 går til
+den, der er ledig. En rød advarsel vises, når H og V deler en SCU.
+
+|*Own panadapters* / *Attach to SmartSDR*
+|*Own panadapters*: EME65 er en selvstændig klient og åbner H og V på
+centerfrekvensen fra Wide Graph; ingen SmartSDR nødvendig, men radioen skal have en
+ledig klientplads. *Attach to SmartSDR*: EME65 streamer de panadaptere,
+SmartSDR eller en Maestro har åbne (H på H-antennen, V på V-antennen,
+samme frekvens), og følger deres tuning.
+
+|*V follows H*
+|*Attach to SmartSDR* med *Xpol* (slået til som standard, virker straks):
+SmartSDR og Maestro centrerer hver panadapter igen for sig, når en slice
+tunes ud af den, så H og V snart ligger kHz fra hinanden. Når begge
+panadaptere har stået stille i 1 s, flytter EME65 V's panadapter til H's
+center, tuner slicen på V til frekvensen for slicen på H (aldrig mens der
+sendes) og kalibrerer. Slået fra: V udelades, indtil du selv lægger begge
+panadaptere på samme center.
+
+|*Calibrate H/V after each retune*
+|Med *Xpol* (slået til som standard): efter hver ændring af centerfrekvensen
+går modtager 2 til H-antennen i ca. 3 s, bringes på linje med modtager 1
+i tid og fase og vender tilbage til V. Slået fra skal *Dphi* findes igen
+efter hver omtuning. EME65 kalibrerer altid ved start.
+|===
+
+* Med egne panadaptere tuner feltet for centerfrekvens i Wide Graph og
+feltet *Frequency* i Radio panel begge modtagere.
+* En radio med én SCU (for eksempel FLEX-6400) giver kun H.
+* *Own panadapters*, når en anden station (SmartSDR, en Maestro) allerede
+har sine panadaptere på båndet: radioen har så ingen tilbage til EME65.
+EME65 registrerer sig da slet ikke hos radioen og kan derfor ikke forstyrre
+den station; Radio panel viser *Not connected* og årsagen, og EME65 prøver
+igen hvert 30. sekund. Brug *Attach to SmartSDR*, eller start EME65 før
+SmartSDR.
+* *Attach to SmartSDR* uden SmartSDR eller Maestro på radioen: Radio panel
+viser *Waiting for SmartSDR*, og EME65 prøver igen hvert 5. sekund.
+* Sampleraten er 96 eller 192 kHz (ikke 128 eller 256 kHz); *Port* bruges ikke.
+* EME65's slices sender aldrig.
+* Statusmeddelelser vises i statuslinjen; EME65 skriver dem også til
+`flexradio.log` i datamappen.
+
+Radio panel viser modtagerne, deres forstærkning og niveauer (<<RADIO_PANEL>>).
+
+[[INPUT_RTLSDR]]
+=== RTL-SDR
+
+image::settings-io_devices-rtl.png["I/O Devices med RTL-SDR valgt",align="center"]
+
+Én modtager, ingen *Xpol*. Dens vindue (96 til 256 kHz) ligger på
+centerfrekvensen fra Wide Graph, med donglens LO under vinduet, så dens
+DC-spike holdes ude. Indtast frekvensen i centerfeltet i Wide Graph for at
+tune om. På Windows følger `rtlsdr.dll` med EME65; donglen kræver
+WinUSB-driveren (Zadig). Uden biblioteket er radioknappen gråtonet, og
+dens værktøjstip fortæller hvorfor.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*RTL-SDR:*
+|Donglen efter dens USB-serienummer, eller *First dongle found*.
+
+|*Gain*
+|Fast tunerforstærkning (standard 29,7 dB). En fast forstærkning holder støjgulvet
+stabilt fra periode til periode.
+
+|*Correction*
+|Frekvenskorrektion af donglens clock i ppm: positiv, når den viser
+stationer for lavt (1 ppm er 144 Hz ved 144 MHz).
+
+|*AGC*
+|Tunerens egen AGC i stedet for den faste forstærkning. Slået fra er bedre til EME.
+
+|*Bias-T (LNA power)*
+|Forsyner en mastforforstærker via coaxkablet (RTL-SDR Blog V3/V4 og andre
+dongler med bias-tee). Sørg for, at forforstærkeren er beregnet til 4,5 V, og at intet andet
+på kablet tager skade af DC.
+
+|*Level*
+|Udgangsniveau i dB (standard -40 dB), se <<INPUT_LEVEL>>. Det virker straks,
+mens du ændrer det; *Cancel* går tilbage til det gamle niveau.
+|===
+
+[[INPUT_SDRPLAY]]
+=== SDRplay
+
+image::settings-io_devices-sdrplay.png["I/O Devices med SDRplay valgt",align="center"]
+
+Én modtager, eller med *Xpol* en RSPduo's to tunere (<<INPUT_RSPDUO>>).
+Vinduet ligger på centerfrekvensen fra Wide Graph, med LO under
+vinduet. Det kræver, at SDRplay API er installeret (fra sdrplay.com, som til
+SDRuno); uden den er radioknappen gråtonet, og dens værktøjstip fortæller hvorfor.
+Kun ét program ad gangen kan bruge en RSP.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*SDRplay:*
+|RSP'en efter dens serienummer, eller *First RSP found*.
+
+|*Tuner*
+|Kun RSPduo: tuner *1 (A)* eller *2 (B)*, hver med sin egen antenneport.
+Kun tuner 2 har bias-T.
+
+|*Correction*
+|Frekvenskorrektion i ppm, som for RTL-SDR.
+
+|*LNA state*
+|0 = mest forstærkning, højere = mindre (standard 2). Sænkes automatisk til den
+højeste tilstand, RSP'en har på båndet.
+
+|*IF AGC*
+|API'ets IF-AGC i stedet for den faste gain reduction. Slået fra er bedre til
+EME: med den springer støjgulvet, når kraftige signaler kommer og går.
+
+|*IF gain red.*
+|Fast IF gain reduction, 20 til 59 dB (standard 40): mere = mindre forstærkning.
+
+|*Bias-T (LNA power)*
+|Forsyner en mastforforstærker (RSP1A/1B, RSP2, RSPdx, RSPduo på tuner 2) med
+RSP'ens 4,7 V.
+
+|*Level*
+|Udgangsniveau i dB (standard -25 dB), se <<INPUT_LEVEL>>. Det virker straks,
+mens du ændrer det; *Cancel* går tilbage til det gamle niveau.
+|===
+
+*LNA state*, *IF AGC* og *IF gain red.* træder i kraft, når du trykker på
+*OK*, uden at inputtet genstartes.
+
+[[INPUT_XVTR]]
+==== Bag en transverter (RTL-SDR, SDRplay)
+
+Når RTL-SDR'en eller SDRplay'en sidder på mellemfrekvensen (IF) fra en
+transverter (for eksempel 28 MHz bag en 2 m-transverter), så brug feltet
+*Transverter (RTL-SDR, SDRplay)* på fanen *I/O Devices*:
+
+. Indtast *SDR IF (MHz)*, hvor starten af hvert bånd kommer ud af dets
+  transverter (f.eks. 28).
+. Sæt hak ved de bånd, der går gennem en transverter. Et hak ved et bånd udfylder
+  dets *Fadd (MHz)*: båndstart minus IF (2 m: 144 - 28 = 116). *Fill ticked
+  bands* udfylder (overskriver) alle afkrydsede rækker. Alle Fadd kan rettes.
+. Lad *Fadd* på fanen *Station* stå på 0.
+. Indtast den rigtige frekvens i Wide Graphs felt for centerfrekvens, f.eks. 144.13.
+
+EME65 tuner så SDR'en til den frekvens minus båndets Fadd (28,13 MHz)
+og viser RF-frekvensen. En frekvens på et bånd uden hak tuner
+SDR'en direkte dertil og bruger den enkelte *Fadd* på fanen *Station*. Feltet
+er gråt for de andre inputs: SDR-bridgerne har deres egen transverterliste
+pr. bånd.
+
+[[INPUT_RSPDUO]]
+==== RSPduo som H/V-modtager
+
+Med *Xpol* markeret og en RSPduo valgt kører EME65 begge tunere på
+samme frekvens: H på den tuner, der er valgt under *Tuner*, V på den anden. Hvis
+RSPduo'en ikke er ledig til brug med to tunere (et andet program bruger en tuner),
+eller RSP'en ikke er en RSPduo, bruger EME65 én modtager, og statuslinjen
+siger det. Fasen mellem de to tunere ændres ved hver omtuning og
+hver start: find *Dphi* igen bagefter (<<XPOL>>).
+
+[[INPUT_LEVEL]]
+=== Indstilling af niveauet
+
+For de indbyggede RTL-SDR- og SDRplay-inputs spiller *Level* samme rolle som
+Linrads First FFT amplitude: indstil det, så *Rx noise* i statuslinjen
+viser ca. 20 dB uden signal. Højere klipper kraftige signaler; meget lavere
+mister svage. Hvis *Rx noise* viser 0 i 10 s, melder inputtets statuslinje, at
+niveauet er for lavt. Hold modtagerforstærkningen fast (AGC slået fra), så støjgulvet
+og solstøjen forbliver sammenlignelige fra periode til periode.
+
+[[XPOL]]
+=== To polarisationer (Xpol)
+
+Sæt hak ved *Xpol* på fanen *Station*, når inputtet leverer to
+polarisationer: Linrad eller en bridge med to kanaler, et lydkort med fire
+kanaler, en FlexRadio med to SCU'er eller en RSPduo. EME65 søger så
+polarisationen for hvert signal, viser den i kolonnen *Pol* og foreslår
+Tx-polarisationen.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*+* / *x*
+|Antenner orienteret vandret og lodret (*+*) eller i 45° (*x*).
+
+|*Dphi*
+|Faseforskydning mellem de to kanaler i grader (-180 til 180), til at
+korrigere en faseforskel mellem modtagevejene.
+
+|menu:Setup[Find Delta Phi]
+|Dekoder den seneste periode på QSO-frekvensen med 12 fasetrin
+og skriver den bedst passende værdi i hovedvinduet (`Best-fit Dphi =
+... deg`). Indtast den som *Dphi*. Kræver *Xpol* og et JT65-signal på
+QSO-frekvensen.
+|===

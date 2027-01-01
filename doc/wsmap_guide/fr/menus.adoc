@@ -1,0 +1,212 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Menu File]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Effet
+
+|*Open*
+|Ouvre un enregistrement (`.qm`, `.iq`), voir <<PLAYBACK>>.
+
+|*Open next in directory* kbd:[F6]
+|Ouvre l'enregistrement suivant du même dossier.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Décode ou lit tous les enregistrements suivants du dossier.
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Après confirmation, supprime les enregistrements du Save Directory.
+
+|*Export .wav file at fQSO (60 s)*, *(30 s, first part)*, *(30 s, second part)*
+|Q65 : écrit le signal à la fréquence sélectionnée d'un enregistrement ouvert
+dans un fichier `.wav`, voir <<RECORDINGS>>.
+
+|*Settings ...* kbd:[F2]
+|Ouvre les réglages, voir <<SETTINGS>>.
+
+|*Open WS-MAP data directory*
+|Ouvre le dossier de données de WS-MAP (réglages, journaux) dans le gestionnaire de fichiers.
+
+|*Write log file*
+|Activé par défaut. Écrit des informations de diagnostic (connexion radio, entrée SDR, résumés
+du décodeur) dans `wsmap.log`, voir <<FILES>>. Prend effet immédiatement.
+
+|*Exit*
+|Ferme WS-MAP.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Menu View]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Effet
+
+|*Astro Data* kbd:[Shift+F10]
+|Ouvre la fenêtre Astro Data, voir <<ASTRO>>.
+
+|*Wideband Waterfall*
+|Ouvre le Wide Graph, voir <<WIDE_GRAPH>>.
+
+|*Band Map*
+|Ouvre la Band Map, voir <<BAND_MAP>>.
+
+a|*Band Map columns*
+
+image::menu-View-Band_Map_columns.png[Sous-menu Band Map columns]
+|*Single column*, *FT8 \| FT4*, *FT8 \| FT4 \| DX/JTTY* ou *One column per
+mode*, voir <<BAND_MAP>>.
+
+|*JTTY Chat*, *RTTY Chat*
+|Ouvrent les fenêtres de chat, voir <<CHAT_WINDOWS>>.
+
+|*Radio panel*
+|Ouvre le Radio panel d'un FlexRadio ou d'un SDRplay intégré, voir
+<<RADIO_PANEL>>.
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[Sous-menu Waterfall palette]
+|Couleurs de la cascade : *Linrad* ou *CuteSDR* (par défaut).
+
+a|*Wide-waterfall tick spacing*
+
+image::menu-View-Tick_spacing.png[Sous-menu Tick spacing]
+|Espacement des graduations légendées de l'échelle de la cascade large : *5 kHz
+(default)*, *10 kHz*, *20 kHz* ou *50 kHz*. Dans une vue zoomée, l'échelle
+affiche chaque kHz.
+
+|*Continuous Waterfall*
+|La cascade continue de défiler pendant que WS émet ; la portion coupée apparaît
+sombre. Désactivé : elle s'arrête, voir <<TX_MUTE>>.
+
+|*Fadd controls*
+|Affiche la liste *Fadd* et les boutons *Set* et *Add* dans la fenêtre principale,
+voir <<MAIN_CONTROLS>>.
+
+|*Show callsigns on Waterfall*
+|Identique à *Show callsigns* dans le Wide Graph.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[Sous-menu Callsign transparency]
+|La part de la cascade visible à travers les étiquettes d'indicatifs : *None*
+(par défaut), *Low*, *Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[Sous-menu Callsign font size]
+|*Small (7 pt)*, *Normal (8 pt)* (par défaut), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[Sous-menu Callsign position]
+|*Top of waterfall* ; *A little lower* (par défaut), qui laisse visibles les
+signaux les plus récents, en haut ; ou *Bottom of waterfall (above divider)*.
+
+a|*Mode segments (FT8/FT4-wide)*
+
+image::menu-View-Mode_segments.png[Sous-menu Mode segments]
+|*Show segments* active et désactive les crochets sur l'échelle du Wide Graph ;
+les éléments en dessous choisissent lesquels : *FT8*, *FT4*, *FT2*, *JTTY*, *RTTY* (la fréquence
+dial RTTY, ou les plages contest avec *RTTY contest window*) et *DX* (la fréquence
+DXpédition FT8). Tous activés par défaut.
+
+|*Click to synchronize WS*
+|Activé par défaut. Les clics sur les indicatifs transfèrent la station à WS, un
+double-clic lance le QSO, et WS-MAP suit l'indicatif DX de WS. Désactivé : un clic
+sur un indicatif ne fait rien. Voir <<CLICK_TO_WORK>>.
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Menu Mode]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Effet
+
+|*Q65-60A* ... *Q65-60E*
+|Décodage Q65 sur l'ensemble du flux avec ce sous-mode (*Q65-60C* par
+défaut). Désactive les modes larges.
+
+|*Also Q65-30x*
+|Activé par défaut. Décode aussi Q65-30 dans les deux demi-minutes ; l'élément indique
+le sous-mode : *Also Q65-30A* avec Q65-60A et B, *30B* avec C, *30C* avec
+D, *30D* avec E. Grisé dans les modes larges.
+
+|*FT8 wide (max. 48 kHz)*, *FT4 wide (max. 48 kHz)*, *FT2 wide (around the FT2 dial)*, *JTTY wide (around the JTTY dial)*, *RTTY wide (around the RTTY dial)*
+|Activent et désactivent les modes larges, voir <<WIDE_MODES>>.
+
+|*JTTY contest window*, *RTTY contest window*
+|JTTY ou RTTY wide couvrent la plage contest de la bande au lieu de la fréquence dial.
+
+|*FT8 wide settings...*
+|Voir <<FT8_WIDE_SETTINGS>>.
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[Menu Frequency]
+
+Seulement pour un RTL-SDR ou un SDRplay intégré, ou un FlexRadio sur un panadapter propre à
+WS-MAP ; grisé sinon. Voir <<SDR_FREQUENCY>>.
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Effet
+
+|*Follow WS*
+|Activé par défaut. La fréquence dial de WS déplace la fenêtre du récepteur. Choisir une bande ou
+saisir une fréquence le désactive.
+
+|*160m 1.840 MHz* ... *1296 1296.100 MHz*
+|Déplace la fenêtre sur la fréquence des modes numériques de cette bande.
+
+|*Enter frequency ...*
+|Ouvre les réglages sur le champ *Frequency (MHz)* de l'onglet *SDR setup*.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Menu Save]
+
+*None* (par défaut), *Save decoded* ou *Save all*, voir <<RECORDINGS>>.
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Menu Help]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Effet
+
+|*Release Notes*
+|Ouvre les notes de version de WS sur wsjt-x-improved.sourceforge.io.
+
+|*WS-MAP User Guide*
+|Ouvre ce guide sur wsjt-x-improved.sourceforge.io.
+
+|*Quick-Start Guide to WSJT-X 2.7 and QMAP*
+|Ouvre le PDF de K1JT sur l'utilisation de QMAP (le programme dont WS-MAP est issu) avec le
+programme principal.
+
+|*Quick-Start Guide to Q65*
+|Ouvre le PDF de prise en main rapide de Q65 de K1JT.
+
+|*FT8/FT4-wide: settings, mouse and keys*
+|Un bref résumé des modes larges, des FT8 wide settings, du CPU nécessaire,
+ainsi que de la souris et des touches du Wide Graph.
+
+|*About WS-MAP* kbd:[Ctrl+F1]
+|Version et remerciements.
+|===
+

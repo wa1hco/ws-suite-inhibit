@@ -1,0 +1,288 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[File 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Open**
+|停止监听并打开一个录制的周期：`.iq` 文件，或者在开启
+**Xpol** 时为 `.tf2` 文件。它会像实时数据一样被解码（见 <<RECORDINGS>>）。
+
+|**Open next in directory** kbd:[F6]
+|打开并解码同一文件夹中的下一个文件。
+
+|**Decode remaining files in directory** kbd:[Shift+F6]
+|依次打开并解码文件夹中后面的所有文件。
+
+|**Edit wsjt.log** kbd:[Alt+Shift+E]
+|用 **Editor command**（<<SETTINGS_STATION>>）打开 QSO 日志 `wsjt.log`。
+
+|**Delete all {asterisk}.tf2 and {asterisk}.iq files in SaveDir**
+|确认后删除 **Save Directory** 中的录音
+（文件名形如 `261114_1203.iq`）。
+
+|**Erase Band Map and Messages**
+|清空这两个窗口。在 **Erase** 上快速点击两次也可以。
+
+|**Erase map65_rx.log**
+|确认后重新开始记录 `map65_rx.log`，即所有解码结果的
+记录。
+
+|**Erase map65_tx.log**
+|确认后删除 `map65_tx.log`，即 EME65 自身
+发射的记录。
+
+|**Open EME65 data directory**
+|在文件管理器中打开数据目录（设置、日志、录音）
+（见 <<FILES>>）。
+
+|**Exit**
+|关闭 EME65。
+|===
+
+[[MENU_SETUP]]
+=== Setup
+
+image::menu-Setup.png[Setup 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Options** kbd:[F2]
+|打开 Settings（见 <<SETTINGS>>）。
+
+|**Adjust Rx I/Q Calibration**
+|测量 I/Q 输入的幅度和相位平衡，并在
+主窗口中输出（`Amp: ... Phase: ...`）。
+
+|**Apply Rx I/Q Calibration**
+|应用测得的 I/Q 校正（勾选标记）。
+
+|**Find Delta Phi**
+|仅在开启 **Xpol** 时：确定两个通道之间的相位偏移（见
+<<XPOL>>）。
+
+|**Tx Tune** kbd:[Alt+T]
+|打开 **Tx Tune** 窗口（<<TX_TUNE>>）。
+
+|**F4 sets Tx6**
+|kbd:[F4] 在清除 **DX Call** 后还会选中 Tx6（CQ）。
+
+|**FUNcube Dongle Settings**
+|如果 EME65 程序文件夹中有 `qthid` 程序，则从该文件夹启动它，
+用于 FUNcube Dongle 的设置。
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[View 菜单]
+
+已打开的窗口带有勾选标记。
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Astro Data** kbd:[Shift+F10]
+|打开 **Astronomical Data**（<<ASTRO>>）。
+
+|**Band Map**
+|打开 Band Map（<<BAND_MAP>>）。
+
+|**Messages**
+|打开 Messages 窗口（<<MESSAGES>>）。
+
+|**Wide Waterfall**
+|打开 Wide Graph（<<WIDE_GRAPH>>）。
+
+|**Radio panel**
+|打开 FlexRadio 输入的 Radio panel（<<RADIO_PANEL>>）。
+
+a|**Waterfall palette**
+
+image::menu-View-Waterfall_palette.png[Waterfall palette 子菜单]
+|瀑布图的配色：**Linrad** 或 **CuteSDR**（默认）。
+
+|**Show callsigns on Waterfall**
+|在 Wide Graph 上显示解码出的呼号（默认开启）；与那里的 **Show
+callsigns** 相同。
+
+a|**Callsign transparency**
+
+image::menu-View-Callsign_transparency.png[Callsign transparency 子菜单]
+|呼号标签的透明度：**None**（不透明，默认）、**Low**、
+**Medium**、**High**。
+
+a|**Callsign font size**
+
+image::menu-View-Callsign_font.png[Callsign font size 子菜单]
+|**Small (7 pt)**、**Normal (8 pt)**（默认）、**Medium (10 pt)**、**Large (12 pt)**。
+
+a|**Callsign position**
+
+image::menu-View-Callsign_position.png[Callsign position 子菜单]
+|**Top of waterfall**；**A little lower**（默认），使顶部最新的信号保持可见；
+或 **Bottom of waterfall (above divider)**。
+
+|**Double-clicking activates Enable Tx**
+|双击电台时还会开启 **Enable Tx**（默认关闭）。
+不开启时，双击的作用与单击相同。见
+<<CLICK_ACTIONS>> 和 <<WS_CLICKS>>。
+
+|**Assign callsign to sh messages (RO/RRR/73)**
+|把 DX 电台的 JT65 简短信息连同推断出的呼号作为完整信息
+转发给 WS（默认关闭，见 <<WS_FORWARD>>）。
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Mode 菜单]
+
+两个相互独立的选择：要解码的 JT65 子模式和 Q65-60 子模式。
+EME65 在同一周期内解码两者。
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**No JT65**、**JT65A**、**JT65B**、**JT65C**
+|要解码的 JT65 子模式（默认 JT65B），或不解码 JT65。
+
+|**No Q65**、**Q65A** ... **Q65E**
+|要解码的 Q65-60 子模式（默认 Q65B），或不解码 Q65。
+|===
+
+EME65 自身发射所用的模式用 **Tx JT65 #** / **Tx Q65 :**
+按钮设置（<<MAIN_CONTROLS>>）。
+
+[[MENU_DECODE]]
+=== Decode
+
+image::menu-Decode.png[Decode 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Only EME calls**
+|JT65 深度搜索只使用 `CALL3.TXT` 中标记为 EME 电台的
+呼号。
+
+|**No shorthand decodes if Tx1**
+|未实现：显示 "Not yet implemented."
+
+|**No Deep Search**、**Normal Deep Search**、**Aggressive Deep Search**
+|使用 `CALL3.TXT` 中呼号的 JT65 深度搜索（默认 **No Deep
+Search**）。
+
+|**Q65 Fast**、**Q65 Normal**、**Q65 Deep**
+|Q65 解码深度（默认 Deep）。
+
+|**Keep last period in RAM**
+|把上一个已解码的周期保存在内存中。此后在下部
+瀑布图中双击，会在单击处的频率（±
+**Tol**）上再次解码该周期，而不是解码实时数据。
+
+|**Allow re-decoding of past 3 periods**
+|把最近三个周期保存在磁盘上（**Save
+Directory** 中的 `ring` 文件夹）。在上部瀑布图中单击过去某个周期的一行：**Decode**
+随即显示其时间并再次解码该周期。新的周期会使 **Decode** 复位。
+
+|**Reduce false decodes**
+|丢弃信息中不含有效呼号，或呼号前缀不属于任何国家或地区的
+解码结果。低于 -20 dB 的 JT65 解码结果，如果 DT 不在 -2.0 到 5.5 s 之内，
+也会被丢弃。RO、RRR 和 73 总是保留。
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Save 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**None**
+|不录音（默认）。
+
+|**Save all**
+|把接收到的每个周期保存到 **Save Directory**：`yyMMdd_hhmm.iq`，开启
+**Xpol** 时为 `.tf2`。WS 发射过的周期不保存。96 kHz 时每个周期约
+21 MB（开启 **Xpol** 时为两倍）。
+|===
+
+[[MENU_WS]]
+=== WS
+
+image::menu-WSJT_X.png[WS 菜单]
+
+与 WS 的连接（见 <<WS_LINK>>）。
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Send data to WS**
+|开启与 WS 的全部连接（默认关闭）：单击、转发
+解码结果、来自 WS 的 **DX Call**，以及 WS 发射期间的静音。
+
+|**Double-click keys WS (else EME65)**
+|双击后由 WS 发射；关闭时由 EME65 发射（默认关闭）。见
+<<WS_CLICKS>>。
+
+a|**Waterfall double-click tunes WS**
+
+image::menu-WSJT_X-WfTunesWs.png[Waterfall double-click tunes WS 子菜单]
+|**Off**、**Upper waterfall**、**Lower waterfall** 或 **Both waterfalls**（默认）。
+见 <<WS_TUNE>>。
+
+|**Continuous Waterfall (keep Rx on while WS transmits)**
+|WS 发射期间继续接收、显示和解码（默认关闭）。
+见 <<WS_MUTE>>。
+
+a|**Instance ID**
+
+image::menu-WSJT_X-Instance_ID.png[Instance ID 子菜单]
+|1（默认）到 4。重新启动后生效。见 <<INSTANCES>>。
+|===
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Help 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Release Notes**
+|在 wsjt-x-improved.sourceforge.io 上打开 WS 发行说明。
+
+|**EME65 User Guide** kbd:[F1]
+|在 wsjt-x-improved.sourceforge.io 上打开本指南。
+
+|**Quick-Start Guide to Q65**
+|在 wsjt.sourceforge.io 上打开 Q65 快速入门指南（PDF）。
+
+|**Quick-Start Guide to WSJT-X 2.5.0 and MAP65 3.0**
+|在 wsjt.sourceforge.io 上打开 WSJT-X 2.5.0 和 MAP65 3.0 的
+快速入门指南（PDF）。
+
+|**Q65 Sensitivity in MAP65 3.0**
+|在 wsjt.sourceforge.io 上打开关于 MAP65 中 Q65 灵敏度的论文（PDF）。
+
+|**Keyboard shortcuts**、**Special mouse commands**、**Available suffixes and add-on-prefixes**
+|未实现：显示 "Not yet implemented."。请改为参阅 <<KEYBOARD>> 和
+<<WIDE_GRAPH_MOUSE>>。
+
+|**About EME65** kbd:[Ctrl+F1]
+|版本和版权信息。
+|===
+

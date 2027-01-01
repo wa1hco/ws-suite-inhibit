@@ -1,0 +1,290 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Fileメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Open**
+|モニターを停止し、録音したピリオドを開きます: `.iq` ファイル、または
+**Xpol** の場合は `.tf2` ファイル。ライブデータと同様にデコードされます
+（<<RECORDINGS>> 参照）。
+
+|**Open next in directory** kbd:[F6]
+|同じフォルダー内の次のファイルを開いてデコードします。
+
+|**Decode remaining files in directory** kbd:[Shift+F6]
+|フォルダー内の以降のすべてのファイルを順に開いてデコードします。
+
+|**Edit wsjt.log** kbd:[Alt+Shift+E]
+|QSOログ `wsjt.log` を **Editor command**（<<SETTINGS_STATION>>）で開きます。
+
+|**Delete all {asterisk}.tf2 and {asterisk}.iq files in SaveDir**
+|確認の後、**Save Directory** 内の録音（`261114_1203.iq` のような名前の
+ファイル）を削除します。
+
+|**Erase Band Map and Messages**
+|両方のウィンドウを空にします。**Erase** の素早い2回クリックでも同じです。
+
+|**Erase map65_rx.log**
+|確認の後、すべてのデコードの記録である `map65_rx.log` を新しく始めます。
+
+|**Erase map65_tx.log**
+|確認の後、EME65自身の送信の記録である `map65_tx.log` を削除します。
+
+|**Open EME65 data directory**
+|データディレクトリ（設定、ログ、録音）をファイルマネージャーで開きます
+（<<FILES>> 参照）。
+
+|**Exit**
+|EME65を終了します。
+|===
+
+[[MENU_SETUP]]
+=== Setup
+
+image::menu-Setup.png[Setupメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Options** kbd:[F2]
+|Settingsを開きます（<<SETTINGS>> 参照）。
+
+|**Adjust Rx I/Q Calibration**
+|I/Q入力の振幅と位相のバランスを測定し、メインウィンドウに表示します
+（`Amp: ... Phase: ...`）。
+
+|**Apply Rx I/Q Calibration**
+|測定したI/Q補正を適用します（チェックマーク）。
+
+|**Find Delta Phi**
+|**Xpol** の場合のみ: 2つのチャンネル間の位相オフセットを求めます
+（<<XPOL>> 参照）。
+
+|**Tx Tune** kbd:[Alt+T]
+|**Tx Tune** ウィンドウを開きます（<<TX_TUNE>>）。
+
+|**F4 sets Tx6**
+|kbd:[F4] で **DX Call** を消去した後、Tx6（CQ）も選択します。
+
+|**FUNcube Dongle Settings**
+|EME65のプログラムフォルダーに `qthid` プログラムがあれば、FUNcube Dongleの
+設定用に起動します。
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Viewメニュー]
+
+開いているウィンドウにはチェックマークが付きます。
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Astro Data** kbd:[Shift+F10]
+|**Astronomical Data** を開きます（<<ASTRO>>）。
+
+|**Band Map**
+|Band Mapを開きます（<<BAND_MAP>>）。
+
+|**Messages**
+|Messagesウィンドウを開きます（<<MESSAGES>>）。
+
+|**Wide Waterfall**
+|Wide Graphを開きます（<<WIDE_GRAPH>>）。
+
+|**Radio panel**
+|FlexRadio入力のRadio panel（<<RADIO_PANEL>>）を開きます。
+
+a|**Waterfall palette**
+
+image::menu-View-Waterfall_palette.png[Waterfall paletteサブメニュー]
+|ウォーターフォールの配色: **Linrad** または **CuteSDR**（既定値）。
+
+|**Show callsigns on Waterfall**
+|デコードしたコールサインをWide Graphに表示します（既定でオン）。Wide Graphの
+**Show
+callsigns** と同じです。
+
+a|**Callsign transparency**
+
+image::menu-View-Callsign_transparency.png[Callsign transparencyサブメニュー]
+|コールサインのラベルの透明度: **None**（不透明、既定値）、**Low**、
+**Medium**、**High**。
+
+a|**Callsign font size**
+
+image::menu-View-Callsign_font.png[Callsign font sizeサブメニュー]
+|**Small (7 pt)**、**Normal (8 pt)**（既定値）、**Medium (10 pt)**、**Large (12 pt)**。
+
+a|**Callsign position**
+
+image::menu-View-Callsign_position.png[Callsign positionサブメニュー]
+|**Top of waterfall**、**A little lower**（既定値：上端の最新の信号が隠れません）、
+または **Bottom of waterfall (above divider)**。
+
+|**Double-clicking activates Enable Tx**
+|局をダブルクリックすると **Enable Tx** もオンにします（既定でオフ）。オフの場合、
+ダブルクリックはクリックと同じ動作しかしません。<<CLICK_ACTIONS>> と
+<<WS_CLICKS>> を参照してください。
+
+|**Assign callsign to sh messages (RO/RRR/73)**
+|DX局のJT65短縮メッセージを、推定したコールサイン付きの完全なメッセージとして
+WSに転送します（既定でオフ、<<WS_FORWARD>> 参照）。
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Modeメニュー]
+
+2つの独立した選択: デコードするJT65サブモードとQ65-60サブモード。EME65は
+同じピリオドで両方をデコードします。
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**No JT65**、**JT65A**、**JT65B**、**JT65C**
+|デコードするJT65サブモード（既定値JT65B）、またはJT65なし。
+
+|**No Q65**、**Q65A** ... **Q65E**
+|デコードするQ65-60サブモード（既定値Q65B）、またはQ65なし。
+|===
+
+EME65自身が送信するモードは **Tx JT65 #** / **Tx Q65 :** ボタン
+（<<MAIN_CONTROLS>>）で設定します。
+
+[[MENU_DECODE]]
+=== Decode
+
+image::menu-Decode.png[Decodeメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Only EME calls**
+|JT65のディープサーチで、`CALL3.TXT` でEME局として印の付いたコールサイン
+だけを使います。
+
+|**No shorthand decodes if Tx1**
+|未実装: 「Not yet implemented.」と表示されます。
+
+|**No Deep Search**、**Normal Deep Search**、**Aggressive Deep Search**
+|`CALL3.TXT` のコールサインを使ったJT65のディープサーチ（既定値 **No Deep
+Search**）。
+
+|**Q65 Fast**、**Q65 Normal**、**Q65 Deep**
+|Q65のデコードの深さ（既定値Deep）。
+
+|**Keep last period in RAM**
+|最後にデコードしたピリオドをメモリーに保持します。下側のウォーターフォールを
+ダブルクリックすると、ライブデータの代わりにそのピリオドを、クリックした周波数
+（± **Tol**）で再度デコードします。
+
+|**Allow re-decoding of past 3 periods**
+|直近の3ピリオドをディスク（**Save
+Directory** 内の `ring` フォルダー）に保持します。上側のウォーターフォールで
+過去のピリオドの行をクリックすると、**Decode** にその時刻が表示され、再度
+デコードします。新しいピリオドになると **Decode** は元に戻ります。
+
+|**Reduce false decodes**
+|メッセージに有効なコールサインを含まないデコードや、どの国も使っていない
+プリフィックスのコールサインを含むデコードを破棄します。-20 dB未満のJT65のデコードも、
+DTが-2.0～5.5秒の範囲外であれば破棄します。RO、RRR、73は
+常に通過します。
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Saveメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**None**
+|録音しません（既定値）。
+
+|**Save all**
+|受信したすべてのピリオドを **Save Directory** に保存します: `yyMMdd_hhmm.iq`、
+**Xpol** の場合は `.tf2`。WSが送信したピリオドは保存されません。96 kHzで
+1ピリオドあたり約21 MB（**Xpol** ではその2倍）です。
+|===
+
+[[MENU_WS]]
+=== WS
+
+image::menu-WSJT_X.png[WSメニュー]
+
+WSとのリンク（<<WS_LINK>> 参照）。
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Send data to WS**
+|WSとのリンク全体をオンにします（既定でオフ）: クリック、デコードの転送、
+WSからの **DXコール**、WSの送信中のミュート。
+
+|**Double-click keys WS (else EME65)**
+|ダブルクリック後にWSが送信します。オフの場合はEME65が送信します（既定でオフ）。
+<<WS_CLICKS>> を参照してください。
+
+a|**Waterfall double-click tunes WS**
+
+image::menu-WSJT_X-WfTunesWs.png[Waterfall double-click tunes WSサブメニュー]
+|**Off**、**Upper waterfall**、**Lower waterfall**、**Both waterfalls**（既定値）。
+<<WS_TUNE>> を参照してください。
+
+|**Continuous Waterfall (keep Rx on while WS transmits)**
+|WSの送信中も受信、表示、デコードを続けます（既定でオフ）。
+<<WS_MUTE>> を参照してください。
+
+a|**Instance ID**
+
+image::menu-WSJT_X-Instance_ID.png[Instance IDサブメニュー]
+|1（既定値）～4。再起動後に有効になります。<<INSTANCES>> を参照してください。
+|===
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Helpメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Release Notes**
+|wsjt-x-improved.sourceforge.ioでWSのリリースノートを開きます。
+
+|**EME65 User Guide** kbd:[F1]
+|wsjt-x-improved.sourceforge.ioでこのガイドを開きます。
+
+|**Quick-Start Guide to Q65**
+|wsjt.sourceforge.ioでQ65のクイックスタートガイド（PDF）を開きます。
+
+|**Quick-Start Guide to WSJT-X 2.5.0 and MAP65 3.0**
+|wsjt.sourceforge.ioでWSJT-X 2.5.0とMAP65 3.0のクイックスタートガイド（PDF）を
+開きます。
+
+|**Q65 Sensitivity in MAP65 3.0**
+|wsjt.sourceforge.ioでMAP65におけるQ65の感度に関する論文（PDF）を開きます。
+
+|**Keyboard shortcuts**、**Special mouse commands**、**Available suffixes and add-on-prefixes**
+|未実装: 「Not yet implemented.」と表示されます。代わりに <<KEYBOARD>> と
+<<WIDE_GRAPH_MOUSE>> を参照してください。
+
+|**About EME65** kbd:[Ctrl+F1]
+|バージョンと著作権表示。
+|===
+

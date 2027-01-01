@@ -1,0 +1,75 @@
+[[SETTINGS_FILTERS]]
+=== Filtri
+
+image::settings-filters.png["Impostazioni, scheda Filtri",align="center"]
+
+I filtri decidono quali decodifiche compaiono nel riquadro *Attività di Banda*. Gli
+elenchi di questa scheda lavorano insieme ai filtri rapidi del menu *Filtri*
+(vedere <<MENU_FILTERS>>), dove si attivano e disattivano anche i filtri per
+territorio.
+
+Mentre un filtro nasconde delle decodifiche, l'etichetta di stato in basso a sinistra
+nella finestra principale passa dal verde "Ricevendo" al ciano "Receiving, Filters On".
+
+Per rivedere temporaneamente tutto, spuntare *BP* (bypass) nella finestra
+principale: tutti i filtri vengono ignorati e l'etichetta mostra "Receiving, Filters
+bypassed". Togliendo la spunta si torna ai propri filtri.
+
+NOTE: Le liste Rifiuta, Accetta e Passa sempre vengono disattivate automaticamente
+nei modi operativi speciali, per non perdere nessuna stazione. Per gli Hound le liste
+Rifiuta e Accetta restano attive.
+
+==== Liste dei filtri
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Territori 1-4*
+|Fino a quattro nomi di paesi, o parti di nomi, per le voci *Nascondi le stazioni dal
+Territorio 1-4* ed *Evidenzia le stazioni del Territorio 1-4* del menu
+*Filtri*; le voci di menu mostrano poi il testo inserito. Scrivere il nome come
+lo visualizza WS, ad es. `Japan`, `U.S.A.` o `Canary Is.`.
+
+|*Rifiuta* +
+*Nascondi i messaggi contenenti i nominativi o le parole chiave seguenti*
+|Nasconde i messaggi che contengono una qualsiasi delle voci: nominativi interi, parti
+di nominativi, locatori o parole (ad es. nominativi pirata o messaggi di contest).
+
+|*Accetta* +
+*Mostra solo i messaggi contenenti i nominativi o le parole chiave seguenti*
+|Mostra solo i messaggi che contengono una delle voci; tutti gli altri vengono
+nascosti, tranne quelli della lista Passa sempre.
+
+|*Passa sempre* +
+*Trasmettere sempre messaggi con le seguenti parole chiave*
+|I messaggi con queste voci vengono sempre mostrati, anche se la lista Rifiuta,
+la lista Accetta o una voce Nascondi per un territorio, un continente o le stazioni
+già collegate li nasconderebbe.
+|===
+
+Ogni lista ha dodici campi, una voce per campo. Le voci vengono convertite
+in maiuscolo. Una lista funziona solo mentre la sua casella è spuntata.
+I messaggi che contengono il nominativo presente in *Nominativo DX* superano sempre le liste
+Rifiuta e Accetta (vedere <<MAIN_FILTERS>>).
+
+==== Opzioni
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Funzione
+
+|*Applica i filtri solo ai nominativi delle stazioni chiamanti*
+|Le liste vengono confrontate solo con la stazione chiamante (di norma la
+seconda parola, la terza per i CQ direzionali come `CQ NA`). Una voce
+deve allora corrispondere all'inizio del nominativo, così funziona anche un prefisso come `JA`.
+Senza spunta, una voce corrisponde in qualsiasi punto del messaggio.
+
+|*Utilizzare i filtri solo per Wait and Pounce, CQ: First, ecc. (tutti i messaggi vengono comunque visualizzati)*
+|In *Attività di Banda* non viene nascosto nulla; i filtri decidono solo a quali
+stazioni rispondono Wait and Pounce e le opzioni *CQ:*. Vedere <<WAIT_FEATURES>>.
+
+|*Filtri rapidi: Nascondi/Ignora/Evidenzia "lavorato oggi e ieri" invece di "lavorato oggi" (UTC)*
+|Le tre voci "lavorate oggi" del menu *Filtri* comprendono anche le
+stazioni collegate ieri (UTC).
+|===

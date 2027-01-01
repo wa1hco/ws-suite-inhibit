@@ -1,0 +1,229 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+Das Fenster *Wideband Waterfall* (menu:View[Wideband Waterfall]) öffnet
+sich mit WS-MAP. Sein Titel beginnt mit dem Band, z. B. _20m - Wideband
+Waterfall_, gefolgt von Instanz und Funkgerät.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+Das Fenster hat drei Teile:
+
+* den *breiten Wasserfall* oben, mit einer Frequenzskala in MHz und kHz,
+  den dekodierten Rufzeichen und den Betriebsart-Segmenten;
+* den *Zoom-Wasserfall* darunter, einige kHz um die gewählte Frequenz mit
+  Hz-Auflösung und eigener kHz-Skala;
+* die *Bedienzeile* ganz unten.
+
+=== Bedienzeile
+
+image::widegraph-controls.png[Bedienzeile des Wide Graph]
+
+[cols="2,5",options="header"]
+|===
+|Element |Funktion
+
+|*Span* und kHz-Feld
+|Wie breit der breite Wasserfall ist. *Span Auto* zeigt den ganzen
+IQ-Datenstrom; *Span 20* ... *Span 256* feste Breiten; *Span User* macht
+das kHz-Feld editierbar (10-256 kHz). Das Mausrad ändert die Breite
+ebenfalls (siehe unten). Jedes Band behält seine eigene Breite.
+
+|*View:*
+|Welcher Teil des Datenstroms zu sehen ist, wenn die Breite schmaler als
+der Datenstrom ist. *View: stream centre*: die Mitte des Datenstroms.
+*View: decode window*: die Mitte des Dekodierfensters der Wide-Modes
+(siehe <<FT8_WIDE_SETTINGS>>). *View: manual*: die Mitte aus dem MHz-Feld.
+Der Datenstrom selbst bewegt sich dabei nicht. Jedes Band behält seine
+eigene Ansicht.
+
+|MHz-Feld
+|Die Mitte der Ansicht. In *View: manual* editierbar, seine Pfeile
+verschieben die Ansicht in Schritten von 1 kHz. Sonst zeigt es die
+verwendete Mitte.
+
+|Bereichsanzeige
+|Der gezeigte Frequenzbereich, z. B. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Zahl der Spektren, die zu einer Wasserfallzeile gemittelt werden (1-20,
+Standard 10). Mehr macht den Wasserfall langsamer und ruhiger.
+
+|*Gain*
+|Kontrast des Wasserfalls (-20 bis 20).
+
+|*Zero*
+|Helligkeit des Wasserfalls (-100 bis 100). Jedes Band behält seinen
+eigenen Zero-Wert.
+
+|*Auto Zero*
+|Setzt Zero einmal aus dem Rauschboden der letzten Zeilen, etwas dunkler
+als das Rauschen.
+
+|*Auto*
+|WS-MAP stellt Zero selbst ein: nach jedem Bandwechsel, sobald die ersten
+Zeilen da sind, danach alle 30 s, wenn sich der Rauschboden verschoben hat.
+Solange es an ist, sind *Zero* und *Auto Zero* ausgegraut. Aus: Der
+eingestellte Zero-Wert bleibt pro Band erhalten.
+
+|*2D Spec*
+|Ersetzt den Zoom-Wasserfall durch eine Spektrumskurve der breiten Ansicht
+(grün, starke Signale rot).
+
+|*Center:*
+|Die gewählte Frequenz in MHz: die grüne Marke des breiten Wasserfalls plus
+die DF des Zoom-Wasserfalls.
+
+|*IQ rate:*
+|Die IQ-Abtastrate und wie sie gewählt wurde (_auto_, _manual_ ...). Gelb,
+wenn die Rate nicht zu der passt, die die SDR-Bridge meldet (bis beide
+übereinstimmen, sind die Dekodierungen unbrauchbar), oder wenn WS-MAP die
+Bridge beim Start nicht fragen konnte. Grau mit _(no stream)_, wenn seit
+2 s keine IQ-Daten angekommen sind.
+
+|*Show callsigns*
+|Zeigt die dekodierten Rufzeichen im Wasserfall. Entspricht
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Wie lange ein Rufzeichen nach seiner letzten Dekodierung im Wasserfall
+bleibt, in Perioden (1-5, Standard 5).
+
+|*Clear*
+|Entfernt alle Rufzeichen aus dem Wasserfall. Sie erscheinen wieder, wenn
+sie erneut dekodiert werden.
+|===
+
+Steht die IQ-Rate auf *Auto* (siehe <<SETTINGS_IO>>), startet WS-MAP von
+selbst neu, wenn die Bridge mit einer anderen Rate zu senden beginnt.
+
+[[CALLSIGN_LABELS]]
+=== Rufzeichen und Segmente
+
+Dekodierte Rufzeichen erscheinen über ihren Signalen. Ihre Farben:
+
+[cols="2,5",options="header"]
+|===
+|Etikett |Bedeutung
+
+|Schwarz auf Grün
+|Die Station ruft CQ.
+
+|Gelb auf Schwarz
+|Jede andere Nachricht.
+
+|Schwarz auf Orange, gerahmt
+|Ein Fox: eine Station, die Nachrichten im DXpedition-Stil sendet (FT8
+wide, mit eingeschaltetem *Mark Fox-style stations*).
+
+|Weiß auf Rot
+|Die für ein QSO ausgewählte Station (das DX-Rufzeichen in WS-MAP und in
+WS).
+|===
+
+Transparenz, Schriftgröße und Position der Etiketten stellt das Menü
+*View* ein. Wechselt der Datenstrom das Band, werden die Rufzeichen des
+alten Bandes entfernt.
+
+In den Wide-Modes markieren Klammern auf der Frequenzskala die
+Betriebsart-Segmente des Bandes: FT8, FT4, FT2, JTTY, RTTY und DX (die
+FT8-DXpedition-Frequenz). Die JTTY- und RTTY-Klammern zeigen den Bereich,
+den die Skimmer-Slices tatsächlich empfangen.
+menu:View[Mode segments (FT8/FT4-wide)] wählt, welche angezeigt werden.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Maus und Tasten in Q65
+
+[cols="2,5",options="header"]
+|===
+|Aktion |Ergebnis
+
+|Klick in den breiten Wasserfall
+|Wählt diese Frequenz (grüne Marke); der Zoom-Wasserfall zeigt die
+Umgebung.
+
+|kbd:[Ctrl]+Klick in den breiten Wasserfall
+|Setzt zusätzlich die Skalenfrequenz von WS auf dieses kHz.
+
+|Doppelklick in den breiten Wasserfall
+|Wählt die Frequenz und dekodiert dort mit 500 Hz Toleranz.
+
+|Klick in den Zoom-Wasserfall
+|Setzt die Dekodierfrequenz (DF, grüne Marke) auf diese Stelle.
+
+|Doppelklick in den Zoom-Wasserfall
+|Setzt die DF und dekodiert dort mit höchstens 100 Hz Toleranz.
+
+|Rechtsklick in einen Wasserfall
+|Verschiebt die rote Tx-Marke.
+
+|Klick / Doppelklick auf ein Rufzeichen
+|Übergibt die Station an WS / startet zusätzlich das QSO (siehe
+<<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Maus und Tasten in den Wide-Modes
+
+In FT8, FT4, FT2, JTTY und RTTY wide lässt sich der Wasserfall zoomen und
+verschieben. Eine Kurzfassung steht auch unter
+menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Aktion |Ergebnis
+
+|Mausrad über dem breiten Wasserfall
+|Zoomt um den Mauszeiger herum hinein oder heraus (setzt *Span User*).
+
+|Frequenzskala ziehen
+|Verschiebt die Ansicht im Band nach oben oder unten.
+
+|Doppelklick auf die Frequenzskala
+|Die Standardansicht des Bandes: mittig auf den FT8- und FT4-Segmenten,
+wenn eine 20-kHz-Ansicht beide fasst (20 m), sonst auf FT8.
+
+|Klick in den breiten Wasserfall
+|Verschiebt nur den Zoom-Wasserfall dorthin. Bei großer Breite ist ein
+Pixel breit, deshalb stimmt ein einfacher Klick WS nicht ab.
+
+|kbd:[Ctrl]+Klick in den breiten Wasserfall
+|Stimmt zusätzlich WS dorthin ab: auf eine dekodierte Station innerhalb
+±25 Hz, sonst auf die Frequenz selbst.
+
+|Klick auf ein Rufzeichen
+|Wählt die Station und stimmt WS auf sie ab.
+
+|Doppelklick auf ein Rufzeichen
+|... und startet das QSO.
+
+|Klick in den Zoom-Wasserfall
+|Stimmt WS Hz-genau auf die Station dort ab (oder auf die Frequenz).
+Ein Doppelklick startet das QSO.
+|===
+
+Klicken Sie zuerst in den Wasserfall, dann verschieben diese Tasten die
+Ansicht:
+
+[cols="2,5",options="header"]
+|===
+|Taste |Ergebnis
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Im Band nach oben / unten um ein Zehntel der Ansicht.
+
+|mit kbd:[Shift] / kbd:[Ctrl]
+|Um eine halbe Ansicht / um 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|Um eine ganze Ansicht.
+
+|kbd:[+] / kbd:[-]
+|Hinein- / herauszoomen.
+
+|kbd:[Home]
+|Die Standardansicht des Bandes.
+|===
+
+Jedes Band behält seine eigene Ansicht, Breite und seinen Zero-Wert. Ein
+Band ohne eigene Ansicht beginnt mit seiner Standardansicht.

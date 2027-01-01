@@ -1,0 +1,69 @@
+[[FILES]]
+== Files and recordings
+
+=== Data directory
+
+EME65 keeps its settings and files in a data directory of its own, on
+Windows `%LOCALAPPDATA%\EME65`. menu:File[Open EME65 data directory] opens
+it. On its first start EME65 takes over the settings (`map65.ini`) and
+`CALL3.TXT` of an earlier MAP65 installation.
+
+To run a second EME65 with its own settings, start it with a name, for
+example `eme65 --rig-name=432` (or `-r 432`) in the properties of its own
+shortcut. It then uses the data directory `%LOCALAPPDATA%\EME65 - 432` and
+shows the name in its title bar. On its first start it copies the settings
+and `CALL3.TXT` of the EME65 without a name; then change what differs, at
+least the UDP *Port* of a network input and menu:WS[Instance ID].
+
+[cols="2,5",options="header"]
+|===
+|File |Contents
+
+|`eme65.ini`
+|All settings.
+
+|`CALL3.TXT`
+|Callsign database: call, grid, EME flag. Used by *Lookup*, *Add* and JT65
+deep search. A different file can be chosen on the *Station* tab.
+
+|`wsjt.log`
+|Your QSO log, written by *Log QSO*. Stations in it count as worked.
+
+|`map65_rx.log`
+|All decodes, with date and time.
+
+|`map65_tx.log`
+|EME65's own transmissions.
+
+|`azel.dat`
+|Moon, Sun and Doppler data for tracking programs, every second (in the
+*AzEl Directory*).
+
+|`pointing.out`
+|Results of the Sun pointing tests.
+
+|`flexradio.log`
+|Status of the built-in FlexRadio input.
+
+|`save\`
+|Recordings (*Save Directory*); `save\ring\` holds the last three periods
+for re-decoding.
+|===
+
+[[RECORDINGS]]
+=== Recordings
+
+With menu:Save[Save all] EME65 writes every received period to the *Save
+Directory*, named after the start of the period in UTC:
+`yyMMdd_hhmm.iq` for one polarization, `yyMMdd_hhmm.tf2` with *Xpol*.
+The file holds the center frequency and 56 s of I/Q data.
+
+menu:File[Open] plays a recording back and decodes it like live data;
+*Open next in directory* (kbd:[F6]) and *Decode remaining files in
+directory* (kbd:[Shift+F6]) step through a folder. Keep the file names:
+EME65 takes the UTC from them and calculates the Doppler of that time
+from *My Grid*, which must have 6 characters for playback. With *Xpol*
+checked EME65 opens `.tf2` files, otherwise `.iq` files.
+
+The decodes of a recording also appear in *Messages* and *Band Map* and,
+marked as such, on livecq.n6nu.org (see <<SETTINGS_LIVECQ>>).

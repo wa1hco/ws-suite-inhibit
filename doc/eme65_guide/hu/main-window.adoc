@@ -1,0 +1,209 @@
+[[MAIN_WINDOW]]
+== Főablak
+
+image::EME65.png["Az EME65 egy felvételt játszik le: Wide Graph, Astronomical Data, Messages és főablak",align="center"]
+
+Az EME65 egy húsz JT65B állomást tartalmazó felvételt játszik le: felül a
+Wide Graph a hívójel-címkékkel, alatta az *Astronomical Data*, a
+*Messages* ablak és a főablak.
+
+A felső panel a QSO-frekvencián (a *Tol* tartományon belül) végzett
+keskenysávú dekódolásokat mutatja. Az oszlopfejléc:
+`Freq DF Pol UTC DT dB Message RC DS
+TxPol`: kHz az egész MHz fölött, eltolás Hz-ben, polarizációs szög, UTC,
+időeltolás, jelentés, üzenet és a MAP65 minőségi mutatói. *Xpol* esetén,
+ha az üzenetben lokátor is van, a *TxPol* az a polarizáció, amelyen adni
+kell. A JT65 sorokban `#`, a Q65 sorokban `:` jel áll.
+
+Egy dekódolási sorra kattintva az állomás a *DX Call* és a *DX Grid*
+mezőbe kerül (lásd <<CLICK_ACTIONS>>).
+
+[[MAIN_CONTROLS]]
+=== Gombok és kezelőszervek
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*Log QSO*
+|Megerősítés után hozzáfűzi az összeköttetést (dátum, idő, DX Call, DX
+Grid és a sáv MHz-ben) a `wsjt.log` fájlhoz. A naplózott állomások
+munkáltnak számítanak (lásd <<BAND_MAP>>).
+
+|*Stop*
+|Leállítja a vételt.
+
+|*Monitor*
+|Elindítja és leállítja a vételt (bekapcsolva zöld). Az EME65 bekapcsolt
+vétellel indul.
+
+|*Decode*
+|A legutóbbi periódust újra dekódolja a QSO-frekvencián. Ha a Wide Graphon
+egy korábbi periódus van kiválasztva, a gomb annak idejét mutatja
+(*Decode 12:03*), és helyette a mentett periódust dekódolja (lásd
+<<MENU_DECODE>>).
+
+|*Erase*
+|Törli a főablakot. Fél másodpercen belüli két kattintás a *Messages* és
+a *Band Map* ablakot is törli. Jobb kattintás törli a *DX Call* és a *DX
+Grid* mezőt és a Tx üzeneteket.
+
+|*Enable Tx*
+|Az EME65 saját adója: a kiválasztott Tx üzenetet az Ön Tx percében adja
+(bekapcsolva piros). Nincs rá szükség, ha a WS ad.
+
+|*Halt Tx*
+|Azonnal leállítja az adást.
+
+|*DX Call*, *DX Grid*
+|Az állomás, amellyel összeköttetést folytat. Beírható, vagy kattintással
+állítható be.
+
+|*Lookup*
+|Megkeresi a *DX Call* hívójelet a `CALL3.TXT` fájlban, és kitölti a *DX
+Grid* mezőt.
+
+|*Add*
+|Hozzáadja vagy lecseréli a *DX Call* hívójelet a *DX Grid* lokátorral a
+`CALL3.TXT` fájlban. Megkérdezi, ismert-e, hogy az állomás aktív EME-n
+(ezeket a bejegyzéseket a menu:Decode[Only EME calls] használja). A régi
+fájl `CALL3.OLD` néven megmarad.
+
+|*GenStdMsgs*
+|Előállítja a Tx1-Tx6 szabványos üzeneteket a *DX Call* állomáshoz.
+
+|*Tx first*
+|Adás az első (páros) percben. Automatikusan beállítódik, ha olyan
+állomásra kattint, amely a második percben ad.
+
+|*Tx JT65 #* / *Tx Q65 :*
+|Az üzemmód, amelyen az EME65 ad. Kattintással váltható. Egy dekódolásra
+kattintva a dekódolás üzemmódjára vált.
+
+|*Set Tx Freq*
+|A Tx frekvenciát a QSO-frekvenciára állítja.
+
+|*Max Drift*
+|Q65: a dekóder által keresett legnagyobb frekvenciasodródás, a
+szimbólumsebesség egységében adásonként (0-50, alapértelmezés 0).
+
+|*NB* és csúszka
+|Zajkioltó (noise blanker) impulzuszajok ellen. A kioltott
+minták mindkét polarizációban nullázódnak. A csúszka (0-100, alapértelmezés
+40) a küszöböt állítja: minél jobbra áll, annál inkább csak az erősebb
+impulzusokat oltja ki.
+
+|*Tol*
+|Frekvenciatűrés a QSO-frekvencia körül a keskenysávú dekódoláshoz:
+20, 50, 100, 200, 500 (alapértelmezés) vagy 1000 Hz.
+
+|*Tx1* ... *Tx6*
+|A Tx üzenetek, mindegyik egy választóval és egy gombbal. A JT65
+rövidített üzenetek (RO, RRR, 73) ciánkék, a szabad szövegek rózsaszín
+hátteret kapnak.
+
+|X és Y szintmérő
+|Az X (H) és *Xpol* esetén az Y (V) csatorna vételi szintje.
+|===
+
+[[STATUS_BAR]]
+=== Állapotsor
+
+[cols="2,5",options="header"]
+|===
+|Mező |Jelentés
+
+|Vételi állapot
+|*Receiving* a beérkező adatok kódjával: *I1* / *I2* = 16 bites hálózati
+adat egy vagy két polarizációban (SDR bridge-ek, Linrad és a beépített
+bemenetek), *F1* / *F2* = ugyanez lebegőpontosan, *S1* / *S2* =
+hangkártya, *Flex H* / *Flex H+V* = a beépített FlexRadio bemenet egy vagy
+két vevővel. Rózsaszín: a polarizációk száma nem egyezik az *Xpol*
+beállítással, vagy *Nil* = nem érkezik adat. Sárga *WS Transmitting*: a
+vétel némítva van, amíg a WS ad (lásd <<WS_MUTE>>). Amíg maga az EME65
+ad, az éppen küldött üzenet.
+
+|*QSO Freq*, *QSO DF*
+|A Wide Graphon beállított QSO-frekvencia (kHz) és eltolás (Hz).
+
+|*Rx noise*
+|Az X (és Y) zajszintje dB-ben, valamint a zajkioltó által eltávolított
+minták aránya. 30 % fölött piros. Jelek nélkül kb. 20 dB-re törekedjen.
+
+|JT65 mező
+|A kiválasztott JT65 almód.
+
+|*Decodes:*
+|Az utolsó periódus dekódolásainak száma.
+
+|*WS linked* / *WS not linked*
+|Csak bekapcsolt *Send data to WS* mellett: zöld, ha a WS válaszol, piros, ha nem.
+A súgószöveg megmondja, mit kell ellenőrizni, lásd <<WS_LINK>>.
+
+|Q65 mező
+|A kiválasztott Q65 almód.
+
+|*Avg*
+|Az átlagolt JT65 periódusok száma.
+
+|Mintavételi sebesség
+|Például *96 kHz* vagy *192 kHz*; a Settings ablakban végzett
+változtatás után jelenik meg.
+|===
+
+A beépített bemenetek állapotüzenetei (rádió megtalálva, hangolva,
+kalibrálva) 30 másodpercig jobb oldalon jelennek meg.
+
+[[KEYBOARD]]
+=== Billentyűparancsok
+
+[cols="1,4",options="header"]
+|===
+|Billentyű |Művelet
+
+|kbd:[F1] |Megnyitja ezt a kézikönyvet (menu:Help[EME65 User Guide]).
+|kbd:[F2] |Megnyitja a *Setup / Options* ablakot.
+|kbd:[F3] |Elnémítja és visszakapcsolja az EME65 adóját.
+|kbd:[F4] |Törli a *DX Call* és a *DX Grid* mezőt (és menu:Setup[F4 sets Tx6] esetén kiválasztja a Tx6 üzenetet).
+|kbd:[F6] / kbd:[Shift+F6] |Megnyitja a következő fájlt / dekódolja a mappa összes további fájlját.
+|kbd:[F11] / kbd:[F12] |A QSO-eltolást (DF) lefelé / felfelé mozgatja az 5 Hz következő többszörösére.
+|kbd:[Alt+G] |Előállítja a szabványos üzeneteket.
+|kbd:[Ctrl+L] |Megkeresi a *DX Call* hívójelet, és előállítja a szabványos üzeneteket.
+|kbd:[Alt+T] |Megnyitja a *Tx Tune* ablakot.
+|kbd:[Alt+Shift+E] |Megnyitja a `wsjt.log` fájlt a szerkesztőben.
+|kbd:[Shift+F10] |Megnyitja az *Astronomical Data* ablakot.
+|kbd:[Ctrl+F1] |Megnyitja az *About EME65* ablakot.
+|===
+
+A Wide Graphnak saját billentyűi vannak a nagyításhoz (lásd
+<<WIDE_GRAPH_MOUSE>>).
+
+[[CLICK_ACTIONS]]
+=== Kattintás egy állomásra
+
+Egy állomásra a főablakban, a *Messages* és a *Band Map* ablakban,
+valamint a Wide Graph egy hívójel-címkéjén kattinthat. Egy dekódolási sor
+bármely pontjára kattintva az üzenetet küldő állomás kerül kiválasztásra.
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Kattintás
+|Az állomást a *DX Call*, a lokátorát a *DX Grid* mezőbe teszi (az
+üzenetből, ha nincs benne, a `CALL3.TXT` fájlból), a Tx üzemmódot a
+dekódolás üzemmódjára váltja, és előállítja a Tx üzeneteket. "Possible
+dupe" figyelmeztetést ad, ha az állomás szerepel a naplójában. A
+főablakban és a *Messages* ablakban a *Tx first* opciót is az állomás
+percével ellentétesre állítja, és kiválasztja a Tx2 üzenetet, ha az üzenet
+az Ön hívójelét tartalmazza.
+
+|kbd:[Ctrl]+kattintás
+|Főablak és *Messages*: mint a kattintás, a dekódolás jelentésével a
+JT65 üzenetekben (a Q65 üzenetek mindig tartalmazzák).
+
+|Dupla kattintás
+|Csak bekapcsolt menu:View[Double-clicking activates Enable Tx] mellett:
+mint a kattintás, és bekapcsolja az *Enable Tx* gombot az EME65-ben vagy a
+WS-ben (lásd <<WS_CLICKS>>).
+|===

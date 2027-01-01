@@ -1,0 +1,84 @@
+= Guia d'usuari de WS-MAP
+:doctype: book
+:lang: ca
+:toc: left
+:toc-title: Índex
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Nota
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== Guia d'usuari de WS-MAP
+
+[preface]
+== Sobre aquesta guia
+
+WS - Weak Signal Digital Mode Suite consta de tres programes: *WS* (el
+programa principal), *WS-MAP* (el monitor de banda ampla que es descriu
+aquí) i *EME65* (JT65/Q65 de banda ampla per a EME). WS-MAP prové de
+_QMAP_ de K1JT i encara en llegeix els fitxers.
+
+WS-MAP rep un flux IQ de fins a 256 kHz d'amplada i ho descodifica tot
+alhora:
+
+* *Q65* (Q65-60A a E, opcionalment Q65-30) a tot el flux, l'ús clàssic per
+  a EME i per al treball amb senyals febles en VHF/UHF/microones;
+* els *modes amples* FT8, FT4, FT2, JTTY i RTTY en una finestra de la
+  banda, per al treball terrestre en HF i 6 m.
+
+WS-MAP no transmet mai. Treballa conjuntament amb WS: un clic sobre una
+estació a WS-MAP prepara WS per cridar-la, i WS pot moure el receptor de
+WS-MAP quan canvies de banda.
+
+Aquesta guia és breu a propòsit. Explica cada finestra, menú i ajust de
+WS-MAP. Els modes i els procediments d'operació es tracten a la
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[Guia d'usuari de WSJT-X],
+i el programa principal a la Guia d'usuari de WS (menu:Ajuda[Guia d'usuari de WS]
+a WS). Passa el ratolí per sobre de qualsevol control de WS-MAP per veure'n
+el tooltip.
+
+NOTE: WS-MAP (encara) no està traduït. Per això els menús, els botons i els
+ajustos apareixen aquí amb els seus noms en anglès, tal com els mostra
+WS-MAP.
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== Menús
+
+image::menubar.png[Barra de menús de WS-MAP]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Configuració
+
+La finestra *Settings* s'obre amb menu:File[Settings ...] o kbd:[F2]. Té
+quatre pestanyes. Fes clic a *OK* per aplicar els canvis. Alguns canvis
+(marcats amb _restart to apply_) només tenen efecte després de reiniciar
+WS-MAP; WS-MAP ho indica a la barra d'estat.
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

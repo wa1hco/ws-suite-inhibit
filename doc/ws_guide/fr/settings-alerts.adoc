@@ -1,0 +1,83 @@
+[[SETTINGS_ALERTS]]
+=== Alertes
+
+image::settings-alerts.png["Paramètres, onglet Alertes",align="center"]
+
+WS peut signaler certains décodages par de courtes alertes vocales (« New DXCC »,
+« My Call », etc.). Les alertes font partie de chaque installation de WS et sont
+toujours jouées sur le périphérique audio par défaut de votre ordinateur, en général
+son haut-parleur.
+
+WARNING: Les alertes audio nécessitent un second périphérique audio. Votre radio ne doit *pas* être
+reliée par le périphérique audio par défaut, sinon les alertes sont émises.
+Une radio dotée d'une carte son USB intégrée (IC-7300, FT-991 et similaires) remplit
+cette condition. Faites un essai avant l'activation (voir *Tester* ci-dessous).
+
+==== Alertes audio
+
+[cols="2,5",options="header"]
+|===
+|Paramètre |Fonction
+
+|*Voix*
+|Sélectionne la voix des alertes. Une installation standard comporte une seule voix, *par défaut*.
+
+|*Tester*
+|Joue une annonce d'essai sur le périphérique audio par défaut, pour vérifier
+où sortent les alertes.
+
+|*Nouveau DXCC* / *Nouveau DXCC sur la bande*
+|Une entité DXCC pas encore contactée / pas contactée sur la bande actuelle.
+
+|*Nouveau continent* / *Nouveau continent sur la bande*
+|Un continent pas encore contacté / pas contacté sur cette bande.
+
+|*Nouvelle zone CQ* / *Nouvelle zone CQ sur la bande*
+|Une zone CQ pas encore contactée / pas contactée sur cette bande.
+
+|*Nouvelle zone UIT* / *Nouvelle zone UIT sur la bande*
+|Une zone UIT pas encore contactée / pas contactée sur cette bande.
+
+|*Nouvel État US* / *Nouvel État US sur la bande*
+|Un des 50 États des USA pas encore contacté / pas contacté sur cette bande.
+L'État est déduit de l'indicatif, ou du locator si celui-ci ne correspond qu'à un seul État.
+
+|*Nouveau locator* / *Nouveau locator sur la bande*
+|Un locator pas encore contacté / pas contacté sur cette bande. Seuls les messages contenant un locator comptent.
+
+|*Mon indicatif*
+|Un message qui vous est adressé.
+
+|*Indicatif DX ou locator DX dans le message*
+|L'indicatif de la case *Indicatif DX*, ou le locator de la case *Locator DX*, apparaît dans un décodage.
+
+|*CQ dans le message*
+|Tout appel CQ.
+
+|*Indicatifs, locators, préfixes et appels directionnels recherchés*
+|Un décodage correspond à vos entrées *Mise en évidence orange* ou *Mise en évidence bleue* de
+l'onglet *Couleurs* (uniquement tant que cette mise en évidence est active), ou à une entrée de
+la Liste blanche tant que menu:Filtres[Mettre en évidence les entrées de la Liste blanche] est coché.
+
+|*Message reçu*
+|Un message QSY pour votre indicatif ou pour l'indicatif DX arrive. Seuls les messages QSY
+déclenchent cette alerte, qui reste donc rare.
+
+|*Activer les alertes audio*
+|Interrupteur général : aucune alerte ne retentit tant qu'il est désactivé. Le bouton devient vert
+lorsqu'il est activé. Sous Windows, WS joue alors aussi un court son d'essai au démarrage.
+|===
+
+Les catégories situées au-dessus de la ligne de séparation nécessitent que *Afficher le statut DXCC, locator et
+déjà contacté* soit coché dans l'onglet *Général*.
+
+Les alertes fonctionnent indépendamment de la mise en évidence de l'onglet *Couleurs*. Mais
+vous ne voyez quel décodage a déclenché une alerte que si la mise en évidence correspondante
+y est activée ; activez donc les mêmes catégories dans les deux onglets.
+
+NOTE: Les stations de la Liste d'ignorés (ajoutées avec le bouton *Ignorer* sous
+*Locator DX*) ne déclenchent aucune alerte, sauf *Mon indicatif*, à moins que la case *BP* (contournement)
+ne soit cochée. Videz la liste avec menu:Fichier[Effacer la Liste d'ignorés].
+
+TIP: Lorsque le saut de bande est désactivé, cliquez avec le bouton droit sur le bouton *Saut de bande* de
+la fenêtre principale pour un essai plus long du périphérique audio par défaut.

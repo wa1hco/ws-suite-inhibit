@@ -1,0 +1,68 @@
+[[FILES]]
+== 檔案與錄製檔
+
+=== 資料目錄
+
+EME65 將其設定與檔案存放在自己的資料目錄中，在
+Windows 上為 `%LOCALAPPDATA%\EME65`。menu:File[Open EME65 data directory] 可開啟
+此目錄。第一次啟動時，EME65 會接手舊版 MAP65 安裝的設定（`map65.ini`）與
+`CALL3.TXT`。
+
+要以獨立的設定執行第二個 EME65，請給它一個名稱來啟動，例如在它自己的捷徑
+內容中使用 `eme65 --rig-name=432`（或 `-r 432`）。它隨後使用資料目錄
+`%LOCALAPPDATA%\EME65 - 432`，並在標題列中顯示該名稱。首次啟動時，它會複製
+無名稱 EME65 的設定與 `CALL3.TXT`；然後修改不同之處，至少要修改網路輸入的
+UDP *Port* 與 menu:WS[Instance ID]。
+
+[cols="2,5",options="header"]
+|===
+|檔案 |內容
+
+|`eme65.ini`
+|所有設定。
+
+|`CALL3.TXT`
+|呼號資料庫：呼號、網格、EME 標記。供 **Lookup**、**Add** 與 JT65
+深度搜尋使用。可在 **Station** 分頁中選擇其他檔案。
+
+|`wsjt.log`
+|您的 QSO 日誌，由 **Log QSO** 寫入。其中的電臺會被視為已通聯。
+
+|`map65_rx.log`
+|所有解碼，附日期與時間。
+
+|`map65_tx.log`
+|EME65 本身的發射紀錄。
+
+|`azel.dat`
+|供追蹤程式使用的月球、太陽與都卜勒資料，每秒更新（位於
+**AzEl Directory**）。
+
+|`pointing.out`
+|太陽指向測試的結果。
+
+|`flexradio.log`
+|內建 FlexRadio 輸入的狀態。
+
+|`save\`
+|錄製檔（**Save Directory**）；`save\ring\` 保存最近三個週期，
+供重新解碼使用。
+|===
+
+[[RECORDINGS]]
+=== 錄製檔
+
+使用 menu:Save[Save all] 時，EME65 會將每個接收到的週期寫入 **Save
+Directory**，檔名依週期開始的 UTC 時間命名：
+一個極化時為 `yyMMdd_hhmm.iq`，勾選 **Xpol** 時為 `yyMMdd_hhmm.tf2`。
+檔案中含有中心頻率與 56 秒的 I/Q 資料。
+
+menu:File[Open] 會播放錄製檔，並像即時資料一樣解碼；
+**Open next in directory**（kbd:[F6]）與 **Decode remaining files in
+directory**（kbd:[Shift+F6]）則逐一處理資料夾中的檔案。請保留原檔名：
+EME65 會從檔名取得 UTC 時間，並依 **My Grid** 計算該時刻的都卜勒頻移，
+因此播放時 My Grid 必須有 6 個字元。勾選 **Xpol** 時，
+EME65 會開啟 `.tf2` 檔，否則開啟 `.iq` 檔。
+
+錄製檔的解碼也會出現在 **Messages** 與 **Band Map** 中，並且
+加上標記後出現在 livecq.n6nu.org 上（請參閱 <<SETTINGS_LIVECQ>>）。

@@ -1,0 +1,215 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Einstellungen, Registerkarte Station",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Einstellung |Funktion
+
+|*My Call*
+|Ihr Rufzeichen.
+
+|*My Grid*
+|Ihr Maidenhead-Locator, möglichst 6-stellig (z. B. CM87ux). Doppler und
+die Astro-Daten werden daraus berechnet; zum Dekodieren von Aufnahmen
+sind alle 6 Stellen nötig.
+
+|*ID Interval (min)*
+|Von MAP65 übernommen; EME65 verwendet es nicht.
+
+|*PTT Port*
+|Serielle Schnittstelle, die EME65 tastet, wenn es selbst sendet, oder
+*NONE* (Standard).
+
+|*Astro Font Size*
+|Schriftgröße des Fensters *Astronomical Data* (12 bis 32, Standard 20).
+
+|*DXCC*
+|Von MAP65 übernommen; EME65 verwendet es nicht.
+
+|*Timeout (min)*
+|Wie lange Dekodierungen in *Messages* und *Band Map* bleiben (Standard 20;
+0 bedeutet ebenfalls 20). Bestimmt auch die Altersfarben (<<MESSAGES>>).
+
+|*Fcal (Hz)*
+|Frequenzkorrektur des Empfangswegs in Hz, angewandt auf die
+Frequenzskala und den Dekoder.
+
+|*Fadd (MHz)*
+|Wird zur vom Eingang gemeldeten Mittenfrequenz addiert, zum Beispiel die
+Ablage eines Transverters vor dem Empfänger (Standard 0.000). Mit dem
+eingebauten RTL-SDR- oder SDRplay-Eingang verwenden Sie stattdessen die
+Transvertertabelle auf der Registerkarte *I/O Devices* (<<INPUT_XVTR>>).
+
+|*Xpol*
+|Zwei Polarisationen (siehe <<XPOL>>).
+
+|*+* / *x*
+|Mit *Xpol*: Antennen horizontal/vertikal (*+*) oder unter 45° (*x*).
+
+|*Dphi*
+|Mit *Xpol*: Phasenversatz zwischen den beiden Kanälen in Grad (siehe
+<<XPOL>>).
+
+|*Save Directory*
+|Wohin *Save all* und der Ringspeicher vergangener Perioden Aufnahmen
+schreiben (Standard: `save` im Datenverzeichnis).
+
+|*AzEl Directory*
+|Wohin EME65 jede Sekunde `azel.dat` schreibt (Standard: das
+Datenverzeichnis).
+
+|*CALL3.TXT file*
+|Die Rufzeichendatenbank für *Lookup*, *Add* und die JT65-Tiefensuche. Leer
+oder Standard: `CALL3.TXT` im Datenverzeichnis. *...* wählt eine andere
+Datei; ihr Ordner muss existieren.
+
+|*Editor command*
+|Programm für menu:File[Edit wsjt.log] (Standard `notepad`).
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Einstellungen, Registerkarte I/O Devices",align="center"]
+
+Die Bedienelemente der nicht gewählten Eingänge sind ausgegraut. Wie jeder
+Eingang eingerichtet wird, steht in <<INPUTS>>; die Bilder dort zeigen die
+Registerkarte mit gewähltem FlexRadio-, RTL-SDR- und SDRplay-Eingang.
+
+[cols="2,5",options="header"]
+|===
+|Einstellung |Funktion
+
+|*Input Source (Rx, Baseband)*
+|*SoundCard*, *Network* (Standard), *FlexRadio*, *RTL-SDR* oder *SDRplay*.
+
+|*Radio*, *H (X)*, *V (Y)*, Panadapter, *Calibrate H/V after each retune*
+|FlexRadio-Eingang (<<INPUT_FLEX>>).
+
+|*RTL-SDR:*, *Gain*, *Correction*, *AGC*, *Bias-T (LNA power)*, *Level*
+|RTL-SDR-Eingang (<<INPUT_RTLSDR>>).
+
+|*SDRplay:*, *Tuner*, *Correction*, *LNA state*, *IF AGC*, *IF gain red.*, *Bias-T (LNA power)*, *Level*
+|SDRplay-Eingang (<<INPUT_SDRPLAY>>).
+
+|*Transverter (RTL-SDR, SDRplay)*
+|*SDR IF (MHz)*, *Fill ticked bands* und die Bandtabelle: Fadd pro Band für
+die Eingänge RTL-SDR und SDRplay (<<INPUT_XVTR>>).
+
+|*Swap I/Q*
+|Nur SoundCard: vertauscht I und Q (spiegelt das Spektrum).
+
+|*Gain*
+|Nur SoundCard: skaliert die digitalen I/Q-Daten (-50 bis +10 dB,
+Standard 0).
+
+|*Port*
+|Nur Network: der UDP-Port für die Linrad-Daten (Standard 50004).
+
+|Liste der Eingabegeräte
+|Nur SoundCard: das Eingabegerät (<<INPUT_SOUNDCARD>>).
+
+|*Sample Rate*
+|*256000 Hz*, *192000 Hz*, *128000 Hz*, *96000 Hz* (Standard) oder *95238 Hz*
+(nur Network). FlexRadio: nur 96000 und 192000 Hz. Ein Wechsel zu oder von
+einer Rate über 96000 Hz erfordert einen Neustart von EME65.
+
+|*Output Device (Tx Audio)*
+|Audiogerät für den eigenen Sendeton von EME65.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Einstellungen, Registerkarte Colors",align="center"]
+
+Farben der Fenster *Band Map* und *Messages*.
+
+[cols="2,5",options="header"]
+|===
+|Einstellung |Funktion
+
+|*Preset*
+|*Classic*, *Black on white*, *White on Blue* (Standard) oder *Custom*. Die
+Schrift ist fett, außer bei *Classic*.
+
+|*Background*, *Newest*, *2nd*, *3rd*, *Oldest*
+|Rot, Grün und Blau (0 bis 255) des Hintergrunds und der vier Altersstufen,
+mit einem Muster. Eine Änderung schaltet die Vorgabe auf *Custom*.
+
+|*Color Selector*
+|Klicken Sie zuerst in das Feld *R*, *G* oder *B* einer Zeile, dann auf *Color
+Selector*: Farbe wählen, und *OK* übernimmt sie in diese Zeile (die Vorgabe wird
+*Custom*).
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Einstellungen, Registerkarte Si570 Control",align="center"]
+
+Für Empfänger und Sender, die mit einem Si570-Oszillator abgestimmt werden
+(IQ+). Der Knopf *Set Rx Freq* im Wide Graph stimmt ihn ab.
+
+[cols="2,5",options="header"]
+|===
+|Einstellung |Funktion
+
+|*LO Selection*
+|*IQ+, Generic Si570* (Standard) oder *IQ+ Rx/XT*, das den Si570 auch zum
+Senden abstimmt.
+
+|*Rx frequency multiplier*
+|Si570-Frequenz = Faktor × Empfangsfrequenz (1 bis 8, Standard 2).
+
+|*Tx Offset (MHz)*, *Tx frequency multiplier*
+|Nur *IQ+ Rx/XT*: Ablage und Faktor für die Sendefrequenz (Standard
+130.900 MHz und 1).
+
+|*Frequency correction (ppm)*
+|Korrektur der Si570-Frequenz.
+
+|*Initialize IQ+ on startup*
+|Richtet beim Start von EME65 den IQ+ ein und stimmt seinen Si570 ab.
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Einstellungen, Registerkarte Reporting",align="center"]
+
+EME65 kann seine Dekodierungen an LiveCQ und an PSK Reporter melden. Beide
+brauchen *My Call* und *My Grid*.
+
+[cols="2,5",options="header"]
+|===
+|Einstellung |Funktion
+
+|*Upload decodes to LiveCQ*
+|Hauptschalter (Standard an). Jede CQ-Dekodierung wird an jedes
+eingeschaltete Ziel gemeldet.
+
+|*W3SZ (w3sz.com)*
+|CQ-Meldungen an das LiveCQ auf w3sz.com (Standard aus). Die Liste daneben
+ist der dort gemeldete Programmname: *MAP65* (wie vor der Umbenennung)
+oder *EME65*.
+
+|*N6NU (livecq.n6nu.org)*
+|CQ-Meldungen an livecq.n6nu.org (Standard an). Dieses Ziel erhält auch die
+gerichteten Nachrichten (Anrufe, Rapporte, RRR, 73) und, als solche
+markiert, die Dekodierungen von Aufnahmen; die anderen erhalten nur
+Live-CQ-Meldungen.
+
+|*Custom:*
+|CQ-Meldungen an Ihre eigene LiveCQ-Adresse, die vollständige URL im Feld
+(zum Beispiel `\http://localhost:3000/api/livecq_update`).
+
+|*Spot to PSK Reporter*
+|CQ-Dekodierungen an PSK Reporter (Standard an). Nur Live-Signale: Eine
+wiedergegebene Aufnahme wird nie gemeldet.
+
+|*Use TCP/IP for PSK Reporter*
+|TCP/IP statt UDP, zum Beispiel hinter einer Firewall, die UDP sperrt.
+|===

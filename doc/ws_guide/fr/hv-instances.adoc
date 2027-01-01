@@ -1,0 +1,226 @@
+[[HV_INSTANCES]]
+== H/V et plusieurs instances
+
+Comment configurer WS, WS-MAP et EME65 pour les polarisations horizontale et
+verticale, pour deux radios ou deux ordinateurs et pour deux bandes à la
+fois.
+
+=== Quelle est votre configuration ?
+
+[cols="1,1",options="header"]
+|===
+|Vous avez |Lancez
+
+|<<HV_ONE_FLEX>>
+|Deux instances de WS, une par slice
+
+|<<HV_TWO_RADIOS>>
+|Deux instances de WS, une par radio
+
+|<<HV_EME65>> (FlexRadio à deux SCU, RSPduo, Linrad, carte son 4 canaux)
+|Un EME65 avec *Xpol*, plus une ou deux instances de WS
+
+|<<HV_BANDS>>
+|Un jeu de programmes par bande
+|===
+
+Un FlexRadio à une seule SCU (FLEX-6300, 6400, 6500, 8400) ne peut pas
+recevoir H et V en même temps.
+
+[[HV_ONE_FLEX]]
+=== Un FlexRadio à deux SCU, antennes H et V
+
+Installez WS une seule fois. Créez deux raccourcis vers le même programme et
+ajoutez un nom à la fin de chaque cible. Chaque nom garde ses propres
+paramètres ; chaque nouveau nom commence avec de nouveaux paramètres.
+
+[cols="3,2,2",options="header"]
+|===
+|Paramètre |Instance H |Instance V
+
+|Fin de la cible du raccourci
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Suivi Doppler* (<<MENU_VIEW>>)
+|Activé, comme d'habitude (par exemple *CFOM*)
+|Désactivé, l'instance H le fait pour les deux
+
+|menu:Décodage[Envoyer ma fréquence aux autres instances de WS]
+|Activé
+|Désactivé
+
+|menu:Décodage[Suivre la fréquence d'une autre instance de WS]
+|Désactivé
+|Activé, choisir `WS - 432-H`
+
+|menu:Décodage[Une seule émission à la fois avec les autres instances de WS]
+|Activé
+|Activé
+
+|*Polarisation Rx* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Partager le journal* (<<SETTINGS_REPORTING>>)
+|Activé dans les deux, avec le même fichier
+|Activé dans les deux, avec le même fichier
+
+|*Transceiver* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, la même radio dans les deux
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|slice A de SmartSDR ou du Maestro
+|slice B
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|l'antenne H, par exemple `ANT1`
+|l'antenne V, par exemple `ANT2`
+|===
+
+* *IMPORTANT :* Placez les deux slices sur deux panadapters, pour que
+chacune ait sa propre SCU.
+* *Transceiver* `FlexRadio (direct)` : sous *Radio*, choisissez votre
+FlexRadio dans la liste, et non l'adresse d'un programme CAT comme
+`127.0.0.1:5002`. Le panneau radio avec slice et antenne ne fonctionne
+qu'avec ce choix. Avec `FlexRadio 6xxx` et SmartSDR CAT, V suit aussi H ;
+choisissez alors slice et antenne dans SmartSDR.
+* Choisissez les slices par leur lettre, pas *its TX slice* : le repère TX
+passe au WS qui émet, et *its TX slice* se déplace avec lui.
+* Démarrez H d'abord. La liste de V ne montre que les instances qui envoient
+leur fréquence, et la dernière que vous avez choisie.
+* V suit en une seconde environ, uniquement sur la même bande et jamais
+pendant qu'elle émet elle-même.
+* *Activer Tx* dans un WS le désactive dans l'autre. Une émission déjà en
+cours se termine.
+* *Partager le journal* : les deux instances enregistrent dans un seul
+fichier ADIF et voient les QSO de l'autre en quelques secondes (déjà
+contactés). WS propose le journal du WS démarré sans `--rig-name` ; vous
+pouvez choisir un autre fichier. Les QSO déjà présents dans le journal
+propre d'une instance y restent, ils ne sont pas copiés.
+
+[[HV_TWO_RADIOS]]
+=== Deux radios, une par polarisation, sur un ou deux ordinateurs
+
+* Les paramètres de <<HV_ONE_FLEX>> (sauf les trois dernières lignes) ;
+chaque WS a sa propre radio. V est réglée sur la même fréquence que H, les
+deux radios doivent donc être justes en fréquence (GPSDO ou calibrées).
+* Avec deux ordinateurs : tous deux sur le même réseau local, et WS autorisé
+dans le pare-feu des deux (sous Windows, pour les réseaux privés). Pour le
+journal partagé, utilisez un fichier sur un lecteur réseau.
+* Le suivi de fréquence et *Une seule émission à la fois avec les autres
+instances de WS* fonctionnent entre ordinateurs. La liaison avec WS-MAP et
+EME65 ne fonctionne que sur un même ordinateur.
+
+[[HV_EME65]]
+=== H et V dans un seul système de réception
+
+Un seul EME65 décode les deux polarisations ensemble, affiche l'angle de
+polarisation de chaque signal et propose la polarisation d'émission.
+Configurez ses entrées et *Xpol* comme décrit dans le
+link:eme65-main_fr.html[Guide utilisateur EME65], et activez *Send data to
+WS* dans son menu *WS* (désactivé au départ). Dans WS, activez *Connecter WS
+avec WS-MAP/EME65*.
+
+* Si les instances H et V sont toutes deux connectées, un clic sur une
+station dans EME65 parvient aux deux. Pour qu'une seule réagisse, appuyez
+sur le bouton *Revendiquer WS-MAP* dans la fenêtre principale de celle-ci.
+* Sur un FlexRadio, H et V doivent être sur des SCU différentes (FLEX-6600,
+6700, 8600). Quand SmartSDR ou un Maestro fonctionne, utilisez *Attach to
+SmartSDR* avec *V follows H*.
+* *V follows H* dans EME65 aligne les deux panadapters pour EME65. Cela n'a
+rien à voir avec le suivi de fréquence entre deux instances de WS.
+* WS-MAP ne décode pas deux polarisations ensemble. EME65 est donc aussi le
+moyen de décoder H et V ensemble sur 432 MHz : en plus de JT65, il décode
+Q65 avec des périodes de 60 secondes. Pour une seule polarisation, utilisez
+WS-MAP.
+
+[[HV_BANDS]]
+=== Deux bandes à la fois
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Exemple sur un ordinateur |Lancer avec |*Instance ID* |Port UDP (bridge ou Linrad) |*Source WS-MAP/EME65* dans son WS
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* WS-MAP et EME65 se partagent les numéros 1 à 4 : n'utilisez chaque
+*Instance ID* qu'une fois par ordinateur. Un autre ordinateur peut
+réutiliser les mêmes numéros.
+Dans WS,
+menu:Décodage[Source WS-MAP/EME65] montre ce qui tourne sur
+chaque numéro, avec son rig name.
+* Le bridge ou Linrad doit envoyer vers le port que vous avez réglé. Les
+entrées sans bridge n'ont pas besoin de port.
+* Nommez les instances de WS par bande et polarisation : `144-H`, `144-V`,
+`432-H`, `432-V`.
+* *Une seule émission à la fois avec les autres instances de WS* atteint
+tous les WS de votre réseau où l'option est activée, quelle que soit la
+bande. Si deux bandes doivent émettre en même temps, laissez-la désactivée
+sur l'une d'elles.
+* Dans un WS qui change de bande automatiquement ou qui ne fait qu'écouter,
+désactivez *Connecter WS avec WS-MAP/EME65*, pour qu'il ne déplace pas votre
+WS-MAP.
+
+=== Quand cela ne marche pas
+
+[cols="2,3",options="header"]
+|===
+|Vous voyez |Vérifiez
+
+|Erreur radio, connexion impossible à `127.0.0.1`
+|`FlexRadio (direct)` a besoin de la radio elle-même : sous *Radio*,
+choisissez votre FlexRadio dans la liste.
+
+|H n'est pas dans la liste de V
+|*Envoyer ma fréquence aux autres instances de WS* est-il activé dans H ?
+Avec deux ordinateurs : pare-feu, même réseau ?
+
+|V signale qu'elle ne suit pas parce que H est sur une autre bande
+|V ne suit que sur sa propre bande. Mettez une fois V sur la bande de H.
+
+|V est décalée de la valeur du Doppler
+|*Suivi Doppler* est encore activé dans V.
+
+|*Activer Tx* se désactive tout seul
+|*Une seule émission à la fois avec les autres instances de WS* est activé
+et un autre WS a commencé à émettre. S'il est sur une autre bande, voir
+<<HV_BANDS>>.
+
+|WS signale que le port UDP 52738 n'est pas disponible
+|Un autre programme utilise ce port.
+
+|Pas d'audio du FlexRadio
+|Autorisez WS dans le pare-feu pour les réseaux privés et vérifiez que
+Windows considère votre réseau domestique comme privé, et non public.
+
+|Les clics dans WS-MAP ou EME65 ne font rien dans WS
+|*Source WS-MAP/EME65* correspond-il à l'*Instance ID* ?
+Le menu montre ce qui tourne sur
+chaque numéro.
+*Connecter WS avec
+WS-MAP/EME65* est-il activé, et *Send data to WS* dans EME65 ? *Revendiquer
+WS-MAP* est-il activé dans l'autre WS ?
+|===
+
+Pour le pare-feu : les instances de WS communiquent en multicast
+239.255.27.37, ports UDP 52737 (émission) et 52738 (fréquence), uniquement
+dans votre propre réseau.

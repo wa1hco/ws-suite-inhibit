@@ -1,0 +1,175 @@
+[[WIDE_MODES]]
+== Modes amples
+
+En els modes amples WS-MAP és un skimmer per al treball terrestre:
+descodifica FT8, FT4, FT2, JTTY i RTTY en una finestra de la banda en lloc
+de fer-ho en un receptor de 3 kHz. S'activen al menú *Mode*, en qualsevol
+combinació alhora. La descodificació Q65 queda aturada mentre hi ha algun
+mode ample actiu; triar un submode Q65 els apaga tots.
+
+Els descodificadors segueixen la banda del flux IQ. Quan el flux passa a
+una altra banda (WS canvia de banda, vegeu <<FOLLOW_BAND>>), la finestra de
+descodificació, la vista del Wide Graph i els claudàtors dels segments s'hi
+desplacen, i s'esborren els indicatius, el Band Map i les finestres de xat
+de la banda anterior.
+
+[cols="2,5",options="header"]
+|===
+|Mode |Com descodifica
+
+|*FT8 wide (max. 48 kHz)*
+|FT8 en períodes de 15 s a tota la finestra de descodificació (per defecte
+48 kHz). La descodificació comença uns 14 s després de l'inici del període.
+
+|*FT4 wide (max. 48 kHz)*
+|FT4 a la mateixa finestra, en les dues meitats de 7,5 s de cada 15 s.
+
+|*FT2 wide (around the FT2 dial)*
+|FT2 (períodes de 3,75 s, quatre cada 15 s), només des d'1 kHz per sota
+fins a 4 kHz per sobre del dial FT2 de la banda, p. ex. 14,084, 7,052,
+21,144 MHz. En una banda sense dial FT2 la barra d'estat diu
+_nothing to decode_. FT2 comparteix la columna FT4 del Band Map.
+
+|*JTTY wide (around the JTTY dial)*
+|Escaneja JTTY contínuament des de 0,2 kHz per sota fins a 3 kHz per sobre
+del dial JTTY de la banda (14,090, 7,078, 21,090 MHz ...), amb un procés
+descodificador per cada tram de 2,6 kHz. JTTY no té períodes, de manera que
+el text apareix a mesura que es rep.
+
+|*RTTY wide (around the RTTY dial)*
+|Escaneja RTTY (45,45 Bd, desplaçament de 170 Hz) contínuament des del dial
+RTTY de la banda a WS fins a 3 kHz per sobre (20 m: 14,087, 17 m: 18,106,
+40 m: 7,040, 160 m: 1,835 MHz; 30 m: 10,140-10,146 MHz). No hi ha RTTY a
+les bandes sense dial RTTY (6 m i superiors). Les freqüències són les del
+to inferior (space), com a WS. Només recepció: un clic sintonitza WS a
+l'estació en mode RTTY.
+
+|*JTTY contest window*
+|JTTY wide cobreix l'interval de concursos RTTY de la banda en lloc del
+dial, p. ex. a 20 m 14,080-14,150 MHz, uns 27 trams.
+
+|*RTTY contest window*
+|RTTY wide (i els seus claudàtors) cobreix els intervals on se celebren els
+principals concursos RTTY: 80 m 3,550-3,620, 40 m 7,030-7,074 i
+7,078-7,115, 20 m 14,078-14,145, 15 m 21,078-21,135, 10 m
+28,078-28,135 MHz. Necessita un flux IQ d'almenys 192 kHz; a 96 kHz la
+major part de 80 i 40 m en queda fora. A les bandes sense intervals de
+concurs es manté la finestra del dial.
+
+|*FT8 wide settings...*
+|La finestra de descodificació i el comportament del clic, vegeu
+<<FT8_WIDE_SETTINGS>>.
+|===
+
+Totes les finestres es retallen al flux IQ: una part de la banda que queda
+fora del flux no es descodifica.
+
+El flux IQ en si pot tenir fins a 256 kHz d'amplada; els modes amples
+només descodifiquen la finestra que hi ha a dins (per defecte 48 kHz, vegeu
+<<FT8_WIDE_SETTINGS>>).
+
+=== Què es mostra
+
+* Les descodificacions FT8, FT4, FT2 i JTTY van a la llista de
+  descodificacions, a les etiquetes del Wide Graph i al Band Map. El text
+  RTTY només va a la finestra RTTY Chat (RTTY no té correcció d'errors, per
+  això el text pot ser brossa); els indicatius RTTY confirmats (vegeu
+  més avall) també s'etiqueten i s'hi llisten.
+* Un missatge *JTTY* es mostra quan és complet i, a més, és més llarg d'una
+  trama o arriba per un canal confirmat: un canal on s'ha descodificat un
+  indicatiu dues vegades en deu minuts, o on han arribat tres missatges
+  complets en tres minuts. Els altres missatges d'una sola trama es retenen
+  i caduquen al cap de deu minuts. Això deixa fora alguna descodificació
+  falsa ocasional de la cerca ampla.
+* Un canal *RTTY* queda confirmat quan un missatge porta el mateix
+  indicatiu dues vegades (_CQ TEST DL1ABC DL1ABC_) o quan s'hi ha
+  descodificat un indicatiu dues vegades.
+* Les descodificacions també s'envien a WS, on apareixen a la finestra
+  *Estacions actives*, i, si està habilitat, a PSK Reporter (vegeu
+  <<SETTINGS_IO>>). Les descodificacions d'un enregistrament que es
+  reprodueix no van a cap dels dos llocs.
+
+[[SKIPPED_PERIODS]]
+=== Períodes omesos
+
+La barra d'estat indica quan un període no es descodifica:
+
+* _period ... skipped, WS transmitted_: WS ha transmès durant el període
+  (vegeu <<TX_MUTE>>);
+* _period ... skipped, the stream moved_: el flux IQ ha canviat de
+  freqüència durant el període, de manera que conté dues bandes. Un canvi
+  just a l'inici del període (un canvi de banda a WS) es descodifica amb la
+  resta del període.
+
+També s'omet un període nou mentre encara s'executa la descodificació de
+l'anterior (_period ... skipped, previous decode still running_).
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide settings
+
+menu:Mode[FT8 wide settings...] s'aplica a tots els modes amples.
+
+image::dialog-ft8-wide-settings.png[FT8 wide settings,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*Window centre (band)*
+|On se situa la finestra de descodificació FT8/FT4 a la banda actual; es
+conserva per banda. *Auto* cobreix les freqüències FT8, FT4 i de DXpedició
+de la banda (quan no caben en l'amplada: FT8 i DXpedició). *Bridge centre
+(follows the stream)*: el centre del flux IQ. *Manual*: el centre indicat a
+la casella de MHz de sota.
+
+|*Window width*
+|Amplada de la finestra de descodificació, de 5 a 48 kHz (per defecte
+48 kHz). El flux IQ i el Wide Graph poden ser més amples.
+
+|*Decode depth (jt9 -d)*
+|1-3, per defecte 2. La profunditat 3 consumeix aproximadament el doble de
+CPU que la 2.
+
+|*Worker processes*
+|Quants processos descodificadors s'executen alhora; *auto (cores)* en fa
+servir un per nucli de CPU.
+
+|*jt9 executable*
+|El programa descodificador. Buit: el `jt9` instal·lat amb WS. Si no es
+troba, la barra d'estat diu _jt9 NOT found_.
+
+|*Mark Fox-style stations (DXpedition messages)*
+|Activat per defecte. Les estacions que envien missatges del mode
+DXpedició (_K1ABC RR73; W9XYZ <KH7Z> -11_) o diversos fluxos sota un mateix
+indicatiu es mostren en taronja. Només és un marcatge: un clic no posa WS
+en mode Hound. Al segment FT8 normal aquestes estacions solen ser estacions
+de respostes múltiples treballades en mode normal; per a una DXpedició
+Fox/Hound real, activa Hound a WS.
+
+|*Click tunes WS*
+|On queda una estació clicada dins la banda de pas de WS: *Auto* (1500 Hz;
+amb Hound activat a WS: RX 500 / TX 1500), *1500 Hz* o *500 Hz*. WS
+conserva el seu dial estàndard quan l'estació hi cap; altrament mou el dial
+en passos de 3 kHz.
+|===
+
+La finestra es divideix en trams de 4,5 kHz amb 500 Hz de solapament, un
+`jt9` per tram.
+
+[[WIDE_CPU]]
+=== CPU necessària
+
+Mesurat a 20 m amb un flux de 256 kHz; adapta-ho al teu ordinador:
+
+* *FT8 wide*, 48 kHz, profunditat 3: uns 15 segons de CPU per període de
+  15 s, un nucli de mitjana, però demanats de cop just després del període.
+* *FT4 wide*: uns 2 segons de CPU per cada 7,5 s; *FT2 wide*: ben menys
+  d'un segon de CPU per quart de període.
+* *JTTY wide* al voltant del dial: uns 0,2 nuclis de manera contínua.
+  *JTTY contest window* a 20 m: 2-3 nuclis de manera contínua en una banda amb
+  molta activitat. Els processos de JTTY i RTTY s'executen amb prioritat baixa, de
+  manera que els descodificadors per períodes conserven la seva CPU i els
+  skimmers van endarrerits quan l'ordinador està carregat del tot.
+
+Regla pràctica: 4 nuclis per a FT8, FT4 i FT2 wide més JTTY al voltant del
+dial; 8 o més per a la finestra de concurs.

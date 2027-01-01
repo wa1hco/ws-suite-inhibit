@@ -1,0 +1,162 @@
+[[WIDE_MODES]]
+== Modes larges
+
+Dans les modes larges, WS-MAP est un skimmer pour le trafic terrestre  il décode
+FT8, FT4, FT2, JTTY et RTTY dans une fenêtre de la bande au lieu d'un
+récepteur de 3 kHz. Activez-les dans le menu *Mode*, seuls ou combinés à volonté.
+Le décodage Q65 est suspendu tant qu'un mode large est actif  choisir un
+sous-mode Q65 les désactive tous.
+
+Les décodeurs suivent la bande du flux IQ. Lorsque le flux passe sur
+une autre bande (WS change de bande, voir <<FOLLOW_BAND>>), la fenêtre de décodage,
+la vue du Wide Graph et les crochets de segments le suivent, et les
+indicatifs, la Band Map et les fenêtres de chat de l'ancienne bande sont effacés.
+
+[cols="2,5",options="header"]
+|===
+|Mode |Mode de décodage
+
+|*FT8 wide (max. 48 kHz)*
+|FT8 par périodes de 15 s sur la fenêtre de décodage (48 kHz par défaut). Le
+décodage commence environ 14 s après le début de la période.
+
+|*FT4 wide (max. 48 kHz)*
+|FT4 sur la même fenêtre, les deux moitiés de 7,5 s de chaque période de 15 s.
+
+|*FT2 wide (around the FT2 dial)*
+|FT2 (périodes de 3,75 s, quatre par 15 s), seulement de 1 kHz en dessous à 4 kHz au-dessus
+de la fréquence dial FT2 de la bande, par exemple 14.084, 7.052, 21.144 MHz. Sur une bande sans
+fréquence dial FT2, la barre d'état indique _nothing to decode_. FT2 partage la colonne FT4
+de la Band Map.
+
+|*JTTY wide (around the JTTY dial)*
+|Surveille JTTY en continu de 0,2 kHz en dessous à 3 kHz au-dessus de la fréquence dial JTTY
+de la bande (14.090, 7.078, 21.090 MHz ...), un processus de décodage par slice de
+2,6 kHz. JTTY n'a pas de périodes  le texte apparaît au fur et à mesure de la réception.
+
+|*RTTY wide (around the RTTY dial)*
+|Surveille RTTY (45,45 Bd, shift de 170 Hz) en continu depuis la fréquence dial RTTY
+de la bande dans WS jusqu'à 3 kHz au-dessus (20 m  14.087, 17 m  18.106, 40 m  7.040,
+160 m  1.835 MHz  30 m  10.140-10.146 MHz). Pas de RTTY sur les bandes sans
+fréquence dial RTTY (6 m et au-dessus). Les fréquences sont celles de la tonalité basse (space), comme
+dans WS. Réception seule  un clic accorde WS sur la station en mode RTTY.
+
+|*JTTY contest window*
+|JTTY wide couvre la plage contest RTTY de la bande au lieu de la fréquence dial, par exemple
+20 m 14.080-14.150 MHz, environ 27 slices.
+
+|*RTTY contest window*
+|RTTY wide (et ses crochets) couvrent les plages des principaux concours
+RTTY  80 m 3.550-3.620, 40 m 7.030-7.074 et 7.078-7.115, 20 m
+14.078-14.145, 15 m 21.078-21.135, 10 m 28.078-28.135 MHz. Nécessite un flux IQ
+d'au moins 192 kHz  à 96 kHz, la plus grande partie des bandes 80 et 40 m est en dehors.
+Sur les bandes sans plage contest, la fenêtre autour de la fréquence dial reste en place.
+
+|*FT8 wide settings...*
+|La fenêtre de décodage et le comportement au clic, voir <<FT8_WIDE_SETTINGS>>.
+|===
+
+Toutes les fenêtres sont limitées au flux IQ  une partie de la bande située en dehors du
+flux n'est pas décodée.
+
+Le flux IQ lui-même peut atteindre 256 kHz de large  les modes larges ne décodent que
+la fenêtre qu'il contient (48 kHz par défaut, voir <<FT8_WIDE_SETTINGS>>).
+
+=== Ce qui est affiché
+
+* Les décodages FT8, FT4, FT2 et JTTY vont dans la liste des décodages, les étiquettes du
+  Wide Graph et la Band Map. Le texte RTTY va seulement dans la fenêtre RTTY Chat
+  (RTTY n'a pas de correction d'erreurs, son texte peut donc être incohérent)  les
+  indicatifs RTTY confirmés (voir ci-dessous) sont aussi étiquetés et listés.
+* Un message *JTTY* est affiché lorsqu'il est complet et soit plus long
+  qu'une trame, soit reçu sur un canal confirmé  un canal où un indicatif a été
+  décodé deux fois en dix minutes, ou où trois messages complets sont
+  arrivés en trois minutes. Les autres messages d'une seule trame sont retenus
+  et expirent au bout de dix minutes. Cela écarte les faux décodages occasionnels
+  de la recherche large.
+* Un canal *RTTY* est confirmé lorsqu'un message contient deux fois le même indicatif
+  (_CQ TEST DL1ABC DL1ABC_) ou qu'un indicatif y a été décodé deux fois.
+* Les décodages sont aussi transmis à WS, où ils apparaissent dans la fenêtre *Stations
+  actives*, et, si cette option est activée, à PSK Reporter (voir <<SETTINGS_IO>>).
+  Les décodages d'un enregistrement en lecture ne vont ni à l'un ni à l'autre.
+
+[[SKIPPED_PERIODS]]
+=== Périodes sautées
+
+La barre d'état vous signale lorsqu'une période n'est pas décodée 
+
+* _period ... skipped, WS transmitted_  WS a émis pendant la période
+  (voir <<TX_MUTE>>) 
+* _period ... skipped, the stream moved_  le flux IQ a changé de fréquence
+  pendant la période, qui contient donc deux bandes. Un déplacement tout au début de
+  la période (un changement de bande dans WS) est décodé avec le reste de la période.
+
+Une nouvelle période est également sautée tant que le décodage de la précédente
+est encore en cours (_period ... skipped, previous decode still running_).
+
+[[FT8_WIDE_SETTINGS]]
+=== FT8 wide settings
+
+menu:Mode[FT8 wide settings...] s'applique à tous les modes larges.
+
+image::dialog-ft8-wide-settings.png[FT8 wide settings,align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Window centre (band)*
+|L'emplacement de la fenêtre de décodage FT8/FT4 sur la bande courante, conservé par bande.
+*Auto* couvre les fréquences FT8, FT4 et DXpédition de la bande (si elles
+ne tiennent pas dans la largeur  FT8 et DXpédition). *Bridge centre (follows
+the stream)*  le milieu du flux IQ. *Manual*  le centre indiqué dans la case MHz
+en dessous.
+
+|*Window width*
+|Largeur de la fenêtre de décodage, de 5 à 48 kHz (48 kHz par défaut). Le flux IQ
+et le Wide Graph peuvent être plus larges.
+
+|*Decode depth (jt9 -d)*
+|1-3, 2 par défaut. La profondeur 3 coûte environ deux fois plus de CPU que la profondeur 2.
+
+|*Worker processes*
+|Nombre de processus de décodage exécutés simultanément  *auto (cores)* en utilise un par cœur
+de CPU.
+
+|*jt9 executable*
+|Le programme décodeur. Vide  le `jt9` installé avec WS. S'il est
+introuvable, la barre d'état indique _jt9 NOT found_.
+
+|*Mark Fox-style stations (DXpedition messages)*
+|Activé par défaut. Les stations qui envoient des messages en mode DXpédition (_K1ABC RR73;
+W9XYZ <KH7Z> -11_) ou plusieurs flux sous un même indicatif sont affichées en orange.
+Simple marquage  un clic ne met pas WS en mode Hound. Dans le segment FT8
+normal, ces stations sont le plus souvent des stations à réponses multiples travaillées en mode
+normal  pour une vraie DXpédition Fox/Hound, activez Hound dans WS.
+
+|*Click tunes WS*
+|L'endroit où une station cliquée arrive dans la bande passante de WS  *Auto* (1500 Hz  avec
+Hound activé dans WS  Rx 500 / Tx 1500), *1500 Hz* ou *500 Hz*. WS conserve
+sa fréquence dial standard lorsque la station y tient, sinon il déplace la fréquence dial par pas de
+3 kHz.
+|===
+
+La fenêtre est découpée en slices de 4,5 kHz avec un recouvrement de 500 Hz, un `jt9`
+par slice.
+
+[[WIDE_CPU]]
+=== CPU nécessaire
+
+Valeurs mesurées sur 20 m avec un flux de 256 kHz  à adapter à votre ordinateur 
+
+* *FT8 wide*, 48 kHz, profondeur 3  environ 15 secondes CPU par période de 15 s, un
+  cœur en moyenne, mais demandées d'un coup juste après la période.
+* *FT4 wide*  environ 2 secondes CPU par 7,5 s  *FT2 wide*  nettement moins d'une
+  seconde CPU par quart de période.
+* *JTTY wide* autour de la fréquence dial  environ 0,2 cœur en continu. *JTTY contest
+  window* sur 20 m  2 à 3 cœurs en continu sur une bande chargée. Les processus JTTY et
+  RTTY tournent en priorité basse  les décodeurs par périodes gardent leur CPU
+  et les skimmers prennent du retard lorsque l'ordinateur est pleinement chargé.
+
+Règle empirique  4 cœurs pour FT8, FT4 et FT2 wide plus JTTY autour de la
+fréquence dial  8 ou plus pour la fenêtre contest.

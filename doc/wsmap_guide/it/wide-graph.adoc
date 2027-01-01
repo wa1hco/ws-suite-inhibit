@@ -1,0 +1,222 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+La finestra *Wideband Waterfall* (menu:View[Wideband Waterfall]) si apre con
+WS-MAP. Il suo titolo inizia con la banda, per es. _20m - Wideband Waterfall_,
+seguita dall'istanza e dalla radio.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+La finestra è composta da tre parti:
+
+* il *waterfall largo* in alto, con una scala di frequenza in MHz e kHz,
+  i nominativi decodificati e i segmenti dei modi;
+* il *waterfall ingrandito* sotto di esso, alcuni kHz attorno alla frequenza
+  selezionata con risoluzione al Hz, con una propria scala in kHz;
+* la *riga dei controlli* in basso.
+
+=== Riga dei controlli
+
+image::widegraph-controls.png[Riga dei controlli del Wide Graph]
+
+[cols="2,5",options="header"]
+|===
+|Controllo |Funzione
+
+|*Span* e casella kHz
+|Larghezza del waterfall largo. *Span Auto* mostra l'intero flusso IQ;
+da *Span 20* a *Span 256* larghezze fisse; *Span User* rende modificabile la
+casella kHz (10-256 kHz). Anche la rotella del mouse la modifica (vedere sotto).
+Ogni banda conserva il proprio span.
+
+|*View:*
+|Quale parte del flusso mostra il waterfall quando lo span è più stretto
+del flusso. *View: stream centre*: il centro del flusso. *View:
+decode window*: il centro della finestra di decodifica dei modi wide (vedere
+<<FT8_WIDE_SETTINGS>>). *View: manual*: il centro indicato nella casella MHz.
+Il flusso stesso non si sposta. Ogni banda conserva la propria vista.
+
+|Casella MHz
+|Il centro della vista. Modificabile in *View: manual*, le sue frecce spostano la
+vista a passi di 1 kHz. Altrimenti mostra il centro in uso.
+
+|Etichetta dell'intervallo
+|L'intervallo di frequenza mostrato, per es. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Numero di spettri mediati per ogni riga del waterfall (1-20, predefinito 10).
+Valori più alti rendono il waterfall più lento e più uniforme.
+
+|*Gain*
+|Contrasto del waterfall (da -20 a 20).
+
+|*Zero*
+|Luminosità del waterfall (da -100 a 100). Ogni banda conserva il proprio Zero.
+
+|*Auto Zero*
+|Imposta una volta lo Zero in base al rumore di fondo delle ultime righe,
+leggermente più scuro del rumore.
+
+|*Auto*
+|WS-MAP imposta lo Zero da solo: dopo ogni cambio di banda, una volta arrivate
+le prime righe, poi ogni 30 s se il rumore di fondo si è spostato. Finché è
+attivo, *Zero* e *Auto Zero* sono disattivati (grigi). Disattivato: lo Zero
+impostato viene conservato per banda.
+
+|*2D Spec*
+|Sostituisce il waterfall ingrandito con un grafico dello spettro della vista
+larga (verde; segnali forti in rosso).
+
+|*Center:*
+|La frequenza selezionata in MHz: il marcatore verde del waterfall largo
+più il DF del waterfall ingrandito.
+
+|*IQ rate:*
+|La frequenza di campionamento IQ e il modo in cui è stata scelta (_auto_,
+_manual_ ...). Gialla quando la frequenza non corrisponde a quella annunciata
+dall'SDR bridge (le decodifiche sono errate finché le due non coincidono) o
+quando all'avvio WS-MAP non è riuscito a interrogare il bridge. Grigia con
+_(no stream)_ quando da 2 s non arrivano dati IQ.
+
+|*Show callsigns*
+|Mostra i nominativi decodificati sul waterfall. Equivale a
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Per quanto tempo un nominativo resta sul waterfall dopo l'ultima decodifica, in
+periodi (1-5, predefinito 5).
+
+|*Clear*
+|Rimuove tutti i nominativi dal waterfall. Ricompaiono quando vengono
+decodificati di nuovo.
+|===
+
+Con la frequenza di campionamento IQ impostata su *Auto* (vedere <<SETTINGS_IO>>),
+WS-MAP si riavvia da solo quando il bridge inizia a inviare con un'altra frequenza.
+
+[[CALLSIGN_LABELS]]
+=== Nominativi e segmenti
+
+I nominativi decodificati compaiono sopra i rispettivi segnali. I loro colori:
+
+[cols="2,5",options="header"]
+|===
+|Etichetta |Significato
+
+|Nero su verde
+|La stazione chiama CQ.
+
+|Giallo su nero
+|Qualsiasi altro messaggio.
+
+|Nero su arancione, con cornice
+|Una Fox: una stazione che invia messaggi in stile DXpedition (FT8 wide, con
+*Mark Fox-style stations* attivo).
+
+|Bianco su rosso
+|La stazione selezionata per un QSO (il nominativo DX in WS-MAP e in WS).
+|===
+
+Trasparenza, dimensione del carattere e posizione delle etichette si impostano
+nel menu *View*. I nominativi di una banda vengono rimossi quando il flusso
+cambia banda.
+
+Nei modi wide, delle parentesi sulla scala di frequenza delimitano i segmenti dei
+modi della banda: FT8, FT4, FT2, JTTY, RTTY e DX (la frequenza DXpedition
+FT8). Le parentesi JTTY e RTTY mostrano l'intervallo effettivamente ricevuto
+dalle slice dello skimmer. menu:View[Mode segments (FT8/FT4-wide)] sceglie quali
+vengono mostrati.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Mouse e tasti in Q65
+
+[cols="2,5",options="header"]
+|===
+|Azione |Risultato
+
+|Clic nel waterfall largo
+|Seleziona quella frequenza (marcatore verde); il waterfall ingrandito mostra la
+zona circostante.
+
+|kbd:[Ctrl]+clic nel waterfall largo
+|Imposta anche la frequenza di dial di WS su quel kHz.
+
+|Doppio clic nel waterfall largo
+|Seleziona la frequenza e decodifica attorno a essa con una tolleranza di 500 Hz.
+
+|Clic nel waterfall ingrandito
+|Imposta la frequenza di decodifica (DF, marcatore verde) su quel punto.
+
+|Doppio clic nel waterfall ingrandito
+|Imposta il DF e decodifica lì con una tolleranza di al massimo 100 Hz.
+
+|Clic destro in un waterfall
+|Sposta il marcatore Tx rosso.
+
+|Clic / doppio clic su un nominativo
+|Trasferisce la stazione a WS / avvia anche il QSO (vedere <<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Mouse e tasti nei modi wide
+
+In FT8, FT4, FT2, JTTY e RTTY wide il waterfall può essere ingrandito e
+spostato. Un riepilogo si trova anche in menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Azione |Risultato
+
+|Rotella del mouse sul waterfall largo
+|Ingrandisce o riduce attorno al cursore (imposta *Span User*).
+
+|Trascinamento della scala di frequenza
+|Sposta la vista verso l'alto o verso il basso nella banda.
+
+|Doppio clic sulla scala di frequenza
+|La vista predefinita della banda: centrata sui segmenti FT8 e FT4 quando una
+vista di 20 kHz li contiene entrambi (20 m), altrimenti su FT8.
+
+|Clic nel waterfall largo
+|Sposta lì soltanto il waterfall ingrandito. Con span grandi un pixel è largo,
+perciò un semplice clic non sintonizza WS.
+
+|kbd:[Ctrl]+clic nel waterfall largo
+|Sintonizza anche WS in quel punto: su una stazione decodificata entro ±25 Hz,
+altrimenti sulla semplice frequenza.
+
+|Clic su un nominativo
+|Seleziona la stazione e sintonizza WS su di essa.
+
+|Doppio clic su un nominativo
+|... e avvia il QSO.
+
+|Clic nel waterfall ingrandito
+|Sintonizza WS sulla stazione in quel punto, con precisione al Hz (o sulla
+frequenza). Il doppio clic avvia il QSO.
+|===
+
+Fare prima clic nel waterfall, poi questi tasti spostano la vista:
+
+[cols="2,5",options="header"]
+|===
+|Tasto |Risultato
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|In alto / in basso nella banda di un decimo della vista.
+
+|con kbd:[Shift] / kbd:[Ctrl]
+|Di mezza vista / di 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|Di una vista intera.
+
+|kbd:[+] / kbd:[-]
+|Ingrandisce / riduce.
+
+|kbd:[Home]
+|La vista predefinita della banda.
+|===
+
+Ogni banda conserva la propria vista, il proprio span e il proprio Zero. Una banda
+senza una vista propria parte con la vista predefinita.

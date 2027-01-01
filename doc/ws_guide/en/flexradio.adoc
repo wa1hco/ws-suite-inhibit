@@ -1,0 +1,163 @@
+[[FLEXRADIO]]
+=== FlexRadio (direct)
+
+With the rig *FlexRadio (direct)* WS talks to a FlexRadio (FLEX-6000 and
+FLEX-8000 series) over the network by itself. Receive audio, transmit
+audio and PTT all come from the radio: no sound card, no DAX, no CAT
+program and no virtual cables are needed. SmartSDR may run at the same
+time, on this or another computer, but it does not have to.
+
+==== Setting it up
+
+. In menu:File[Settings > Radio] choose the rig *FlexRadio (direct)*.
+. In *Radio:* pick the radio. *First radio found* takes the first
+  FlexRadio that announces itself on the network; the radios heard so far
+  are listed by name. For a radio that does not show up (on another
+  subnet, behind a router or over a VPN) type its IP address.
+. Click *OK*. That is all.
+
+Settings that would not make sense are set for you: *PTT Method* is
+*CAT* (the radio keys itself), *Mode* is *Data/Pkt* (the slice is set to
+DIGU, also for JTTY, RTTY, PSK and CW, which WS sends as tones), and
+*Split Operation* is *Fake It* or *None* (the slice is retuned for
+transmit). On the *Audio* tab the devices show *FlexRadio audio*.
+
+The radio streams its audio to WS over UDP. If the Radio panel says
+_No audio from the radio - is a firewall blocking WS (UDP)?_, allow
+`ws.exe` in the firewall for private networks.
+
+==== Which slice WS works
+
+WS needs a slice: a receiver on the radio. It finds one by itself:
+
+* *SmartSDR is running:* WS works SmartSDR's TX slice. WS attaches to
+  SmartSDR the way DAX and CAT do; it takes no client slot of its own,
+  and SmartSDR shows WS's frequency and mode changes on that slice.
+* *No SmartSDR:* WS connects as a client of its own, named *WS*, with its
+  own panadapter and its own slice A. This uses one of the radio's client
+  slots.
+
+To work another slice, pick it in the *Slice* box of the Radio panel (see
+below). WS remembers that choice and comes back on the same slice the
+next time it starts. *Settings* only picks the radio; it never changes
+the slice.
+
+When WS takes over a slice it sets it to DIGU; when WS leaves a SmartSDR
+slice again, the slice gets its old mode back.
+
+If SmartSDR is closed or restarted while WS works one of its slices, WS
+waits and attaches again by itself when SmartSDR is back. If the slice is
+gone for good, the Radio panel says _Waiting for ..._ and offers *Create
+WS slice*: WS then goes on with a slice of its own.
+
+[[RADIO_PANEL_WS]]
+==== Radio panel
+
+menu:View[Radio panel] opens the control window of the radio. It is the
+same window as in WS-MAP and EME65, but in WS its controls work. The box at
+the end of the top row chooses the view, which WS remembers (if the window is
+open when WS closes, it opens again at the next start):
+
+* *Full*: everything in the table below.
+* *Compact* (default): the same in less room.
+* *Mini*: only the radio, the slice, the transmit state and one power and
+SWR meter.
+
+image::radio-panel.png["Radio panel",align="center"]
+
+image::radio-panel-compact.png["Radio panel, Compact",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Item |What it shows or does
+
+|Title line
+|The radio (e.g. *FLEX-8600 "Garage"*) and how WS is connected:
+*Attached to RYZEN* (a SmartSDR station), *WS's own slice* or *Waiting*.
+
+|*Slice A* / frequency / mode
+|The slice WS works, its frequency and mode. *TX slice* when it is the
+transmit slice, otherwise *TX: B* names the slice that is.
+
+|*Slice*
+|All slices WS can work: for each SmartSDR station *its TX slice* (always
+the one SmartSDR transmits on) and each of its slices by letter, plus
+*WS's own slice*. Picking one switches at once; the status line says
+_Switching to ..._ until it is done. Not while transmitting.
+
+|*Make TX*
+|Only shown when the slice WS works is not the transmit slice: makes it
+the transmit slice now (SmartSDR shows the TX flag moving). WS does this
+by itself anyway when it transmits or tunes.
+
+|*Create WS slice*
+|Only shown while WS waits for a slice that is gone: WS goes on with a
+slice of its own instead.
+
+|*Antenna*
+|The antenna of WS's slice, for receive and transmit together. It works
+the same on a SmartSDR slice: SmartSDR shows the change. Not while
+transmitting.
+
+|*Filter*
+|The receive filter of WS's slice: *3.1 kHz* (0 to 3100 Hz, the default)
+or *6 kHz*, everything the Wide Graph can show. Signals outside it come in
+weaker or not at all, depending on the filter sharpness set in the radio.
+WS sets the filter on its own slice and widens a SmartSDR slice that is
+narrower, when it takes the slice and after a change of band or mode; when
+WS leaves, the SmartSDR slice gets its old filter back. If you narrow the
+filter in SmartSDR in between, WS leaves it alone and the line at the
+bottom says so.
+
+|*Antenna Genius*
+|With an Antenna Genius on the network: the antenna of the port this
+radio is on. *AUTO* means the Antenna Genius picks it from the band; then
+the box is grayed out (switch AUTO off on the Antenna Genius to pick
+here).
+
+|*Also on the radio*
+|The other slices on the radio (with *other panadapter* when they are on
+another panadapter) and the other Antenna Genius port. Shown only; WS
+does not change them.
+
+|*State*
+|The transmitter: *Ready*, *Transmitting*, *Tuning* or *Not ready* with
+the reason (for example the interlock or an amplifier).
+
+|*Power* / *Tune*
+|Transmit power and tune power in percent of the radio's maximum, for
+the current band, as SmartSDR sets them. WS remembers both for each band
+and sets them again when it comes back to that band.
+
+|*Tune* (button)
+|A carrier at tune power, click again to stop. Not while WS transmits.
+
+|*Forward* / *SWR* / *ALC* / *PA*
+|Forward power, SWR, the radio's ALC, and PA temperature, voltage and
+current. ALC: 0 % at -10 dBFS and below (no ALC action), 50 % at -5 dBFS,
+where the PA starts to overdrive (yellow), 100 % at 0 dBFS (red from
+90 %). If it is not green, lower *Power* or the audio level. The same
+scale as the status bar with *Display PWR, SWR and ALC*.
+
+|*Power Genius XL* / *Tuner Genius XL*
+|With these on the network: their state, power and SWR, and
+*Operate*/*Standby*, *Bypass*/*Operate* and *Autotune*. Below each one a
+pair of bars shows its forward power (scale up to 1500 W) and SWR.
+|===
+
+The line at the bottom shows what the last click did, or what is wrong
+(for example _Antenna not changed: transmitting_ or _No audio from the
+radio: no free DAX channel for slice A_).
+
+==== WS and WS-MAP together
+
+WS-MAP with its *FlexRadio* input (*Follow SmartSDR / Maestro*) streams
+the panadapter of the slice WS works and follows it: when you switch
+slices in WS's Radio panel, change band in WS or move to WS's own slice,
+WS-MAP goes with it. A click in WS-MAP tunes WS's slice; a double-click
+calls the station. No settings are needed for this. A *Slice* set on
+WS-MAP's *SDR setup* tab overrides it, for a second WS and WS-MAP pair
+on another slice.
+
+WS-MAP takes no client slot for this either. Allow `wsmap.exe` in the
+firewall as well: the IQ also comes over UDP. See the WS-MAP User Guide.

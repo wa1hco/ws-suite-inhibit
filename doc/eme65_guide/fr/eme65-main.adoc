@@ -1,0 +1,77 @@
+= Guide utilisateur EME65
+:doctype: book
+:lang: fr
+:toc: left
+:toc-title: Sommaire
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Remarque
+
+// The header image belongs to the WS guide; it is read from there.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== Guide utilisateur EME65
+
+[preface]
+== À propos de ce guide
+
+*EME65* est le programme EME large bande de _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* et *EME65*). Il décode simultanément tous les signaux JT65 et Q65-60
+d'une fenêtre allant jusqu'à 90 kHz de large (jusqu'à 250 kHz à des fréquences d'échantillonnage plus élevées),
+en option sur deux polarisations, les affiche dans les fenêtres *Messages* et *Band
+Map*, et transmet la station sur laquelle vous cliquez à WS, qui conduit le QSO.
+
+EME65 est issu de _MAP65_ de K1JT. Ses décodeurs, la gestion des
+polarisations et les procédures de trafic de base sont ceux de MAP65, et le
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+les décrit toujours.
+
+EME65 est conçu uniquement pour les modes EME d'une minute : *JT65* (A, B, C) et
+*Q65-60* (A à E). Les périodes Q65 plus courtes, FT8 et les autres modes
+large bande relèvent de WS-MAP.
+
+Ce guide est volontairement court. Il explique chaque fenêtre, chaque menu
+et chaque réglage d'EME65, ainsi que ce qu'EME65 ajoute à MAP65 : les entrées
+de récepteur intégrées (FlexRadio, RTL-SDR, SDRplay), la liaison avec WS et les
+nouvelles options de décodage et d'affichage.
+
+NOTE: EME65 n'a pas d'interface en français. Les menus et commandes
+apparaissent donc ici sous leur nom anglais, tels qu'EME65 les affiche.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menus
+
+image::menubar.png[Barre de menus d'EME65]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Réglages
+
+Ouvrez la fenêtre *Setup / Options* avec menu:Setup[Options] ou kbd:[F2].
+*OK* enregistre les réglages ; les changements d'entrée prennent effet immédiatement
+(certains changements de la fréquence d'échantillonnage nécessitent un redémarrage).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

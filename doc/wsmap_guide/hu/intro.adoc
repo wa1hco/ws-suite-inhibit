@@ -1,0 +1,60 @@
+[[INTRO]]
+== Első lépések
+
+=== Amire szükség van
+
+* *Egy IQ-forrás* (lásd <<IQ_INPUTS>>). Ezek egyike:
+** egy SDR bridge vagy a Linrad, amely Linrad UDP-datagramokat küld a
+   WS-MAP-nek (96, 128, 192 vagy 256 kHz);
+** egy FlexRadio a helyi hálózaton, közvetlenül a hálózaton át olvasva;
+** egy RTL-SDR dongle (a meghajtókönyvtárat Windowson a WS telepíti);
+** egy SDRplay RSP (az SDRplay API szükséges hozzá, az sdrplay.com-ról
+   telepíthető).
+* *WS* ugyanazon a számítógépen, a kattintásos összeköttetéshez és a sáv
+  követéséhez (lásd <<WORKING_WITH_WS>>). A WS-MAP önálló vevőként is fut.
+* *CPU*: a Q65 dekódolás percenként egyszer vagy néhányszor fut. A széles
+  üzemmódok több magot használnak, lásd <<WIDE_CPU>>.
+
+=== Az első indítás
+
+. Indítsa el a WS-MAP-et a Start menüből vagy a *WS-MAP* asztali
+  parancsikonnal (programfájl: `wsmap.exe` a WS `bin` mappájában).
+. Nyissa meg a menu:File[Settings ...] menüpontot (kbd:[F2]). A *Station*
+  fülön adja meg a *My Call* és a *My Grid* értékét.
+. Az *SDR setup* fülön válassza ki az *Input* forrást. Bridge vagy Linrad
+  esetén hagyja a *Network (SDR bridge or Linrad)* beállítást, és
+  ellenőrizze a portot az *I/O Devices* fülön. Kattintson az *OK* gombra,
+  és indítsa újra a WS-MAP-et, amikor az állapotsor erre kéri.
+. A *Wideband Waterfall* (Wide Graph) a főablakkal együtt nyílik meg.
+  Fényerejét az *Auto Zero* gombbal állíthatja be (lásd <<WIDE_GRAPH>>).
+. Válassza ki az üzemmódot a *Mode* menüben: EME-hez és VHF-hez egy Q65
+  almódot, rövidhullámra egy vagy több széles üzemmódot.
+. A WS-ben kapcsolja be a menu:Dekódolás[WS összekapcsolása a WS-MAP/EME65-tel]
+  opciót (alapértelmezésben be van kapcsolva).
+
+A főablak a dekódolásokat mutatja, a Wide Graph a spektrumot a dekódolt
+hívójelekkel. Egy hívójelre kattintva a WS-t arra az állomásra állítja
+be.
+
+[[MODES_OVERVIEW]]
+=== Q65 vagy széles üzemmódok
+
+A WS-MAP kétféleképpen működhet; ezt a *Mode* menüben lehet választani:
+
+[cols="2,5",options="header"]
+|===
+|Üzemmód |Mit csinál a WS-MAP
+
+|*Q65-60A* ... *Q65-60E*
+|Egyperces periódusokban dekódolja a Q65-öt a teljes IQ-adatfolyamban (EME
+és VHF/UHF/mikrohullám). Az *Also Q65-30x* opcióval a menüben feltüntetett
+Q65-30 almódot is dekódolja, mindkét félpercben. A kiválasztott Q65 almód
+megmarad, amíg egy széles üzemmód fut, és visszatér, amikor a széles
+üzemmódokat kikapcsolja.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Ezeket a földi üzemmódokat dekódolja a sáv egy ablakában, tetszőleges
+kombinációban egyszerre. Amíg bármelyik széles üzemmód be van kapcsolva, a
+Q65 dekódolás szünetel. Egy Q65 almód kiválasztása minden széles
+üzemmódot kikapcsol. Lásd <<WIDE_MODES>>.
+|===

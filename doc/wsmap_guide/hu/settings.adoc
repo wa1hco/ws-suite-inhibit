@@ -1,0 +1,326 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings, Station fül",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*My Call*
+|Az Ön hívójele. A PSK Reporterhez és a LiveCQ-hoz szükséges.
+
+|*My Grid*
+|Az Ön Maidenhead-lokátora (legalább 4 karakter). Az Astro adatokhoz, a
+PSK Reporterhez és a LiveCQ-hoz használja a program.
+
+|*Astro Font Size*
+|Az Astro Data ablak betűmérete (12-32, alapértelmezés 18).
+
+|*Highlight My Call*
+|Az Ön hívójelét tartalmazó dekódolási sorok háttérszíne: nincs, *red*
+(alapértelmezés), *green*, *cyan* vagy *custom* (a *Colors* fülön beállított szín;
+ha ott színsémát választ, erre vált át).
+
+|*Fcal (Hz)*
+|A vevő frekvenciakalibrációja Hz-ben; a vízesésre és a dekódolt
+frekvenciákra érvényes.
+
+|*Fadd (MHz)*
+|Hozzáadódik az IQ-adatfolyam frekvenciájához, transverter vagy konverter
+mögötti vevőhöz (RF = vevő + Fadd). Lásd <<FADD>>.
+
+|*Save Directory*
+|Ahová a felvételek kerülnek (alapértelmezés: a példány `save` mappája).
+
+|*AzEl Directory*
+|Ahová az `azel.dat` íródik (alapértelmezés: a példány mappája), lásd
+<<ASTRO>>.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings, Colors fül",align="center"]
+
+A dekódolási ablak és a Band Map színei.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Mire szolgál
+
+|*Preset*
+|Színséma: *Classic* (alapértelmezés, a WS-MAP eddigi színei),
+*Black on white*, *White on Blue* vagy *Custom* (saját választás). Egy séma
+kiválasztása kitölti az alábbi színeket.
+
+|*Window background* / *Text color*
+|A dekódolási ablak háttere és szövege.
+
+|*My Call highlight (custom)*
+|Az Ön hívójelét tartalmazó sorok, ha a *Highlight My Call* (*Station* fül) értéke
+*custom*.
+
+|*DX Call highlight*
+|A kiválasztott állomás (a DX-hívójel) sorai.
+
+|*Band Map: FOX stations* / *CQ callers* / *other stations*
+|A hívójelek színei a Band Map ablakban.
+
+|*Reset all colors to defaults*
+|Vissza a *Classic* sémához.
+|===
+
+Új szín választásához kattintson egy színre; a preset ekkor *Custom* lesz.
+A kiemelt sorok fekete vagy fehér szöveget kapnak, amelyik jobban olvasható.
+A színek az *OK* gombra kattintáskor lépnek életbe, a már látható sorokra is.
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io.png["Settings, I/O Devices fül",align="center"]
+
+==== Input from Linrad or SDR Console
+
+A *Network* bemenettel használatos (lásd <<IQ_NETWORK>>).
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Gain*
+|A digitális IQ-adatok skálázása (-50 és 50 dB között, alapértelmezés 0).
+
+|*Port*
+|Az UDP-port, amelyen a bridge IQ-datagramjai érkeznek (alapértelmezés
+50004). Minden WS-MAP példánynak saját port kell, amelyet a bridge-ében
+is be kell állítani. Újraindítás után érvényes.
+
+|*IQ sample rate*
+|Az *Auto (detect from bridge)* (alapértelmezés) induláskor lekérdezi a
+bridge-et; a *96 kHz*, *128 kHz*, *192 kHz* vagy *256 kHz* rögzített
+sebességet ír elő. Újraindítás után érvényes.
+
+|*Linrad host*
+|A bridge gépneve vagy IP-címe (alapértelmezés 127.0.0.1, ez a
+számítógép). Újraindítás után érvényes.
+
+|*TCP port*
+|A bridge paraméterszervere, amelytől a program induláskor lekérdezi az
+IQ-sebességet (alapértelmezés 49812). Újraindítás után érvényes.
+|===
+
+==== Upload decodes to LiveCQ
+
+A LiveCQ egy weboldal, amely megmutatja, ki hív CQ-t, és ki kit hall. A
+WS-MAP a Q65 dekódolásait tölti fel; a széles üzemmódú dekódolások soha
+nem kerülnek feltöltésre. A *My Call* és a *My Grid* szükséges hozzá.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Upload decodes to LiveCQ*
+|Főkapcsoló (alapértelmezésben bekapcsolva) az alábbi célokhoz.
+
+|*W3SZ (w3sz.com)* és programnév
+|A CQ jellegű üzeneteket a W3SZ LiveCQ-nak küldi. A legördülő lista
+választja ki a jelentett programnevet: *QMAP* (mint az átnevezés előtt)
+vagy *WSMAP*. Alapértelmezésben kikapcsolva.
+
+|*N6NU (livecq.n6nu.org)*
+|CQ és címzett üzenetek (alapértelmezésben bekapcsolva).
+
+|*Custom:* és URL
+|A CQ jellegű üzeneteket a saját LiveCQ-szerverére küldi, pl.
+`\http://localhost:3000/api/livecq_update`. Amíg az URL üres, nincs
+hatása.
+|===
+
+NOTE: A felvételekből származó dekódolások csak az N6NU szerverre
+kerülnek, megjelölve, így az oldal alapértelmezésben elrejti őket.
+
+==== PSK Reporter
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Spot decodes to PSK Reporter*
+|A WS-MAP által dekódolt állomásokat az Ön hívójelével és lokátorával
+elküldi a pskreporter.info oldalra. Csak lokátort vagy CQ-t tartalmazó
+élő dekódolásokat, felvételekből származókat soha. A Q65 állomásokat a
+sked-frekvenciájukon, a széles üzemmódú állomásokat a saját
+frekvenciájukon jelenti. A *My Call* és a *My Grid* szükséges hozzá.
+
+|*Use TCP/IP for PSK Reporter*
+|A spotokat UDP helyett TCP/IP-kapcsolaton küldi. Próbálja ki, ha a
+spotok nem érkeznek meg, pl. UDP-t blokkoló tűzfal mögött.
+|===
+
+==== Multi-Instance Identity
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Instance ID*
+|1-4. Ezzel azonosítja ezt a WS-MAP-et a WS
+(menu:Dekódolás[WS-MAP/EME65 forrás]). Hagyja 1-en, hacsak nem futtat több
+WS-MAP-et, lásd <<MULTI_INSTANCE>>.
+
+|*Name*
+|Szabadon választható címke ehhez a példányhoz, megjelenik az
+ablakcímekben.
+|===
+
+[[SETTINGS_SDR]]
+=== SDR setup
+
+A fül csak a kiválasztott bemenet mezőit mutatja. *Network* esetén a
+FlexRadio mező szürkén látszik.
+
+==== IQ source
+
+image::settings-sdr-network.png["Settings, SDR setup fül, Network bemenet",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Input*
+|*Network (SDR bridge or Linrad)*, egy a helyi hálózaton talált
+FlexRadio, *FlexRadio at the address below*, egy RTL-SDR dongle vagy egy
+SDRplay RSP. A szürke bejegyzések a súgószövegükben megmondják, miért nem
+használhatók. Lásd <<IQ_INPUTS>>. Újraindítás után érvényes.
+|===
+
+==== FlexRadio
+
+image::settings-sdr-flex.png["Settings, SDR setup fül, FlexRadio",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Radio address*
+|A rádió IP-címe. Egy a hálózaton talált rádió kiválasztása kitölti.
+Beírásakor a *FlexRadio at the address below* lesz kiválasztva, olyan
+rádióhoz, amelyet a felderítés nem lát. Üresen: az első talált rádió.
+Újraindítás után érvényes.
+
+|*DAX IQ rate*
+|A *192 kHz* (alapértelmezés) kétszer akkora spektrumot mutat; a *96 kHz*
+lassabb számítógépen felére csökkenti a dekódolási terhelést.
+Újraindítás után érvényes.
+
+|*Panadapter*
+|*Follow SmartSDR / Maestro* (alapértelmezés) vagy *Own panadapter (band
+table)*, lásd <<IQ_FLEX>>. A SmartSDR állomás nélküli (Follow) vagy
+szabad kliens-hely nélküli (Own) rádió szürkén jelenik meg az *Input*
+listában. Újraindítás után érvényes.
+
+|*Slice*
+|A slice, amelyet a WS-MAP követ: *TX slice* (alapértelmezés) vagy *A*-*H*.
+Egy második WS és WS-MAP párhoz azt a slice-ot válassza, amelyen a
+második WS fut. Újraindítás után érvényes.
+
+|*Antenna Genius*
+|Egy 4O3A Antenna Genius címe (vagy cím:port; port nélkül 9007). A Radio
+panel ekkor mutatja, melyik porton van ez a rádió, és mi az antennája.
+Üresen: nincs. Azonnal érvényes.
+
+|Sávtáblázat
+|Az *Own panadapter* módhoz: sávonként egy sor a beírható *Centre (MHz)*
+értékkel (üres = Auto) és a választott DAX IQ-sebességhez tartozó *Auto
+window* ablakkal.
+|===
+
+==== RTL-SDR
+
+image::settings-sdr-rtl.png["Settings, SDR setup fül, RTL-SDR",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Gain*
+|*AGC* (alapértelmezés) vagy rögzített tuner-erősítés. Közvetlen
+mintavételezésnél nincs hatása. Újraindítás után érvényes.
+
+|*Frequency correction (ppm)*
+|Lásd <<PPM>>. Újraindítás után érvényes.
+
+|*HF direct sampling below 25 MHz (automatic)*
+|Alapértelmezésben bekapcsolva. Lásd <<IQ_RTL>>. Újraindítás után
+érvényes.
+|===
+
+==== SDRplay
+
+image::settings-sdr-sdrplay.png["Settings, SDR setup fül, SDRplay",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*LNA state*
+|A bemeneti fokozat erősítési lépcsője (0-27, alapértelmezés 2;
+0 = legnagyobb erősítés). Azonnal érvényes; a Radio panelen is
+elérhető.
+
+|*IF AGC*
+|Alapértelmezésben kikapcsolva. Lásd <<IQ_SDRPLAY>>. Azonnal érvényes.
+
+|*IF gain reduction (dB)*
+|20-59 dB (alapértelmezés 40), kikapcsolt AGC mellett használatos.
+Növelje, ha a WS-MAP túlvezérlést jelez. Azonnal érvényes.
+
+|*Frequency correction (ppm)*
+|Lásd <<PPM>>. Újraindítás után érvényes.
+|===
+
+==== Frequency (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*Frequency (MHz)*
+|Hová kerüljön a 192 kHz-es ablak, pl. 14.074: a sáv kezdete plusz
+96 kHz, ha a frekvencia oda esik, egyébként erre a frekvenciára középre
+igazítva. Transverter mögött az RF-frekvenciát adja meg. Az itt történő
+beírás kikapcsolja a *Follow WS's dial* opciót.
+
+|*Band ...*
+|Kitölti egy sáv digitális frekvenciáját.
+
+|*Follow WS's dial*
+|Amíg a WS fut, annak tárcsafrekvenciája mozgatja az ablakot (ugyanaz,
+mint a menu:Frequency[Follow WS]). Kikapcsolva a fenti frekvencia marad,
+bármit tesz is a WS.
+|===
+
+Ezek a beállítások az *OK* gombra kattintáskor lépnek életbe,
+újraindítás nélkül.
+
+==== Transverter (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*SDR IF (MHz)*
+|Ahol az egyes sávok kezdete kijön a transverterből, pl. 28.
+
+|*Fill ticked bands*
+|Minden kipipált sávon beállítja: Fadd = a sáv kezdete mínusz KF
+(felülír).
+
+|Sávtáblázat
+|Pipálja ki a transverteren átmenő sávokat; a *Fadd (MHz)* egy sáv
+kipipálásakor a KF-ből töltődik ki, és szerkeszthető. Lásd
+<<XVTR_TABLE>>.
+|===
+
+Az *OK* gombra kattintáskor lép életbe, újraindítás nélkül.

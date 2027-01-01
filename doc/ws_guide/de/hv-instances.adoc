@@ -1,0 +1,227 @@
+[[HV_INSTANCES]]
+== H/V und mehrere Instanzen
+
+So richten Sie WS, WS-MAP und EME65 für horizontale und vertikale
+Polarisation, für zwei Funkgeräte oder Computer und für zwei Bänder
+gleichzeitig ein.
+
+=== Welcher Aufbau passt zu Ihnen?
+
+[cols="1,1",options="header"]
+|===
+|Sie haben |Sie starten
+
+|<<HV_ONE_FLEX>>
+|Zwei WS-Instanzen, eine pro Slice
+
+|<<HV_TWO_RADIOS>>
+|Zwei WS-Instanzen, eine pro Funkgerät
+
+|<<HV_EME65>> (FlexRadio mit zwei SCUs, RSPduo, Linrad, 4-Kanal-Soundkarte)
+|Ein EME65 mit *Xpol*, dazu eine oder zwei WS-Instanzen
+
+|<<HV_BANDS>>
+|Ein Satz Programme pro Band
+|===
+
+Ein FlexRadio mit nur einer SCU (FLEX-6300, 6400, 6500, 8400) kann H und V
+nicht gleichzeitig empfangen.
+
+[[HV_ONE_FLEX]]
+=== Ein FlexRadio mit zwei SCUs, H- und V-Antenne
+
+Installieren Sie WS einmal. Legen Sie zwei Verknüpfungen zum selben Programm
+an und hängen Sie an jedes Ziel einen Namen an. Jeder Name hat seine eigenen
+Einstellungen; jeder neue Name beginnt mit neuen Einstellungen.
+
+[cols="3,2,2",options="header"]
+|===
+|Einstellung |H-Instanz |V-Instanz
+
+|Ende des Ziels der Verknüpfung
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Doppler-Nachführung* (<<MENU_VIEW>>)
+|Ein, wie gewohnt (zum Beispiel *CFOM*)
+|Aus, die H-Instanz macht es für beide
+
+|menu:Dekodieren[Meine Skalenfrequenz an andere WS-Instanzen senden]
+|Ein
+|Aus
+
+|menu:Dekodieren[Der Skalenfrequenz einer anderen WS-Instanz folgen]
+|Aus
+|Ein, `WS - 432-H` wählen
+
+|menu:Dekodieren[Nur eine Sendung gleichzeitig mit anderen WS-Instanzen]
+|Ein
+|Ein
+
+|*Rx-Polarisation* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Logbuch teilen* (<<SETTINGS_REPORTING>>)
+|In beiden ein, mit derselben Datei
+|In beiden ein, mit derselben Datei
+
+|*Funkgerät* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, dasselbe Funkgerät in beiden
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|Slice A von SmartSDR oder vom Maestro
+|Slice B
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|die H-Antenne, zum Beispiel `ANT1`
+|die V-Antenne, zum Beispiel `ANT2`
+|===
+
+* *WICHTIG:* Legen Sie die beiden Slices auf zwei Panadapter, damit jeder
+eine eigene SCU bekommt.
+* *Funkgerät* `FlexRadio (direct)`: Wählen Sie unter *Radio* Ihr FlexRadio
+aus der Liste, nicht die Adresse eines CAT-Programms wie `127.0.0.1:5002`.
+Das Radio-Panel mit Slice und Antenne funktioniert nur mit dieser
+Einstellung. Mit `FlexRadio 6xxx` und SmartSDR CAT folgt V ebenfalls H;
+Slice und Antenne wählen Sie dann in SmartSDR.
+* Wählen Sie die Slices nach ihrem Buchstaben, nicht *its TX slice*: Die
+TX-Markierung wandert zu dem WS, das sendet, und *its TX slice* wandert mit.
+* Starten Sie H zuerst. Die Liste in V zeigt nur Instanzen, die ihre
+Skalenfrequenz senden, und die zuletzt gewählte.
+* V folgt innerhalb von etwa einer Sekunde, nur auf demselben Band und nie,
+während es selbst sendet.
+* *Tx aktivieren* in einem WS schaltet es im anderen aus. Eine schon
+laufende Sendung wird zu Ende gebracht.
+* *Logbuch teilen*: Beide Instanzen loggen in eine ADIF-Datei und sehen die
+QSOs der anderen innerhalb weniger Sekunden (schon gearbeitet). WS schlägt
+das Log des ohne `--rig-name` gestarteten WS vor; Sie können eine andere
+Datei wählen. QSOs, die schon im eigenen Log einer Instanz stehen, bleiben
+dort und werden nicht kopiert.
+
+[[HV_TWO_RADIOS]]
+=== Zwei Funkgeräte, eines pro Polarisation, an einem oder zwei Computern
+
+* Die Einstellungen aus <<HV_ONE_FLEX>> (ohne die letzten drei Zeilen);
+jedes WS hat sein eigenes Funkgerät. V wird auf dieselbe Skalenfrequenz wie
+H gestellt, daher müssen beide Funkgeräte frequenzgenau sein (GPSDO oder
+kalibriert).
+* Mit zwei Computern: beide im selben lokalen Netzwerk, und WS in der
+Firewall von beiden zugelassen (unter Windows für private Netzwerke). Für
+das gemeinsame Logbuch nehmen Sie eine Datei auf einem Netzlaufwerk.
+* Das Folgen der Skalenfrequenz und *Nur eine Sendung gleichzeitig mit
+anderen WS-Instanzen* funktionieren zwischen Computern. Die Verbindung zu
+WS-MAP und EME65 funktioniert nur innerhalb eines Computers.
+
+[[HV_EME65]]
+=== H und V in einem Empfangssystem
+
+Ein EME65 dekodiert beide Polarisationen zusammen, zeigt den
+Polarisationswinkel jedes Signals und schlägt die Polarisation zum Senden
+vor. Richten Sie die Eingänge und *Xpol* ein, wie im
+link:eme65-main_de.html[EME65-Benutzerhandbuch] beschrieben, und schalten
+Sie im Menü *WS* von EME65 *Send data to WS* ein (anfangs aus). Schalten Sie
+in WS *WS mit WS-MAP/EME65 verbinden* ein.
+
+* Sind die H- und die V-Instanz beide verbunden, geht ein Klick auf eine
+Station in EME65 an beide. Soll nur eine reagieren, drücken Sie in deren
+Hauptfenster den Knopf *WS-MAP beanspruchen*.
+* Bei einem FlexRadio müssen H und V auf verschiedenen SCUs liegen
+(FLEX-6600, 6700, 8600). Läuft SmartSDR oder ein Maestro, verwenden Sie
+*Attach to SmartSDR* mit *V follows H*.
+* *V follows H* in EME65 bringt die beiden Panadapter für EME65 zur Deckung.
+Mit dem Folgen der Skalenfrequenz zwischen zwei WS-Instanzen hat das nichts
+zu tun.
+* WS-MAP dekodiert nicht zwei Polarisationen zusammen. EME65 ist daher auch
+auf 432 MHz der Weg, H und V zusammen zu dekodieren: Neben JT65 dekodiert es
+Q65 mit 60-Sekunden-Perioden. Für eine einzelne Polarisation verwenden Sie
+WS-MAP.
+
+[[HV_BANDS]]
+=== Zwei Bänder gleichzeitig
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Beispiel auf einem Computer |Starten mit |*Instance ID* |UDP-Port (Bridge oder Linrad) |*WS-MAP/EME65-Quelle* im zugehörigen WS
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* WS-MAP und EME65 teilen sich die Nummern 1 bis 4: Verwenden Sie jede
+*Instance ID* nur einmal pro Computer. Ein anderer Computer kann dieselben
+Nummern wieder verwenden.
+In WS zeigt
+menu:Dekodieren[WS-MAP/EME65-Quelle], was auf jeder Nummer läuft,
+mit dem Rig-Namen.
+* Die Bridge oder Linrad muss an den eingestellten Port senden. Eingänge
+ohne Bridge brauchen keinen Port.
+* Benennen Sie die WS-Instanzen nach Band und Polarisation: `144-H`,
+`144-V`, `432-H`, `432-V`.
+* *Nur eine Sendung gleichzeitig mit anderen WS-Instanzen* erreicht jedes WS
+in Ihrem Netzwerk, in dem es eingeschaltet ist, egal auf welchem Band.
+Sollen zwei Bänder gleichzeitig senden, lassen Sie es auf einem davon aus.
+* Schalten Sie in einem WS, das die Bänder wechselt oder nur hört, *WS mit
+WS-MAP/EME65 verbinden* aus, damit es Ihr WS-MAP nicht verstellt.
+
+=== Wenn es nicht funktioniert
+
+[cols="2,3",options="header"]
+|===
+|Sie sehen |Prüfen Sie
+
+|Fehler am Funkgerät, keine Verbindung zu `127.0.0.1`
+|`FlexRadio (direct)` braucht das Funkgerät selbst: Wählen Sie unter *Radio*
+Ihr FlexRadio aus der Liste.
+
+|H steht nicht in der Liste von V
+|Ist *Meine Skalenfrequenz an andere WS-Instanzen senden* in H
+eingeschaltet? Bei zwei Computern: Firewall, dasselbe Netzwerk?
+
+|V meldet, dass es nicht folgt, weil H auf einem anderen Band ist
+|V folgt nur auf dem eigenen Band. Stellen Sie V einmal auf das Band von H.
+
+|V liegt um die Doppler-Verschiebung daneben
+|*Doppler-Nachführung* ist in V noch eingeschaltet.
+
+|*Tx aktivieren* geht von selbst aus
+|*Nur eine Sendung gleichzeitig mit anderen WS-Instanzen* ist eingeschaltet,
+und ein anderes WS hat zu senden begonnen. Ist dieses auf einem anderen
+Band, siehe <<HV_BANDS>>.
+
+|WS meldet, dass der UDP-Port 52738 nicht verfügbar ist
+|Ein anderes Programm benutzt diesen Port.
+
+|Kein Audio vom FlexRadio
+|Lassen Sie WS in der Firewall für private Netzwerke zu, und prüfen Sie,
+dass Ihr Heimnetz in Windows als privat eingestellt ist, nicht als
+öffentlich.
+
+|Klicks in WS-MAP oder EME65 bewirken in WS nichts
+|Passt *WS-MAP/EME65-Quelle* zur *Instance ID*?
+Das Menü zeigt, was auf jeder
+Nummer läuft.
+Ist *WS mit WS-MAP/EME65
+verbinden* eingeschaltet, und in EME65 *Send data to WS*? Ist *WS-MAP
+beanspruchen* im anderen WS eingeschaltet?
+|===
+
+Für die Firewall: Die WS-Instanzen sprechen über Multicast 239.255.27.37,
+UDP-Ports 52737 (Senden) und 52738 (Skalenfrequenz), nur innerhalb Ihres
+eigenen Netzwerks.

@@ -1,0 +1,61 @@
+[[INTRO]]
+== Primers passos
+
+=== Què cal
+
+* *Una font IQ* (vegeu <<IQ_INPUTS>>). Una d'aquestes:
+** un pont SDR (SDR bridge) o Linrad que envia datagrames UDP de Linrad a
+   WS-MAP (96, 128, 192 o 256 kHz);
+** un FlexRadio a la xarxa local, llegit directament per la xarxa;
+** un dongle RTL-SDR (la biblioteca del controlador s'instal·la amb WS a
+   Windows);
+** un SDRplay RSP (necessita l'API de SDRplay, que s'instal·la des de
+   sdrplay.com).
+* *WS* al mateix ordinador, per treballar amb un clic i per seguir la banda
+  (vegeu <<WORKING_WITH_WS>>). WS-MAP també funciona sol com a receptor.
+* *CPU*: la descodificació Q65 s'executa una o poques vegades per minut. Els
+  modes amples fan servir diversos nuclis, vegeu <<WIDE_CPU>>.
+
+=== Primera execució
+
+. Inicia WS-MAP des del menú Inici o des de la drecera de l'escriptori
+  *WS-MAP* (fitxer de programa `wsmap.exe` a la carpeta `bin` de WS).
+. Obre menu:File[Settings ...] (kbd:[F2]). A la pestanya *Station* introdueix
+  *My Call* i *My Grid*.
+. A la pestanya *SDR setup* tria l'*Input*. Per a un pont SDR o Linrad deixa
+  *Network (SDR bridge or Linrad)* i comprova el port a la pestanya
+  *I/O Devices*. Fes clic a *OK* i reinicia WS-MAP quan la barra d'estat ho
+  demani.
+. La *Wideband Waterfall* (Wide Graph) s'obre amb la finestra principal.
+  Ajusta'n la brillantor amb *Auto Zero* (vegeu <<WIDE_GRAPH>>).
+. Tria el mode al menú *Mode*: un submode Q65 per a EME i VHF, o un o més
+  modes amples per a HF.
+. A WS, marca menu:Descodificar[Connecta WS amb WS-MAP/EME65] (activat per
+  defecte).
+
+La finestra principal mostra les descodificacions; el Wide Graph, l'espectre
+amb els indicatius descodificats. Un clic sobre un indicatiu prepara WS per
+a aquella estació.
+
+[[MODES_OVERVIEW]]
+=== Q65 o modes amples
+
+WS-MAP funciona d'una de dues maneres, que es trien al menú *Mode*:
+
+[cols="2,5",options="header"]
+|===
+|Mode |Què fa WS-MAP
+
+|*Q65-60A* ... *Q65-60E*
+|Descodifica Q65 a tot el flux IQ en períodes d'un minut (EME i
+VHF/UHF/microones). Amb *Also Q65-30x* també descodifica el submode Q65-30
+indicat al menú, en les dues meitats del minut. El submode Q65 triat es
+conserva mentre funciona un mode ample i torna quan s'apaguen els modes
+amples.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Descodifica aquests modes terrestres en una finestra de la banda, en
+qualsevol combinació alhora. La descodificació Q65 queda aturada mentre hi
+ha algun mode ample actiu. Triar un submode Q65 apaga tots els modes amples.
+Vegeu <<WIDE_MODES>>.
+|===

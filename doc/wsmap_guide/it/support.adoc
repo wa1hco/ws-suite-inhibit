@@ -1,0 +1,12 @@
+[[SUPPORT]]
+== Assistenza
+
+Il posto migliore per ottenere aiuto è la mailing list
+https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community/[wsjt-x-improved-community]
+o il https://groups.io/g/wsjtgroup[WSJT Group]. Molto probabilmente qualcuno con
+interessi e apparati simili ha già risolto lo stesso problema. Per poter scrivere
+in una lista occorre prima iscriversi.
+
+Segnalazioni di bug e richieste di funzionalità vanno inviate preferibilmente alla
+lista wsjt-x-improved-community. Per un problema con una radio o con l'ingresso
+IQ, allegare `wsmap.log` (vedere <<FILES>>).

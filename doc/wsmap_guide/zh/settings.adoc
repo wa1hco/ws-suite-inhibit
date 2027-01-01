@@ -1,0 +1,311 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings：Station 选项卡",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**My Call**
+|本台呼号。PSK Reporter 和 LiveCQ 需要它。
+
+|**My Grid**
+|本台的梅登海德网格（至少 4 个字符）。用于 Astro
+数据、PSK Reporter 和 LiveCQ。
+
+|**Astro Font Size**
+|Astro Data 窗口的字号（12-32，默认 18）。
+
+|**Highlight My Call**
+|含有本台呼号的解码行的背景色：无、**red**
+（默认）、**green**、**cyan** 或 **custom**（在 **Colors** 选项卡上设置的颜色；
+在那里选择配色方案时会自动切换到此项）。
+
+|**Fcal (Hz)**
+|接收机的频率校准，单位 Hz，作用于瀑布图和
+解码出的频率。
+
+|**Fadd (MHz)**
+|加到 IQ 数据流的频率上，用于接在
+变频器或转换器之后的接收机（RF = 接收机 + Fadd）。见 <<FADD>>。
+
+|**Save Directory**
+|录音的保存位置（默认：实例的 `save` 文件夹）。
+
+|**AzEl Directory**
+|`azel.dat` 的写入位置（默认：实例文件夹），见 <<ASTRO>>。
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings：Colors 选项卡",align="center"]
+
+解码窗口和 Band Map 的颜色。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Preset**
+|配色方案：**Classic**（默认，WS-MAP 一直使用的颜色）、
+**Black on white**、**White on Blue** 或 **Custom**（您自己选的颜色）。选择
+一个方案会填入下面的各项颜色。
+
+|**Window background** / **Text color**
+|解码窗口的背景色和文字颜色。
+
+|**My Call highlight (custom)**
+|含有本台呼号的行，当 **Highlight My Call**（**Station** 选项卡）设为
+**custom** 时使用。
+
+|**DX Call highlight**
+|含有所选电台（DX 呼号）的行。
+
+|**Band Map: FOX stations** / **CQ callers** / **other stations**
+|Band Map 中呼号的颜色。
+
+|**Reset all colors to defaults**
+|恢复为 **Classic**。
+|===
+
+点击某个颜色即可选择新颜色；此后预设显示为 **Custom**。
+突出显示的行使用黑色或白色文字，取较易阅读的一种。点击 **OK** 后
+颜色生效，已显示的行也会随之改变。
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io.png["Settings：I/O Devices 选项卡",align="center"]
+
+==== Input from Linrad or SDR Console
+
+用于 **Network** 输入（见 <<IQ_NETWORK>>）。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Gain**
+|缩放数字 IQ 数据（-50 到 50 dB，默认 0）。
+
+|**Port**
+|接收 bridge 的 IQ 数据报的 UDP 端口（默认 50004）。每个
+WS-MAP 实例都需要自己的端口，并与其 bridge 的设置一致。重新启动后
+生效。
+
+|**IQ sample rate**
+|**Auto (detect from bridge)**（默认）在启动时向 bridge 查询；**96
+kHz**、**128 kHz**、**192 kHz** 或 **256 kHz** 强制使用某个采样率。重新启动后生效。
+
+|**Linrad host**
+|bridge 的主机名或 IP 地址（默认 127.0.0.1，即本
+计算机）。重新启动后生效。
+
+|**TCP port**
+|bridge 的参数服务器，启动时向其查询 IQ 采样率（默认
+49812）。重新启动后生效。
+|===
+
+==== Upload decodes to LiveCQ
+
+LiveCQ 是一个网页，显示谁在呼叫 CQ 以及谁听到了谁。
+WS-MAP 上传其 Q65 解码结果；宽带模式的解码结果从不上传。
+需要 **My Call** 和 **My Grid**。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Upload decodes to LiveCQ**
+|下列各目标的总开关（默认开启）。
+
+|**W3SZ (w3sz.com)** 及程序名称
+|把 CQ 类信息发送到 W3SZ 的 LiveCQ。下拉列表选择所报告的
+程序名称：**QMAP**（与更名之前相同）或 **WSMAP**。
+默认关闭。
+
+|**N6NU (livecq.n6nu.org)**
+|CQ 和定向信息（默认开启）。
+
+|**Custom:** 及 URL
+|把 CQ 类信息发送到您自己的 LiveCQ 服务器，例如
+`\http://localhost:3000/api/livecq_update`。URL
+为空时不起作用。
+|===
+
+NOTE: 来自录音的解码结果只发送到 N6NU 服务器，并带有标记，
+网站默认将其隐藏。
+
+==== PSK Reporter
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Spot decodes to PSK Reporter**
+|把 WS-MAP 解码出的电台连同本台呼号和网格发送到
+pskreporter.info。只发送带有网格或 CQ 的实时解码结果，从不发送
+来自录音的解码结果。Q65 电台按其约定
+频率报告，宽带模式电台按其本身的频率报告。需要 **My Call** 和
+**My Grid**。
+
+|**Use TCP/IP for PSK Reporter**
+|通过 TCP/IP 连接而不是 UDP 发送报告。如果
+报告无法到达，例如位于阻止 UDP 的防火墙之后，可以尝试此项。
+|===
+
+==== Multi-Instance Identity
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Instance ID**
+|1-4。向 WS 标识此 WS-MAP（menu:解码[WS-MAP/EME65 源]）。
+除非运行多个 WS-MAP，否则保持为 1，见 <<MULTI_INSTANCE>>。
+
+|**Name**
+|此实例的自由标签，显示在窗口标题中。
+|===
+
+[[SETTINGS_SDR]]
+=== SDR setup
+
+该选项卡只显示所选输入的设置框。选择 **Network** 时，
+FlexRadio 设置框显示为灰色。
+
+==== IQ source
+
+image::settings-sdr-network.png["Settings：SDR setup 选项卡，Network 输入",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Input**
+|**Network (SDR bridge or Linrad)**、在局域网上找到的 FlexRadio、
+**FlexRadio at the address below**、RTL-SDR 接收棒或 SDRplay RSP。
+显示为灰色的条目会在其提示信息中说明不可用的原因。见
+<<IQ_INPUTS>>。重新启动后生效。
+|===
+
+==== FlexRadio
+
+image::settings-sdr-flex.png["Settings：SDR setup 选项卡，FlexRadio",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Radio address**
+|电台的 IP 地址。选择在局域网上找到的电台时会自动填入。
+手工输入地址会选中 **FlexRadio at the address below**，用于发现功能
+看不到的电台。留空：使用找到的第一台电台。重新启动后生效。
+
+|**DAX IQ rate**
+|**192 kHz**（默认）显示两倍宽的频谱；**96 kHz** 可在较慢的计算机上
+把解码负荷减半。重新启动后生效。
+
+|**Panadapter**
+|**Follow SmartSDR / Maestro**（默认）或 **Own panadapter (band table)**，
+见 <<IQ_FLEX>>。没有 SmartSDR 站（Follow）或没有
+空闲客户端名额（Own）的电台在 **Input** 列表中显示为灰色。重新启动后生效。
+
+|**Slice**
+|WS-MAP 跟随的 slice：**TX slice**（默认）或 **A** 到 **H**。对于第二对
+WS 和 WS-MAP，请选择第二个 WS 所用的 slice。重新启动后
+生效。
+
+|**Antenna Genius**
+|4O3A Antenna Genius 的地址（或 地址:端口，未指定端口时为 9007）。
+Radio panel 随即显示此电台所在的端口及其天线。
+留空：无。立即生效。
+
+|频段表
+|用于 **Own panadapter**：每个频段一行，包含可输入的 **Centre (MHz)**
+（留空 = Auto），以及所选 DAX IQ 采样率下的 **Auto window**。
+|===
+
+==== RTL-SDR
+
+image::settings-sdr-rtl.png["Settings：SDR setup 选项卡，RTL-SDR",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Gain**
+|**AGC**（默认）或固定的调谐器增益。直接采样时不起作用。
+重新启动后生效。
+
+|**Frequency correction (ppm)**
+|见 <<PPM>>。重新启动后生效。
+
+|**HF direct sampling below 25 MHz (automatic)**
+|默认开启。见 <<IQ_RTL>>。重新启动后生效。
+|===
+
+==== SDRplay
+
+image::settings-sdr-sdrplay.png["Settings：SDR setup 选项卡，SDRplay",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**LNA state**
+|前端增益档位（0-27，默认 2；0 = 增益最大）。立即生效；
+也可在 Radio panel 中设置。
+
+|**IF AGC**
+|默认关闭。见 <<IQ_SDRPLAY>>。立即生效。
+
+|**IF gain reduction (dB)**
+|20-59 dB（默认 40），在 AGC 关闭时使用。如果 WS-MAP
+报告过载，请提高此值。立即生效。
+
+|**Frequency correction (ppm)**
+|见 <<PPM>>。重新启动后生效。
+|===
+
+==== Frequency (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Frequency (MHz)**
+|192 kHz 窗口的位置，例如 14.074：频率位于频段起始处的窗口内时，
+窗口中心为频段起点加 96 kHz，否则以该频率为中心。接在变频器之后时，
+请输入射频频率。在此输入会关闭 **Follow WS's dial**。
+
+|**Band ...**
+|填入某个频段的数字模式频率。
+
+|**Follow WS's dial**
+|WS 运行时，由其拨盘频率移动窗口（与 menu:Frequency[Follow
+WS] 相同）。关闭时：无论 WS 如何操作，都保持上面的频率。
+|===
+
+这些设置在点击 **OK** 时生效，无需重新启动。
+
+==== Transverter (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**SDR IF (MHz)**
+|各频段起点从其变频器输出的位置，例如 28。
+
+|**Fill ticked bands**
+|在每个已勾选的频段上设置 Fadd = 频段起点减去中频（覆盖原值）。
+
+|频段表
+|勾选经过变频器的频段；勾选频段时，**Fadd (MHz)** 会根据
+中频自动填入，也可以编辑。见 <<XVTR_TABLE>>。
+|===
+
+点击 **OK** 时生效，无需重新启动。

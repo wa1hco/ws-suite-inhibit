@@ -1,0 +1,207 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings、Stationタブ",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**My Call**
+|自局のコールサイン。
+
+|**My Grid**
+|自局のメイデンヘッドロケーター。できれば6文字（例: CM87ux）。ドップラーと
+Astroデータはこれをもとに計算されます。録音ファイルのデコードには6文字すべてが
+必要です。
+
+|**ID Interval (min)**
+|MAP65から引き継いだもので、EME65では使いません。
+
+|**PTT Port**
+|EME65自身が送信するときにキーイングするシリアルポート、または **NONE**（既定値）。
+
+|**Astro Font Size**
+|**Astronomical Data** ウィンドウのフォントサイズ（12～32、既定値20）。
+
+|**DXCC**
+|MAP65から引き継いだもので、EME65では使いません。
+
+|**Timeout (min)**
+|デコードが **Messages** と **Band Map** に残る時間（既定値20。0も20を
+意味します）。経過時間の色分けもこれで決まります（<<MESSAGES>>）。
+
+|**Fcal (Hz)**
+|受信系の周波数補正（Hz）。周波数目盛りとデコーダーに適用されます。
+
+|**Fadd (MHz)**
+|入力が報告する中心周波数に加算されます。例えば受信機の前段にある
+トランスバーターのオフセット（既定値0.000）。内蔵のRTL-SDR入力または
+SDRplay入力では、代わりに **I/O Devices** タブのトランスバーター表を使います
+（<<INPUT_XVTR>>）。
+
+|**Xpol**
+|2偏波（<<XPOL>> 参照）。
+
+|**+** / **x**
+|**Xpol** の場合: アンテナが水平/垂直（**+**）、または45°（**x**）。
+
+|**Dphi**
+|**Xpol** の場合: 2つのチャンネル間の位相オフセット（度）（<<XPOL>> 参照）。
+
+|**Save Directory**
+|**Save all** と過去ピリオドのリングバッファーが録音を保存する場所（既定値:
+データディレクトリの `save`）。
+
+|**AzEl Directory**
+|EME65が毎秒 `azel.dat` を書き込む場所（既定値: データディレクトリ）。
+
+|**CALL3.TXT file**
+|**Lookup**、**Add**、JT65のディープサーチに使うコールサインデータベース。
+空欄または既定値: データディレクトリの `CALL3.TXT`。**...** で別のファイルを
+選びます。そのフォルダーが存在している必要があります。
+
+|**Editor command**
+|menu:File[Edit wsjt.log] に使うプログラム（既定値 `notepad`）。
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Settings、I/O Devicesタブ",align="center"]
+
+選択していない入力のコントロールはグレー表示になります。各入力の設定方法は
+<<INPUTS>> を参照してください。そこにある図は、FlexRadio、RTL-SDR、SDRplayの
+各入力を選択したときのタブです。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Input Source (Rx, Baseband)**
+|**SoundCard**、**Network**（既定値）、**FlexRadio**、**RTL-SDR**、**SDRplay**。
+
+|**Radio**、**H (X)**、**V (Y)**、パンアダプター、**Calibrate H/V after each retune**
+|FlexRadio入力（<<INPUT_FLEX>>）。
+
+|**RTL-SDR:**、**Gain**、**Correction**、**AGC**、**Bias-T (LNA power)**、**Level**
+|RTL-SDR入力（<<INPUT_RTLSDR>>）。
+
+|**SDRplay:**、**Tuner**、**Correction**、**LNA state**、**IF AGC**、**IF gain red.**、**Bias-T (LNA power)**、**Level**
+|SDRplay入力（<<INPUT_SDRPLAY>>）。
+
+|**Transverter (RTL-SDR, SDRplay)**
+|**SDR IF (MHz)**、**Fill ticked bands** とバンド表: RTL-SDR入力とSDRplay
+入力用のバンドごとのFadd（<<INPUT_XVTR>>）。
+
+|**Swap I/Q**
+|SoundCardのみ: IとQを入れ替えます（スペクトルが反転します）。
+
+|**Gain**
+|SoundCardのみ: デジタルI/Qデータのスケーリング（-50～+10 dB、既定値0）。
+
+|**Port**
+|Networkのみ: LinradデータのUDPポート（既定値50004）。
+
+|入力デバイス一覧
+|SoundCardのみ: 入力デバイス（<<INPUT_SOUNDCARD>>）。
+
+|**Sample Rate**
+|**256000 Hz**、**192000 Hz**、**128000 Hz**、**96000 Hz**（既定値）、**95238 Hz**
+（Networkのみ）。FlexRadioでは96000 Hzと192000 Hzのみ。96000 Hzを超えるレートへの
+変更、または96000 Hzを超えるレートからの変更には、EME65の再起動が必要です。
+
+|**Output Device (Tx Audio)**
+|EME65自身の送信オーディオ用のサウンドデバイス。
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings、Colorsタブ",align="center"]
+
+**Band Map** と **Messages** ウィンドウの配色。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Preset**
+|**Classic**、**Black on white**、**White on Blue**（既定値）、**Custom**。
+**Classic** 以外では文字は太字になります。
+
+|**Background**、**Newest**、**2nd**、**3rd**、**Oldest**
+|背景と4段階の経過時間の色の赤、緑、青（0～255）と見本。値を変更すると
+プリセットは **Custom** になります。
+
+|**Color Selector**
+|まず行の **R**、**G**、**B** のいずれかのボックスをクリックしてから
+**Color Selector** をクリックします。色を選ぶと、**OK** でその行に書き込まれます
+（プリセットは **Custom** になります）。
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Settings、Si570 Controlタブ",align="center"]
+
+Si570発振器で同調する受信機と送信機（IQ+）用です。Wide Graphの
+**Set Rx Freq** ボタンで同調させます。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**LO Selection**
+|**IQ+, Generic Si570**（既定値）または **IQ+ Rx/XT**。後者は送信用にも
+Si570を同調させます。
+
+|**Rx frequency multiplier**
+|Si570の周波数 = 倍率 × 受信周波数（1～8、既定値2）。
+
+|**Tx Offset (MHz)**、**Tx frequency multiplier**
+|**IQ+ Rx/XT** のみ: 送信周波数のオフセットと倍率（既定値130.900 MHzと1）。
+
+|**Frequency correction (ppm)**
+|Si570の周波数の補正。
+
+|**Initialize IQ+ on startup**
+|EME65の起動時にIQ+を設定し、そのSi570を同調させます。
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Settings、Reportingタブ",align="center"]
+
+EME65はデコードした内容をLiveCQとPSK Reporterにスポットできます。どちらにも
+**My Call** と **My Grid** が必要です。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Upload decodes to LiveCQ**
+|マスタースイッチ（既定でオン）。CQのデコードはそれぞれ、有効なすべての
+送信先にアップロードされます。
+
+|**W3SZ (w3sz.com)**
+|w3sz.comのLiveCQへのCQスポット（既定でオフ）。隣の一覧は、そこに報告する
+プログラム名です: **MAP65**（名称変更前と同じ）または **EME65**。
+
+|**N6NU (livecq.n6nu.org)**
+|livecq.n6nu.orgへのCQスポット（既定でオン）。この送信先は、あて先付きの
+メッセージ（呼び出し、レポート、RRR、73）と、録音ファイルのデコード（その旨の
+印付き）も受け取ります。他の送信先はライブのCQスポットだけを受け取ります。
+
+|**Custom:**
+|独自のLiveCQアドレスへのCQスポット。入力欄に完全なURLを入れます（例:
+`\http://localhost:3000/api/livecq_update`）。
+
+|**Spot to PSK Reporter**
+|CQのデコードをPSK Reporterへ送ります（既定でオン）。ライブの信号だけで、
+再生中の録音がスポットされることはありません。
+
+|**Use TCP/IP for PSK Reporter**
+|UDPの代わりにTCP/IPを使います。例えばUDPを遮断するファイアウォールの内側で。
+|===

@@ -1,0 +1,86 @@
+= Guía del usuario de WS
+:doctype: book
+:lang: es
+:toc: left
+:toc-title: Contenido
+:note-caption: Nota
+:tip-caption: Consejo
+:important-caption: Importante
+:warning-caption: Advertencia
+:caution-caption: Precaución
+:figure-caption: Figura
+:table-caption: Tabla
+:last-update-label: Última actualización
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== Guía del usuario de WS
+
+[preface]
+== Acerca de esta guía
+
+WS es un conjunto de programas para la comunicación digital con señales
+débiles en radioafición: *WS* (el programa principal), *WS-MAP* (monitor
+de banda ancha para Q65/FT8) y *EME65* (JT65/Q65 de banda ancha para EME).
+WS nació de _WSJT-X_ y antes se llamaba _WSJT-X Improved_. Los modos de WSJT-X y
+los procedimientos básicos de operación son los mismos que en WSJT-X; para ellos,
+la https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[Guía del usuario de WSJT-X]
+sigue siendo la referencia.
+
+Esta guía es breve a propósito. Explica cada menú y cada ajuste de WS,
+y lo que WS añade a WSJT-X, incluidos los modos de teclado
+RTTY, PSK y CW (vea <<CONVERSATIONAL_MODES>>).
+
+include::intro-variants.adoc[]
+
+include::main-window.adoc[]
+
+[[MENUS]]
+== Menús
+
+Los menús son los mismos en las tres variantes de interfaz.
+
+image::menubar.png[Barra de menús de WS]
+
+include::menus-1.adoc[]
+
+include::menus-2.adoc[]
+
+[[SETTINGS]]
+== Ajustes
+
+Abra la ventana *Ajustes* con menu:Archivo[Ajustes] o kbd:[F2].
+Los ajustes se guardan por configuración (vea <<MENU_CONFIGURATIONS>>).
+Pase el ratón sobre cualquier control para ver su descripción emergente.
+
+include::settings-general.adoc[]
+
+include::settings-radio.adoc[]
+
+include::flexradio.adoc[]
+
+include::settings-audio.adoc[]
+
+include::settings-txmacros.adoc[]
+
+include::settings-reporting.adoc[]
+
+include::settings-frequencies.adoc[]
+
+include::settings-colors.adoc[]
+
+include::settings-advanced.adoc[]
+
+include::settings-alerts.adoc[]
+
+include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
+
+include::support.adoc[]

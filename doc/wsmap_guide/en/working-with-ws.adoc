@@ -1,0 +1,122 @@
+[[WORKING_WITH_WS]]
+== Working with WS
+
+WS-MAP and WS talk through shared memory on the same computer; there is
+nothing to configure apart from two switches in WS:
+
+* menu:Decode[Connect WS with WS-MAP/EME65] (on by default) is the whole
+  link. Off, that WS exchanges nothing with WS-MAP.
+* menu:Decode[WS-MAP/EME65 source] chooses the WS-MAP instance: *1* (default) to *4*,
+  the same number as the *Instance ID* of WS-MAP (see
+  <<MULTI_INSTANCE>>).
+
+In WS-MAP, menu:View[Click to synchronize WS] (on by default) switches
+the clicks on and off.
+
+The WS User Guide describes the WS side (menu:Decode[Claim WS-MAP] for
+several WS instances on one WS-MAP).
+
+[[CLICK_TO_WORK]]
+=== Click-to-work
+
+Click a callsign on the waterfall, in the Band Map, in a chat window's
+station list or a line of the decode list:
+
+* a *single click* transfers the station to WS: *DX Call*, *DX Grid* (when
+  the message carried one), the frequency, the mode or submode and the Tx
+  period (even/odd) that answers the station;
+* a *double-click* also starts the QSO: WS switches *Enable Tx* on when
+  its setting *Double-click on call sets Tx enable* is on.
+
+What WS does with the frequency depends on the mode:
+
+[cols="2,5",options="header"]
+|===
+|Mode |WS gets
+
+|Q65
+|The sked frequency (*Fsked*): WS sets its dial so the station is at the
+*Offset*. Works in WS in Q65 with *Enable VHF and submode features*.
+
+|FT8, FT4, FT2 wide
+|The station's own RF frequency. WS sets dial and audio offset as chosen
+under *Click tunes WS* (<<FT8_WIDE_SETTINGS>>). A click inside the
+signals of a Fox tunes WS to the Fox's lowest stream, in normal mode.
+These clicks work whatever mode WS is in.
+
+|JTTY wide
+|WS switches to JTTY and tunes to the station.
+
+|RTTY wide
+|WS switches to RTTY and tunes to the station (receive only).
+|===
+
+A click on the waterfall away from any decode (kbd:[Ctrl]+click in the
+wide waterfall, or a click in the zoomed waterfall) tunes WS to that
+frequency without a callsign.
+
+The selected station is shown in red on the waterfall and its lines in
+light red. WS sends its own *DX Call* back: when you change or clear it in
+WS, WS-MAP follows. Right-click *Erase* to clear the selection in WS-MAP.
+
+[[FOLLOW_BAND]]
+=== WS changes band, WS-MAP follows
+
+How WS-MAP's receiver follows WS depends on the IQ input:
+
+[cols="2,5",options="header"]
+|===
+|Input |How it follows
+
+|SDR bridge
+|The bridge follows WS's band (its own CAT connection), WS-MAP follows the
+bridge's stream.
+
+|FlexRadio
+|WS-MAP follows the slice WS works: with the rig *FlexRadio (direct)* WS
+tells WS-MAP which slice that is, also when you switch it in WS's Radio
+panel or WS works a slice of its own. With another rig: the TX slice, or
+the slice set under *Slice*. See <<IQ_FLEX>>.
+
+|RTL-SDR, SDRplay
+|With menu:Frequency[Follow WS] on, WS-MAP reads WS's dial and moves its
+192 kHz window there. If no dial has come from WS for 15 s, the status bar
+says so: check *Connect WS with WS-MAP/EME65* and *WS-MAP/EME65 source* in
+WS, or pick a frequency in the *Frequency* menu.
+|===
+
+When the stream changes band, the wide-mode decode window, the Wide Graph
+view and the Band Map move with it (see <<WIDE_MODES>>).
+
+[[TX_MUTE]]
+=== While WS transmits
+
+WS tells WS-MAP when it transmits. WS-MAP then
+
+* mutes the IQ data, so your own signal does not reach the spectrum or the
+  decoders (the mute starts a little early and ends one block after WS
+  stops, so the receiver can recover);
+* stops the waterfall, unless menu:View[Continuous Waterfall] is checked;
+* shows *WS Transmitting* in the status bar;
+* skips the Q65 half minute or minute and the wide-mode periods in which
+  WS transmitted (see <<SKIPPED_PERIODS>>).
+
+[[MULTI_INSTANCE]]
+=== Several WS-MAPs
+
+Up to four WS-MAP instances can run at the same time, for example one per
+band or one per receiver. Each needs:
+
+* its own settings file: start it with `wsmap --rig-name <name>` (uses
+  `wsmap-<name>.ini`, the same spelling as WS's own `--rig-name`) or with
+  `wsmap --config <file>`;
+* its own *Instance ID* (1-4) and, if you like, a *Name* (*I/O Devices*
+  tab); both appear in the window titles;
+* with a network input, its own UDP *Port*, matched by the bridge.
+
+Each instance has its own work folder (`instance-2` ... `instance-4`, see
+<<FILES>>). In WS, menu:Decode[WS-MAP/EME65 source] picks the instance a WS
+instance works with.
+
+Setups for H/V, two radios and two bands:
+link:ws-main_en.html#HV_INSTANCES[WS User Guide, H/V and several instances].

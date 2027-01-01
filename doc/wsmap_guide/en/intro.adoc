@@ -1,0 +1,54 @@
+[[INTRO]]
+== Getting started
+
+=== What you need
+
+* *An IQ source* (see <<IQ_INPUTS>>). One of:
+** an SDR bridge or Linrad that sends Linrad UDP datagrams to WS-MAP
+   (96, 128, 192 or 256 kHz);
+** a FlexRadio on the LAN, read directly over the network;
+** an RTL-SDR dongle (the driver library is installed with WS on Windows);
+** an SDRplay RSP (needs the SDRplay API, installed from sdrplay.com).
+* *WS* on the same computer, for click-to-work and to follow the band
+  (see <<WORKING_WITH_WS>>). WS-MAP also runs alone as a receiver.
+* *CPU*: Q65 decoding runs once or a few times a minute. The wide modes use
+  several cores, see <<WIDE_CPU>>.
+
+=== First start
+
+. Start WS-MAP from the Start menu or desktop shortcut *WS-MAP* (program
+  file `wsmap.exe` in the WS `bin` folder).
+. Open menu:File[Settings ...] (kbd:[F2]). On the *Station* tab enter
+  *My Call* and *My Grid*.
+. On the *SDR setup* tab choose the *Input*. For a bridge or Linrad keep
+  *Network (SDR bridge or Linrad)* and check the port on the *I/O Devices*
+  tab. Click *OK* and restart WS-MAP when the status bar asks for it.
+. The *Wideband Waterfall* (Wide Graph) opens with the main window. Use
+  *Auto Zero* to set its brightness (see <<WIDE_GRAPH>>).
+. Choose the mode in the *Mode* menu: a Q65 submode for EME and VHF, or
+  one or more of the wide modes for HF.
+. In WS, check menu:Decode[Connect WS with WS-MAP/EME65] (on by default).
+
+The main window shows the decodes, the Wide Graph the spectrum with the
+decoded callsigns. Click a callsign to set up WS for that station.
+
+[[MODES_OVERVIEW]]
+=== Q65 or wide modes
+
+WS-MAP runs in one of two ways, chosen in the *Mode* menu:
+
+[cols="2,5",options="header"]
+|===
+|Mode |What WS-MAP does
+
+|*Q65-60A* ... *Q65-60E*
+|Decodes Q65 across the whole IQ stream in one-minute periods (EME and
+VHF/UHF/microwave). With *Also Q65-30x* it also decodes the Q65-30 submode
+listed in the menu, in both half minutes. The Q65 submode you pick is kept
+while a wide mode runs and comes back when you switch the wide modes off.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Decodes these terrestrial modes in a window of the band, any combination
+at once. Q65 decoding is parked while any wide mode is on. Picking a Q65
+submode switches all wide modes off. See <<WIDE_MODES>>.
+|===

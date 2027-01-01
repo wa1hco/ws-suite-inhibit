@@ -1,0 +1,116 @@
+[[WS_LINK]]
+== Lavorare con WS
+
+EME65 trova le stazioni; WS (in JT65 o Q65 con *Abilita le funzioni VHF e
+sottomodalità*) gestisce il QSO. I due programmi comunicano tramite memoria
+condivisa sullo stesso computer.
+
+Per collegarli:
+
+. In EME65 spuntare menu:WS[Send data to WS].
+. In WS spuntare menu:Decodifica[Collega WS con WS-MAP/EME65] e scegliere
+l'istanza corrispondente in menu:Decodifica[Sorgente WS-MAP/EME65] (*1* per
+EME65 con *Instance ID* 1). Vedere la Guida utente WS.
+
+La barra di stato mostra allora *WS linked* in verde. *WS not linked* in rosso significa
+che nessun WS risponde su questo *Instance ID*; il suo tooltip indica che cosa controllare.
+Un WS precedente alla 3.3.0 non risulta mai collegato.
+
+Con *Send data to WS* disattivato, EME65 lavora da solo e non scambia nulla
+con WS.
+
+[[WS_CLICKS]]
+=== Clic
+
+Quando un clic su una stazione in EME65 (finestra principale, *Messages*, *Band Map*,
+etichetta di nominativo) raggiunge WS, trasporta nominativo, locatore, frequenza,
+modo con sottomodo e il periodo della stazione. WS imposta allora *Nominativo DX*,
+*Griglia DX*, la frequenza di dial, il periodo Tx e il sottomodo. Ogni clic invia
+inoltre a WS l'ultima decodifica della stazione (vedere <<WS_FORWARD>>).
+
+menu:WS[Double-click keys WS (else EME65)] decide quale programma
+trasmette:
+
+[cols="2,5",options="header"]
+|===
+|Impostazione |Risultato
+
+|Attivo
+|Ogni clic viene inviato a WS. Un doppio clic (con
+menu:View[Double-clicking activates Enable Tx]) avvia il QSO in WS; EME65
+non trasmette.
+
+|Disattivato (predefinito)
+|Un clic singolo modifica solo EME65. Un doppio clic (con
+menu:View[Double-clicking activates Enable Tx]) viene inviato a WS senza
+avviare lì il QSO, e attiva l'*Enable Tx* proprio di EME65.
+|===
+
+
+*Nominativo DX* e *Griglia DX* di WS tornano a EME65, così entrambi i programmi
+mostrano la stessa stazione. Con un nuovo *Nominativo DX*, EME65 riprende da WS anche il
+modo e il periodo Tx e genera i messaggi.
+
+[[WS_TUNE]]
+=== Il doppio clic nel waterfall sintonizza WS
+
+Un doppio clic nel Wide Graph lontano da qualsiasi nominativo decodifica in quel
+punto come sempre, e sintonizza anche WS su quella frequenza. Serve per un segnale
+che EME65 non decodifica ma che il decoder proprio di WS potrebbe decodificare.
+
+* WS mantiene il suo modo, il *Nominativo DX* e lo stato Tx. Imposta la frequenza di
+dial in modo che il tono di sincronismo del segnale cada sulla frequenza audio
+nominale del suo modo (JT65 1270 Hz, Q65 1500 Hz), e vi imposta Rx e Tx.
+* WS lo ignora mentre trasmette e al di fuori di JT65 e Q65.
+* Waterfall superiore: la frequenza cliccata. Waterfall inferiore: la frequenza del
+QSO più DF.
+* menu:WS[Waterfall double-click tunes WS] sceglie dove funziona: *Off*,
+*Upper waterfall*, *Lower waterfall* o *Both waterfalls* (predefinito).
+* Richiede *Send data to WS*.
+
+[[WS_FORWARD]]
+=== Decodifiche inoltrate a WS
+
+Con *Send data to WS* attivo, EME65 inoltra le decodifiche a WS, dove compaiono
+in Attività di Banda e possono pilotare Auto Seq:
+
+* ogni decodifica che contiene il proprio *DX Call*, ciascuna una sola volta;
+* l'ultima decodifica di una stazione quando vi si fa clic.
+
+I messaggi abbreviati JT65 (RO, RRR, 73) non contengono alcun nominativo. EME65
+li inoltra come segue:
+
+* Con un *DX Call* impostato, viene inoltrato solo un messaggio abbreviato sulla
+frequenza della stazione DX (entro *Tol*), così l'RO o il 73 di un'altra stazione
+non può far avanzare il proprio QSO.
+* Senza *DX Call*, ogni messaggio abbreviato viene inoltrato così com'è.
+* Con menu:View[Assign callsign to sh messages (RO/RRR/73)] (disattivato per
+impostazione predefinita), il messaggio abbreviato della stazione DX viene inoltrato
+come messaggio completo, per esempio `N6NU DL1ABC RO`. Il nominativo viene dedotto
+dalla frequenza, non ricevuto. La finestra principale di EME65 mostra il nominativo
+dedotto tra parentesi dopo la riga.
+
+[[WS_MUTE]]
+=== Mentre WS trasmette
+
+Con *Send data to WS* attivo, EME65 sa quando WS trasmette:
+
+* Silenzia il proprio ricevitore: i campioni vengono azzerati, gli indicatori non
+segnano nulla, il waterfall si ferma e la barra di stato mostra *WS Transmitting*.
+* Un periodo in cui WS ha trasmesso per più di 5 s non viene decodificato
+automaticamente né salvato; *Decode* e un doppio clic sul waterfall funzionano
+comunque.
+
+menu:WS[Continuous Waterfall (keep Rx on while WS transmits)] disattiva questo
+comportamento, per prove o per stazioni di sola ricezione (*WS Transmitting (Rx on)*).
+
+[[INSTANCES]]
+=== Instance ID
+
+menu:WS[Instance ID] (da 1 a 4, predefinito 1) seleziona la memoria condivisa che
+EME65 usa per comunicare con WS, così EME65 e WS-MAP possono servire ciascuno una
+propria istanza di WS. Scegliere lo stesso numero in menu:Decodifica[Sorgente WS-MAP/EME65]
+in WS. La modifica diventa effettiva dopo il riavvio di EME65.
+
+Configurazioni per H/V, due radio e due bande:
+link:ws-main_it.html#HV_INSTANCES[Guida utente WS, H/V e più istanze].

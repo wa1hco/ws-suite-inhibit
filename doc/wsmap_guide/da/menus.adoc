@@ -1,0 +1,211 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Menuen File]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Open*
+|Åbner en optagelse (`.qm`, `.iq`), se <<PLAYBACK>>.
+
+|*Open next in directory* kbd:[F6]
+|Åbner den næste optagelse i samme mappe.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Dekoder eller afspiller alle følgende optagelser i mappen.
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Sletter efter en bekræftelse optagelserne i Save Directory.
+
+|*Export .wav file at fQSO (60 s)*, *(30 s, first part)*, *(30 s, second part)*
+|Q65: skriver signalet ved den valgte frekvens i en åbnet optagelse
+som en `.wav`-fil, se <<RECORDINGS>>.
+
+|*Settings ...* kbd:[F2]
+|Åbner Settings, se <<SETTINGS>>.
+
+|*Open WS-MAP data directory*
+|Åbner WS-MAP's datamappe (indstillinger, logfiler) i filhåndteringen.
+
+|*Write log file*
+|Slået til som standard. Skriver diagnosticering (radioforbindelse, SDR-input,
+dekoderoversigter) til `wsmap.log`, se <<FILES>>. Træder i kraft med det samme.
+
+|*Exit*
+|Lukker WS-MAP.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Menuen View]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Astro Data* kbd:[Shift+F10]
+|Åbner vinduet Astro Data, se <<ASTRO>>.
+
+|*Wideband Waterfall*
+|Åbner Wide Graph, se <<WIDE_GRAPH>>.
+
+|*Band Map*
+|Åbner Band Map, se <<BAND_MAP>>.
+
+a|*Band Map columns*
+
+image::menu-View-Band_Map_columns.png[Undermenuen Band Map columns]
+|*Single column*, *FT8 \| FT4*, *FT8 \| FT4 \| DX/JTTY* eller *One column per
+mode*, se <<BAND_MAP>>.
+
+|*JTTY Chat*, *RTTY Chat*
+|Åbner chatvinduerne, se <<CHAT_WINDOWS>>.
+
+|*Radio panel*
+|Åbner Radio panel for en indbygget FlexRadio eller SDRplay, se
+<<RADIO_PANEL>>.
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[Undermenuen Waterfall palette]
+|Vandfaldets farver: *Linrad* eller *CuteSDR* (standard).
+
+a|*Wide-waterfall tick spacing*
+
+image::menu-View-Tick_spacing.png[Undermenuen Tick spacing]
+|Afstanden mellem de nummererede streger på det brede vandfalds skala: *5 kHz
+(default)*, *10 kHz*, *20 kHz* eller *50 kHz*. I en indzoomet visning viser skalaen
+hver kHz.
+
+|*Continuous Waterfall*
+|Vandfaldet bliver ved med at køre, mens WS sender; det dæmpede stykke vises
+mørkt. Slået fra: det stopper, se <<TX_MUTE>>.
+
+|*Fadd controls*
+|Viser listen *Fadd* og knapperne *Set* og *Add* i hovedvinduet,
+se <<MAIN_CONTROLS>>.
+
+|*Show callsigns on Waterfall*
+|Samme som *Show callsigns* i Wide Graph.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[Undermenuen Callsign transparency]
+|Hvor meget af vandfaldet der skinner gennem kaldesignaletiketterne: *None*
+(standard), *Low*, *Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[Undermenuen Callsign font size]
+|*Small (7 pt)*, *Normal (8 pt)* (standard), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[Undermenuen Callsign position]
+|*Top of waterfall*; *A little lower* (standard), så de nyeste signaler
+øverst forbliver synlige; eller *Bottom of waterfall (above divider)*.
+
+a|*Mode segments (FT8/FT4-wide)*
+
+image::menu-View-Mode_segments.png[Undermenuen Mode segments]
+|*Show segments* slår klammerne på skalaen i Wide Graph til og fra;
+punkterne nedenunder vælger hvilke: *FT8*, *FT4*, *FT2*, *JTTY*, *RTTY*
+(RTTY-VFO-frekvensen eller contestområderne med *RTTY contest window*) og *DX*
+(FT8-DXpeditions-frekvensen). Alle slået til som standard.
+
+|*Click to synchronize WS*
+|Slået til som standard. Klik på kaldesignaler overfører stationen til WS, et
+dobbeltklik starter QSO'en, og WS-MAP følger DX-kaldesignalet i WS. Slået fra: et klik
+på et kaldesignal gør ingenting. Se <<CLICK_TO_WORK>>.
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Menuen Mode]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Q65-60A* ... *Q65-60E*
+|Q65-dekodning over hele strømmen med den submode (standard
+*Q65-60C*). Slår wide-modes fra.
+
+|*Also Q65-30x*
+|Slået til som standard. Dekoder også Q65-30 i begge halve minutter; punktet nævner
+submoden: *Also Q65-30A* med Q65-60A og B, *30B* med C, *30C* med
+D, *30D* med E. Gråtonet i wide-modes.
+
+|*FT8 wide (max. 48 kHz)*, *FT4 wide (max. 48 kHz)*, *FT2 wide (around the FT2 dial)*, *JTTY wide (around the JTTY dial)*, *RTTY wide (around the RTTY dial)*
+|Slår wide-modes til og fra, se <<WIDE_MODES>>.
+
+|*JTTY contest window*, *RTTY contest window*
+|JTTY eller RTTY wide dækker båndets contestområde i stedet for VFO-frekvensen.
+
+|*FT8 wide settings...*
+|Se <<FT8_WIDE_SETTINGS>>.
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[Menuen Frequency]
+
+Kun for en indbygget RTL-SDR eller SDRplay eller en FlexRadio på WS-MAP's
+egen panadapter; ellers gråtonet. Se <<SDR_FREQUENCY>>.
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Follow WS*
+|Slået til som standard. VFO-frekvensen i WS flytter modtagervinduet. Valg af et bånd eller
+indtastning af en frekvens slår den fra.
+
+|*160m 1.840 MHz* ... *1296 1296.100 MHz*
+|Flytter vinduet til båndets digitale frekvens.
+
+|*Enter frequency ...*
+|Åbner Settings ved feltet *Frequency (MHz)* på fanen *SDR setup*.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Menuen Save]
+
+*None* (standard), *Save decoded* eller *Save all*, se <<RECORDINGS>>.
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Menuen Help]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Release Notes*
+|Åbner WS' release notes på wsjt-x-improved.sourceforge.io.
+
+|*WS-MAP User Guide*
+|Åbner denne vejledning på wsjt-x-improved.sourceforge.io.
+
+|*Quick-Start Guide to WSJT-X 2.7 and QMAP*
+|Åbner K1JT's PDF om brug af QMAP (det program, WS-MAP udsprang af) sammen med
+hovedprogrammet.
+
+|*Quick-Start Guide to Q65*
+|Åbner K1JT's Q65-kvikstart-PDF.
+
+|*FT8/FT4-wide: settings, mouse and keys*
+|En kort oversigt over wide-modes, FT8 wide settings, den nødvendige CPU
+og mus og taster i Wide Graph.
+
+|*About WS-MAP* kbd:[Ctrl+F1]
+|Version og anerkendelser.
+|===

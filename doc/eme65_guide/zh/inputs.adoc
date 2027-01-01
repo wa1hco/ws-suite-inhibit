@@ -1,0 +1,276 @@
+[[INPUTS]]
+== 接收机输入
+
+EME65 需要一个 96 kHz（或 128、192、256 kHz）宽窗口的 I/Q 数据。在 Settings 的
+**I/O Devices** 选项卡中选择数据源（<<SETTINGS_IO>>）。
+
+[cols="2,5",options="header"]
+|===
+|输入 |用途
+
+|**Network**（默认）
+|来自 SDR bridge（FlexRadio、SDRplay、RTL-SDR
+以及套件中的其他 bridge）或 Linrad 的 Linrad 格式 UDP 数据。一个或两个
+极化。中心频率随数据流一起到达。
+
+|**SoundCard**
+|I/Q 音频输出接入声卡的接收机：每个极化两个声道，
+开启 **Xpol** 时为四个。
+
+|**FlexRadio**
+|直接从网络接入的 FlexRadio，无需 bridge。在带有两个 SCU 的电台上开启 **Xpol** 时：
+H 和 V 分别位于电台的两台接收机上。
+
+|**RTL-SDR**
+|USB 上的 RTL-SDR 接收棒，无需 bridge。一个极化。
+
+|**SDRplay**
+|USB 上的 SDRplay RSP，无需 bridge。在 RSPduo 上开启 **Xpol** 时：H 和 V 分别位于其
+两个调谐器上。
+|===
+
+采样率（**96000 Hz**、**128000 Hz**、**192000 Hz**、**256000 Hz**，或网络上
+Linrad 所用的 **95238 Hz**）
+是 EME65 的一项设置：EME65 不从数据流中获取采样率，因此
+请把 bridge 或 Linrad 设为相同的采样率。改为高于 96000 Hz 的采样率或从这样的采样率改回
+需要重新启动 EME65。
+
+[[INPUT_NETWORK]]
+=== Network（SDR bridge、Linrad）
+
+把 bridge 的 Linrad 输出（或 Linrad 的网络输出）设为以此处设置的采样率
+发送到本计算机上此处设置的 **Port**（默认 50004）。数据流的中心频率加上 **Fadd**（<<SETTINGS_STATION>>）
+即为 Wide Graph 的中心，除非在 Wide Graph 上勾选了 **Force Center Freq**。
+状态栏显示 **Receiving I1**（一个极化）或 **I2**
+（两个极化）；见 <<STATUS_BAR>>。
+
+[[INPUT_SOUNDCARD]]
+=== SoundCard
+
+在列表中选择输入设备（各列：设备编号、声道数、
+API 和名称）。在 Windows 上，列表提供 MME 设备；如果
+所安装的 PortAudio 库支持，还提供 ASIO 设备：有些用于两个极化的四声道
+声卡只能通过 ASIO 提供全部四路输入。
+只列出支持所选采样率的设备。**Swap
+I/Q** 和 **Gain** 只对声卡起作用。用 Wide Graph 上的 **Force Center Freq**
+设置接收频率（否则 EME65 假定为
+144.125 MHz）。
+
+[[INPUT_FLEX]]
+=== FlexRadio
+
+image::settings-io_devices-flex.png["选择了 FlexRadio 的 I/O Devices",align="center"]
+
+EME65 自己连接电台。在 **Radio** 列表中选择电台：
+网络上听到的电台（其提示信息会说明电台上是否运行着 SmartSDR，
+以及是否有空闲的客户端名额）、**First radio found**，或者 **At this
+address:** 并在字段中输入 IP 地址，用于广播无法
+到达的电台（另一个子网、VPN）。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**H (X)**
+|接收机 1 的天线端口，即 H（X）极化：ANT1、ANT2、RX_A、RX_B，
+或变频器端口（XVTA、XVTB）。默认 ANT1。
+
+|**V (Y)**
+|接收机 2 的天线端口，即 V（Y）极化，开启 **Xpol** 时使用。
+默认 ANT2。它必须位于电台的另一个 SCU 上（FLEX-6600、6700、8600）：
+RX_A 和 XVTA 共用一个 SCU，RX_B 和 XVTB 共用另一个；ANT1 和 ANT2 接到
+空闲的那一个。H 和 V 共用一个 SCU 时会出现红色警告。
+
+|**Own panadapters** / **Attach to SmartSDR**
+|**Own panadapters**：EME65 作为独立的客户端，在
+Wide Graph 的中心频率上打开 H 和 V；不需要 SmartSDR，但电台需要
+有一个空闲的客户端名额。**Attach to SmartSDR**：EME65 传送
+SmartSDR 或 Maestro 已打开的全景显示器（H 在 H 天线上，V 在 V 天线上，
+频率相同），并跟随它们的调谐。
+
+|**V follows H**
+|开启 **Xpol** 并使用 **Attach to SmartSDR** 时（默认开启，立即生效）：
+slice 被调谐到全景显示器范围之外时，SmartSDR 和 Maestro 会自动将该全景显示器
+重新居中，因此 H 和 V 很快就会相差数 kHz。两个全景显示器都停止移动 1 s 后，
+EME65 将 V 的全景显示器移到 H 的中心频率，把 V 上的 slice 调谐到 H 上 slice
+的频率（发射期间从不进行），然后进行校准。关闭时：在您自己把两个全景显示器
+设到同一中心频率之前，V 不参与接收。
+
+|**Calibrate H/V after each retune**
+|开启 **Xpol** 时（默认开启）：每次改变中心频率后，
+接收机 2 切换到 H 天线约 3 s，在时间和相位上与接收机 1
+对齐，然后回到 V。关闭时，每次重新调谐后都必须
+重新确定 **Dphi**。EME65 启动时总会进行校准。
+|===
+
+* 使用自有全景显示器时，Wide Graph 的中心频率字段和
+Radio panel 的 **Frequency** 字段同时调谐两台接收机。
+* 只有一个 SCU 的电台（例如 FLEX-6400）只提供 H。
+* 另一个客户端（SmartSDR、Maestro）已在该波段上打开其全景显示器时使用
+**Own panadapters**：电台已没有可供 EME65 使用的全景显示器。此时 EME65 根本
+不在电台上注册，因此不会干扰该客户端；Radio panel 显示 **Not connected**
+及其原因，EME65 每 30 s 重试一次。请使用 **Attach to SmartSDR**，或在
+SmartSDR 之前启动 EME65。
+* 电台上没有 SmartSDR 或 Maestro 时使用 **Attach to SmartSDR**：Radio panel
+显示 **Waiting for SmartSDR**，EME65 每 5 s 重试一次。
+* 采样率为 96 或 192 kHz（不支持 128 或 256 kHz）；不使用 **Port**。
+* EME65 的 slice 从不发射。
+* 状态消息显示在状态栏中；EME65 还会把它们写入数据目录中的
+`flexradio.log`。
+
+Radio panel 显示各接收机及其增益和电平（<<RADIO_PANEL>>）。
+
+[[INPUT_RTLSDR]]
+=== RTL-SDR
+
+image::settings-io_devices-rtl.png["选择了 RTL-SDR 的 I/O Devices",align="center"]
+
+一台接收机，不支持 **Xpol**。其窗口（96 到 256 kHz）位于 Wide
+Graph 的中心频率上，接收棒的本振位于窗口以下，使其直流
+尖峰不会落入窗口。在 Wide Graph 的中心频率字段中输入频率即可
+重新调谐。在 Windows 上，`rtlsdr.dll` 随 EME65 一起提供；接收棒需要
+WinUSB 驱动（Zadig）。没有该库时，该单选按钮显示为灰色，
+其提示信息会说明原因。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**RTL-SDR:**
+|按 USB 序列号选择接收棒，或 **First dongle found**。
+
+|**Gain**
+|固定的调谐器增益（默认 29.7 dB）。固定增益使底噪
+在各周期之间保持稳定。
+
+|**Correction**
+|接收棒时钟的频率校正，单位 ppm：显示的电台频率偏低时
+为正值（在 144 MHz 处，1 ppm 为 144 Hz）。
+
+|**AGC**
+|使用调谐器自身的 AGC 代替固定增益。对 EME 来说关闭更好。
+
+|**Bias-T (LNA power)**
+|通过同轴电缆为塔顶前置放大器供电（RTL-SDR Blog V3/V4 以及其他
+带有 bias-tee 的接收棒）。请确认前置放大器是为 4.5 V 设计的，并且线路上的
+其他设备不受直流影响。
+
+|**Level**
+|以 dB 表示的输出电平（默认 -40 dB），见 <<INPUT_LEVEL>>。更改时
+立即生效；**Cancel** 恢复原来的电平。
+|===
+
+[[INPUT_SDRPLAY]]
+=== SDRplay
+
+image::settings-io_devices-sdrplay.png["选择了 SDRplay 的 I/O Devices",align="center"]
+
+一台接收机，或者开启 **Xpol** 时使用 RSPduo 的两个调谐器（<<INPUT_RSPDUO>>）。
+窗口位于 Wide Graph 的中心频率上，本振位于
+窗口以下。需要安装 SDRplay API（从 sdrplay.com 获取，与
+SDRuno 相同）；没有它时，该单选按钮显示为灰色，其提示信息会说明原因。
+同一时间只能有一个程序使用 RSP。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**SDRplay:**
+|按序列号选择 RSP，或 **First RSP found**。
+
+|**Tuner**
+|仅 RSPduo：调谐器 **1 (A)** 或 **2 (B)**，各有自己的天线端口。
+只有调谐器 2 带有 bias-T。
+
+|**Correction**
+|以 ppm 表示的频率校正，与 RTL-SDR 相同。
+
+|**LNA state**
+|0 = 增益最大，数值越大增益越小（默认 2）。会自动降低到
+该 RSP 在此频段上具有的最高档位。
+
+|**IF AGC**
+|使用 API 的中频 AGC 代替固定的增益衰减。对
+EME 来说关闭更好：开启时，强信号出现和消失都会使底噪跳变。
+
+|**IF gain red.**
+|固定的中频增益衰减，20 到 59 dB（默认 40）：数值越大 = 增益越小。
+
+|**Bias-T (LNA power)**
+|用 RSP 的 4.7 V 为塔顶前置放大器供电（RSP1A/1B、RSP2、RSPdx、调谐器 2 上的 RSPduo）。
+
+|**Level**
+|以 dB 表示的输出电平（默认 -25 dB），见 <<INPUT_LEVEL>>。更改时
+立即生效；**Cancel** 恢复原来的电平。
+|===
+
+**LNA state**、**IF AGC** 和 **IF gain red.** 在按下
+**OK** 时生效，无需重新启动输入。
+
+[[INPUT_XVTR]]
+==== 接在变频器之后（RTL-SDR、SDRplay）
+
+当 RTL-SDR 或 SDRplay 接在变频器的中频上（例如接在 2 m 变频器之后的
+28 MHz）时，请使用 **I/O Devices** 选项卡上的 **Transverter (RTL-SDR, SDRplay)**
+框：
+
+. 输入 **SDR IF (MHz)**，即各波段的起始频率从其变频器输出的
+  位置（例如 28）。
+. 勾选经过变频器的波段。勾选一个波段时会填入其
+  **Fadd (MHz)**：波段起始频率减去中频（2 m：144 - 28 = 116）。**Fill ticked
+  bands** 填写（覆盖）所有已勾选的行。每个 Fadd 都可以修改。
+. 将 **Station** 选项卡上的 **Fadd** 保持为 0。
+. 在 Wide Graph 的中心频率框中输入实际频率，例如 144.13。
+
+EME65 随后将 SDR 调到该频率减去该波段的 Fadd（28.13 MHz），
+并显示射频频率。不在已勾选波段上的频率会直接把 SDR 调到该频率，
+并使用 **Station** 选项卡上的单一 **Fadd**。对于其他输入，该框为
+灰色不可用：SDR 桥接程序有自己的按波段变频器列表。
+
+[[INPUT_RSPDUO]]
+==== RSPduo 作为 H/V 接收机
+
+勾选 **Xpol** 并选择 RSPduo 时，EME65 让两个调谐器工作在
+同一频率上：H 在 **Tuner** 中所选的调谐器上，V 在另一个上。如果
+RSPduo 无法以双调谐器方式使用（另一个程序正在使用某个调谐器），
+或者该 RSP 不是 RSPduo，EME65 就使用一台接收机，并在状态行中
+给出提示。两个调谐器之间的相位在每次重新调谐和
+每次启动时都会改变：之后请重新确定 **Dphi**（<<XPOL>>）。
+
+[[INPUT_LEVEL]]
+=== 设置电平
+
+对于内置的 RTL-SDR 和 SDRplay 输入，**Level** 的作用相当于
+Linrad 的 First FFT amplitude：把它设置到无信号时状态栏中的 **Rx noise**
+约为 20 dB。设得更高会使强信号削波；低得多则会
+丢失弱信号。如果 **Rx noise** 持续 10 s 显示为 0，输入的状态行会提示
+电平过低。请保持接收机增益固定（关闭 AGC），使底噪
+和太阳噪声在各周期之间保持可比。
+
+[[XPOL]]
+=== 两个极化（Xpol）
+
+输入提供两个极化时，请勾选 **Station** 选项卡中的 **Xpol**：
+双通道的 Linrad 或 bridge、四声道声卡、
+带有两个 SCU 的 FlexRadio，或者 RSPduo。EME65 随即搜索
+每个信号的极化，在 **Pol** 列中显示，并建议
+发射极化。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**+** / **x**
+|天线为水平和垂直取向（**+**），或者 45° 取向（**x**）。
+
+|**Dphi**
+|两个通道之间的相位偏移，单位为度（-180 到 180），用于
+校正接收通路的相位差。
+
+|menu:Setup[Find Delta Phi]
+|以 12 个相位步进在 QSO 频率上解码最近一个周期，
+并在主窗口中输出最佳拟合值（`Best-fit Dphi =
+... deg`）。把它输入为 **Dphi**。需要 **Xpol**，并且 QSO
+频率上有 JT65 信号。
+|===
+

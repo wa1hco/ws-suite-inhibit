@@ -1,0 +1,160 @@
+[[WINDOWS]]
+== Messages, Band Map i altres finestres
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Finestra Messages,align="center"] -- falta, vegeu SCREENSHOTS-NEEDED.md
+
+menu:View[Messages] l'obre. Llista totes les descodificacions de banda
+ampla dels últims minuts i es reescriu després de cada descodificació:
+columnes `Freq DF Pol UTC dB`, el missatge, i un `#` per a JT65 o un `:`
+per a Q65. Amb *Xpol*, una línia JT65 el missatge de la qual porta un
+locator també mostra la polarització amb què cal transmetre: *H* o *V* amb
+antenes `+`, `/` o `\` amb antenes `x`. Els kHz només es mostren quan són
+diferents dels de la línia de sobre.
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*CQ Only*
+|Només mostra els missatges CQ.
+
+|*CQ{asterisk} Only*
+|Només mostra els missatges CQ de les estacions que encara no has
+treballat (marcades amb {asterisk} al Band Map).
+
+|*Last 3 CQs*
+|Només mostra les 3 línies més noves del mateix CQ (mateixa estació, mateix
+missatge). La primera acaba en (+N): hi ha N línies més antigues que no es
+mostren. Activat per defecte. LiveCQ i PSK Reporter continuen rebent totes
+les descodificacions.
+
+|Clic / doble clic
+|Agafa l'estació (vegeu <<CLICK_ACTIONS>>).
+|===
+
+* Els colors mostren l'antiguitat d'una descodificació: *Newest*, *2nd*,
+*3rd*, *Oldest* (vegeu <<SETTINGS_COLORS>>). Cada color cobreix una quarta
+part de *Timeout*, com a mínim 3 minuts.
+* Les descodificacions més antigues que *Timeout (min)*
+(<<SETTINGS_STATION>>, per defecte 20) s'eliminen.
+* En un període amb molta activitat sempre es conserven les
+descodificacions més noves: quan la llista és plena, primer surten les
+línies més antigues.
+* menu:File[Erase Band Map and Messages] (o dos clics ràpids a *Erase*)
+buida la finestra i el Band Map.
+
+Les descodificacions que es mostren aquí són també les que es pugen a
+LiveCQ i a PSK Reporter (vegeu <<SETTINGS_LIVECQ>>).
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Finestra Band Map,align="center"] -- falta, vegeu SCREENSHOTS-NEEDED.md
+
+menu:View[Band Map] l'obre. Una línia per cada estació sentida dins de
+*Timeout*: kHz per sobre del MHz sencer i l'indicatiu, ordenats per
+freqüència, en dues columnes quan la finestra és prou ampla. Un {asterisk}
+davant de l'indicatiu vol dir que l'estació no és al teu log (`wsjt.log`).
+Els colors mostren l'antiguitat, com a *Messages*. Un clic o doble clic
+sobre un indicatiu agafa l'estació (vegeu <<CLICK_ACTIONS>>).
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Finestra Astronomical Data,align="center"] -- falta, vegeu SCREENSHOTS-NEEDED.md
+
+menu:View[Astro Data] (kbd:[Shift+F10]) l'obre. La mida de la lletra
+s'ajusta a la pestanya *Station* (*Astro Font Size*). Les dades es calculen
+per a *My Grid*, *DX Grid* i la freqüència de recepció.
+
+[cols="1,4",options="header"]
+|===
+|Línia |Significat
+
+|*Az*, *El* |Azimut i elevació de la Lluna a la teva estació.
+|*MyDop* |Desplaçament Doppler dels teus propis ecos (Hz).
+|*DxAz*, *DxEl*, *DxDop* |Azimut i elevació de la Lluna a l'estació DX, i el desplaçament Doppler entre tu i l'estació DX.
+|*Dec* |Declinació de la Lluna.
+|*SunAz*, *SunEl* |Azimut i elevació del Sol.
+|*Tsky* |Temperatura del cel darrere de la Lluna a la freqüència de recepció (K).
+|*MNR* |Pèrdua (dB) per la diferència de polarització entre tu i l'estació DX (polarització lineal).
+|*Dgrd* |Degradació (dB) per la temperatura del cel i la distància de la Lluna respecte del millor cas.
+|===
+
+Cada segon EME65 escriu `azel.dat` a l'*AzEl Directory*
+(<<SETTINGS_STATION>>) per als programes de seguiment d'antena: Lluna, Sol,
+Doppler i la freqüència de QSO.
+
+*Pointing Tests* (casella) mostra controls per a proves d'apuntament amb el
+soroll solar: posicions *1* a *6*, *Offset* (graus) i *Dwell* (s); *Auto
+Cycle* recorre les posicions desplaçades i *On Off* alterna entre apuntar
+al Sol i fora del Sol. Tots dos escriuen el soroll mesurat a `pointing.out`
+a la carpeta de dades, i la posició del Sol amb el desplaçament a
+`azel.dat`.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- falta, vegeu SCREENSHOTS-NEEDED.md
+
+menu:View[Radio panel] l'obre. El quadre al final de la fila superior tria
+la vista, que EME65 recorda: *Full*, *Compact* (per defecte) o *Mini*
+(equip, slice, estat de transmissió i un mesurador de potència i ROE).
+És per a l'entrada FlexRadio integrada; amb qualsevol altra entrada
+ho indica.
+
+[cols="2,5",options="header"]
+|===
+|Part |Què mostra
+
+|Capçalera
+|Model i sobrenom de l'equip, la connexió (*Own panadapters*, *Attached to
+SmartSDR*, *Connecting to the radio*, *Waiting for SmartSDR*, *Not
+connected*) i la slice que segueix EME65. Mentre no està connectat, la línia
+d'estat en dona el motiu en vermell (vegeu <<INPUT_FLEX>>).
+
+|Receptors
+|Una línia per a H i una per a V: port d'antena i freqüència, i el resultat
+de l'últim calibratge H/V (hora, mostres desplaçades, graus girats,
+correlació).
+
+|*Frequency*
+|Només panadaptadors propis: el centre dels receptors en MHz. Escriu-ne un
+de nou i prem kbd:[Enter] per resintonitzar (el Wide Graph el segueix). Es
+rebutja mentre l'equip transmet.
+
+|*Calibrate H/V*
+|Torna a alinear H i V ara mateix: el receptor 2 passa a l'antena del
+receptor 1 durant uns 3 s i torna.
+
+|Files *H*, *V*
+|Guany de RF (preamplificador) de cada receptor en els passos de l'equip,
+ajustable amb panadaptadors propis, i el nivell IQ en dBFS. Mantén H i V
+semblants. Sense un segon receptor la fila V surt en gris i n'indica el
+motiu (*Xpol off*, *one SCU*, *not open*).
+
+|Antena, transmissió, amplificador
+|Les antenes de la slice, l'estat de transmissió, la potència, la ROE, l'ALC i els
+valors del PA, i un Power Genius XL / Tuner Genius XL quan l'equip en té.
+Només de lectura.
+
+|Línia d'estat
+|Què permet el panell, o l'últim problema (per exemple, no arriba IQ de
+l'equip).
+|===
+
+Les slices pròpies d'EME65 no transmeten mai.
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[Finestra Tx Tune,align="center"]
+
+menu:Setup[Tx Tune] (kbd:[Alt+T]) és per a la sortida pròpia de
+transmissor I/Q d'EME65. *Tx Power* ajusta el nivell de sortida; *Enable Tx
+I/Q Adjustment* habilita els controls lliscants d'amplitud i fase I/Q
+(gruixut i fi) per suprimir la banda lateral no desitjada; *Tune* transmet
+un to fix de 1270 Hz fins que hi tornes a fer clic o prems *OK* o *Cancel*.

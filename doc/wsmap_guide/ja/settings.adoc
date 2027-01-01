@@ -1,0 +1,311 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings、Stationタブ",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**My Call**
+|自局のコールサイン。PSK ReporterとLiveCQに必要です。
+
+|**My Grid**
+|自局のメイデンヘッドロケーター（4文字以上）。Astroデータ、PSK Reporter、
+LiveCQに使われます。
+
+|**Astro Font Size**
+|Astro Dataウィンドウのフォントサイズ（12-32、既定値18）。
+
+|**Highlight My Call**
+|自局のコールサインを含むデコード行の背景色: なし、**red**
+（既定値）、**green**、**cyan**、**custom**（**Colors** タブで設定した色。そこで
+カラースキームを選ぶとこれに切り替わります）。
+
+|**Fcal (Hz)**
+|受信機の周波数校正値（Hz）。ウォーターフォールとデコードされた周波数に
+適用されます。
+
+|**Fadd (MHz)**
+|IQストリームの周波数に加算されます。トランスバーターやコンバーターの後段にある
+受信機用です（RF = 受信機 + Fadd）。<<FADD>> を参照してください。
+
+|**Save Directory**
+|録音の保存先（既定値: インスタンスの `save` フォルダー）。
+
+|**AzEl Directory**
+|`azel.dat` の書き込み先（既定値: インスタンスフォルダー）。<<ASTRO>> を
+参照してください。
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings、Colorsタブ",align="center"]
+
+デコードウィンドウとBand Mapの色です。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Preset**
+|カラースキーム: **Classic**（既定値、WS-MAPの従来の色）、**Black on white**、
+**White on Blue**、**Custom**（自分で選んだ色）。スキームを選ぶと下の色が
+設定されます。
+
+|**Window background** / **Text color**
+|デコードウィンドウの背景とテキスト。
+
+|**My Call highlight (custom)**
+|**Highlight My Call**（**Station** タブ）が **custom** のときの、自局の
+コールサインを含む行。
+
+|**DX Call highlight**
+|選択した局（DXコール）の行。
+
+|**Band Map: FOX stations** / **CQ callers** / **other stations**
+|Band Mapのコールサインの色。
+
+|**Reset all colors to defaults**
+|**Classic** に戻します。
+|===
+
+色をクリックすると新しい色を選べます。そのあと **Preset** は **Custom** になります。
+ハイライトされた行のテキストは、読みやすいほうの黒または白になります。色は
+**OK** をクリックすると、すでに表示されている行にも適用されます。
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io.png["Settings、I/O Devicesタブ",align="center"]
+
+==== Input from Linrad or SDR Console
+
+**Network** 入力で使います（<<IQ_NETWORK>> 参照）。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Gain**
+|デジタルIQデータのスケーリング（-50～50 dB、既定値0）。
+
+|**Port**
+|ブリッジのIQデータグラムが届くUDPポート（既定値50004）。WS-MAPの各
+インスタンスには、それぞれのブリッジと合わせた独自のポートが必要です。
+再起動後に有効。
+
+|**IQ sample rate**
+|**Auto (detect from bridge)**（既定値）は起動時にブリッジに問い合わせます。**96
+kHz**、**128 kHz**、**192 kHz**、**256 kHz** はレートを固定します。再起動後に有効。
+
+|**Linrad host**
+|ブリッジのホスト名またはIPアドレス（既定値127.0.0.1、このコンピューター）。
+再起動後に有効。
+
+|**TCP port**
+|起動時にIQレートを問い合わせるブリッジのパラメーターサーバー（既定値
+49812）。再起動後に有効。
+|===
+
+==== Upload decodes to LiveCQ
+
+LiveCQは、誰がCQを出しているか、誰が誰を受信しているかを表示するWebページです。
+WS-MAPはQ65のデコードをアップロードします。ワイドモードのデコードは一切
+アップロードされません。**My Call** と **My Grid** が必要です。
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Upload decodes to LiveCQ**
+|以下の送信先のマスタースイッチ（既定でオン）。
+
+|**W3SZ (w3sz.com)** とプログラム名
+|CQ型のメッセージをW3SZのLiveCQに送ります。ドロップダウンで報告する
+プログラム名を選びます: **QMAP**（名称変更前と同じ）または **WSMAP**。
+既定でオフ。
+
+|**N6NU (livecq.n6nu.org)**
+|CQとあて先付きのメッセージ（既定でオン）。
+
+|**Custom:** とURL
+|CQ型のメッセージを独自のLiveCQサーバーに送ります。例:
+`\http://localhost:3000/api/livecq_update`。URLが空の間は何もしません。
+|===
+
+NOTE: 録音からのデコードはN6NUのサーバーにだけ送られ、サイトが既定で非表示に
+するよう印が付けられます。
+
+==== PSK Reporter
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Spot decodes to PSK Reporter**
+|WS-MAPがデコードした局を、自局のコールサインとグリッドとともに
+pskreporter.infoに送ります。ロケーターまたはCQを含むライブのデコードだけで、
+録音からのデコードは送りません。Q65の局はsked周波数で、ワイドモードの局は
+その局自身の周波数で報告されます。**My Call** と **My Grid** が必要です。
+
+|**Use TCP/IP for PSK Reporter**
+|スポットをUDPではなくTCP/IP接続で送ります。スポットが届かないとき（例えば
+UDPを遮断するファイアウォールの内側にいるとき）に試してください。
+|===
+
+==== Multi-Instance Identity
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Instance ID**
+|1-4。WSに対してこのWS-MAPを識別します（menu:デコード[WS-MAP/EME65ソース]）。
+複数のWS-MAPを実行しない限り1のままにしてください。<<MULTI_INSTANCE>> を参照してください。
+
+|**Name**
+|このインスタンスの自由なラベル。ウィンドウのタイトルに表示されます。
+|===
+
+[[SETTINGS_SDR]]
+=== SDR setup
+
+このタブには選択した入力の枠だけが表示されます。**Network** の場合、
+FlexRadioの枠はグレー表示になります。
+
+==== IQ source
+
+image::settings-sdr-network.png["Settings、SDR setupタブ、Network入力",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Input**
+|**Network (SDR bridge or Linrad)**、LAN上で見つかったFlexRadio、
+**FlexRadio at the address below**、RTL-SDRドングル、SDRplay RSPのいずれか。
+グレー表示の項目は、使用できない理由をツールチップで示します。
+<<IQ_INPUTS>> を参照してください。再起動後に有効。
+|===
+
+==== FlexRadio
+
+image::settings-sdr-flex.png["Settings、SDR setupタブ、FlexRadio",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Radio address**
+|無線機のIPアドレス。LAN上で見つかった無線機を選ぶと入力されます。
+入力すると **FlexRadio at the address below** が選択されます（ディスカバリーで
+見えない無線機用）。空欄: 最初に見つかった無線機。再起動後に有効。
+
+|**DAX IQ rate**
+|**192 kHz**（既定値）は2倍のスペクトルを表示します。**96 kHz** は低速な
+コンピューターでデコードの負荷を半分にします。再起動後に有効。
+
+|**Panadapter**
+|**Follow SmartSDR / Maestro**（既定値）または **Own panadapter (band table)**。
+<<IQ_FLEX>> を参照してください。SmartSDRのステーションがない無線機（Follow）や
+空きクライアントスロットのない無線機（Own）は、**Input** 一覧でグレー表示に
+なります。再起動後に有効。
+
+|**Slice**
+|WS-MAPが追従するスライス: **TX slice**（既定値）または **A**～**H**。2組目の
+WSとWS-MAPには、2台目のWSが動作するスライスを選びます。再起動後に有効。
+
+|**Antenna Genius**
+|4O3A Antenna Geniusのアドレス（またはアドレス:ポート。省略時はポート9007）。
+Radio panelに、この無線機が接続されているポートとそのアンテナが表示されます。
+空欄: なし。すぐに有効になります。
+
+|バンドテーブル
+|**Own panadapter** 用: バンドごとに1行で、入力できる **Centre (MHz)**
+（空欄 = Auto）と、選択したDAX IQレートでの **Auto window** を示します。
+|===
+
+==== RTL-SDR
+
+image::settings-sdr-rtl.png["Settings、SDR setupタブ、RTL-SDR",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Gain**
+|**AGC**（既定値）または固定のチューナーゲイン。ダイレクトサンプリングでは
+効果がありません。再起動後に有効。
+
+|**Frequency correction (ppm)**
+|<<PPM>> を参照してください。再起動後に有効。
+
+|**HF direct sampling below 25 MHz (automatic)**
+|既定でオン。<<IQ_RTL>> を参照してください。再起動後に有効。
+|===
+
+==== SDRplay
+
+image::settings-sdr-sdrplay.png["Settings、SDR setupタブ、SDRplay",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**LNA state**
+|フロントエンドのゲインステップ（0-27、既定値2。0 = 最大ゲイン）。すぐに有効に
+なります。Radio panelでも設定できます。
+
+|**IF AGC**
+|既定でオフ。<<IQ_SDRPLAY>> を参照してください。すぐに有効になります。
+
+|**IF gain reduction (dB)**
+|20-59 dB（既定値40）。AGCがオフの間に使われます。WS-MAPが過負荷を報告したら
+上げてください。すぐに有効になります。
+
+|**Frequency correction (ppm)**
+|<<PPM>> を参照してください。再起動後に有効。
+|===
+
+==== Frequency (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**Frequency (MHz)**
+|192 kHzのウィンドウを置く位置（例: 14.074）。周波数がバンド下端 + 96 kHzの
+ウィンドウ内にあればその位置、それ以外はその周波数を中心にします。
+トランスバーターの後段ではRF周波数を入力します。ここに入力すると
+**Follow WS's dial** はオフになります。
+
+|**Band ...**
+|バンドのデジタル周波数を入力します。
+
+|**Follow WS's dial**
+|WSの動作中は、そのダイヤル周波数でウィンドウが移動します（menu:Frequency[Follow
+WS] と同じ）。オフ: WSが何をしても上の周波数のままです。
+|===
+
+これらの設定は **OK** をクリックすると再起動なしで適用されます。
+
+==== Transverter (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|設定 |機能
+
+|**SDR IF (MHz)**
+|各バンドの下端がトランスバーターから出てくる周波数（例: 28）。
+
+|**Fill ticked bands**
+|チェックを入れたすべてのバンドでFadd = バンド下端 - IFを設定します（上書き）。
+
+|バンドテーブル
+|トランスバーターを通るバンドにチェックを入れます。バンドにチェックを入れると
+**Fadd (MHz)** がIFから入力され、編集もできます。<<XVTR_TABLE>> を参照してください。
+|===
+
+**OK** をクリックすると再起動なしで適用されます。

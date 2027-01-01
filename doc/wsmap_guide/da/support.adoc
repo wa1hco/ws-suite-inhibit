@@ -1,0 +1,12 @@
+[[SUPPORT]]
+== Support
+
+Det bedste sted at få hjælp er mailinglisten
+https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community/[wsjt-x-improved-community]
+eller https://groups.io/g/wsjtgroup[WSJT Group]. Nogen med
+lignende interesser og udstyr har højst sandsynligt allerede løst det samme
+problem. Du skal tilmelde dig en liste, før du kan skrive til den.
+
+Send helst fejlrapporter og ønsker om nye funktioner til listen
+wsjt-x-improved-community. Ved et problem med en radio eller IQ-
+inputtet vedhæfter du `wsmap.log` (se <<FILES>>).

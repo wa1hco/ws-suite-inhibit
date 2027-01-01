@@ -1,0 +1,159 @@
+[[WINDOWS]]
+== Messages, Band Map und weitere Fenster
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Fenster Messages,align="center"] -- fehlt, siehe SCREENSHOTS-NEEDED.md
+
+menu:View[Messages] öffnet es. Es listet alle Breitband-Dekodierungen der
+letzten Minuten und wird nach jeder Dekodierung neu geschrieben: Spalten
+`Freq DF Pol UTC dB`, die Nachricht und ein `#` für JT65 oder ein `:` für
+Q65. Mit *Xpol* zeigt eine JT65-Zeile, deren Nachricht einen Locator
+enthält, auch die Polarisation, mit der Sie senden sollten: *H* oder *V*
+bei `+`-Antennen, `/` oder `\` bei `x`-Antennen. Die kHz stehen nur, wenn
+sie sich von der Zeile darüber unterscheiden.
+
+[cols="2,5",options="header"]
+|===
+|Bedienelement |Funktion
+
+|*CQ Only*
+|Zeigt nur CQ-Nachrichten.
+
+|*CQ{asterisk} Only*
+|Zeigt nur CQ-Nachrichten von Stationen, die Sie noch nicht gearbeitet haben
+(in der Band Map mit {asterisk} markiert).
+
+|*Last 3 CQs*
+|Zeigt nur die neuesten 3 Zeilen desselben CQ-Rufs (gleiche Station, gleiche
+Nachricht). Die erste davon endet mit (+N): N ältere Zeilen werden nicht
+gezeigt. Standardmäßig an. LiveCQ und PSK Reporter erhalten weiterhin jede
+Dekodierung.
+
+|Klick / Doppelklick
+|Übernimmt die Station (siehe <<CLICK_ACTIONS>>).
+|===
+
+* Die Farben zeigen das Alter einer Dekodierung: *Newest*, *2nd*, *3rd*,
+*Oldest* (siehe <<SETTINGS_COLORS>>). Jede Farbe deckt ein Viertel von
+*Timeout* ab, mindestens 3 Minuten.
+* Dekodierungen, die älter als *Timeout (min)* sind (<<SETTINGS_STATION>>,
+Standard 20), entfallen.
+* In einer belebten Periode bleiben die neuesten Dekodierungen immer
+erhalten: Ist die Liste voll, gehen die ältesten Zeilen zuerst.
+* menu:File[Erase Band Map and Messages] (oder zwei schnelle Klicks auf
+*Erase*) leert das Fenster und die Band Map.
+
+Die hier angezeigten Dekodierungen sind auch die, die an LiveCQ und PSK
+Reporter gemeldet werden (siehe <<SETTINGS_LIVECQ>>).
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Fenster Band Map,align="center"] -- fehlt, siehe SCREENSHOTS-NEEDED.md
+
+menu:View[Band Map] öffnet sie. Eine Zeile pro Station, die innerhalb von
+*Timeout* gehört wurde: kHz über dem ganzen MHz und das Rufzeichen, nach
+Frequenz sortiert, in zwei Spalten, wenn das Fenster breit genug ist. Ein
+{asterisk} vor dem Rufzeichen bedeutet: Die Station steht nicht in Ihrem
+Log (`wsjt.log`). Die Farben zeigen das Alter wie in *Messages*. Klick oder
+Doppelklick auf ein Rufzeichen übernimmt die Station (siehe
+<<CLICK_ACTIONS>>).
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Fenster Astronomical Data,align="center"] -- fehlt, siehe SCREENSHOTS-NEEDED.md
+
+menu:View[Astro Data] (kbd:[Shift+F10]) öffnet es. Die Schriftgröße steht
+auf der Registerkarte *Station* (*Astro Font Size*). Die Daten werden für
+*My Grid*, *DX Grid* und die Empfangsfrequenz berechnet.
+
+[cols="1,4",options="header"]
+|===
+|Zeile |Bedeutung
+
+|*Az*, *El* |Azimut und Elevation des Mondes an Ihrer Station.
+|*MyDop* |Dopplerverschiebung Ihrer eigenen Echos (Hz).
+|*DxAz*, *DxEl*, *DxDop* |Azimut und Elevation des Mondes an der DX-Station und die Dopplerverschiebung zwischen Ihnen und der DX-Station.
+|*Dec* |Deklination des Mondes.
+|*SunAz*, *SunEl* |Azimut und Elevation der Sonne.
+|*Tsky* |Himmelstemperatur hinter dem Mond auf der Empfangsfrequenz (K).
+|*MNR* |Verlust (dB) durch den Polarisationsversatz zwischen Ihnen und der DX-Station (lineare Polarisation).
+|*Dgrd* |Verschlechterung (dB) durch Himmelstemperatur und Mondentfernung gegenüber dem günstigsten Fall.
+|===
+
+Jede Sekunde schreibt EME65 `azel.dat` in das *AzEl Directory*
+(<<SETTINGS_STATION>>) für Antennennachführungsprogramme: Mond, Sonne,
+Doppler und die QSO-Frequenz.
+
+*Pointing Tests* (Kontrollkästchen) zeigt Bedienelemente für
+Sonnenrauschmessungen zur Antennenausrichtung: Positionen *1* bis *6*,
+*Offset* (Grad) und *Dwell* (s); *Auto Cycle* durchläuft die
+Versatzpositionen, *On Off* wechselt zwischen auf und neben der Sonne.
+Beide schreiben das gemessene Rauschen in `pointing.out` im
+Datenverzeichnis und die Sonnenposition mit dem Versatz in `azel.dat`.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- fehlt, siehe SCREENSHOTS-NEEDED.md
+
+menu:View[Radio panel] öffnet es. Das Auswahlfeld am Ende der obersten Zeile
+wählt die Ansicht, die sich EME65 merkt: *Full*, *Compact* (Standard) oder
+*Mini* (Funkgerät, Slice, Sendezustand und eine Anzeige für Leistung und
+SWR). Es gehört zum
+eingebauten FlexRadio-Eingang; bei jedem anderen Eingang sagt es das.
+
+[cols="2,5",options="header"]
+|===
+|Teil |Inhalt
+
+|Kopfzeile
+|Modell und Name des Funkgeräts, die Verbindung (*Own panadapters*,
+*Attached to SmartSDR*, *Connecting to the radio*, *Waiting for SmartSDR*,
+*Not connected*) und der Slice, dem EME65 folgt. Solange keine Verbindung
+besteht, nennt die Statuszeile den Grund in Rot (siehe <<INPUT_FLEX>>).
+
+|Empfänger
+|Je eine Zeile für H und V: Antennenanschluss und Frequenz sowie das
+Ergebnis der letzten H/V-Kalibrierung (Uhrzeit, verschobene Abtastwerte,
+gedrehte Grad, Korrelation).
+
+|*Frequency*
+|Nur mit eigenen Panadaptern: die Mittenfrequenz der Empfänger in MHz.
+Tippen Sie eine neue ein und drücken Sie kbd:[Enter], um umzustimmen (der
+Wide Graph folgt). Wird abgelehnt, solange das Funkgerät sendet.
+
+|*Calibrate H/V*
+|Gleicht H und V sofort neu ab: Empfänger 2 geht für etwa 3 s auf die
+Antenne von Empfänger 1 und zurück.
+
+|Zeilen *H*, *V*
+|HF-Verstärkung (Vorverstärker) jedes Empfängers in den Stufen des
+Funkgeräts, einstellbar mit eigenen Panadaptern, und der IQ-Pegel in dBFS.
+Halten Sie H und V gleich. Ohne zweiten Empfänger ist die V-Zeile
+ausgegraut und nennt den Grund (*Xpol off*, *one SCU*, *not open*).
+
+|Antenne, Senden, Endstufe
+|Die Antennen des Slice, Sendezustand, Leistung, SWR, ALC und PA-Werte sowie ein
+Power Genius XL / Tuner Genius XL, wenn vorhanden. Nur zur Anzeige.
+
+|Statuszeile
+|Was das Panel erlaubt, oder das letzte Problem (zum Beispiel keine IQ-Daten
+vom Funkgerät).
+|===
+
+Die eigenen Slices von EME65 senden nie.
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[Fenster Tx Tune,align="center"]
+
+menu:Setup[Tx Tune] (kbd:[Alt+T]) ist für den eigenen I/Q-Sendeausgang von
+EME65. *Tx Power* setzt den Ausgangspegel; *Enable Tx I/Q Adjustment* gibt
+die Schieberegler für I/Q-Amplitude und -Phase (grob und fein) frei, um das
+unerwünschte Seitenband zu unterdrücken; *Tune* sendet einen gleichmäßigen
+1270-Hz-Ton, bis Sie erneut klicken oder *OK* bzw. *Cancel* drücken.

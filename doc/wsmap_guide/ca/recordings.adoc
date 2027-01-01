@@ -1,0 +1,105 @@
+[[RECORDINGS]]
+== Enregistraments
+
+WS-MAP pot desar les dades IQ que rep com a fitxers `.qm` i reproduir-les
+més tard, per exemple per provar altres ajustos o per mostrar una obertura
+de banda.
+
+=== Desament
+
+Es tria al menú *Save*:
+
+[cols="2,5",options="header"]
+|===
+|Element |Què es desa
+
+|*None*
+|Res (per defecte).
+
+|*Save decoded*
+|Només els períodes en què s'ha descodificat alguna cosa.
+
+|*Save all*
+|Tots els períodes.
+|===
+
+Mentre es desa, el botó *Monitor* és groc i la barra d'estat mostra
+*Save decoded* o *Save all*. Els fitxers van al *Save Directory* de la
+pestanya *Station* (per defecte: la carpeta `save` de la instància, vegeu
+<<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Mode |Fitxers
+
+|Q65
+|Un fitxer per minut, amb el nom `yyMMdd_hhmm.qm`.
+
+|Modes amples
+|Un fitxer per període de 15 s a la velocitat IQ del flux, amb el nom
+`yyMMdd_hhmmss.qm` (fins a 7,7 MB per fitxer a 256 kHz). Només es desen
+períodes sencers, de manera que el primer comença al període següent
+d'haver activat *Monitor*. Amb *Save decoded* es desa un període quan s'ha
+descodificat alguna cosa durant el període o just després. El fitxer
+també registra quins modes amples estaven activats.
+|===
+
+Mentre es reprodueix un enregistrament no es desa res.
+
+[[PLAYBACK]]
+=== Obertura i reproducció
+
+menu:File[Open] atura *Monitor* i demana un fitxer `.qm` o `.iq`.
+
+Els *enregistraments Q65* (un minut) es llegeixen, es dibuixen a la cascada
+i es descodifiquen, com a QMAP. menu:File[Open next in directory] (kbd:[F6])
+agafa el fitxer següent de la carpeta; menu:File[Decode remaining files in directory]
+(kbd:[Shift+F6]) descodifica tots els fitxers següents l'un darrere l'altre.
+
+Els *enregistraments de modes amples* es reprodueixen com un flux en
+directe, en temps real:
+
+* WS-MAP activa els modes amples amb què es va fer l'enregistrament.
+* L'enregistrament s'ha d'haver fet a la velocitat IQ amb què funciona
+  WS-MAP; altrament un missatge indica la velocitat amb què cal iniciar
+  WS-MAP.
+* La reproducció comença al següent període parell o senar en què es va
+  enregistrar el fitxer, de manera que parell/senar continuen sent
+  correctes. Fins llavors la barra d'estat mostra en vermell
+  _<file>: waiting for the next full even/odd period (hh:mm:ss)_, i
+  després _Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss_. La
+  cascada només avança mentre es reprodueix un fitxer.
+* *Monitor* queda desactivat i es posa de color cian. Fes clic a *Monitor*
+  per aturar la reproducció i tornar a l'entrada en directe.
+* *Open* reprodueix un fitxer. *Open next in directory* i *Decode remaining
+  files in directory* reprodueixen el fitxer següent o tots els següents;
+  si es fan servir mentre es reprodueix un fitxer, es posen a la cua
+  darrere seu i la reproducció continua sense interrupcions. Els períodes
+  consecutius es reprodueixen l'un darrere l'altre, de manera que el text
+  que travessa el límit d'un període es manté sencer.
+* La reproducció és al nivell enregistrat.
+* Les descodificacions semblen les del directe, però no s'envien a WS ni a
+  PSK Reporter.
+* Quan a la carpeta no hi ha més fitxers, la barra d'estat diu
+  _Playback no more recordings in the folder_.
+
+=== Altres elements de fitxer
+
+[cols="2,5",options="header"]
+|===
+|Element |Què fa
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Després d'una confirmació, esborra els enregistraments del *Save
+Directory*: els fitxers Q65 (`yyMMdd_hhmm`) i els fitxers de modes amples
+(`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, per a un enregistrament obert: escriu el senyal a la freqüència
+seleccionada com a fitxer `.wav` de 12 kHz (`000000_nnnnnn.wav` a la
+carpeta de la instància) que WS pot obrir.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|El mateix per a la primera o la segona meitat del minut (Q65-30).
+|===
+

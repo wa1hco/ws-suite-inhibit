@@ -1,0 +1,85 @@
+= WS ユーザーガイド
+:doctype: book
+:lang: ja
+:toc: left
+:toc-title: 目次
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: 注記
+:tip-caption: ヒント
+:important-caption: 重要
+:warning-caption: 警告
+:caution-caption: 注意
+:figure-caption: 図
+:table-caption: 表
+
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== WS ユーザーガイド
+
+[preface]
+== このガイドについて
+
+WS は、アマチュア無線における微弱信号デジタル通信のためのプログラム群です。
+**WS**（メインプログラム）、**WS-MAP**（広帯域 Q65/FT8
+モニター）、**EME65**（EME 向け広帯域 JT65/Q65）で構成されます。WS は
+__WSJT-X__ から派生したもので、以前は __WSJT-X Improved__ と呼ばれていました。WSJT-X のモードと
+基本的な運用手順は WSJT-X と同じです。それらについては、引き続き
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
+が基準となる資料です。
+
+このガイドは意図的に簡潔にしています。WS のすべてのメニューとすべての
+設定、そして WS が WSJT-X に追加した機能を説明します。追加機能には
+キーボードモードの RTTY、PSK、CW も含まれます（<<CONVERSATIONAL_MODES>> を参照）。
+
+include::intro-variants.adoc[]
+
+include::main-window.adoc[]
+
+[[MENUS]]
+== メニュー
+
+メニューは 3 つの GUI バリエーションすべてで共通です。
+
+image::menubar.png[WS のメニューバー]
+
+include::menus-1.adoc[]
+
+include::menus-2.adoc[]
+
+[[SETTINGS]]
+== 設定
+
+**設定**ウィンドウは menu:ファイル[設定] または kbd:[F2] で開きます。
+設定はコンフィグレーションごとに保存されます（<<MENU_CONFIGURATIONS>> を参照）。
+各コントロールにマウスポインタを重ねると、そのツールチップが表示されます。
+
+include::settings-general.adoc[]
+
+include::settings-radio.adoc[]
+
+include::flexradio.adoc[]
+
+include::settings-audio.adoc[]
+
+include::settings-txmacros.adoc[]
+
+include::settings-reporting.adoc[]
+
+include::settings-frequencies.adoc[]
+
+include::settings-colors.adoc[]
+
+include::settings-advanced.adoc[]
+
+include::settings-alerts.adoc[]
+
+include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
+
+include::support.adoc[]

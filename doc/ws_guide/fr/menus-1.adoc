@@ -1,0 +1,589 @@
+[[MENU_FILE]]
+=== Fichier
+
+image::menu-File.png[Menu Fichier]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Ouvrir* kbd:[Ctrl+O]
+|Arrête *Écoute* et ouvre un fichier `.wav` enregistré, qui est ensuite décodé
+comme de l'audio en direct.
+
+|*Ouvrir le suivant du répertoire*
+|Ouvre et décode le fichier `.wav` suivant du même dossier.
+
+|*Décoder les fichiers restants du répertoire* kbd:[Shift+F6]
+|Ouvre et décode tous les fichiers `.wav` suivants du dossier, l'un après l'autre.
+
+|*Supprimer tous les fichiers {asterisk}.wav & {asterisk}.c2 de SaveDir*
+|Après confirmation, supprime tous les fichiers audio sauvegardés (`.wav` et `.c2`)
+du répertoire de sauvegarde.
+
+|*Effacer ALL.TXT*
+|Après confirmation, supprime `ALL.TXT`, l'enregistrement de tout ce que vous avez
+reçu et émis.
+
+|*Effacer wsjtx_log.adi*
+|Après confirmation, supprime votre fichier journal ADIF.
+
+|*Effacer wsjtx.log*
+|Après confirmation, supprime `wsjtx.log`, la liste simple des QSO écrite par
+*Consigner QSO*. WS l'utilise pour les filtres « contacté aujourd'hui » et pour que
+*Wait and Pounce* n'appelle pas des stations que vous avez déjà consignées.
+
+|*Effacer la Liste d'ignorés*
+|Après confirmation, vide la Liste d'ignorés (remplie avec le bouton *Ignorer*).
+
+|*Effacer la table de hachage WSPR*
+|Après confirmation, supprime la table que WSPR utilise pour résoudre les indicatifs
+composés hachés.
+
+|*Effacer la liste des appelants Q65*
+|Après confirmation, supprime la liste des indicatifs que WS mémorise
+à partir des décodages Q65.
+
+|*Réinitialiser le journal Cabrillo ...*
+|Après confirmation, efface tous les QSO du concours en cours du
+journal de concours. Ils restent dans le journal ADIF mais ne peuvent plus être exportés
+en Cabrillo. Le numéro de série revient à 1 et le score dans
+*Stations actives* est remis à zéro.
+
+|*Exporter le journal Cabrillo ...*
+|Enregistre le journal de concours dans un fichier Cabrillo à soumettre.
+
+|*Exporter le journal Cabrillo ARRL EME ...*
+|Crée le fichier Cabrillo pour le concours ARRL EME à partir de votre journal ADIF ;
+le journal de concours n'est pas nécessaire. Choisissez d'abord les jours du
+concours (*Contest days*). *Add file…* ajoute un autre journal ADIF, p. ex. des QSO
+en CW ou SSB d'un autre logiciel de journal, et *Missing grids* liste les QSO
+auxquels il manque un locator. *Save…* enregistre le fichier. Sur la page d'envoi
+de l'ARRL, choisissez la catégorie de mode *All* si vous avez fait des QSO numériques.
+
+|*Ouvrir le répertoire du journal*
+|Ouvre le dossier de données de WS (journaux, `ALL.TXT`, etc.) dans votre gestionnaire de fichiers.
+
+|*Paramètres...*
+|Ouvre la fenêtre *Paramètres* (aussi kbd:[F2]). Voir le chapitre Paramètres.
+
+|*Quitter*
+|Ferme WS.
+|===
+
+NOTE: Sous macOS, *Paramètres* (sous le nom *Preferences*) et *Quitter* (sous le nom *Quit*)
+apparaissent dans le menu de l'application au lieu du menu *Fichier*.
+
+[[MENU_CONFIGURATIONS]]
+=== Configurations
+
+image::menu-Config.png[Menu Configurations]
+
+Une _configuration_ est un ensemble complet et nommé de paramètres. Beaucoup d'opérateurs
+en gardent une par mode ou par installation de station (par exemple « FT8 HF » et
+« Q65 EME ») et passent de l'une à l'autre en deux clics.
+
+Le menu liste toutes les configurations ; celle qui est utilisée est cochée. Chaque
+configuration ouvre un petit sous-menu (à gauche : une autre configuration,
+à droite : celle qui est utilisée) :
+
+image:menu-Config-Other.png[Sous-menu d'une autre configuration] image:menu-Config-Current.png[Sous-menu de la configuration utilisée]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Basculer vers*
+|WS redémarre sa fenêtre principale avec les paramètres de cette configuration.
+Non affiché pour la configuration utilisée.
+
+|*Cloner*
+|Crée une copie nommée « _name_ - Copy ». Renommez-la et adaptez ses paramètres
+pour créer une nouvelle configuration.
+
+|*Cloner dans ...*
+|Remplace tous les paramètres de cette configuration par ceux d'une autre
+que vous choisissez. Demande confirmation. Affiché uniquement s'il existe plus d'une
+configuration.
+
+|*Réinitialiser*
+|Après confirmation, remet cette configuration aux valeurs par défaut.
+
+|*Renommer ...*
+|Donne un nouveau nom à la configuration.
+
+|*Supprimer*
+|Après confirmation, supprime la configuration. La configuration utilisée
+ne peut pas être supprimée ; cet élément n'est donc pas affiché pour elle.
+|===
+
+TIP: Pour démarrer WS directement dans une configuration, utilisez l'option de ligne de commande
+`--config NAME` (ou `-c NAME`), par exemple `ws -c Echo`.
+
+[[MENU_VIEW]]
+=== Affichage
+
+image::menu-View.png[Menu Affichage]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Cascade*
+|Ouvre la fenêtre Graphique large avec le spectre et la cascade.
+
+|*Données astronomiques*
+|Ouvre (coché) ou ferme la fenêtre Données astronomiques : données de la Lune et du Soleil,
+décalage Doppler EME, suivi Doppler et fréquence de sked. Avec le choix de
+suivi Doppler *Propre écho (CW avec la radio)*, la radio passe en CW
+(split) et vous la manipulez avec une vraie clé Morse ; WS maintient le VFO Tx sur la
+fréquence corrigée du Doppler, si bien que votre propre écho revient sur votre fréquence
+Rx. Accordez le VFO Rx sur la station DX à la tonalité qui vous convient.
+*Décalage* est le décalage CW de votre radio (-5000 à +5000 Hz) : réglez-le pour que la
+fréquence ne saute pas quand la radio passe de USB (ou Data) à CW et inversement.
+Comme tout suivi Doppler, il nécessite le *Fonctionnement split* (<<SETTINGS_RADIO>>).
+
+|*Moyennage des messages* kbd:[F7]
+|Ouvre la fenêtre Moyennage des messages, qui montre les périodes utilisées pour les
+décodages moyennés (JT4, JT65, Q65).
+
+|*Graphique Echo* kbd:[F8]
+|Ouvre la fenêtre Graphique Echo pour le mode Echo.
+
+|*Graphique rapide* kbd:[F9]
+|Ouvre la fenêtre Graphique rapide pour les modes rapides (MSK144 et JT9 rapide).
+
+|*Journal de concours*
+|Affiche les QSO du concours en cours et leur nombre.
+
+|*Journal Fox*
+|Affiche les QSO effectués en tant que Fox en mode DXpédition FT8.
+
+|*Journal de trafic*
+|Votre journal ADIF dans un tableau : parcourir, chercher, modifier, supprimer, importer et
+exporter des QSO, voir <<LOG_BOOK>>.
+
+|*Schéma de couleurs de mise en évidence*
+|Une petite légende des couleurs actuelles de mise en évidence des décodages (CQ, Mon indicatif,
+Nouveau DXCC, utilisateur LoTW, etc.). Les couleurs se règlent dans l'onglet de paramètres
+*Couleurs*.
+
+|*Stations actives*
+|Liste les stations décodées récemment, par exemple pour trouver les plus éloignées
+dans un concours dont le score dépend de la distance, avec *Cadence*, *Score* et *Changements de bande*.
+Cliquez sur une ligne pour appeler cette station. Lorsque WS-MAP fonctionne, elle affiche les
+stations que WS-MAP décode sur toute sa bande passante ; un simple clic
+transfère les données du QSO et la fréquence de sked à WS, un double-clic appelle
+la station.
+
+|*Mode SWL*
+|Masque le panneau de commandes inférieur pour que les volets de décodage occupent toute la fenêtre.
+Utile lorsque plusieurs instances fonctionnent en même temps. La taille et la position de cet
+affichage sont mémorisées séparément.
+
+|*Créateur de messages*
+|Compose des messages spéciaux, p. ex. une demande de QSY vers une autre bande ou un autre mode,
+ou un court message prédéfini, envoyés à la station de *Indicatif DX*. Son ouverture
+active aussi *Activer les messages contextuels*.
+
+|*Moniteur QSY*
+|Affiche les messages spéciaux que d'autres stations s'envoient entre elles et vous envoient.
+
+|*Activer les messages contextuels*
+|Une fenêtre contextuelle apparaît lorsqu'un message spécial vous est adressé, avec
+des boutons pour répondre.
+
+|*Boutons de bande*
+|Affiche une rangée de boutons de bandes (160 m à 70 cm) ; la bande actuelle est
+verte. Cliquez sur un bouton pour aller sur votre fréquence préférée pour cette bande
+et ce mode (définie avec *Préf* dans l'onglet de paramètres *Fréquences*).
+Un clic droit sur 80 m à 10 m (FT8, FT4, FT2) va sur la fréquence DXpédition
+habituelle, sur 6 m (FT8) sur 50.323 MHz. Voir aussi
+menu:Aide[Commandes spéciales de la souris].
+
+|*Boutons VHF / UHF*
+|Remplace les boutons HF par un jeu VHF/UHF/micro-ondes (8 m à 24 GHz).
+Visible uniquement lorsque *Boutons de bande* est coché.
+
+|*Show PSK Button*
+|Affiche un bouton *PSK* à côté des autres boutons de mode dans les dispositions standard et
+widescreen (désactivé par défaut). Cliquez dessus pour PSK, clic droit pour
+CW (voir <<CONVERSATIONAL_MODES>>). La disposition AL a toujours huit boutons
+de mode ; les deux de droite sont *JTTY* (clic droit : RTTY) et *PSK*
+(clic droit : CW) ; cet élément n'y change donc rien.
+
+|*Utiliser le thème sombre*
+|Passe toutes les fenêtres à un thème sombre. Il fait plus qu'une simple feuille de style
+sombre : WS ajuste aussi certains paramètres internes et utilise une feuille de style
+optimisée pour ce thème. Changez ensuite les couleurs de mise en évidence dans l'onglet de paramètres
+*Couleurs* pour des tons pastel plus doux.
+
+|*Radio panel*
+|Ouvre la fenêtre de commande d'un FlexRadio avec le transceiver *FlexRadio
+(direct)* : slice, antenne, puissance d'émission, amplificateur et boîte d'accord, voir
+<<RADIO_PANEL_WS>>. Avec un autre transceiver, la fenêtre l'indique.
+
+|*Indicatifs sur la cascade*
+|Sous-menu, voir ci-dessous.
+
+|*Entendu par*
+|Une fenêtre avec les stations qui signalent en direct sur PSK Reporter qu'elles vous entendent,
+voir <<HEARD_BY>>.
+|===
+
+==== Indicatifs sur la cascade
+
+image::menu-View-Callsign_overlay.png[Sous-menu Indicatifs sur la cascade]
+
+WS peut écrire les indicatifs décodés directement sur la cascade, à la
+fréquence où chaque station a été entendue.
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Afficher les indicatifs décodés*
+|Active ou désactive les étiquettes d'indicatifs. Les désactiver supprime toutes les étiquettes.
+L'ouverture d'un fichier `.wav` les efface aussi. Activé par défaut.
+
+|*10 décodages max*
+|Masque les étiquettes dès qu'une période apporte plus de 10 décodages, afin qu'elles ne
+couvrent pas la cascade sur une bande FT8 très occupée. Elles reviennent
+d'elles-mêmes lorsque vous changez de mode ou de bande ; *Afficher les indicatifs décodés*
+reste coché entre-temps. Désactivé par défaut.
+
+|*Conserver 1 période* ... *Conserver 5 périodes*
+|Durée pendant laquelle une étiquette reste affichée après le dernier décodage de la station, en
+périodes Tx/Rx (2 par défaut). Dans les modes clavier, qui n'ont pas de périodes,
+chaque pas vaut 30 s. La même valeur peut être réglée dans la fenêtre Graphique large.
+
+|*Taille de police*
+|image:menu-View-Callsign_overlay-Callsign_font.png[Sous-menu Taille de police] +
+Taille des étiquettes : *Petite (7 pt)*, *Normale (8 pt)*, *Moyenne (10 pt)* ou *Grande (12 pt)*.
+
+|*Transparence*
+|image:menu-View-Callsign_overlay-Callsign_transparency.png[Sous-menu Transparence] +
+Dans quelle mesure la cascade transparaît à travers les étiquettes : *Aucun*, *Faible*, *Moyen* ou *Élevé*.
+
+|*Position*
+|image:menu-View-Callsign_overlay-Callsign_position.png[Sous-menu Position] +
+*Haut de la cascade* ; *Un peu plus bas* (par défaut), qui laisse visibles les signaux les plus
+récents, en haut ; ou *Bas de la cascade (au-dessus du séparateur)*.
+|===
+
+[[LOG_BOOK]]
+==== Journal de trafic
+
+menu:Affichage[Journal de trafic] affiche les QSO de votre journal ADIF dans un tableau : le
+fichier dans lequel WS consigne (`wsjtx_log.adi`, ou le journal partagé avec *Partager le
+journal*, voir <<SETTINGS_REPORTING>>). Son chemin figure en haut ; *Ouvrir le dossier* ouvre
+le dossier qui le contient. Les fenêtres *Journal de concours* et *Journal Fox* affichent
+d'autres listes ; cette fenêtre est le journal ADIF, tous les QSO de tous les modes. Si la
+fenêtre est ouverte quand WS se ferme, elle se rouvre au démarrage suivant.
+
+[cols="2,5",options="header"]
+|===
+|Commande |Fonction
+
+|*Chercher*
+|Affiche les QSO qui contiennent chacun des mots saisis, dans n'importe quel champ. Exemple :
+`DL 2m` trouve les QSO avec des stations DL sur 2 m.
+
+|*Toutes les bandes*, *Tous les modes*
+|Affichent les QSO d'une bande ou d'un mode (le sous-mode, p. ex. FT4 ou Q65, quand
+le QSO en a un).
+
+|Nombre de QSO
+|Les QSO affichés, sur l'ensemble des QSO du journal, et combien de QSO du journal datent
+d'aujourd'hui, selon la date UTC inscrite dans le journal : `56 sur 1234 QSO, 12 aujourd'hui`.
+
+|*Stats ...*
+|Comptes des QSO affichés : aujourd'hui, ce mois-ci et cette année (UTC), premier
+et dernier QSO, le meilleur jour, les jours avec QSO, et les différents indicatifs,
+locators (4 caractères) et entités DXCC contactés ; en dessous, les QSO par bande et par
+mode, avec les indicatifs, locators et entités DXCC par bande. Choisissez une bande ou un
+mode, ou tapez dans *Chercher*, pour ne compter que ces QSO.
+
+|Titres de colonnes
+|Cliquez pour trier ; au départ, le QSO le plus récent est en haut. Clic droit pour
+afficher ou masquer des colonnes (heure de fin, puissance, indicatif et locator de votre
+station, opérateur sont masqués au départ).
+
+|Double-clic sur une cellule, ou kbd:[F2]
+|Modifie la valeur. Les dates s'écrivent `2026-12-20`, les heures (UTC) `10:15` ou
+`10:15:30`, la fréquence en MHz. Une valeur incorrecte est refusée, avec une note
+sous le tableau.
+
+|*Tous les champs ...*
+|Tous les champs ADIF du QSO sélectionné, y compris ceux qui n'ont pas de colonne (état,
+satellite, champs LoTW et QSL, etc.) : modifiez-les, ajoutez-en ou supprimez-en.
+
+|*Supprimer* (ou kbd:[Del])
+|Supprime les QSO sélectionnés, après confirmation.
+
+|*Importer ...*
+|Ajoute les QSO de fichiers ADIF, p. ex. d'un autre logiciel de journal. Avec
+*Omettre les doublons* (activé au départ), les QSO déjà présents dans le journal (même
+indicatif, date, heure à la minute près, bande et mode) sont laissés de côté ; désactivé,
+chaque QSO du fichier est importé. La note sous le tableau compte les deux.
+
+|*Exporter ...*
+|Écrit les QSO sélectionnés ou, si un seul au plus est sélectionné, tous les QSO
+affichés, dans un fichier ADIF ou dans un fichier CSV pour tableurs (les colonnes
+affichées, dans l'ordre affiché).
+
+|*Recharger*
+|Relit le fichier journal ; les modifications non enregistrées sont perdues.
+
+|*Enregistrer*
+|Écrit les modifications dans le fichier journal.
+|===
+
+Les modifications restent dans la fenêtre jusqu'à ce que vous cliquiez sur *Enregistrer* ;
+le titre de la fenêtre porte entre-temps un `+*+`, et la fermeture de la fenêtre demande
+confirmation. *Enregistrer* :
+
+* conserve les QSO consignés entre-temps, par WS ou par une autre instance de WS avec
+  *Partager le journal* ; ils apparaissent dans le tableau au fur et à mesure qu'ils sont
+  consignés ;
+* la première fois, écrit une copie de sauvegarde du journal à côté de lui, p. ex.
+  `wsjtx_log.adi.20261221-153012.bak` ;
+* ne réécrit que les QSO que vous avez modifiés : tout le reste du fichier reste
+  exactement tel quel, y compris les champs que WS ne connaît pas et le format des QSO
+  venus d'autres programmes ;
+* demande quoi faire si un autre programme a réécrit le journal entre-temps : l'écraser
+  avec ce qu'affiche la fenêtre, ou le relire et abandonner vos modifications.
+
+Après l'enregistrement, WS relit le journal, si bien que les couleurs « déjà contacté »
+et les autres instances de WS qui partagent le journal suivent vos modifications. Les QSO
+déjà envoyés à LoTW, QRZ.com ou d'autres services n'y changent pas.
+
+[[HEARD_BY]]
+==== Entendu par
+
+menu:Affichage[Entendu par] ouvre une fenêtre avec les stations qui vous ont décodé et
+l'ont signalé à PSK Reporter. Les rapports arrivent en direct, peu de temps après
+chaque émission. WS n'écoute que tant que la fenêtre est ouverte, et il lui faut
+une connexion internet.
+
+La liste comporte une ligne par récepteur, bande et mode : heure, indicatif, locator,
+pays, distance, azimut, SNR et nombre de rapports. Cliquez sur un titre de
+colonne pour trier. La ligne au-dessus de la liste compte les récepteurs, les rapports et
+les pays, et indique la station la plus lointaine et le meilleur SNR.
+
+[cols="2,5",options="header"]
+|===
+|Commande |Fonction
+
+|*Bande*, *Mode*
+|Affiche les rapports d'une bande ou d'un mode, ou de tous.
+
+|*Dernières*
+|Affiche les récepteurs qui vous ont signalé pendant cette durée (de 15 minutes à 6
+heures).
+
+|*Dist. min*
+|Affiche uniquement les récepteurs situés au moins à cette distance. 0 = tous.
+
+|*Carte*
+|Ouvre dans votre navigateur web la carte PSK Reporter des stations qui vous ont entendu
+pendant la dernière heure.
+
+|*Mini*
+|Une petite fenêtre : les totaux seulement, sans liste.
+
+|*Effacer*
+|Oublie les rapports reçus jusqu'ici.
+|===
+
+Avec un indicatif dans *Indicatif DX*, une barre d'état montre où vous en êtes avec cette
+station. Un champ s'allume lorsque sa condition est remplie :
+
+[cols="2,5",options="header"]
+|===
+|Champ |Signification
+
+|*J'appelle* / *QSO avec*
+|La station de *Indicatif DX*. Pendant que vous appelez CQ, votre message CQ est affiché
+à la place et les autres champs sont masqués.
+
+|*signale*
+|La station envoie ses décodages à PSK Reporter : elle a signalé quelqu'un au cours des
+10 dernières minutes. Sinon, *m'a entendu* ne peut jamais s'allumer, et cela
+ne dit rien sur le fait qu'elle vous entende ou non.
+
+|*m'a entendu*
+|La station a signalé vous avoir décodé au cours des 10 dernières minutes, avec le SNR.
+
+|*répond*
+|WS a décodé un message de la station qui vous est adressé au cours des 2 dernières minutes.
+
+|*observée*
+|D'autres ont signalé la station sur l'air au cours des 5 dernières minutes, mais WS ne l'a
+pas décodée en train de vous répondre. Soyez patient et continuez d'appeler : elle vous
+répond peut-être sans que vous la receviez encore. PSK Reporter n'indique pas qui
+elle appelle.
+|===
+
+[[MENU_SAVE]]
+=== Sauvegarde
+
+image::menu-Save.png[Menu Sauvegarde]
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Aucun*
+|Aucun fichier audio n'est sauvegardé.
+
+|*Sauvegarder les décodés*
+|Sauvegarde dans le répertoire de sauvegarde l'audio (`.wav`) de chaque période comportant au moins
+un décodage.
+
+|*Tout sauvegarder*
+|Sauvegarde l'audio de chaque période.
+
+En JTTY, RTTY, PSK et CW, une période dure 3 minutes ; voir
+<<CONVERSATIONAL_MODES>>.
+
+|*Supprimer les fichiers sauvegardés après 30 jours*
+|À chaque démarrage du programme, WS supprime tous les fichiers du répertoire de sauvegarde
+datant de plus de 30 jours.
+
+|*Ne pas scinder ALL.TXT*
+|Tous les décodages et émissions vont dans un seul `ALL.TXT` (par défaut).
+
+|*Scinder ALL.TXT par année*
+|Un fichier par année, p. ex. `2026-ALL.TXT`.
+
+|*Scinder ALL.TXT par mois*
+|Un fichier par mois, p. ex. `2026-09-ALL.TXT`.
+
+|*Désactiver l'écriture de ALL.TXT*
+|Rien n'est écrit dans `ALL.TXT`.
+
+|*Journalisation d'événements par défaut*
+|Journalisation interne normale, minimale. Désactive aussi à nouveau le *Mode diagnostic*.
+
+|*Mode diagnostic*
+|Collecte des données détaillées pour diagnostiquer WS ou sa communication avec
+votre radio. Il prend effet après un redémarrage et se désactive de lui-même lorsque
+WS est fermé la fois suivante. Un dossier `logs` apparaît sur votre bureau avec
+`ws_syslog.log` et `WS_RigControl.log` ; envoyez-les aux développeurs s'ils
+vous les demandent. Fermez WS peu après l'apparition du défaut, car les fichiers grossissent vite.
+
+|*Désactiver la journalisation d'événements*
+|Désactive la journalisation interne des événements.
+|===
+
+[[MENU_LANGUAGE]]
+=== Langue
+
+image::menu-Language.png[Menu Langue]
+
+Choisit la langue de l'interface utilisateur de WS. L'anglais est la langue par défaut ;
+les autres entrées sont les traductions fournies avec WS, chacune affichée dans
+sa propre langue.
+
+Lorsque vous choisissez une langue, WS demande s'il doit redémarrer sa fenêtre maintenant :
+
+[cols="2,5",options="header"]
+|===
+|Bouton |Fonction
+
+|*Redémarrer maintenant*
+|Reconstruit la fenêtre principale dans la nouvelle langue en quelques secondes, de la
+même manière que lors du passage à une autre configuration. WS lui-même continue de fonctionner.
+Pendant que WS émet ou effectue un accord, la fenêtre n'est pas redémarrée ; la nouvelle
+langue s'applique alors au prochain démarrage de WS.
+
+|*Plus tard*
+|Conserve la langue actuelle jusqu'au prochain démarrage de WS.
+|===
+
+Le choix s'applique à toutes les configurations. Démarrer WS avec
+`--language <code>` (par exemple `ws --language de`) le remplace pour
+cette exécution.
+
+NOTE: Les traductions sont réalisées par des bénévoles et peuvent être incomplètes ; les textes
+qui ne sont pas encore traduits apparaissent en anglais.
+
+[[MENU_HELP]]
+=== Aide
+
+image::menu-Help.png[Menu Aide]
+
+La plupart des éléments ouvrent une page web ou un PDF dans votre navigateur ; ils nécessitent donc
+une connexion Internet.
+
+[cols="2,5",options="header"]
+|===
+|Élément de menu |Fonction
+
+|*Notes de version*
+|Les notes de version de WS (en ligne).
+
+|*Page d'accueil WS*
+|Ouvre le site web de WS (wsjt-x-improved.sourceforge.io).
+
+|*Page de téléchargement WS*
+|Ouvre le dossier de téléchargement sur SourceForge avec toutes les versions et tous les
+programmes d'installation de WS. Vérifiez-y s'il existe une version plus récente.
+
+|*H/V et plusieurs instances*
+|Ouvre le guide utilisateur de WS au chapitre <<HV_INSTANCES>>.
+
+|*Guide utilisateur WSJT-X*
+|Le WSJT-X User Guide (en ligne), la référence pour les modes et les procédures de trafic.
+
+|*Guide utilisateur du mode DXpédition FT8*
+|PDF sur le trafic Fox et Hound.
+
+|*Guide utilisateur SuperFox*
+|PDF sur le mode SuperFox.
+
+|*Guide de démarrage rapide FST4 et FST4W*
+|PDF.
+
+|*Guide de démarrage rapide Q65*
+|PDF.
+
+|*Guide de démarrage rapide WSJT-X 2.5.0 et MAP65 3.0*
+|PDF sur le trafic EME large bande avec deux programmes.
+
+|*Guide de démarrage rapide WSJT-X 2.7 et QMAP*
+|PDF sur l'utilisation du moniteur Q65 large bande (aujourd'hui WS-MAP) avec le programme principal.
+
+|*Télécharger des échantillons ...*
+|Télécharge des fichiers `.wav` d'exemple qui illustrent les modes ; ouvrez-les
+avec menu:Fichier[Ouvrir].
+
+|*Télécharger le graphique d'éphémérides EME*
+|Demande une année (2025 à 2040) et ouvre le graphique EME de cette année (PDF).
+
+|*Raccourcis clavier*
+|Une fenêtre listant tous les raccourcis clavier (aussi kbd:[F3]).
+
+|*Commandes spéciales de la souris*
+|Une fenêtre listant l'effet des clics, clics droits et doubles-clics sur la
+cascade, les décodages, la fréquence affichée et les boutons (aussi kbd:[F5]).
+
+|*Liste des préfixes et suffixes de type 1*
+|Les préfixes et suffixes additionnels qui fonctionnent dans les messages standard.
+
+|*Comment gérer les erreurs de contrôle du transceiver*
+|PDF d'aide pour les problèmes de CAT et de contrôle de la radio.
+
+|*Paramètres audio recommandés*
+|Procédure pas à pas pour régler le niveau audio d'émission afin que votre
+signal reste propre (pas d'action de l'ALC, pas d'harmoniques).
+
+|*Avis de droits d'auteur* kbd:[Shift+F1]
+|La licence et l'avis de droits d'auteur exigés lorsque vous réutilisez du code de WS ou de WSJT-X.
+
+|*À propos de WS*
+|Version et remerciements.
+|===
+
+NOTE: Sous macOS, *À propos de WS* apparaît dans le menu de l'application.

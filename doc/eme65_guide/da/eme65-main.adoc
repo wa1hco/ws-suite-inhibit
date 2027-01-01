@@ -1,0 +1,77 @@
+= EME65-brugervejledning
+:doctype: book
+:lang: da
+:toc: left
+:toc-title: Indhold
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Bemærk
+
+// Topbilledet hører til WS-vejledningen og læses derfra.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== EME65-brugervejledning
+
+[preface]
+== Om denne vejledning
+
+*EME65* er bredbånds-EME-programmet i _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* og *EME65*). Det dekoder alle JT65- og
+Q65-60-signaler i et vindue på op til 90 kHz (op til 250 kHz ved højere samplerater) på én gang,
+eventuelt fra to polarisationer, viser dem i vinduerne *Messages* og *Band
+Map* og giver den station, du klikker på, videre til WS, som afvikler QSO'en.
+
+EME65 udsprang af K1JT's _MAP65_. Dets dekodere, håndteringen af
+polarisation og de grundlæggende betjeningsprocedurer er MAP65's, og
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+beskriver dem stadig.
+
+EME65 er kun bygget til EME-modes med perioder på et minut: *JT65* (A, B, C) og
+*Q65-60* (A til E). De kortere Q65-perioder, FT8 og de øvrige
+bredbåndsmodes er WS-MAP's opgave.
+
+Denne vejledning er bevidst kort. Den forklarer hvert vindue, hver menu
+og hver indstilling i EME65, og hvad EME65 tilføjer til MAP65: de indbyggede
+modtagerinputs (FlexRadio, RTL-SDR, SDRplay), forbindelsen til WS og de
+nyere dekodnings- og visningsmuligheder.
+
+NOTE: EME65 har ingen dansk brugerflade. Menuer og kontroller står derfor
+her med deres engelske navne, sådan som EME65 viser dem.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menuer
+
+image::menubar.png[Menulinjen i EME65]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Indstillinger
+
+Åbn vinduet *Setup / Options* med menu:Setup[Options] eller kbd:[F2].
+*OK* gemmer indstillingerne; ændringer af inputtet træder i kraft med det samme
+(nogle skift af samplingsraten kræver en genstart).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

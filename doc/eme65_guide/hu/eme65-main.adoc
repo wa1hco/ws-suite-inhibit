@@ -1,0 +1,80 @@
+= EME65 felhasználói kézikönyv
+:doctype: book
+:lang: hu
+:toc: left
+:toc-title: Tartalom
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Megjegyzés
+
+// A fejléckép a WS kézikönyvhöz tartozik, onnan kerül beolvasásra.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== EME65 felhasználói kézikönyv
+
+[preface]
+== A kézikönyvről
+
+Az *EME65* a _WS - Weak Signal Digital Mode Suite_ (*WS*, *WS-MAP* és
+*EME65*) szélessávú EME-programja. Egy legfeljebb 90 kHz széles ablakban
+(nagyobb mintavételi sebességnél legfeljebb 250 kHz) egyszerre dekódol minden JT65 és Q65-60
+jelet, igény szerint két polarizációból, megjeleníti őket a *Messages* és a
+*Band Map* ablakban, és a kattintott állomást átadja a WS-nek, amely
+lebonyolítja az összeköttetést.
+
+Az EME65 K1JT _MAP65_ programjából nőtt ki. Dekóderei, a polarizációkezelés
+és az alapvető üzemi eljárások a MAP65-éi, és a
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+ma is leírja őket.
+
+Az EME65 kizárólag az egyperces EME-üzemmódokhoz készült: *JT65* (A, B, C)
+és *Q65-60* (A-E). A rövidebb Q65 periódusok, az FT8 és a többi
+szélessávú üzemmód a WS-MAP feladata.
+
+Ez a kézikönyv szándékosan rövid. Bemutatja az EME65 minden ablakát, minden
+menüjét és minden beállítását, valamint azt, amit az EME65 a MAP65-höz
+képest hozzáad: a beépített vevőbemeneteket (FlexRadio, RTL-SDR, SDRplay),
+a WS-sel való kapcsolatot, valamint az újabb dekódolási és megjelenítési
+lehetőségeket.
+
+NOTE: Az EME65-nek nincs magyar felülete. A menük és kezelőszervek ezért
+itt angol nevükkel szerepelnek, ahogyan az EME65 megjeleníti őket.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menük
+
+image::menubar.png[Az EME65 menüsora]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Beállítások
+
+A *Setup / Options* ablak a menu:Setup[Options] menüponttal vagy a kbd:[F2]
+billentyűvel nyílik meg. Az *OK* menti a beállításokat; a bemenet
+módosításai azonnal érvényesek (a mintavételi sebesség egyes
+váltásaihoz újraindítás szükséges).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

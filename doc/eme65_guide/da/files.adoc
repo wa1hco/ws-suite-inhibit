@@ -1,0 +1,69 @@
+[[FILES]]
+== Filer og optagelser
+
+=== Datamappe
+
+EME65 gemmer sine indstillinger og filer i sin egen datamappe, på
+Windows `%LOCALAPPDATA%\EME65`. menu:File[Open EME65 data directory] åbner
+den. Ved første start overtager EME65 indstillingerne (`map65.ini`) og
+`CALL3.TXT` fra en tidligere MAP65-installation.
+
+Vil du køre en ekstra EME65 med egne indstillinger, så start den med et
+navn, for eksempel `eme65 --rig-name=432` (eller `-r 432`) i egenskaberne for
+en genvej til den. Den bruger så datamappen `%LOCALAPPDATA%\EME65 - 432` og
+viser navnet i titellinjen. Ved første start kopierer den indstillingerne og
+`CALL3.TXT` fra EME65 uden navn; ret derefter det, der er anderledes, mindst
+UDP-*Port* for en netværksindgang og menu:WS[Instance ID].
+
+[cols="2,5",options="header"]
+|===
+|Fil |Indhold
+
+|`eme65.ini`
+|Alle indstillinger.
+
+|`CALL3.TXT`
+|Kaldesignaldatabase: kaldesignal, locator, EME-markering. Bruges af *Lookup*, *Add* og JT65
+deep search. En anden fil kan vælges på fanen *Station*.
+
+|`wsjt.log`
+|Din QSO-log, skrevet af *Log QSO*. Stationer i den tæller som kørt.
+
+|`map65_rx.log`
+|Alle dekodninger, med dato og klokkeslæt.
+
+|`map65_tx.log`
+|EME65's egne transmissioner.
+
+|`azel.dat`
+|Måne-, sol- og Doppler-data til antennestyringsprogrammer, hvert sekund (i
+*AzEl Directory*).
+
+|`pointing.out`
+|Resultater af testene af antennens retning mod Solen.
+
+|`flexradio.log`
+|Status for det indbyggede FlexRadio-input.
+
+|`save\`
+|Optagelser (*Save Directory*); `save\ring\` rummer de seneste tre perioder
+til gendekodning.
+|===
+
+[[RECORDINGS]]
+=== Optagelser
+
+Med menu:Save[Save all] skriver EME65 hver modtaget periode til *Save
+Directory*, navngivet efter periodens start i UTC:
+`yyMMdd_hhmm.iq` for én polarisation, `yyMMdd_hhmm.tf2` med *Xpol*.
+Filen indeholder centerfrekvensen og 56 s I/Q-data.
+
+menu:File[Open] afspiller en optagelse og dekoder den som live-data;
+*Open next in directory* (kbd:[F6]) og *Decode remaining files in
+directory* (kbd:[Shift+F6]) går en mappe igennem. Behold filnavnene:
+EME65 tager UTC fra dem og beregner Doppler for det tidspunkt
+ud fra *My Grid*, som skal have 6 tegn ved afspilning. Med *Xpol*
+markeret åbner EME65 `.tf2`-filer, ellers `.iq`-filer.
+
+Dekodningerne fra en optagelse vises også i *Messages* og *Band Map* og,
+markeret som sådan, på livecq.n6nu.org (se <<SETTINGS_LIVECQ>>).

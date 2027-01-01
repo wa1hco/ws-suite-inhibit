@@ -1,0 +1,82 @@
+= Guía del usuario de WS-MAP
+:doctype: book
+:lang: es
+:toc: left
+:toc-title: Contenido
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Nota
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== Guía del usuario de WS-MAP
+
+[preface]
+== Acerca de esta guía
+
+WS - Weak Signal Digital Mode Suite consta de tres programas: *WS* (el
+programa principal), *WS-MAP* (el monitor de banda ancha que se describe aquí) y
+*EME65* (JT65/Q65 de banda ancha para EME). WS-MAP nació de _QMAP_ de K1JT y
+sigue leyendo sus archivos.
+
+WS-MAP recibe un flujo IQ de hasta 256 kHz de ancho y lo decodifica todo
+a la vez:
+
+* *Q65* (Q65-60A a E, opcionalmente Q65-30) en todo el flujo, el
+  uso clásico para EME y trabajo de señales débiles en VHF/UHF/microondas;
+* los *modos wide* FT8, FT4, FT2, JTTY y RTTY en una ventana de la
+  banda, para tráfico terrestre en HF y 6 m.
+
+WS-MAP nunca transmite. Trabaja junto con WS: un clic en una estación en
+WS-MAP prepara WS para llamarla, y WS puede mover el receptor de WS-MAP cuando
+se cambia de banda.
+
+Esta guía es deliberadamente breve. Explica cada ventana, menú y
+ajuste de WS-MAP. Los modos y los procedimientos operativos se describen en la
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide],
+y el programa principal en la Guía del usuario de WS (menu:Ayuda[Guía del usuario de WS] en WS).
+Pase el ratón sobre cualquier control de WS-MAP para ver su ayuda emergente.
+
+NOTE: WS-MAP no está traducido (todavía). Por eso los menús, botones y
+ajustes aparecen aquí con sus nombres en inglés, tal como los muestra
+WS-MAP.
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== Menús
+
+image::menubar.png[Barra de menús de WS-MAP]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Ajustes
+
+Abra la ventana *Settings* con menu:File[Settings ...] o kbd:[F2]. Tiene
+cuatro pestañas. Haga clic en *OK* para aplicar. Algunos cambios (marcados _restart to apply_)
+solo surten efecto después de reiniciar WS-MAP; WS-MAP lo indica en la barra de estado.
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

@@ -1,0 +1,84 @@
+= EME65 使用者指南
+:doctype: book
+:lang: zh-TW
+:toc: left
+:toc-title: 目錄
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: 注意
+:tip-caption: 提示
+:important-caption: 重要
+:warning-caption: 警告
+:caution-caption: 小心
+:table-caption: 表
+:figure-caption: 圖
+:last-update-label: 最後更新
+
+// 頁首圖片屬於 WS 指南，從該處讀取。
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== EME65 使用者指南
+
+[preface]
+== 關於本指南
+
+**EME65** 是 __WS - Weak Signal Digital Mode
+Suite__（**WS**、**WS-MAP** 與 **EME65**）中的寬頻 EME 程式。它可在最寬 90 kHz
+（取樣率更高時最寬可達 250 kHz）的視窗中同時解碼所有 JT65 與 Q65-60
+訊號，並可選擇同時接收兩個極化，將結果顯示在 **Messages** 與 **Band
+Map** 視窗中，再把您按一下的電臺交給負責進行 QSO 的 WS。
+
+EME65 源自 K1JT 的 __MAP65__。其解碼器、極化
+處理與基本操作程序都與 MAP65 相同，
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+至今仍適用於這些內容。
+
+EME65 專為一分鐘週期的 EME 模式設計：**JT65**（A、B、C）與
+**Q65-60**（A 至 E）。較短週期的 Q65、FT8 以及其他寬頻
+模式則由 WS-MAP 負責。
+
+本指南刻意寫得簡短。它說明 EME65 的每個視窗、每個選單
+與每項設定，以及 EME65 相對於 MAP65 新增的功能：內建的
+接收機輸入（FlexRadio、RTL-SDR、SDRplay）、與 WS 的連結，以及
+較新的解碼與顯示選項。
+
+NOTE: EME65 沒有中文介面。因此本指南中的選單與控制項
+都使用 EME65 畫面上顯示的英文名稱。
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== 選單
+
+image::menubar.png[EME65 選單列]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== 設定
+
+使用 menu:Setup[Options] 或 kbd:[F2] 開啟 **Setup / Options** 視窗。
+**OK** 會儲存設定；輸入來源的變更會立即生效（某些
+取樣率的變更需要重新啟動）。
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

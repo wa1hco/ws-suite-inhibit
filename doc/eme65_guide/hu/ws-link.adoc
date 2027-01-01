@@ -1,0 +1,129 @@
+[[WS_LINK]]
+== Együttműködés a WS-sel
+
+Az EME65 megtalálja az állomásokat; a WS (JT65 vagy Q65 üzemmódban, a *VHF
+és almód funkciók engedélyezése* opcióval) bonyolítja le az
+összeköttetést. A két program ugyanazon a számítógépen osztott memórián
+keresztül kommunikál.
+
+Összekapcsolásuk:
+
+. Az EME65-ben kapcsolja be a menu:WS[Send data to WS] opciót.
+. A WS-ben kapcsolja be a menu:Dekódolás[WS összekapcsolása a WS-MAP/EME65-tel]
+opciót, és válassza ki a megfelelő példányt a
+menu:Dekódolás[WS-MAP/EME65 forrás] alatt (*1* az 1-es *Instance
+ID* értékű EME65-höz). Lásd a WS felhasználói kézikönyvét.
+
+Az állapotsor ekkor zölddel a *WS linked* feliratot mutatja. A piros *WS not
+linked* azt jelenti, hogy ezen az *Instance ID* értéken egyetlen WS sem
+válaszol; súgószövege megmondja, mit kell ellenőrizni. A 3.3.0-nál régebbi WS
+soha nem jelenik meg összekapcsoltként.
+
+Kikapcsolt *Send data to WS* mellett az EME65 önállóan működik, és semmit
+nem cserél a WS-sel.
+
+[[WS_CLICKS]]
+=== Kattintások
+
+Ha egy EME65-beli állomásra (főablak, *Messages*, *Band Map*,
+hívójel-címke) leadott kattintás eljut a WS-hez, magával viszi a hívójelet, a
+lokátort, a frekvenciát, az üzemmódot az almóddal és az állomás
+periódusát. A WS ekkor beállítja a *DX Hívójel* és a *DX QRA* mezőt, a
+tárcsafrekvenciát, a Tx periódust és az almódot. Minden kattintás az
+állomás utolsó dekódolását is elküldi a WS-nek (lásd <<WS_FORWARD>>).
+
+A menu:WS[Double-click keys WS (else EME65)] dönti el, melyik program ad:
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Eredmény
+
+|Be
+|Minden kattintás a WS-hez kerül. Egy dupla kattintás (bekapcsolt
+menu:View[Double-clicking activates Enable Tx] mellett) a WS-ben indítja
+el az összeköttetést; az EME65 nem ad.
+
+|Ki (alapértelmezés)
+|Egy egyszeres kattintás csak az EME65-öt módosítja. Egy dupla kattintás
+(bekapcsolt menu:View[Double-clicking activates Enable Tx] mellett)
+eljut a WS-hez, de ott nem indítja el az összeköttetést; az EME65 saját
+*Enable Tx* gombját viszont bekapcsolja.
+|===
+
+
+A WS-ben beállított *DX Hívójel* és *DX QRA* visszakerül az EME65-be, így
+mindkét program ugyanazt az állomást mutatja. Új *DX Hívójel* esetén az EME65
+az üzemmódot és a Tx periódust is átveszi a WS-től, és elkészíti az üzeneteket.
+
+[[WS_TUNE]]
+=== Dupla kattintás a vízesésen a WS-t hangolja
+
+A Wide Graphon egy hívójeltől távoli dupla kattintás a szokásos módon ott
+dekódol, és a WS-t is arra a frekvenciára hangolja. Olyan jelhez
+szolgál, amelyet az EME65 nem dekódol, de a WS saját dekódere talán igen.
+
+* A WS megtartja üzemmódját, *DX Hívójel* értékét és Tx állapotát. Úgy
+állítja be a tárcsafrekvenciát, hogy a jel szinkronhangja az üzemmód
+névleges hangfrekvenciájára essen (JT65 1270 Hz, Q65 1500 Hz), és oda
+állítja az Rx és a Tx frekvenciát.
+* A WS figyelmen kívül hagyja, amíg ad, és ha nem JT65 vagy Q65 üzemmódban
+van.
+* Felső vízesés: a kattintott frekvencia. Alsó vízesés: a QSO-frekvencia
+plusz DF.
+* A menu:WS[Waterfall double-click tunes WS] választja ki, hol működik:
+*Off*, *Upper waterfall*, *Lower waterfall* vagy *Both waterfalls*
+(alapértelmezés).
+* A *Send data to WS* szükséges hozzá.
+
+[[WS_FORWARD]]
+=== A WS-nek továbbított dekódolások
+
+Bekapcsolt *Send data to WS* mellett az EME65 dekódolásokat továbbít a
+WS-nek, ahol azok a Sáv-aktivitás ablakban jelennek meg, és vezérelhetik
+az Auto-Vál. funkciót:
+
+* minden dekódolást, amely az Ön *DX Call* hívójelét tartalmazza,
+mindegyiket csak egyszer;
+* egy állomás utolsó dekódolását, amikor rákattint.
+
+A JT65 rövidített üzenetek (RO, RRR, 73) nem tartalmaznak hívójelet. Az
+EME65 a következőképpen továbbítja őket:
+
+* Beállított *DX Call* esetén csak a DX állomás frekvenciáján (a *Tol*
+tartományon belül) vett rövidített üzenet kerül továbbításra, hogy egy
+másik állomás RO vagy 73 üzenete ne vihesse tovább az Ön összeköttetését.
+* *DX Call* nélkül minden rövidített üzenet változatlanul továbbításra
+kerül.
+* Bekapcsolt menu:View[Assign callsign to sh messages (RO/RRR/73)]
+(alapértelmezésben kikapcsolva) mellett a DX állomás rövidített üzenete
+teljes üzenetként kerül továbbításra, például `N6NU DL1ABC RO`. A
+hívójelet a program a frekvenciából következteti ki, nem veszi. Az EME65
+főablaka a kikövetkeztetett hívójelet zárójelben a sor után mutatja.
+
+[[WS_MUTE]]
+=== Amíg a WS ad
+
+Bekapcsolt *Send data to WS* mellett az EME65 tudja, mikor ad a WS:
+
+* Elnémítja a vevőjét: a minták nullázódnak, a műszerek nem mutatnak
+semmit, a vízesés megáll, és az állapotsor *WS Transmitting* feliratot
+mutat.
+* Az a periódus, amelyben a WS 5 másodpercnél tovább adott, nem kerül
+automatikusan dekódolásra és mentésre; a *Decode* és a dupla kattintás a
+vízesésen továbbra is működik.
+
+A menu:WS[Continuous Waterfall (keep Rx on while WS transmits)] ezt
+kikapcsolja, tesztekhez vagy csak vevő állomásokhoz (*WS Transmitting (Rx
+on)*).
+
+[[INSTANCES]]
+=== Instance ID
+
+A menu:WS[Instance ID] (1-4, alapértelmezés 1) választja ki azt az osztott
+memóriát, amelyen az EME65 a WS-sel kommunikál, így az EME65 és a WS-MAP
+egy-egy saját WS-példányt szolgálhat ki. A WS-ben a
+menu:Dekódolás[WS-MAP/EME65 forrás] alatt válassza ugyanezt a számot. A
+változtatás az EME65 újraindítása után lép életbe.
+
+Összeállítások H/V-hez, két rádióhoz és két sávhoz:
+link:ws-main_hu.html#HV_INSTANCES[WS felhasználói kézikönyv, H/V és több példány].

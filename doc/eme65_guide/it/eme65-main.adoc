@@ -1,0 +1,81 @@
+= Guida utente EME65
+:doctype: book
+:lang: it
+:toc: left
+:toc-title: Indice
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Nota
+:tip-caption: Suggerimento
+:important-caption: Importante
+:warning-caption: Attenzione
+:caution-caption: Cautela
+
+// L'immagine di intestazione appartiene alla guida di WS e viene letta da lì.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== Guida utente EME65
+
+[preface]
+== Informazioni su questa guida
+
+*EME65* è il programma EME a banda larga della _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* ed *EME65*). Decodifica contemporaneamente tutti i segnali
+JT65 e Q65-60 in una finestra larga fino a 90 kHz (fino a 250 kHz con frequenze di
+campionamento più alte), a scelta da due polarizzazioni, li mostra nelle finestre
+*Messages* e *Band Map* e passa la stazione cliccata a WS, che gestisce il QSO.
+
+EME65 deriva da _MAP65_ di K1JT. I suoi decoder, la gestione delle
+polarizzazioni e le procedure operative di base sono quelli di MAP65, e la
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+li descrive ancora.
+
+EME65 è costruito solo per i modi EME da un minuto: *JT65* (A, B, C) e
+*Q65-60* (da A a E). I periodi Q65 più brevi, FT8 e gli altri modi a banda
+larga sono compito di WS-MAP.
+
+Questa guida è volutamente breve. Spiega ogni finestra, ogni menu
+e ogni impostazione di EME65, e ciò che EME65 aggiunge a MAP65: gli ingressi
+integrati per i ricevitori (FlexRadio, RTL-SDR, SDRplay), il collegamento con WS
+e le nuove opzioni di decodifica e di visualizzazione.
+
+NOTE: EME65 non ha un'interfaccia in italiano. Menu e controlli compaiono quindi
+qui con i loro nomi inglesi, così come EME65 li mostra.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menu
+
+image::menubar.png[Barra dei menu di EME65]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Impostazioni
+
+La finestra *Setup / Options* si apre con menu:Setup[Options] o kbd:[F2].
+*OK* salva le impostazioni; le modifiche dell'ingresso hanno effetto immediato (alcuni cambi
+della frequenza di campionamento richiedono un riavvio).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

@@ -1,0 +1,212 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[File 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Open**
+|打开一个录音（`.qm`、`.iq`），见 <<PLAYBACK>>。
+
+|**Open next in directory** kbd:[F6]
+|打开同一文件夹中的下一个录音。
+
+|**Decode remaining files in directory** kbd:[Shift+F6]
+|解码或播放文件夹中后面的所有录音。
+
+|**Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir**
+|确认后删除 Save Directory 中的录音。
+
+|**Export .wav file at fQSO (60 s)**、**(30 s, first part)**、**(30 s, second part)**
+|Q65：把已打开录音中所选频率处的信号写成
+`.wav` 文件，见 <<RECORDINGS>>。
+
+|**Settings ...** kbd:[F2]
+|打开 Settings，见 <<SETTINGS>>。
+
+|**Open WS-MAP data directory**
+|在文件管理器中打开 WS-MAP 数据文件夹（设置、日志）。
+
+|**Write log file**
+|默认开启。把诊断信息（电台连接、SDR 输入、解码器
+摘要）写入 `wsmap.log`，见 <<FILES>>。立即生效。
+
+|**Exit**
+|关闭 WS-MAP。
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[View 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Astro Data** kbd:[Shift+F10]
+|打开 Astro Data 窗口，见 <<ASTRO>>。
+
+|**Wideband Waterfall**
+|打开 Wide Graph，见 <<WIDE_GRAPH>>。
+
+|**Band Map**
+|打开 Band Map，见 <<BAND_MAP>>。
+
+a|**Band Map columns**
+
+image::menu-View-Band_Map_columns.png[Band Map columns 子菜单]
+|**Single column**、**FT8 \| FT4**、**FT8 \| FT4 \| DX/JTTY** 或 **One column per
+mode**，见 <<BAND_MAP>>。
+
+|**JTTY Chat**、**RTTY Chat**
+|打开聊天窗口，见 <<CHAT_WINDOWS>>。
+
+|**Radio panel**
+|打开内置 FlexRadio 或 SDRplay 的 Radio panel，见
+<<RADIO_PANEL>>。
+
+a|**Waterfall palette**
+
+image::menu-View-Waterfall_palette.png[Waterfall palette 子菜单]
+|瀑布图的配色：**Linrad** 或 **CuteSDR**（默认）。
+
+a|**Wide-waterfall tick spacing**
+
+image::menu-View-Tick_spacing.png[Tick spacing 子菜单]
+|宽瀑布图刻度上带标注刻度线的间距：**5 kHz
+(default)**、**10 kHz**、**20 kHz** 或 **50 kHz**。在放大的视图中，刻度
+每 kHz 都有标注。
+
+|**Continuous Waterfall**
+|WS 发射期间瀑布图继续运行；静音的一段显示为
+暗色。关闭时：瀑布图停止，见 <<TX_MUTE>>。
+
+|**Fadd controls**
+|在主窗口中显示 **Fadd** 列表以及 **Set** 和 **Add** 按钮，
+见 <<MAIN_CONTROLS>>。
+
+|**Show callsigns on Waterfall**
+|与 Wide Graph 中的 **Show callsigns** 相同。
+
+a|**Callsign transparency**
+
+image::menu-View-Callsign_transparency.png[Callsign transparency 子菜单]
+|透过呼号标签能看到多少瀑布图：**None**
+（默认）、**Low**、**Medium**、**High**。
+
+a|**Callsign font size**
+
+image::menu-View-Callsign_font.png[Callsign font size 子菜单]
+|**Small (7 pt)**、**Normal (8 pt)**（默认）、**Medium (10 pt)**、**Large (12 pt)**。
+
+a|**Callsign position**
+
+image::menu-View-Callsign_position.png[Callsign position 子菜单]
+|**Top of waterfall**；**A little lower**（默认），使顶部最新的信号保持可见；
+或 **Bottom of waterfall (above divider)**。
+
+a|**Mode segments (FT8/FT4-wide)**
+
+image::menu-View-Mode_segments.png[Mode segments 子菜单]
+|**Show segments** 开启和关闭 Wide Graph 刻度上的括号；
+下面的菜单项选择显示哪些：**FT8**、**FT4**、**FT2**、**JTTY**、**RTTY**（RTTY
+拨盘频率，或开启 **RTTY contest window** 时的竞赛范围）和 **DX**（FT8
+DXpedition 频率）。默认全部开启。
+
+|**Click to synchronize WS**
+|默认开启。单击呼号会把该电台传给 WS，
+双击会开始 QSO，并且 WS-MAP 跟随 WS 的 DX 呼号。关闭时：单击
+呼号不起作用。见 <<CLICK_TO_WORK>>。
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Mode 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Q65-60A** ... **Q65-60E**
+|以该子模式在整个数据流中解码 Q65（默认
+**Q65-60C**）。会关闭宽带模式。
+
+|**Also Q65-30x**
+|默认开启。同时在前后两个半分钟内解码 Q65-30；菜单项会写明
+子模式：Q65-60A 和 B 对应 **Also Q65-30A**，C 对应 **30B**，
+D 对应 **30C**，E 对应 **30D**。在宽带模式下显示为灰色。
+
+|**FT8 wide (max. 48 kHz)**、**FT4 wide (max. 48 kHz)**、**FT2 wide (around the FT2 dial)**、**JTTY wide (around the JTTY dial)**、**RTTY wide (around the RTTY dial)**
+|开启和关闭宽带模式，见 <<WIDE_MODES>>。
+
+|**JTTY contest window**、**RTTY contest window**
+|JTTY 或 RTTY wide 覆盖该频段的竞赛范围，而不是拨盘频率附近。
+
+|**FT8 wide settings...**
+|见 <<FT8_WIDE_SETTINGS>>。
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[Frequency 菜单]
+
+仅适用于内置的 RTL-SDR 或 SDRplay，或者使用 WS-MAP 自己全景显示器的
+FlexRadio；其他情况下显示为灰色。见 <<SDR_FREQUENCY>>。
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Follow WS**
+|默认开启。由 WS 的拨盘频率移动接收窗口。选择频段或
+输入频率会将其关闭。
+
+|**160m 1.840 MHz** ... **1296 1296.100 MHz**
+|把窗口移到该频段的数字模式频率。
+
+|**Enter frequency ...**
+|打开 Settings，并定位到 **SDR setup** 选项卡的 **Frequency (MHz)** 字段。
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Save 菜单]
+
+**None**（默认）、**Save decoded** 或 **Save all**，见 <<RECORDINGS>>。
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Help 菜单]
+
+[cols="2,5",options="header"]
+|===
+|菜单项 |作用
+
+|**Release Notes**
+|在 wsjt-x-improved.sourceforge.io 上打开 WS 发行说明。
+
+|**WS-MAP User Guide**
+|在 wsjt-x-improved.sourceforge.io 上打开本指南。
+
+|**Quick-Start Guide to WSJT-X 2.7 and QMAP**
+|打开 K1JT 关于将 QMAP（WS-MAP 的前身）与
+主程序配合使用的 PDF。
+
+|**Quick-Start Guide to Q65**
+|打开 K1JT 的 Q65 快速入门 PDF。
+
+|**FT8/FT4-wide: settings, mouse and keys**
+|宽带模式、FT8 wide 设置、所需 CPU 以及
+Wide Graph 鼠标和按键操作的简要汇总。
+
+|**About WS-MAP** kbd:[Ctrl+F1]
+|版本和致谢。
+|===
+
