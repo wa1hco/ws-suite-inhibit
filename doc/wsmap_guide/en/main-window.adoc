@@ -1,0 +1,187 @@
+[[MAIN_WINDOW]]
+== Main window
+
+image::WS-MAP.png["WS-MAP on 20 m: Wide Graph, RTTY and JTTY Chat, Band Map and main window",align="center"]
+
+WS-MAP on 20 m with FT8, FT4, FT2 and RTTY wide: the Wide Graph across
+the top, the RTTY Chat and JTTY Chat at the left, the Band Map with one
+column per mode, and the main window at the right.
+
+The main window holds the list of decodes, a few decoder controls and the
+status bar. The title bar shows the instance ID and name (see
+<<MULTI_INSTANCE>>) and, with a built-in radio, the radio, for example
+_FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Decode list
+
+Each decode is one line. The header shows the columns:
+
+[cols="1,5",options="header"]
+|===
+|Column |Meaning
+
+|*UTC*
+|Start of the period (Q65: hhmm or hhmmss, wide modes: hhmmss).
+
+|*Frx*
+|Frequency of the signal in kHz within the MHz of the stream, e.g.
+`177.771` on 1296 MHz is 1296.177771 MHz.
+
+|*Fsked*
+|Q65: the sked frequency in kHz, the dial on which the station is heard at
+the audio *Offset* (Frx minus half the self Doppler and minus the
+*Offset*). Wide modes: the dial that puts the station at 1500 Hz audio.
+
+|*DT*
+|Time offset in seconds.
+
+|*dB*
+|Signal-to-noise ratio.
+
+|*Q65-* / *Mode*
+|Q65: the submode, e.g. `60C` or `30B`. In the wide modes the header reads
+*Mode* and the column shows FT8, FT4, FT2 or JTTY.
+
+|*Message*
+|The decoded message.
+|===
+
+* In Q65 a dashed line separates the minutes. In the wide modes a gray
+  line starts each period: time, band, mode, number of decodes, decoder
+  time and CPU time.
+* Q65-30 decodes have a yellow background. Lines that contain your call
+  get the color chosen under *Highlight My Call* (see <<SETTINGS_STATION>>).
+  Lines with the station you selected (the DX call) are light red. The
+  colors can be changed on the *Colors* tab (see <<SETTINGS_COLORS>>).
+* RTTY text does not appear here; it goes to the RTTY Chat window
+  (see <<CHAT_WINDOWS>>).
+* The list keeps the last 5000 lines; all decodes are also written to
+  `all_qmap.txt` (see <<FILES>>).
+
+*Click* a line to transfer that station to WS, *double-click* to also start
+the QSO, exactly like a click on its callsign in the Wide Graph (see
+<<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Monitor*
+|Starts and stops receiving. Green while receiving, yellow while
+recordings are being saved (*Save* menu), cyan while a recording plays.
+Clicking it during playback stops the playback and goes back to live
+input. WS-MAP starts with *Monitor* on.
+
+|*Decode*
+|Q65: decodes the most recent period again, with full depth. With *Also
+Q65-30x* it decodes both half minutes in turn. In the wide modes (FT8, FT4, FT2, JTTY, RTTY) the
+decoders run by themselves every period; the button only shows
+_decoding runs automatically every period_ in the status bar.
+
+|*Erase*
+|Clears the decode list. Right-click it to clear the selected (DX) call:
+the red label on the waterfall and the light-red lines go back to normal.
+
+|*NB* and slider
+|Noise blanker for impulse noise, applied to the IQ data before the
+spectrum and the decoders. The slider (0-100, default 40) sets the
+threshold: further right blanks only stronger pulses. The slider works
+only while *NB* is checked. The status bar shows how much is blanked.
+
+|*Tol* and the Hz box
+|Frequency tolerance (20-1000 Hz, default 500) of a decode that you start
+by double-clicking the waterfall or with *Decode*.
+
+|*Max Drift*
+|Maximum drift rate the Q65 decoder searches, in units of the symbol rate
+per transmission (0-50, default 0). The box turns yellow at 5 and above.
+
+|*Offset*
+|The audio offset (500-2000 Hz, default 1500) used for the *Fsked*
+column. Use the offset announced by the calling station or the common
+value for the band, and set the Rx and Tx offset in WS to the same value.
+
+|*Fadd*, *Set*, *Add*
+|Shown with menu:View[Fadd controls]. *Fadd* is a list of frequency
+offsets in MHz, from the file `fadd.txt`. Picking an entry applies it at
+once; *Set* applies a value you typed; *Add* also appends it to
+`fadd.txt`. See <<FADD>>.
+
+|Frequency display
+|The center frequency of the IQ stream in MHz (including *Fadd*).
+
+|UTC display
+|Date and time (UTC).
+
+|Level meter
+|The receive level of the IQ stream.
+|===
+
+The function keys work in the main window and the Wide Graph:
+
+[cols="1,5",options="header"]
+|===
+|Key |Action
+
+|kbd:[F11] / kbd:[F12]
+|Q65: moves the decode frequency in the zoomed waterfall (DF) down / up to
+the next multiple of 5 Hz.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Open the next recording / play or decode all remaining recordings in the
+folder (see <<RECORDINGS>>).
+
+|kbd:[F2]
+|Settings.
+
+|kbd:[Shift+F10]
+|Astro Data window.
+
+|kbd:[Ctrl+F1]
+|About WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Status bar
+
+From left to right:
+
+[cols="2,5",options="header"]
+|===
+|Field |Meaning
+
+|Receive state
+|*Receiving* (green) while monitoring, with a code for the data that
+arrives: *I1* = 16-bit network data (SDR bridges, Linrad and the built-in
+inputs), *F1* = the same in floating point, *S1* = sound card. *I2*, *F2*
+and *S2* are two polarizations, which WS-MAP does not decode. On pink
+*Receiving Nil* when no IQ data arrives. *WS Transmitting* (yellow) while WS transmits (see
+<<TX_MUTE>>). During playback the file that is playing (green) or
+*Waiting* (yellow).
+
+|*Rx:*
+|The receive level in dB and the share of samples blanked by *NB* in
+percent. Red when more than 30 % is blanked.
+
+|Mode
+|The Q65 submode, or the wide modes and their window, e.g.
+_FT8+FT4 wide 48 kHz_.
+
+|Decoder
+|Q65: when the last decode ran (seconds into the minute) and the number of
+decodes and candidates.
+
+|Save
+|*Save all* or *Save decoded* (yellow) when recordings are saved.
+
+|IQ rate
+|The IQ sample rate WS-MAP runs at: 96, 128, 192 or 256 kHz.
+|===
+
+Messages from WS-MAP (radio connection, band changes, skipped periods,
+playback) appear in the rest of the status bar.
+

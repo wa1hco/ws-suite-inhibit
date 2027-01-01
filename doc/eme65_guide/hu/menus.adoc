@@ -1,0 +1,299 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[A File menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Open*
+|Leállítja a vételt, és megnyit egy rögzített periódust: egy `.iq` fájlt,
+vagy *Xpol* esetén egy `.tf2` fájlt. Ugyanúgy dekódolja, mint az élő
+adatokat (lásd <<RECORDINGS>>).
+
+|*Open next in directory* kbd:[F6]
+|Megnyitja és dekódolja ugyanannak a mappának a következő fájlját.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Egymás után megnyitja és dekódolja a mappa összes következő fájlját.
+
+|*Edit wsjt.log* kbd:[Alt+Shift+E]
+|Megnyitja a `wsjt.log` QSO-naplót az *Editor command* paranccsal
+(<<SETTINGS_STATION>>).
+
+|*Delete all {asterisk}.tf2 and {asterisk}.iq files in SaveDir*
+|Megerősítés után törli a felvételeket a *Save Directory* mappában (a
+`261114_1203.iq` mintájú nevű fájlokat).
+
+|*Erase Band Map and Messages*
+|Mindkét ablakot kiüríti. Két gyors kattintás az *Erase* gombra
+ugyanezt teszi.
+
+|*Erase map65_rx.log*
+|Megerősítés után újrakezdi a `map65_rx.log` fájlt, amely minden
+dekódolást rögzít.
+
+|*Erase map65_tx.log*
+|Megerősítés után törli a `map65_tx.log` fájlt, amely az EME65 saját
+adásait rögzíti.
+
+|*Open EME65 data directory*
+|Megnyitja az adatmappát (beállítások, naplók, felvételek) a fájlkezelőben
+(lásd <<FILES>>).
+
+|*Exit*
+|Bezárja az EME65-öt.
+|===
+
+[[MENU_SETUP]]
+=== Setup
+
+image::menu-Setup.png[A Setup menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Options* kbd:[F2]
+|Megnyitja a beállításokat (lásd <<SETTINGS>>).
+
+|*Adjust Rx I/Q Calibration*
+|Megméri az I/Q-bemenet amplitúdó- és fázisegyensúlyát, és kiírja a
+főablakba (`Amp: ... Phase: ...`).
+
+|*Apply Rx I/Q Calibration*
+|Alkalmazza a mért I/Q-korrekciót (pipa).
+
+|*Find Delta Phi*
+|Csak *Xpol* esetén: megkeresi a két csatorna közötti fáziseltolást (lásd
+<<XPOL>>).
+
+|*Tx Tune* kbd:[Alt+T]
+|Megnyitja a *Tx Tune* ablakot (<<TX_TUNE>>).
+
+|*F4 sets Tx6*
+|A kbd:[F4] a *DX Call* törlése után a Tx6 (CQ) üzenetet is kiválasztja.
+
+|*FUNcube Dongle Settings*
+|Elindítja a FUNcube Dongle beállításaihoz való `qthid` programot az
+EME65 programmappájából, ha ott megtalálható.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[A View menü]
+
+A nyitva lévő ablakok mellett pipa áll.
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Astro Data* kbd:[Shift+F10]
+|Megnyitja az *Astronomical Data* ablakot (<<ASTRO>>).
+
+|*Band Map*
+|Megnyitja a Band Map ablakot (<<BAND_MAP>>).
+
+|*Messages*
+|Megnyitja a Messages ablakot (<<MESSAGES>>).
+
+|*Wide Waterfall*
+|Megnyitja a Wide Graph ablakot (<<WIDE_GRAPH>>).
+
+|*Radio panel*
+|Megnyitja a FlexRadio bemenet Radio paneljét (<<RADIO_PANEL>>).
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[A Waterfall palette almenü]
+|A vízesés színei: *Linrad* vagy *CuteSDR* (alapértelmezés).
+
+|*Show callsigns on Waterfall*
+|Dekódolt hívójelek a Wide Graphon (alapértelmezésben bekapcsolva);
+ugyanaz, mint ott a *Show callsigns*.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[A Callsign transparency almenü]
+|A hívójel-címkék átlátszósága: *None* (átlátszatlan, alapértelmezés),
+*Low*, *Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[A Callsign font size almenü]
+|*Small (7 pt)*, *Normal (8 pt)* (alapértelmezés), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[A Callsign position almenü]
+|*Top of waterfall*; *A little lower* (alapértelmezés), amely a felül megjelenő
+legújabb jeleket láthatóan hagyja; vagy *Bottom of waterfall (above divider)*.
+
+|*Double-clicking activates Enable Tx*
+|Egy állomásra való dupla kattintás az *Enable Tx* gombot is bekapcsolja
+(alapértelmezésben kikapcsolva). Enélkül a dupla kattintás semmivel sem
+tesz többet, mint az egyszeres. Lásd <<CLICK_ACTIONS>> és <<WS_CLICKS>>.
+
+|*Assign callsign to sh messages (RO/RRR/73)*
+|A DX állomás JT65 rövidített üzenetét teljes üzenetként, a
+kikövetkeztetett hívójelekkel továbbítja a WS-nek (alapértelmezésben
+kikapcsolva, lásd <<WS_FORWARD>>).
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[A Mode menü]
+
+Két egymástól független választás: a dekódolandó JT65 almód és Q65-60
+almód. Az EME65 mindkettőt ugyanabban a periódusban dekódolja.
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*No JT65*, *JT65A*, *JT65B*, *JT65C*
+|A dekódolandó JT65 almód (alapértelmezés JT65B), vagy nincs JT65.
+
+|*No Q65*, *Q65A* ... *Q65E*
+|A dekódolandó Q65-60 almód (alapértelmezés Q65B), vagy nincs Q65.
+|===
+
+Az üzemmódot, amelyen maga az EME65 ad, a *Tx JT65 #* / *Tx Q65 :* gomb
+állítja be (<<MAIN_CONTROLS>>).
+
+[[MENU_DECODE]]
+=== Decode
+
+image::menu-Decode.png[A Decode menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Only EME calls*
+|A JT65 mélykeresés csak a `CALL3.TXT` fájlban EME-állomásként
+megjelölt hívójeleket használja.
+
+|*No shorthand decodes if Tx1*
+|Nincs megvalósítva: "Not yet implemented." üzenetet mutat.
+
+|*No Deep Search*, *Normal Deep Search*, *Aggressive Deep Search*
+|JT65 mélykeresés a `CALL3.TXT` hívójeleivel (alapértelmezés *No Deep
+Search*).
+
+|*Q65 Fast*, *Q65 Normal*, *Q65 Deep*
+|A Q65 dekódolás mélysége (alapértelmezés Deep).
+
+|*Keep last period in RAM*
+|Az utoljára dekódolt periódust a memóriában tartja. Az alsó vízesésen
+egy dupla kattintás ekkor az élő adatok helyett ezt a periódust
+dekódolja újra a kattintott frekvencián (± *Tol*).
+
+|*Allow re-decoding of past 3 periods*
+|Az utolsó három periódust a lemezen tartja (a *Save Directory* `ring`
+mappájában). Kattintson egy korábbi periódus sorára a felső vízesésen: a
+*Decode* ekkor annak idejét mutatja, és újra dekódolja. Egy új periódus
+visszaállítja a *Decode* gombot.
+
+|*Reduce false decodes*
+|Elveti azokat a dekódolásokat, amelyek üzenete nem tartalmaz érvényes
+hívójelet, vagy olyan előtagú hívójelet tartalmaz, amelyet egyetlen ország
+sem használ. A -20 dB alatti JT65 dekódolásokat akkor is elveti, ha a DT-jük
+a -2,0 és 5,5 s közötti tartományon kívül esik. Az RO, RRR és 73 mindig átjut.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[A Save menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*None*
+|Nincs felvétel (alapértelmezés).
+
+|*Save all*
+|Minden vett periódust a *Save Directory* mappába ment: `yyMMdd_hhmm.iq`,
+vagy *Xpol* esetén `.tf2`. Azok a periódusok, amelyekben a WS adott, nem
+kerülnek mentésre. 96 kHz-en kb. 21 MB periódusonként (*Xpol* esetén
+ennek kétszerese).
+|===
+
+[[MENU_WS]]
+=== WS
+
+image::menu-WSJT_X.png[A WS menü]
+
+A WS-sel való kapcsolat (lásd <<WS_LINK>>).
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Send data to WS*
+|Bekapcsolja a teljes kapcsolatot a WS-sel (alapértelmezésben
+kikapcsolva): kattintások, továbbított dekódolások, *DX Call* a WS-ből és
+némítás, amíg a WS ad.
+
+|*Double-click keys WS (else EME65)*
+|Dupla kattintás után a WS ad; kikapcsolva az EME65 (alapértelmezésben
+kikapcsolva). Lásd <<WS_CLICKS>>.
+
+a|*Waterfall double-click tunes WS*
+
+image::menu-WSJT_X-WfTunesWs.png[A Waterfall double-click tunes WS almenü]
+|*Off*, *Upper waterfall*, *Lower waterfall* vagy *Both waterfalls*
+(alapértelmezés). Lásd <<WS_TUNE>>.
+
+|*Continuous Waterfall (keep Rx on while WS transmits)*
+|A vétel, a megjelenítés és a dekódolás akkor is folytatódik, amikor a WS
+ad (alapértelmezésben kikapcsolva). Lásd <<WS_MUTE>>.
+
+a|*Instance ID*
+
+image::menu-WSJT_X-Instance_ID.png[Az Instance ID almenü]
+|1 (alapértelmezés) és 4 között. Újraindítás után lép életbe. Lásd
+<<INSTANCES>>.
+|===
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[A Help menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Release Notes*
+|Megnyitja a WS kiadási megjegyzéseit a wsjt-x-improved.sourceforge.io
+oldalon.
+
+|*EME65 User Guide* kbd:[F1]
+|Megnyitja ezt a kézikönyvet a wsjt-x-improved.sourceforge.io oldalon.
+
+|*Quick-Start Guide to Q65*
+|Megnyitja a Q65 gyorsindítási útmutatót a wsjt.sourceforge.io oldalon
+(PDF).
+
+|*Quick-Start Guide to WSJT-X 2.5.0 and MAP65 3.0*
+|Megnyitja a WSJT-X 2.5.0 és a MAP65 3.0 gyorsindítási útmutatóját a
+wsjt.sourceforge.io oldalon (PDF).
+
+|*Q65 Sensitivity in MAP65 3.0*
+|Megnyitja a MAP65 Q65-érzékenységéről szóló tanulmányt a
+wsjt.sourceforge.io oldalon (PDF).
+
+|*Keyboard shortcuts*, *Special mouse commands*, *Available suffixes and add-on-prefixes*
+|Nincs megvalósítva: "Not yet implemented." üzenetet mutat. Helyette lásd
+<<KEYBOARD>> és <<WIDE_GRAPH_MOUSE>>.
+
+|*About EME65* kbd:[Ctrl+F1]
+|Verzió és szerzői jog.
+|===

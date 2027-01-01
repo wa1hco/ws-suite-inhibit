@@ -61,7 +61,8 @@ public:
   // appears as a label on the waterfall at its audio offset.
   // N6NU port of QMAP overlay feature 2026-05-11.
   Q_SIGNAL void decodedCallsign (double freq_hz, QString const& callsign,
-                                 bool is_cq, int time_sec, QString const& grid);
+                                 bool is_cq, int time_sec, QString const& grid,
+                                 bool to_me, bool worked);
 
   Q_SLOT void insertText (QString const& text, QColor bg = QColor {}, QColor fg = QColor {}
                           , QString const& call1 = QString {}, QString const& call2 = QString {}, QTextCursor::MoveOperation location=QTextCursor::End

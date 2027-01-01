@@ -40,10 +40,7 @@ subroutine gen65(msg00,ichk,msgsent0,itone,itype) BIND(c)
         endif
      enddo
 
-     do i=1,22                               !Strip leading blanks
-        if(message(1:1).ne.' ') exit
-        message=message(i+1:)
-     enddo
+     message=adjustl(message)                !Strip leading blanks
 
      call chkmsg(message,cok,nspecial,flip)
      ntest=0

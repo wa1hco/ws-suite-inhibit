@@ -1,0 +1,150 @@
+[[FLEXRADIO]]
+=== FlexRadio (direct)
+
+选择无线电设备 **FlexRadio (direct)** 后，WS 自己通过网络与 FlexRadio
+（FLEX-6000 和 FLEX-8000 系列）通信。接收音频、发射音频和 PTT
+全部来自电台：无需声卡、DAX、CAT 程序或虚拟音频线。SmartSDR
+可以同时在这台或另一台计算机上运行，但不是必需的。
+
+NOTE: Radio panel 和本节中的新文本在程序中尚未翻译；此处的标签
+按 WS 显示的原样列出。
+
+==== 设置方法
+
+. 在 menu:文件[设置 > 电台] 中选择无线电设备 **FlexRadio (direct)**。
+. 在 **Radio:** 中选择电台。**First radio found** 使用网络上第一台
+  自我通告的 FlexRadio；目前已发现的电台按名称列出。对于没有出现的
+  电台（位于另一个子网、路由器之后或通过 VPN 连接），请输入其 IP 地址。
+. 点击 **确定**。这样就完成了。
+
+在这里没有意义的设置会自动为您设好：**PTT 方法** 为 **CAT**（电台
+自行切换发射），**模式** 为 **数据/封包**（slice 设为 DIGU，JTTY、RTTY、
+PSK 和 CW 也是如此，WS 以音频音调发送这些模式），**异频操作** 为
+**软件虚拟** 或 **无**（发射时重新调谐 slice）。在 **音频** 选项卡上，
+设备显示为 **FlexRadio audio**。
+
+电台通过 UDP 把音频传送给 WS。如果 Radio panel 显示
+__No audio from the radio - is a firewall blocking WS (UDP)?__，请在防火墙中
+允许 `ws.exe` 访问专用网络。
+
+==== WS 使用哪个 slice
+
+WS 需要一个 slice，即电台上的一个接收机。它会自己找到：
+
+* **SmartSDR 正在运行：** WS 使用 SmartSDR 的 TX slice。WS 像 DAX 和
+  CAT 那样附加到 SmartSDR 上；它不占用自己的客户端名额，SmartSDR
+  会在该 slice 上显示 WS 所做的频率和模式更改。
+* **没有 SmartSDR：** WS 作为一个名为 **WS** 的独立客户端连接，拥有自己的
+  全景显示器和自己的 slice A。这会占用电台的一个客户端名额。
+
+要使用另一个 slice，请在 Radio panel 的 **Slice** 框中选择（见下文）。
+WS 会记住这一选择，下次启动时回到同一个 slice。**设置** 只用于选择
+电台，从不更改 slice。
+
+WS 接管一个 slice 时会将其设为 DIGU；WS 再离开 SmartSDR 的 slice 时，
+该 slice 恢复原来的模式。
+
+如果在 WS 使用 SmartSDR 的某个 slice 时关闭或重启 SmartSDR，WS 会
+等待，并在 SmartSDR 恢复后自动重新附加。如果该 slice 已彻底消失，
+Radio panel 会显示 __Waiting for ...__ 并提供 **Create WS slice**：WS 随后
+改用自己的 slice 继续工作。
+
+[[RADIO_PANEL_WS]]
+==== Radio panel
+
+menu:显示[Radio panel] 打开电台的控制窗口。它与 WS-MAP 和 EME65 中的
+窗口相同，但在 WS 中其控件可以操作。最上面一行末尾的选择框用于选择
+视图，WS 会记住该选择（如果 WS 关闭时该窗口是打开的，下次启动时它会
+再次打开）：
+
+* **Full**：下表中的全部内容。
+* **Compact**（默认）：内容相同，占用空间更小。
+* **Mini**：只有电台、slice、发射状态以及一个功率和
+驻波比表。
+
+image::radio-panel.png["Radio panel",align="center"]
+
+image::radio-panel-compact.png["Radio panel, Compact",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|项目 |显示内容或作用
+
+|标题行
+|电台（例如 **FLEX-8600 "Garage"**）以及 WS 的连接方式：
+**Attached to RYZEN**（一个 SmartSDR 站）、**WS's own slice** 或 **Waiting**。
+
+|**Slice A** / 频率 / 模式
+|WS 使用的 slice 及其频率和模式。它是发射 slice 时显示 **TX slice**，
+否则 **TX: B** 指出哪个 slice 是发射 slice。
+
+|**Slice**
+|WS 可以使用的所有 slice：每个 SmartSDR 站的 **its TX slice**（始终是
+SmartSDR 用来发射的那个）及其按字母列出的各个 slice，以及
+**WS's own slice**。选中后立即切换；完成之前状态行显示
+__Switching to ...__。发射时不可用。
+
+|**Make TX**
+|仅当 WS 使用的 slice 不是发射 slice 时显示：立即将其设为发射 slice
+（SmartSDR 中可以看到 TX 标志移过去）。WS 在发射或调谐时本来也会
+自动这样做。
+
+|**Create WS slice**
+|仅当 WS 正在等待一个已消失的 slice 时显示：WS 改用自己的 slice
+继续工作。
+
+|**Antenna**
+|WS 所用 slice 的天线，接收和发射共用。在 SmartSDR 的 slice 上同样
+有效：SmartSDR 会显示该更改。发射时不可用。
+
+|**Filter**
+|WS 所用 slice 的接收滤波器：**3.1 kHz**（0 至 3100 Hz，默认）或 **6 kHz**
+（Wide Graph 能显示的全部范围）。滤波器以外的信号会变弱或完全收不到，取决于电台中设置的滤波器陡度。WS 在自己的 slice
+上设置该滤波器；对于更窄的 SmartSDR slice，则在开始使用时以及更换波段或模式后
+将其加宽。WS 离开时，SmartSDR 的 slice 恢复原来的滤波器。如果您在此期间在
+SmartSDR 中把滤波器调窄，WS 不会改动，底部的状态行会给出提示。
+
+|**Antenna Genius**
+|网络上有 Antenna Genius 时：本电台所在端口的天线。**AUTO** 表示由
+Antenna Genius 根据波段选择天线；此时该框为灰色（要在这里选择，请在
+Antenna Genius 上关闭 AUTO）。
+
+|**Also on the radio**
+|电台上的其他 slice（位于另一个全景显示器上时标有 **other panadapter**）
+以及 Antenna Genius 的另一个端口。仅供显示；WS 不会更改它们。
+
+|**State**
+|发射机状态：**Ready**、**Transmitting**、**Tuning**，或 **Not ready** 并附
+原因（例如联锁或功放）。
+
+|**Power** / **Tune**
+|当前波段的发射功率和调谐功率，以电台最大功率的百分比表示，
+与 SmartSDR 中的设置一致。WS 会记住每个波段的这两个值，
+回到该波段时重新设置。
+
+|**Tune**（按钮）
+|以调谐功率发出载波，再次点击即停止。WS 发射时不可用。
+
+|**Forward** / **SWR** / **ALC** / **PA**
+|前向功率、驻波比、电台的 ALC，以及 PA 的温度、电压和电流。ALC：-10 dBFS 及以下为 0 %（ALC 未动作），-5 dBFS 为 50 %，此时 PA 开始过激励（黄色），0 dBFS 为 100 %（90 % 起为红色）。不是绿色时，请降低 **Power** 或音频电平。与勾选 **显示 PWR, SWR 和 ALC** 时状态栏的刻度相同。
+
+|**Power Genius XL** / **Tuner Genius XL**
+|网络上有这些设备时：它们的状态、功率和驻波比，以及
+**Operate**/**Standby**、**Bypass**/**Operate** 和 **Autotune**。每台设备下方
+有一对条形表，显示其前向功率（量程最高 1500 W）和驻波比。
+|===
+
+底部一行显示上一次点击的结果，或出了什么问题（例如
+__Antenna not changed: transmitting__ 或 __No audio from the radio: no free DAX channel for slice A__）。
+
+==== WS 与 WS-MAP 配合使用
+
+WS-MAP 使用其 **FlexRadio** 输入（**Follow SmartSDR / Maestro**）时，会传送
+WS 所用 slice 的全景显示器并跟随它：当您在 WS 的 Radio panel 中切换
+slice、在 WS 中换波段或改用 WS 自己的 slice 时，WS-MAP 都会随之跟进。
+在 WS-MAP 中单击会调谐 WS 的 slice；双击则呼叫该电台。这无需任何
+设置。在 WS-MAP 的 **SDR setup** 选项卡上设置的 **Slice** 优先，用于在
+另一个 slice 上运行第二对 WS 和 WS-MAP。
+
+WS-MAP 为此同样不占用客户端名额。也请在防火墙中允许 `wsmap.exe`：
+IQ 同样通过 UDP 传输。请参阅 WS-MAP 用户指南。

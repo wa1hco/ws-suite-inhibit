@@ -166,16 +166,11 @@ contains
     this%callback => callback
     nFadingModel=1
 
-!    ibwa=max(1,int(1.8*log(baud*mode_q65)) + 5)
-!### This needs work!
-    ibwa=1                          !Q65-60A
+! D/E/F start at trial 1 too: q65_likelihood_width maps their trials onto a
+! spaced list of widths from narrow to very wide (WSJT-X 3.3.0-beta13).
+    ibwa=1                          !Q65-60A, D, E, F
     if(mode_q65.eq.2) ibwa=3        !Q65-60B
     if(mode_q65.eq.4) ibwa=8        !Q65-60C
-    if(mode_q65.eq.8) ibwa=8        !Q65-60D
-    if(mode_q65.eq.16) ibwa=8       !Q65-60E
-!###
-
-!    ibwb=min(15,ibwa+4)
     ibwb=min(15,ibwa+6)
     maxiters=40
     if(iand(ndepth,3).eq.2) maxiters=60

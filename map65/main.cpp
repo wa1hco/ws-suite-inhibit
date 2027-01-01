@@ -11,6 +11,7 @@
 #include <QDebug>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -20,6 +21,7 @@
 #include "fortran_mutex.hpp"
 #include "globals.h"
 #include "wsjtx_config.h"   // fortran_charlen_t
+#include "sample_rates.h"
 
 #include <cstdio>
 #include <cstring>
@@ -42,6 +44,13 @@ int g_activeNfft = 32768;   // default
 // QApplication so Qt does not complain about the unknown option.
 QString g_map65_open_path;
 
+// --rig-name <name> (also --rig-name=<name>, -r <name>), as in WS and WS-MAP:
+// a second EME65 with its own settings. The name goes into the application
+// name, "EME65 - <name>", so the data dir (eme65.ini, CALL3.TXT, save/, the
+// decoder's files) is %LOCALAPPDATA%/EME65 - <name> and the window title
+// shows it. Empty = the default instance (SM4GGC 2026-12-28).
+QString g_eme65_rig_name;
+
 int main(int argc, char *argv[])
 {
   {
@@ -50,6 +59,18 @@ int main(int argc, char *argv[])
       if ((std::strcmp(argv[read], "--open") == 0
            || std::strcmp(argv[read], "-open") == 0) && read + 1 < argc) {
         g_map65_open_path = QString::fromLocal8Bit(argv[read + 1]);
+        ++read;
+        continue;
+      }
+      if (std::strncmp(argv[read], "--rig-name=", 11) == 0
+          || std::strncmp(argv[read], "-rig-name=", 10) == 0) {
+        g_eme65_rig_name = QString::fromLocal8Bit(std::strchr(argv[read], '=') + 1);
+        continue;
+      }
+      if ((std::strcmp(argv[read], "--rig-name") == 0
+           || std::strcmp(argv[read], "-rig-name") == 0
+           || std::strcmp(argv[read], "-r") == 0) && read + 1 < argc) {
+        g_eme65_rig_name = QString::fromLocal8Bit(argv[read + 1]);
         ++read;
         continue;
       }
@@ -83,7 +104,13 @@ int main(int argc, char *argv[])
   // %LOCALAPPDATA%/MAP65, and without this it would resolve as ".../map65"
   // from the executable basename.
   a.setApplicationName ("EME65");
-  a.setApplicationVersion ("4.0");
+  g_eme65_rig_name = g_eme65_rig_name.trimmed ();
+  if (g_eme65_rig_name.contains (QRegularExpression {R"([\\/,])"})) {
+    qWarning () << "Invalid --rig-name - \\ , / not allowed, ignoring:" << g_eme65_rig_name;
+    g_eme65_rig_name.clear ();
+  }
+  if (!g_eme65_rig_name.isEmpty ()) a.setApplicationName ("EME65 - " + g_eme65_rig_name);
+  a.setApplicationVersion ("4.1");
 
   // Window, task bar and alt-tab icon. Set here rather than left to the
   // platform finding the executable's icon resource, which only Windows has.
@@ -105,15 +132,20 @@ int main(int argc, char *argv[])
   QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
   if (dataDir.isEmpty()) dataDir = QDir::home().absoluteFilePath(".map65");
   QString iniPath = QDir {dataDir}.absoluteFilePath("eme65.ini");
+  // A new named instance starts from the default instance's settings
+  // (MainWindow copies them moments later): take the rate from there too.
+  if (!QFile::exists(iniPath) && !g_eme65_rig_name.isEmpty())
+    iniPath = QDir {QFileInfo {dataDir}.absolutePath()}.absoluteFilePath("EME65/eme65.ini");
   if (!QFile::exists(iniPath)) iniPath = appDir + "/eme65.ini";
   QSettings settings(iniPath, QSettings::IniFormat);
   // Common/SampleRateHz is the authoritative rate: the literal 95238,
-  // 96000 or 192000 (per DG2YCB it lives in the normal Common group).
+  // 96000, 128000, 192000 or 256000 (per DG2YCB it lives in the normal
+  // Common group).
   // When the key is absent, migrate once from whichever legacy scheme is
   // present -- and sync, so MainWindow's own QSettings sees the result.
   settings.beginGroup("Common");
   int rateHz = settings.value("SampleRateHz", 0).toInt();
-  if (rateHz != 95238 && rateHz != 96000 && rateHz != 192000) {
+  if (codeForSampleRate(rateHz) < 0) {
     const QString s96 = settings.value("FSam96000").toString().toLower();
     const bool fs192 = settings.value("FSam192000", false).toBool();
     if (fs192 || s96 == "2") rateHz = 192000;         // 2-bool scheme, or int scheme's 2
@@ -123,7 +155,9 @@ int main(int argc, char *argv[])
   }
   settings.endGroup();
   settings.sync();
-  g_sampleRate = (rateHz == 192000) ? 192000 : 96000;  // 95238 uses 96000-sized buffers
+  // A rate this build cannot hold (256 kHz on 32 bits) starts at 192 kHz.
+  rateHz = sampleRateForCode(usableSampleRateCode(codeForSampleRate(rateHz)));
+  g_sampleRate = (rateHz == 95238) ? 96000 : rateHz;  // 95238 uses 96000-sized buffers
 
 // ------------------------------------------------------------
 // NEW: compute active FFT sizes for MAP65

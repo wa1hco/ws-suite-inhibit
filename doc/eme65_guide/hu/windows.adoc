@@ -1,0 +1,161 @@
+[[WINDOWS]]
+== Messages, Band Map és további ablakok
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Messages window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+A menu:View[Messages] nyitja meg. Az utolsó percek minden szélessávú
+dekódolását felsorolja, és minden dekódolás után újraírja: oszlopok
+`Freq DF Pol UTC dB`, az üzenet, valamint JT65-nél `#`, Q65-nél `:` jel.
+*Xpol* esetén az a JT65 sor, amelynek üzenetében lokátor van, azt a
+polarizációt is mutatja, amelyen adni kell: *H* vagy *V* `+` antennáknál,
+`/` vagy `\` `x` antennáknál. A kHz csak akkor jelenik meg, ha eltér a
+fölötte lévő sorétól.
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*CQ Only*
+|Csak a CQ-üzeneteket mutatja.
+
+|*CQ{asterisk} Only*
+|Csak a még nem munkált állomások CQ-üzeneteit mutatja (ezeket a Band
+Map {asterisk} jellel jelöli).
+
+|*Last 3 CQs*
+|Ugyanabból a CQ-ból (azonos állomás, azonos üzenet) csak a legújabb 3 sort
+mutatja. Ezek közül az első végén (+N) áll: N régebbi sor nem látható.
+Alapértelmezésben bekapcsolva. A LiveCQ és a PSK Reporter továbbra is minden
+dekódolást megkap.
+
+|Kattintás / dupla kattintás
+|Kiválasztja az állomást (lásd <<CLICK_ACTIONS>>).
+|===
+
+* A színek a dekódolás korát mutatják: *Newest*, *2nd*, *3rd*, *Oldest*
+(lásd <<SETTINGS_COLORS>>). Minden szín a *Timeout* negyedét fedi le,
+legalább 3 percet.
+* A *Timeout (min)* értéknél (<<SETTINGS_STATION>>, alapértelmezés 20)
+régebbi dekódolások törlődnek.
+* Forgalmas periódusban a legújabb dekódolások mindig megmaradnak: ha a
+lista megtelt, a legrégebbi sorok kerülnek ki először.
+* A menu:File[Erase Band Map and Messages] (vagy két gyors kattintás az
+*Erase* gombra) kiüríti az ablakot és a Band Mapet.
+
+Az itt megjelenő dekódolások kerülnek feltöltésre a LiveCQ-ra és a PSK
+Reporterhez is (lásd <<SETTINGS_LIVECQ>>).
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Band Map window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+A menu:View[Band Map] nyitja meg. A *Timeout* időn belül hallott minden
+állomásnak egy sor: kHz az egész MHz fölött és a hívójel, frekvencia
+szerint rendezve, két oszlopban, ha az ablak elég széles. A hívójel előtti
+{asterisk} azt jelenti, hogy az állomás nem szerepel a naplójában
+(`wsjt.log`). A színek a kort mutatják, mint a *Messages* ablakban. Egy
+hívójelre kattintva vagy duplán kattintva kiválasztja az állomást (lásd
+<<CLICK_ACTIONS>>).
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Astronomical Data window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+A menu:View[Astro Data] (kbd:[Shift+F10]) nyitja meg. A betűméret a
+*Station* fülön állítható be (*Astro Font Size*). Az adatok a *My Grid*,
+a *DX Grid* és a vételi frekvencia alapján kerülnek kiszámításra.
+
+[cols="1,4",options="header"]
+|===
+|Sor |Jelentés
+
+|*Az*, *El* |A Hold azimutja és elevációja az Ön állomásánál.
+|*MyDop* |A saját visszhangjai Doppler-eltolódása (Hz).
+|*DxAz*, *DxEl*, *DxDop* |A Hold azimutja és elevációja a DX állomásnál, valamint az Ön és a DX állomás közötti Doppler-eltolódás.
+|*Dec* |A Hold deklinációja.
+|*SunAz*, *SunEl* |A Nap azimutja és elevációja.
+|*Tsky* |Az égbolt hőmérséklete a Hold mögött a vételi frekvencián (K).
+|*MNR* |Az Ön és a DX állomás közötti polarizációs eltérésből eredő veszteség (dB) (lineáris polarizáció).
+|*Dgrd* |Az égbolt hőmérsékletéből és a Hold távolságából eredő romlás (dB) a legjobb esethez képest.
+|===
+
+Az EME65 másodpercenként kiírja az `azel.dat` fájlt az *AzEl Directory*
+mappába (<<SETTINGS_STATION>>) antennakövető programok számára: Hold, Nap,
+Doppler és a QSO-frekvencia.
+
+A *Pointing Tests* (jelölőnégyzet) kezelőszerveket jelenít meg a Nap
+zajával végzett antennairányítási tesztekhez: *1*-*6* pozíciók, *Offset*
+(fok) és *Dwell* (s); az *Auto Cycle* végiglép az eltolt pozíciókon, az *On
+Off* pedig váltakozik a Napon és a Nap mellett. Mindkettő az adatmappában
+lévő `pointing.out` fájlba írja a mért zajt, az `azel.dat` fájlba pedig a
+Nap eltolással módosított helyzetét.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+A menu:View[Radio panel] nyitja meg. A felső sor végén lévő legördülő mezőben
+választható ki a nézet, amelyet az EME65 megjegyez: *Full*, *Compact*
+(alapértelmezés) vagy *Mini* (rádió, slice, adási állapot, valamint egy
+teljesítmény- és SWR-mérő). A beépített FlexRadio bemenethez
+készült; bármely más bemenetnél ezt jelzi.
+
+[cols="2,5",options="header"]
+|===
+|Rész |Mit mutat
+
+|Fejléc
+|A rádió típusa és beceneve, a kapcsolat (*Own panadapters*, *Attached to
+SmartSDR*, *Connecting to the radio*, *Waiting for SmartSDR*, *Not
+connected*) és a slice, amelyet az EME65 követ. Amíg nincs kapcsolat, az
+állapotsor pirossal kiírja az okát (lásd <<INPUT_FLEX>>).
+
+|Vevők
+|H-hoz és V-hez egy-egy sor: antennaport és frekvencia, valamint az
+utolsó H/V kalibráció eredménye (idő, eltolt minták, elforgatás fokban,
+korreláció).
+
+|*Frequency*
+|Csak saját panadapterekkel: a vevők középfrekvenciája MHz-ben. Írjon be
+újat, és az áthangoláshoz nyomja meg a kbd:[Enter] billentyűt (a Wide
+Graph követi). Amíg a rádió ad, a program elutasítja.
+
+|*Calibrate H/V*
+|Most újra egymáshoz igazítja a H és a V csatornát: a 2. vevő kb. 3
+másodpercre az 1. vevő antennájára kapcsol, majd vissza.
+
+|*H*, *V* sorok
+|Mindkét vevő RF-erősítése (előerősítő) a rádió lépcsőiben, saját
+panadapterekkel állítható, valamint az IQ-szint dBFS-ben. Tartsa a H-t
+és a V-t egyformán. Második vevő nélkül a V sor szürke, és megmondja az
+okát (*Xpol off*, *one SCU*, *not open*).
+
+|Antenna, adás, végfok
+|A slice antennái, adási állapota, teljesítménye, SWR-, ALC- és PA-értékei,
+valamint egy Power Genius XL / Tuner Genius XL, ha a rádióhoz tartozik
+ilyen. Csak olvasható.
+
+|Állapotsor
+|Mit enged a panel, vagy az utolsó probléma (például nem érkezik IQ a
+rádióból).
+|===
+
+Az EME65 saját slice-ai soha nem adnak.
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[A Tx Tune ablak,align="center"]
+
+A menu:Setup[Tx Tune] (kbd:[Alt+T]) az EME65 saját I/Q adókimenetéhez
+készült. A *Tx Power* a kimeneti szintet állítja; az *Enable Tx I/Q
+Adjustment* engedélyezi az I/Q amplitúdó- és fáziscsúszkákat (durva és
+finom) a nem kívánt oldalsáv elnyomására; a *Tune* folyamatos 1270 Hz-es
+hangot ad, amíg ismét rá nem kattint, vagy meg nem nyomja az *OK* vagy a
+*Cancel* gombot.

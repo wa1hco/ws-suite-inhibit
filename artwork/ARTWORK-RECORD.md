@@ -11,7 +11,7 @@ hand for a copyright registration or a trademark application.
 
 | Item | Value |
 |---|---|
-| Product | WS - Weak Signal Digital Modes Suite (`PROJECT_DESCRIPTION` in `CMakeLists.txt`) |
+| Product | WS - Weak Signal Digital Mode Suite (`PROJECT_DESCRIPTION` in `CMakeLists.txt`) |
 | Programs | WS (`ws.exe`), WS-MAP (`wsmap.exe`), EME65 (`eme65.exe`) |
 | Design accepted | 2026-09-11 |
 | Design direction and final selection | Andreas Junge, N6NU |
@@ -23,7 +23,7 @@ hand for a copyright registration or a trademark application.
 - **WS** - a blue graticule globe with the letters "WS" in white, outlined in navy.
 - **WS-MAP** - the same globe, same size, with the letters "MAP".
 - **EME65** - a smaller graticule globe at lower left and a grey moon with four craters at upper right, no letters.
-- **Wordmark** - "WS" set in DejaVu Sans Bold, navy, with the tagline "Weak Signal Digital Modes Suite" in DejaVu Sans.
+- **Wordmark** - "WS" set in DejaVu Sans Bold, navy, with the tagline "Weak Signal Digital Mode Suite" in DejaVu Sans.
 
 ## How it was made
 

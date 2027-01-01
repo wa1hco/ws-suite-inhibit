@@ -1,0 +1,179 @@
+[[FLEXRADIO]]
+=== FlexRadio (direct)
+
+A *FlexRadio (direct)* rig beállítással a WS maga kommunikál a hálózaton
+át egy FlexRadióval (FLEX-6000 és FLEX-8000 sorozat). A vett hang, az
+adási hang és a PTT egyaránt közvetlenül a rádión keresztül megy: nem kell
+hozzá hangkártya, DAX, CAT-program és virtuális kábel. A SmartSDR közben
+futhat, ezen vagy egy másik számítógépen, de nem szükséges.
+
+NOTE: A *Radio panel* és ennek a szakasznak az új szövegei a programban
+még nincsenek lefordítva. A feliratok ezért itt angolul szerepelnek,
+ahogyan a WS megjeleníti őket.
+
+==== Beállítás
+
+. A menu:Fájl[Beállítások > Rádió] alatt válassza a *FlexRadio (direct)*
+  rigot.
+. A *Radio:* mezőben válassza ki a rádiót. A *First radio found* az első
+  FlexRadiót veszi, amely bejelentkezik a hálózaton; az eddig hallott
+  rádiók név szerint szerepelnek a listában. Ha egy rádió nem jelenik meg
+  (másik alhálózaton, router mögött vagy VPN-en át), írja be az IP-címét.
+. Kattintson az *OK* gombra. Ennyi az egész.
+
+Azokat a beállításokat, amelyeknek másként nem lenne értelme, a WS maga
+állítja be: a *PTT Vezérlés* *CAT* (a rádió saját magát kapcsolja
+adásra), az *Üzemmód* *Data/Pkt* (a slice DIGU-ra áll, JTTY, RTTY, PSK és
+CW esetén is, amelyeket a WS hangokként ad), az *Osztott (Split) működés*
+pedig *Szimulál* vagy *Nincs* (adáshoz a WS áthangolja a slice-ot). Az
+*Audio* fülön az eszközöknél *FlexRadio audio* látható.
+
+A rádió UDP-n küldi a hangot a WS-nek. Ha a Radio panel azt írja, hogy
+_No audio from the radio - is a firewall blocking WS (UDP)?_, engedélyezze
+a `ws.exe` programot a tűzfalban a magánhálózatokra.
+
+==== Melyik slice-ot használja a WS
+
+A WS-nek egy slice kell, vagyis egy vevő a rádióban. Ezt magától
+megtalálja:
+
+* *Fut a SmartSDR:* a WS a SmartSDR TX slice-át használja. A WS ugyanúgy
+  kapcsolódik a SmartSDR-hez, mint a DAX és a CAT; nem foglal saját
+  kliens-helyet, és a SmartSDR ezen a slice-on mutatja a WS frekvencia- és
+  üzemmódváltásait.
+* *Nincs SmartSDR:* a WS saját kliensként, *WS* néven kapcsolódik, saját
+  panadapterrel és saját A slice-szal. Ez a rádió egyik kliens-helyét
+  foglalja.
+
+Másik slice használatához válassza ki azt a Radio panel *Slice* mezőjében
+(lásd alább). A WS megjegyzi a választást, és a következő indításkor
+ugyanazon a slice-on folytatja. A *Beállítások* csak a rádiót választja
+ki; a slice-ot soha nem változtatja meg.
+
+Amikor a WS átvesz egy slice-ot, DIGU-ra állítja; amikor a WS elhagyja a
+SmartSDR egy slice-át, az visszakapja korábbi üzemmódját.
+
+Ha a SmartSDR-t bezárják vagy újraindítják, miközben a WS annak egyik
+slice-át használja, a WS vár, és magától újra kapcsolódik, amint a
+SmartSDR ismét fut. Ha a slice végleg eltűnt, a Radio panel a _Waiting for
+..._ üzenetet mutatja, és felkínálja a *Create WS slice* lehetőséget: a WS
+ekkor saját slice-szal folytatja.
+
+[[RADIO_PANEL_WS]]
+==== Radio panel
+
+A menu:Nézet[Radio panel] megnyitja a rádió kezelőablakát. Ugyanaz az
+ablak, mint a WS-MAP-ben és az EME65-ben, de a WS-ben a kezelőszervei
+működnek. A felső sor végén lévő legördülő mezőben választható ki a nézet,
+amelyet a WS megjegyez (ha az ablak nyitva van, amikor a WS bezárul, a
+következő indításkor újra megnyílik):
+
+* *Full*: minden, ami az alábbi táblázatban szerepel.
+* *Compact* (alapértelmezés): ugyanaz, kisebb helyen.
+* *Mini*: csak a rádió, a slice, az adási állapot, valamint egy teljesítmény-
+és SWR-mérő.
+
+image::radio-panel.png["Radio panel ablak",align="center"]
+
+image::radio-panel-compact.png["Radio panel ablak, Compact",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Elem |Mit mutat vagy mit csinál
+
+|Címsor
+|A rádió (pl. *FLEX-8600 "Garage"*) és az, hogyan kapcsolódik hozzá a WS:
+*Attached to RYZEN* (egy SmartSDR állomás), *WS's own slice* vagy
+*Waiting*.
+
+|*Slice A* / frekvencia / üzemmód
+|A WS által használt slice, annak frekvenciája és üzemmódja. *TX slice*,
+ha ez az adó slice, különben a *TX: B* megnevezi az adó slice-ot.
+
+|*Slice*
+|Minden slice, amelyet a WS használhat: minden SmartSDR állomásnál *its
+TX slice* (mindig az, amelyiken a SmartSDR ad) és az állomás minden
+slice-a betűjellel, valamint a *WS's own slice*. A választás azonnal
+érvényes; az állapotsor _Switching to ..._ üzenetet mutat, amíg a váltás
+tart. Adás közben nem lehetséges.
+
+|*Make TX*
+|Csak akkor látható, ha a WS által használt slice nem az adó slice:
+azonnal adó slice-szá teszi (a SmartSDR-ben látszik, ahogy a TX jelölés
+átkerül). A WS adáskor és hangoláskor ezt egyébként is magától megteszi.
+
+|*Create WS slice*
+|Csak akkor látható, amíg a WS egy eltűnt slice-ra vár: a WS helyette
+saját slice-szal folytatja.
+
+|*Antenna*
+|A WS slice-ának antennája, vételre és adásra együtt. SmartSDR slice-on
+ugyanígy működik: a SmartSDR megmutatja a változást. Adás közben nem
+lehetséges.
+
+|*Filter*
+|A WS slice-ának vételi szűrője: *3.1 kHz* (0-3100 Hz, alapértelmezés)
+vagy *6 kHz*, vagyis minden, amit a Wide Graph mutatni tud. A szűrőn
+kívüli jelek gyengébben vagy egyáltalán nem érkeznek meg, a rádióban
+beállított szűrőmeredekségtől függően. A WS a saját slice-án beállítja a
+szűrőt, a SmartSDR ennél keskenyebb slice-át pedig kiszélesíti, amikor
+átveszi a slice-ot, valamint sáv- vagy üzemmódváltás után; amikor a WS
+elengedi, a SmartSDR slice-a visszakapja a régi szűrőjét. Ha közben a
+SmartSDR-ben keskenyebbre veszi a szűrőt, a WS nem nyúl hozzá, és az alsó
+sor jelzi ezt.
+
+|*Antenna Genius*
+|Ha a hálózaton van Antenna Genius: annak a portnak az antennája,
+amelyre ez a rádió csatlakozik. Az *AUTO* azt jelenti, hogy az Antenna
+Genius a sáv alapján választ; ekkor a mező szürke (az itteni
+választáshoz kapcsolja ki az AUTO-t az Antenna Geniuson).
+
+|*Also on the radio*
+|A rádió többi slice-a (*other panadapter* jelöléssel, ha másik
+panadapteren vannak) és az Antenna Genius másik portja. Csak kijelzés; a
+WS nem változtat rajtuk.
+
+|*State*
+|Az adó állapota: *Ready*, *Transmitting*, *Tuning* vagy *Not ready* az
+okkal együtt (például az interlock vagy egy erősítő).
+
+|*Power* / *Tune*
+|Az adási és a hangolási teljesítmény a rádió maximumának százalékában,
+az aktuális sávra, ahogyan a SmartSDR beállítja. A WS mindkettőt sávonként
+megjegyzi, és újra beállítja, amikor visszatér az adott sávra.
+
+|*Tune* (gomb)
+|Vivő hangolási teljesítménnyel; a leállításhoz kattintson újra. Nem
+használható, amíg a WS ad.
+
+|*Forward* / *SWR* / *ALC* / *PA*
+|Előremenő teljesítmény, SWR, a rádió ALC-je, valamint a PA hőmérséklete,
+feszültsége és árama. ALC: 0 % -10 dBFS-nél és alatta (nincs
+ALC-beavatkozás), 50 % -5 dBFS-nél, ahol a PA kezd túlvezérlődni (sárga),
+100 % 0 dBFS-nél (90 %-tól piros). Ha nem zöld, csökkentse a *Power*
+értékét vagy a hangszintet. Ugyanaz a skála, mint az állapotsorban a *PWR,
+SWR és ALC megjelenítése* beállítással.
+
+|*Power Genius XL* / *Tuner Genius XL*
+|Ha ezek a hálózaton vannak: állapotuk, teljesítményük és SWR-jük,
+valamint *Operate*/*Standby*, *Bypass*/*Operate* és *Autotune*. Mindegyik
+alatt egy sávpár mutatja az előre menő teljesítményt (skála 1500 W-ig) és az SWR-t.
+|===
+
+Az alsó sor mutatja, mit tett az utolsó kattintás, vagy mi a hiba
+(például _Antenna not changed: transmitting_ vagy _No audio from the
+radio: no free DAX channel for slice A_).
+
+==== A WS és a WS-MAP együtt
+
+A WS-MAP a *FlexRadio* bemenettel (*Follow SmartSDR / Maestro*) annak a
+slice-nak a panadapterét továbbítja, amelyet a WS használ, és követi azt:
+ha a WS Radio panel ablakában slice-ot vált, a WS-ben sávot vált, vagy a
+WS saját slice-ára vált, a WS-MAP is követi. Egy kattintás a WS-MAP-ben a
+WS slice-át hangolja; dupla kattintás hívja az állomást. Ehhez semmit sem
+kell beállítani. A WS-MAP *SDR setup* fülén beállított *Slice* ezt
+felülbírálja, egy második WS és WS-MAP párhoz egy másik slice-on.
+
+A WS-MAP ehhez sem foglal kliens-helyet. A `wsmap.exe` programot is
+engedélyezze a tűzfalban: az IQ-adatok is UDP-n érkeznek. Lásd a WS-MAP
+felhasználói kézikönyvet.

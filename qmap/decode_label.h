@@ -38,15 +38,18 @@ struct DecodeLabel {
                             // positions the label on the blob; fsked_khz is what
                             // click-to-work sends to WSJT-X so the QSO lands on
                             // the sked channel. -1 = unknown -> fall back to frx.
+    bool    is_fox;         // FT8-wide: a Fox (F/H DXpedition) — paints orange
 
     // C++11 explicit ctor (gnu++11 mode in this build doesn't accept
     // QList::append({...}) brace-enclosed init lists).
     DecodeLabel(double f, const QString& c, qint64 t, int h, bool cq = false,
                 const QString& g = QString{}, bool active = false,
-                const QString& m = QString{}, int ep = -1, double fsk = -1.0)
+                const QString& m = QString{}, int ep = -1, double fsk = -1.0,
+                bool fox = false)
         : freq_khz(f), callsign(c), last_seen_ms(t), hits(h), is_cq(cq),
-          grid(g), mode(m), is_active(active), even_period(ep), fsked_khz(fsk) {}
-    DecodeLabel() : freq_khz(0), last_seen_ms(0), hits(0), is_cq(false), is_active(false), even_period(-1), fsked_khz(-1.0) {}
+          grid(g), mode(m), is_active(active), even_period(ep), fsked_khz(fsk),
+          is_fox(fox) {}
+    DecodeLabel() : freq_khz(0), last_seen_ms(0), hits(0), is_cq(false), is_active(false), even_period(-1), fsked_khz(-1.0), is_fox(false) {}
 };
 
 // Font-size choice for the callsign overlay. Menu values:
@@ -68,9 +71,18 @@ enum class DecodeLabelFontSize {
 //   Bottom = stack up from the bottom edge of the upper waterfall
 //            (just above the divider) — keeps recent signal traces
 //            visible and pushes labels into the older / faded area
+//   BelowTop = like Top, but the stack starts
+//            kDecodeLabelBelowTopOffsetPx further down so the newest
+//            waterfall traces at the very top stay visible
 enum class DecodeLabelPosition {
-  Top    = 0,
-  Bottom = 1,
+  Top      = 0,
+  Bottom   = 1,
+  BelowTop = 2,
 };
+
+// Pixel offset for DecodeLabelPosition::BelowTop: the first label row
+// starts this many pixels below the top of the waterfall (whose top
+// edge is y=30, below the frequency scale). Single tuning knob.
+constexpr int kDecodeLabelBelowTopOffsetPx = 18;
 
 #endif // DECODE_LABEL_H

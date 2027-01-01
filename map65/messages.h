@@ -47,6 +47,7 @@ private slots:
   void selectCallsign2(bool ctrl, bool isDoubleClick);
   void on_cbCQ_toggled(bool checked);
   void on_cbCQstar_toggled(bool checked);
+  void on_cbLast3CQ_toggled(bool checked);
   void onFinished(QNetworkReply *reply);     // Handles the reply from web request
 
 private:
@@ -77,6 +78,7 @@ private:
   bool m_diskMode = false;
   bool m_cqOnly;
   bool m_cqStarOnly;
+  bool m_last3CQ = true;   // a station's identical CQ: only its newest 3 lines (OK1DIX)
   bool doLiveCQ=true; //liveCQ
   void CreateLiveCQ(QStringList cqliveText);  //liveCQ
   void sendPSKReporterData(QStringList decodeList);  //PSKReporter

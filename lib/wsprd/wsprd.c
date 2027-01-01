@@ -989,6 +989,12 @@ int main(int argc, char *argv[])
         fclose(fhash);
     }
     
+    // Correct fmin, fmax once for the dial frequency error (was added again
+    // on every pass). WSPR-15 candidate frequencies are in 1/8 Hz units
+    // (WSJT-X 3.3.0-beta11 0d77a1b5a).
+    fmin += dialfreq_error*(wspr_type == 15 ? 8.0 : 1.0);    // dialfreq_error in Hz
+    fmax += dialfreq_error*(wspr_type == 15 ? 8.0 : 1.0);
+
     //*************** main loop starts here *****************
     for (ipass=0; ipass<npasses; ipass++) {
         if(ipass==1 && ndecodes_pass == 0 && npasses>2) ipass=2;
@@ -1097,10 +1103,6 @@ int main(int argc, char *argv[])
                 }
             }
         }
-        
-        // Compute corrected fmin, fmax, accounting for dial frequency error
-        fmin += dialfreq_error;    // dialfreq_error is in units of Hz
-        fmax += dialfreq_error;
         
         // Don't waste time on signals outside of the range [fmin,fmax].
         i=0;

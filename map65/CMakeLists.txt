@@ -78,6 +78,14 @@ else()
   )
 endif()
 
+# Built-in FlexRadio input (H and V on the two SCUs) on the shared driver in
+# ../flexradio, which needs C++17 -- in a library of its own so EME65 keeps
+# its C++ standard.
+add_library (map65_flex STATIC flexxpol.cpp)
+set_target_properties (map65_flex PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
+target_compile_options (map65_flex PRIVATE -Wno-error)
+target_link_libraries (map65_flex PUBLIC flexradio Qt5::Network)
+
 # Binary is eme65.exe; the CMake target keeps its old name so the rest of
 # this file needs no churn.
 set_target_properties(map65 PROPERTIES OUTPUT_NAME eme65)
@@ -93,6 +101,8 @@ target_include_directories(map65 PRIVATE
 target_link_libraries(map65 PRIVATE
     wsjt_qt
     m65impl
+    map65_flex
+    qmap_flex
     ${FFTW3_LIBRARIES}
     Qt5::Widgets
     Qt5::Network

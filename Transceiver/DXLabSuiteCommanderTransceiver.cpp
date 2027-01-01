@@ -161,6 +161,7 @@ void DXLabSuiteCommanderTransceiver::do_stop ()
 void DXLabSuiteCommanderTransceiver::do_ptt (bool on)
 {
   CAT_TRACE (on << ' ' << state ());
+  if (on && held_) send_frequency (held_, held_mode_);
   if (use_for_ptt_)
     {
       simple_command (on  ? "<command:5>CmdTX<parameters:0>" : "<command:5>CmdRX<parameters:0>");
@@ -218,6 +219,37 @@ void DXLabSuiteCommanderTransceiver::do_ptt (bool on)
 void DXLabSuiteCommanderTransceiver::do_frequency (Frequency f, MODE m, bool /*no_ignore*/)
 {
   CAT_TRACE (f << ' ' << state ());
+  if (!state ().ptt () && other_tx ())
+    {
+      // Our Rx dial would move the other program's transmission (with Fake It
+      // by twice the Doppler correction): send it when the rig is free again.
+      held_ = f;
+      if (UNK != m) held_mode_ = m;
+      update_rx_frequency (f);
+      if (UNK != m) update_mode (m);
+      return;
+    }
+  send_frequency (f, m);
+}
+
+// The rig transmits although we did not key it: another program that shares
+// Commander, or the operator.
+bool DXLabSuiteCommanderTransceiver::other_tx ()
+{
+  auto reply = command_with_reply ("<command:9>CmdSendTx<parameters:0>");
+  bool const on = 0 == reply.indexOf ("<CmdTX:") && "ON" == reply.mid (reply.indexOf ('>') + 1);
+  if (on)
+    {
+      shared_ = true;
+      since_other_tx_.start ();
+    }
+  return on;
+}
+
+void DXLabSuiteCommanderTransceiver::send_frequency (Frequency f, MODE m)
+{
+  held_ = 0;
+  held_mode_ = UNK;
   auto f_string = frequency_to_string (f);
   if (UNK != m && m != get_mode ())
     {
@@ -270,6 +302,28 @@ void DXLabSuiteCommanderTransceiver::do_poll ()
   if (0 == reply.indexOf ("<CmdFreq:"))
     {
       auto f = string_to_frequency (reply.mid (reply.indexOf ('>') + 1));
+      if (!state ().ptt ())
+        {
+          // While another program transmits, and until it has put its Rx dial
+          // back, the rig is on that program's Tx frequency: not a new dial
+          // for us. Ask after reading the dial, so a Tx that starts now counts.
+          if (other_tx ()) return;
+          if (held_)
+            {
+              send_frequency (held_, held_mode_);
+              return;
+            }
+          if (shared_)
+            {
+              if (since_other_tx_.elapsed () < 1500) return;
+              if (f != state ().frequency ())
+                {
+                  // It also moves the dial just before it keys: look again.
+                  QThread::msleep (200);
+                  if (other_tx ()) return;
+                }
+            }
+        }
       if (f)
         {
           if (!state ().ptt ()) // Commander is not reliable on frequency

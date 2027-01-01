@@ -91,6 +91,10 @@ public:
 
 signals:
   void freezeDecode2(int n);
+  void waterfallDoubleClicked(bool lower, double freq_khz);   // relayed from CPlotter
+  // The center frequency field was edited (MHz): the built-in FlexRadio
+  // input moves its receivers there.
+  void centerFreqEdited(double mhz);
   void f11f12(int n);
   // Mirror toggle: WideGraph row checkbox ? MainWindow View menu.
   void   decodeLabelsEnabledChanged(bool on);
@@ -109,6 +113,24 @@ private slots:
 
 protected:
   virtual void keyPressEvent( QKeyEvent *e );
+  // View: zoom and pan the wideband waterfall, as in WS-MAP. The picture
+  // only -- the decode window stays what Span and Offset say.
+  void zoomView(double x_frac, int steps);
+  void panView(double delta_khz);
+  void resetView();
+  void applyView();
+public:
+  // The built-in FlexRadio with panadapters of its own: the center frequency
+  // field is its dial, editable without "Force Center Freq".
+  void setCenterEditable(bool on);
+  // Attached to SmartSDR the center is its H panadapter's: "Force Center
+  // Freq" could only mislabel the scale, so it is greyed out (N1AV).
+  void setForceCenterAllowed(bool on);
+  // The center frequency set from elsewhere (the Radio panel): the field
+  // and the value the Wide Graph keeps and saves.
+  void setCenterMHz(double mhz);
+protected:
+  int  binsPerPixelFor(double span_khz) const;
   void resizeEvent(QResizeEvent* event);
 
 private slots:
@@ -142,6 +164,15 @@ private:
   qint32 m_fCal;
   qint32 m_mode65;
   qint32 m_TRperiod=60;
+  // View (zoomView). 0 = no zoom: the waterfall shows the decode window.
+  // Otherwise the kHz shown and the view's center, as an offset from the
+  // stream center like Offset's. Span presets 5/10/20/30/48/96/192 kHz.
+  double m_zoomSpanKhz = 0.0;
+  double m_zoomCenterKhz = 0.0;
+  int    m_nbppDecode = 1;              // bins per pixel of the decode window (Span)
+  bool   m_centerEditable = false;      // setCenterEditable()
+  int    m_nkhz = 0;                    // stream center, integer kHz (dataSink2)
+  bool   m_viewPending = false;         // a saved view, applied once the plot has its width
 
   // Decoded-callsign overlay state.
   QList<DecodeLabel> m_decodeLabels;

@@ -1,0 +1,96 @@
+[[RECORDINGS]]
+== 録音
+
+WS-MAPは受信したIQデータを `.qm` ファイルとして保存し、後で再生できます。
+例えば別の設定を試したり、バンドのオープンを見せたりするのに使えます。
+
+=== 保存
+
+**Save** メニューで選びます。
+
+[cols="2,5",options="header"]
+|===
+|項目 |保存されるもの
+
+|**None**
+|何も保存しません（既定値）。
+
+|**Save decoded**
+|何かがデコードされたピリオドだけ。
+
+|**Save all**
+|すべてのピリオド。
+|===
+
+保存中は **Monitor** ボタンが黄色になり、ステータスバーに **Save decoded** または
+**Save all** と表示されます。ファイルは **Station** タブの **Save Directory**
+（既定値: インスタンスの `save` フォルダー、<<FILES>> 参照）に保存されます。
+
+[cols="2,5",options="header"]
+|===
+|モード |ファイル
+
+|Q65
+|1分ごとに1ファイル。名前は `yyMMdd_hhmm.qm`。
+
+|ワイドモード
+|15秒ピリオドごとに1ファイル、ストリームのIQレートで保存。名前は
+`yyMMdd_hhmmss.qm`（256 kHzで1ファイル最大7.7 MB）。完全なピリオドだけが
+保存されるため、最初のファイルは **Monitor** をオンにした後の次のピリオドから
+始まります。**Save decoded** では、ピリオド中またはその直後に何かがデコード
+されたときにそのピリオドが書き込まれます。ファイルには、どのワイドモードが
+オンだったかも記録されます。
+|===
+
+録音の再生中は何も保存されません。
+
+[[PLAYBACK]]
+=== 開くと再生
+
+menu:File[Open] は **Monitor** を停止し、`.qm` または `.iq` ファイルを尋ねます。
+
+**Q65の録音**（1分）は、QMAPと同様に読み込まれ、ウォーターフォールに描画され、
+デコードされます。menu:File[Open next in directory]（kbd:[F6]）はフォルダー内の
+次のファイルを、menu:File[Decode remaining files in directory]
+（kbd:[Shift+F6]）は以降のすべてのファイルを順にデコードします。
+
+**ワイドモードの録音** は、ライブストリームとして実時間で再生されます。
+
+* WS-MAPは録音時に使われていたワイドモードをオンにします。
+* 録音は、WS-MAPが動作しているIQレートで作成されている必要があります。
+  そうでない場合は、WS-MAPを起動すべきレートがメッセージで示されます。
+* 再生は、ファイルが録音されたのと同じ偶数または奇数の次のピリオドで始まるため、
+  偶数/奇数は正しく保たれます。それまではステータスバーに赤で
+  __<file>: waiting for the next full even/odd period (hh:mm:ss)__、その後
+  __Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss__ と表示されます。
+  ウォーターフォールはファイルの再生中だけ動きます。
+* **Monitor** はオフのままでシアンになります。**Monitor** をクリックすると
+  再生を止めてライブ入力に戻ります。
+* **Open** は1つのファイルを再生します。**Open next in directory** と **Decode remaining
+  files in directory** は次のファイルまたは以降のすべてのファイルを再生します。
+  ファイルの再生中に使うと、そのファイルの後ろに予約され、途切れなく再生が
+  続きます。連続するピリオドは間を空けずに再生されるため、ピリオドの境界を
+  またぐテキストも途切れません。
+* 再生は録音時のレベルで行われます。
+* デコードはライブと同じように見えますが、WSにもPSK Reporterにも送られません。
+* フォルダーにファイルがなくなると、ステータスバーに __Playback no more
+  recordings in the folder__ と表示されます。
+
+=== その他のファイル項目
+
+[cols="2,5",options="header"]
+|===
+|項目 |機能
+
+|**Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir**
+|確認の後、**Save Directory** 内の録音を削除します: Q65のファイル
+（`yyMMdd_hhmm`）とワイドモードのファイル（`yyMMdd_hhmmss`）。
+
+|**Export .wav file at fQSO (60 s)**
+|Q65、開いた録音について: 選択した周波数の信号を、WSで開ける12 kHzの
+`.wav` ファイル（インスタンスフォルダーの `000000_nnnnnn.wav`）として書き出します。
+
+|**Export .wav file at fQSO (30 s, first part)** / **(30 s, second part)**
+|前半または後半の30秒（Q65-30）について同じ処理を行います。
+|===
+

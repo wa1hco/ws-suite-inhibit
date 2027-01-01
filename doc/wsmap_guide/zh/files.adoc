@@ -1,0 +1,58 @@
+[[FILES]]
+== 文件和文件夹
+
+WS-MAP 把自己的文件保存在独立的数据文件夹中：在 Windows 上为
+`%LOCALAPPDATA%\WSMAP`（menu:File[Open WS-MAP data directory] 可打开它）。
+较早安装的 QMAP 的设置会在首次启动时被接管一次。
+
+[cols="2,5",options="header"]
+|===
+|文件或文件夹 |内容
+
+|`wsmap.ini`
+|设置（数据文件夹）。用 `--rig-name <name>` 启动的 WS-MAP
+使用 `wsmap-<name>.ini`。
+
+|`instance-1` ... `instance-4`
+|各实例的工作文件夹（按 **Instance ID**）。录音、导出的
+`.wav` 文件、`fadd.txt`、`azel.dat` 和 `pointing.out` 都保存在这里。
+
+|`instance-N\save`
+|录音的默认 **Save Directory**。
+
+|`all_qmap.txt`
+|所有解码结果，每条一行：Q65 和宽带模式（FT8、FT4、FT2、JTTY、
+RTTY）。实例 1 的位于数据文件夹中，实例 2-4 的位于
+各自的实例文件夹中。
+
+|`wsmap.log`
+|诊断信息，在开启 menu:File[Write log file] 时写入：实例 1 的位于数据文件夹中，
+实例 2-4 的位于实例文件夹中。上一次会话的日志
+保留为 `wsmap.log.1`。
+
+|`fadd.txt`
+|**Fadd** 控件的列表，每行一个值（MHz）。
+
+|`azel.dat`
+|月球和太阳的位置、多普勒以及所选频率，供天线
+跟踪使用（位于 **AzEl Directory** 中）。
+|===
+
+=== 命令行
+
+[cols="2,5",options="header"]
+|===
+|选项 |作用
+
+|`--rig-name <name>`
+|使用设置文件 `wsmap-<name>.ini`，用于第二个实例。
+
+|`--config <file>`
+|使用指定的设置文件。
+
+|`--samplerate <Hz>`
+|以此 IQ 采样率运行，覆盖相应设置。
+
+|`--open <file>`
+|启动时打开一个录音，与 menu:File[Open] 的作用相同。
+|===

@@ -15,6 +15,13 @@ adatkönyvtárában lévő `wsjtx_log.adi`. A *Választás* egy meglévő `.adi`
 fájlt jelöl ki, vagy új nevet ad meg. Az *OK* után a WS erre a fájlra vált,
 és a volt QSO állapothoz újraolvassa.
 
+|*Napló megosztása*
+|Több WS példány, vagy hálózati meghajtón több számítógép, egyetlen ADIF fájlba
+naplóz, és néhány másodpercen belül látja egymás QSO-it (volt QSO állapot, Aktív
+állomások). Bejelölve a *Napló helye* a közös naplót mutatja, alapértelmezésben
+a `--rig-name` nélkül indított WS naplóját; minden példányban ugyanazt a fájlt
+állítsa be. Kikapcsolva ez a példány újra a saját naplóját használja.
+
 |*A QSO naplózásakor megerősítést kér*
 |73 vagy szabad szöveges üzenet küldésekor megnyitja a részben kitöltött
 *Log QSO* ablakot. Kikapcsolja az *Automatikus naplózás* opciót.
@@ -73,7 +80,8 @@ TIP: A Cloudlog- vagy Wavelog-feltöltést a *Haladó* fülön állíthatja be.
 https://pskreporter.info[PSK Reporter] szolgáltatásnak. Az antenna szövege
 a *Frekvenciák* fül *Állomás információk* részéből származik, az aktuális
 sávra vonatkozóan. A rögzített fájlokból származó dekódolások nem kerülnek
-spotolásra.
+spotolásra. RTTY-ben, PSK-ban és CW-ben a WS a vett szövegből kiolvasott hívójeleket
+spotolja (lásd <<CONVERSATIONAL_MODES>>).
 
 |*TCP/IP kapcsolat használat*
 |UDP helyett TCP-t használ. Csak akkor szükséges, ha az UDP riportok útközben
@@ -108,6 +116,12 @@ forrása, és a *Q65 Pileup* üzemhez (*Haladó* fül) szükséges.
 |Csak CQ-típusú üzeneteket küld a saját LiveCQ szerverére, pl.
 `\http://localhost:3000/api/livecq_update`. Üres URL esetén nem csinál
 semmit. Kikapcsolt *N6NU* esetén a zöld pipákat erről a szerverről kéri le.
+
+|*Vételi polarizáció:*
+|H/V EME-hez, polarizációnként egy WS példánnyal: az a polarizáció,
+amelyet ez a WS példány vesz, `H` vagy `V` (`--` = nincs megadva). Az N6NU
+LiveCQ a dekódolásai mellett mutatja, így ugyanannak az állomásnak a H és V
+jelentései megkülönböztethetők. Példányonként egyszer kell beállítani.
 |===
 
 NOTE: A rögzített fájlokból származó dekódolások csak az N6NU szerverre

@@ -1,0 +1,96 @@
+[[RECORDINGS]]
+== 錄製檔
+
+WS-MAP 可以將接收到的 IQ 資料儲存為 `.qm` 檔，並在之後
+播放，例如用來嘗試其他設定，或展示一次波段開通。
+
+=== 儲存
+
+在 **Save** 選單中選擇：
+
+[cols="2,5",options="header"]
+|===
+|項目 |儲存的內容
+
+|**None**
+|不儲存（預設）。
+
+|**Save decoded**
+|只儲存有解碼結果的週期。
+
+|**Save all**
+|儲存每個週期。
+|===
+
+儲存期間，**Monitor** 按鈕為黃色，狀態列顯示
+**Save decoded** 或 **Save all**。檔案存放在
+**Station** 分頁的 **Save Directory**（預設：實例的 `save` 資料夾，請參閱 <<FILES>>）。
+
+[cols="2,5",options="header"]
+|===
+|模式 |檔案
+
+|Q65
+|每分鐘一個檔案，檔名為 `yyMMdd_hhmm.qm`。
+
+|寬頻模式
+|每個 15 秒週期一個檔案，使用資料流的 IQ 取樣率，檔名為
+`yyMMdd_hhmmss.qm`（256 kHz 時每個檔案最大 7.7 MB）。只會儲存完整的
+週期，因此第一個檔案從開啟 **Monitor** 之後的下一個週期
+開始。使用 **Save decoded** 時，只要週期期間或剛結束時
+有任何解碼，就會寫入該週期。檔案也會記錄
+當時開啟了哪些寬頻模式。
+|===
+
+播放錄製檔期間不會儲存任何資料。
+
+[[PLAYBACK]]
+=== 開啟與播放
+
+menu:File[Open] 會停止 **Monitor**，並要求選擇 `.qm` 或 `.iq` 檔。
+
+**Q65 錄製檔**（一分鐘）會被讀入、繪製在瀑布圖上並
+解碼，與 QMAP 相同。menu:File[Open next in directory]（kbd:[F6]）開啟
+資料夾中的下一個檔案，menu:File[Decode remaining files in directory]
+（kbd:[Shift+F6]）則依序解碼後面所有的檔案。
+
+**寬頻模式錄製檔**會以即時資料流的方式即時播放：
+
+* WS-MAP 會開啟錄製時所用的寬頻模式。
+* 錄製檔必須以 WS-MAP 目前執行的 IQ 取樣率錄製；
+  否則會出現訊息，指出 WS-MAP 應以哪個取樣率啟動。
+* 播放會從與錄製時相同的下一個偶數或奇數週期開始，
+  讓偶數／奇數保持正確。在此之前，狀態列以紅色顯示
+  __<file>: waiting for the next full even/odd period (hh:mm:ss)__，接著顯示
+  __Playback: <file> (recorded hh:mm:ss) plays since hh:mm:ss__。
+  瀑布圖只在檔案播放時才會捲動。
+* **Monitor** 保持關閉並變成青色。按一下 **Monitor** 可停止
+  播放並回到即時輸入。
+* **Open** 播放單一檔案。**Open next in directory** 與 **Decode remaining
+  files in directory** 播放下一個檔案或後面所有的檔案；若在
+  檔案播放期間使用，它們會排在目前檔案之後，讓播放
+  不中斷地繼續。連續的週期會首尾相接地播放，因此跨越
+  週期邊界的文字仍能保持完整。
+* 以錄製時的電平播放。
+* 解碼結果看起來與即時解碼相同，但不會傳送到 WS 或 PSK Reporter。
+* 資料夾中沒有更多檔案時，狀態列會顯示 __Playback no more
+  recordings in the folder__。
+
+=== 其他檔案項目
+
+[cols="2,5",options="header"]
+|===
+|項目 |功能
+
+|**Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir**
+|確認後，刪除 **Save Directory** 中的錄製檔：
+Q65 檔案（`yyMMdd_hhmm`）與寬頻模式檔案（`yyMMdd_hhmmss`）。
+
+|**Export .wav file at fQSO (60 s)**
+|Q65，適用於已開啟的錄製檔：將所選頻率上的訊號
+寫成 12 kHz 的 `.wav` 檔（位於實例資料夾中的 `000000_nnnnnn.wav`），
+供 WS 開啟。
+
+|**Export .wav file at fQSO (30 s, first part)** / **(30 s, second part)**
+|同上，適用於前半分鐘或後半分鐘（Q65-30）。
+|===

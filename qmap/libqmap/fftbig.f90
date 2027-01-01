@@ -18,6 +18,18 @@ subroutine fftbig(dd,nmax)
   common/cacb/ca
   equivalence (rfilt,cfilt)
   data first/.true./,npatience/0/
+
+! In-place plan through one buffer argument: passing ca twice to
+! fftwf_plan_dft_1d aliases two Fortran dummies (WSJT-X af14baf74).
+  interface
+     function wsjt_fftwf_plan_dft_1d_inplace(n,buffer,isign,iflags)  &
+          bind(C) result(plan)
+       import :: c_int, c_ptr, c_float_complex
+       integer(c_int), value :: n, isign, iflags
+       complex(c_float_complex), dimension(*), intent(inout) :: buffer
+       type(c_ptr) :: plan
+     end function wsjt_fftwf_plan_dft_1d_inplace
+  end interface
   save
 
   if(nmax.lt.0) go to 900
@@ -34,7 +46,7 @@ subroutine fftbig(dd,nmax)
 ! any libqmap call). Live rate switching mid-session would invalidate
 ! this plan — out of scope; --samplerate is one-shot at startup.
      call timer('FFTplan ',0)
-     plan1=fftwf_plan_dft_1d(nfft1,ca,ca,+1,nflags)
+     plan1=wsjt_fftwf_plan_dft_1d_inplace(nfft1,ca,+1,nflags)
      call timer('FFTplan ',1)
      df=real(nrate_active,8)/nfft1            !was: 96000.d0/nfft1
      first=.false.

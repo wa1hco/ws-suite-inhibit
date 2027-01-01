@@ -8,8 +8,17 @@
 :imagesdir: ../en/images
 :experimental:
 :notitle:
+:note-caption: Nota
+:tip-caption: Consell
+:important-caption: Important
+:warning-caption: Avís
+:caution-caption: Precaució
+:figure-caption: Figura
+:table-caption: Taula
+:preface-title: Pròleg
+:last-update-label: Darrera actualització
 
-image::ws-header.png[WS - Suite de modes digitals per a senyals febles,682,126]
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
 
 [discrete]
 == Guia d'usuari de WS
@@ -17,16 +26,17 @@ image::ws-header.png[WS - Suite de modes digitals per a senyals febles,682,126]
 [preface]
 == Sobre aquesta guia
 
-WS és un conjunt de programes per a la comunicació digital amb senyals
-febles en radioafició: *WS* (el programa principal), *WS-MAP* (monitor
-de banda ampla de Q65/FT8) i *EME65* (JT65/Q65 de banda ampla per a EME).
-WS prové de _WSJT-X_ i abans es deia _WSJT-X Improved_. Tots els modes i els
-procediments bàsics d'operació són els mateixos que a WSJT-X; per a això, la
-https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[Guia d'usuari de WSJT-X]
+WS és un conjunt de programes per a la comunicació digital amb senyals febles en
+radioafició: *WS* (el programa principal), *WS-MAP* (monitor de banda ampla de Q65/FT8)
+i *EME65* (JT65/Q65 de banda ampla per a EME). WS prové de
+_WSJT-X_ i abans es deia _WSJT-X Improved_. Els modes de WSJT-X i els
+procediments bàsics d'operació són els mateixos que a WSJT-X; per a aquests, la
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
 continua sent la referència.
 
-Aquesta guia és breu a propòsit. Explica cada menú i cada ajust
-de WS, i què afegeix WS a WSJT-X.
+Aquesta guia és breu a propòsit. Explica cada menú i cada
+ajust de WS, i el que WS afegeix a WSJT-X, inclosos els modes de teclat
+RTTY, PSK i CW (vegeu <<CONVERSATIONAL_MODES>>).
 
 include::intro-variants.adoc[]
 
@@ -35,7 +45,7 @@ include::main-window.adoc[]
 [[MENUS]]
 == Menús
 
-Els menús són iguals a les tres variants de la interfície.
+Els menús són els mateixos a les tres variants de la interfície.
 
 image::menubar.png[Barra de menús de WS]
 
@@ -54,6 +64,8 @@ include::settings-general.adoc[]
 
 include::settings-radio.adoc[]
 
+include::flexradio.adoc[]
+
 include::settings-audio.adoc[]
 
 include::settings-txmacros.adoc[]
@@ -69,5 +81,7 @@ include::settings-advanced.adoc[]
 include::settings-alerts.adoc[]
 
 include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
 
 include::support.adoc[]

@@ -67,6 +67,11 @@ subroutine decode65b(s2,flip,mycall,hiscall,hisgrid,mode65,neme,ndepth,  &
      if(nqd.ne.1 .and. qual.lt.10.0) qual=0.0
      if(ndepth.lt.2 .and. qual.lt.6.0) qual=0.0
   endif
+  ! Deep Search only when the Reed-Solomon decode found nothing, as in MAP65.
+  ! The 3.3.0-beta1 rule (ported 2026-10-14) let any qual.ge.1.0 guess
+  ! override a good RS decode: in Jay N1AV's 2026-11-25 02:14 recording the
+  ! RS decode "CQ R2PX KO93" (-19 dB, also decoded by WS and G8EOH) became
+  ! "CQ YO8BCF KN36 ?" from CALL3.TXT.
   if(nkv.eq.0 .and. qual.ge.1.0) decoded=deepmsg
 
   return

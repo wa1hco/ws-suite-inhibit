@@ -1,0 +1,133 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[EME65 Wide Graph,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Wide Waterfall] opens it; EME65 always opens it at startup.
+
+* The *upper waterfall* shows the receive window: its frequency scale is
+kHz above the whole MHz. The QSO frequency is marked by a green tick.
+* The *lower waterfall* is a zoomed view around the QSO frequency, its scale
+is the offset (DF) in Hz.
+* The label at the bottom right shows the Rx and Tx frequencies.
+
+[[WIDE_GRAPH_CONTROLS]]
+=== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*SR*
+|The sample rate in kHz (96, 128, 192 or 256).
+
+|*Offset*
+|Shifts the displayed window, -24 to +24 kHz from the center.
+
+|*Span*
+|Width of the window, from 50 kHz up to 90 kHz at 96 kHz sample rate, 125 at
+128, 190 at 192 and 250 at 256 kHz (default 60). *Span* and *Offset* also set the window EME65
+decodes: signals outside it are not decoded.
+
+|*N Avg*
+|Number of spectra averaged per waterfall line (1 to 20, default 10).
+
+|*Gain*, *Zero*
+|Contrast and brightness of the waterfall.
+
+|*Auto Zero*
+|Sets *Zero* from the current noise level.
+
+|*2D Spectrum*
+|Shows the wideband spectrum as a line in the lower pane instead of the
+zoomed waterfall.
+
+|*Lock Tx=Rx Freq*
+|Keeps the Tx frequency on the QSO frequency.
+
+|*Force Center Freq (MHz)* and field
+|Uses the frequency typed in the field as the center of the window instead
+of the one the input reports. With the FlexRadio (own panadapters),
+RTL-SDR and SDRplay inputs the field is always editable: it is the
+receiver's frequency; type a new one and press kbd:[Enter] to retune.
+
+|*Set Rx Freq*
+|Si570 receivers only (see <<SETTINGS_SI570>>): tunes the Si570 to the
+forced center frequency.
+
+|*Show callsigns*
+|Shows the decoded callsigns on the upper waterfall at their frequency
+(default on, also menu:View[Show callsigns on Waterfall]). Q65 labels are
+yellow, JT65 labels cyan; *DX Call* is red, CQ calls have a green
+background. Click a label to take the station (see <<CLICK_ACTIONS>>).
+
+|*x TR*
+|How many periods a label stays after the station's last decode (1 to 5,
+default 5).
+
+|*Clear*
+|Removes all labels. They come back with the next decodes.
+|===
+
+The look of the labels (transparency, font size, position) is set in the
+*View* menu (<<MENU_VIEW>>).
+
+[[WIDE_GRAPH_MOUSE]]
+=== Mouse and keys
+
+[cols="2,5",options="header"]
+|===
+|Action |Result
+
+|Click in the upper waterfall or on its scale
+|Sets the QSO frequency (whole kHz). With
+menu:Decode[Allow re-decoding of past 3 periods], a click on a row of a
+past period selects that period for *Decode*.
+
+|Right-click in the upper waterfall
+|Sets the Tx frequency (unless *Lock Tx=Rx Freq*).
+
+|Double-click in the upper waterfall
+|Sets the QSO frequency, DF to 0 and *Tol* to 500 Hz, and decodes there
+at once. Also tunes WS there (see <<WS_TUNE>>).
+
+|Click in the lower waterfall
+|Sets the offset DF. Right-click: the Tx offset.
+
+|Double-click in the lower waterfall
+|Sets DF and decodes at QSO frequency + DF, with *Tol* at most 100 Hz.
+With menu:Decode[Keep last period in RAM] it decodes the last decoded
+period again, with your *Tol*. Also tunes WS there (see <<WS_TUNE>>).
+
+|Click / double-click on a callsign label
+|Takes the station / also switches *Enable Tx* on (see <<CLICK_ACTIONS>>).
+
+|Mouse wheel over the upper waterfall
+|Zooms in and out around the mouse pointer (steps 5, 10, 20, 30, 48, 96,
+192 kHz).
+
+|Drag on the upper scale
+|Pans the view.
+
+|kbd:[+] / kbd:[-]
+|Zoom in / out around the middle.
+
+|kbd:[Left] / kbd:[Right]
+|Pan by a tenth of the view (with kbd:[Shift]: half).
+
+|kbd:[PgUp] / kbd:[PgDn]
+|Pan by a whole view.
+
+|kbd:[Home]
+|Back to the full window.
+
+|kbd:[F11] / kbd:[F12]
+|Move DF down / up to the next multiple of 5 Hz.
+|===
+
+Hovering shows the frequency under the pointer.
+
+NOTE: Zooming changes only the picture. EME65 keeps decoding the window
+that *Span* and *Offset* select; while zoomed the title bar says so, for
+example "Wide Graph - view 20 kHz (decoding 60 kHz, Home = back)". The zoom
+keys work after a click or a wheel step in the waterfall.

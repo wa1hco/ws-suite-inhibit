@@ -1,0 +1,198 @@
+[[MAIN_WINDOW]]
+== Hovedvindue
+
+image::EME65.png["EME65 afspiller en optagelse: Wide Graph, Astronomical Data, Messages og hovedvindue",align="center"]
+
+EME65 afspiller en optagelse med tyve JT65B-stationer: Wide Graph
+med kaldesignaletiketter hen over toppen, derefter *Astronomical Data*,
+vinduet *Messages* og hovedvinduet.
+
+Den øverste rude viser smalbåndsdekodningerne på QSO-frekvensen (inden for
+*Tol*). Kolonneoverskriften lyder `Freq DF Pol UTC DT dB Message RC DS
+TxPol`: kHz over hele MHz, offset i Hz, polarisationsvinkel, UTC,
+tidsforskydning, signalrapport, meddelelse og MAP65's kvalitetstal. Med
+*Xpol* og en locator i meddelelsen er *TxPol* den polarisation, der skal sendes
+med. JT65-linjer har et `#`, Q65-linjer et `:`.
+
+Et klik på en dekodningslinje sætter stationen i *DX Call* og *DX Grid*
+(se <<CLICK_ACTIONS>>).
+
+[[MAIN_CONTROLS]]
+=== Knapper og kontroller
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Log QSO*
+|Føjer efter en bekræftelse QSO'en (dato, tid, DX Call, DX Grid og
+bånd i MHz) til `wsjt.log`. Loggede stationer tæller som kørt (se
+<<BAND_MAP>>).
+
+|*Stop*
+|Stopper monitoreringen.
+
+|*Monitor*
+|Starter og stopper monitoreringen (grøn, mens den er slået til). EME65 starter med
+monitorering slået til.
+
+|*Decode*
+|Dekoder den seneste periode igen på QSO-frekvensen. Med en tidligere
+periode valgt i Wide Graph viser den periodens tidspunkt
+(*Decode 12:03*) og dekoder i stedet den gemte periode (se <<MENU_DECODE>>).
+
+|*Erase*
+|Rydder hovedvinduet. To klik inden for et halvt sekund rydder også
+*Messages* og *Band Map*. Højreklik rydder *DX Call*, *DX Grid* og
+Tx-meddelelserne.
+
+|*Enable Tx*
+|EME65's egen sender: sender den valgte Tx-meddelelse i dit
+Tx-minut (rød, mens den er slået til). Ikke nødvendig, når WS sender.
+
+|*Halt Tx*
+|Stopper sendingen med det samme.
+
+|*DX Call*, *DX Grid*
+|Den station, du kører. Indtastes eller sættes med et klik.
+
+|*Lookup*
+|Slår *DX Call* op i `CALL3.TXT` og udfylder *DX Grid*.
+
+|*Add*
+|Tilføjer eller erstatter *DX Call* med *DX Grid* i `CALL3.TXT`. Spørger, om
+stationen vides at være aktiv på EME (de poster bruges af
+menu:Decode[Only EME calls]). Den gamle fil gemmes som `CALL3.OLD`.
+
+|*GenStdMsgs*
+|Genererer standardmeddelelserne Tx1 til Tx6 til *DX Call*.
+
+|*Tx first*
+|Send i det første (lige) minut. Sættes automatisk, når du klikker på en
+station, der sender i det andet minut.
+
+|*Tx JT65 #* / *Tx Q65 :*
+|Den mode, EME65 sender i. Klik for at skifte. Et klik på en dekodning skifter
+den til dekodningens mode.
+
+|*Set Tx Freq*
+|Sætter Tx-frekvensen til QSO-frekvensen.
+
+|*Max Drift*
+|Q65: den største frekvensdrift, dekoderen søger efter, i enheder af
+symbolraten pr. transmission (0 til 50, standard 0).
+
+|*NB* og skyder
+|Støjblanker mod impulsstøj. Blankede
+samples sættes til nul i begge polarisationer. Skyderen (0 til 100, standard
+40) indstiller tærsklen: længere til højre blankes kun kraftigere impulser.
+
+|*Tol*
+|Frekvenstolerance omkring QSO-frekvensen for smalbåndsdekodningen:
+20, 50, 100, 200, 500 (standard) eller 1000 Hz.
+
+|*Tx1* ... *Tx6*
+|Tx-meddelelserne, hver med en vælger og en knap. JT65-kortformsmeddelelser
+(RO, RRR, 73) har cyan baggrund, fri tekst lyserød.
+
+|X- og Y-målere
+|Modtageniveau for X-kanalen (H) og, med *Xpol*, Y-kanalen (V).
+|===
+
+[[STATUS_BAR]]
+=== Statuslinje
+
+[cols="2,5",options="header"]
+|===
+|Felt |Betydning
+
+|Modtagestatus
+|*Receiving* med en kode for de data, der ankommer: *I1* / *I2* = en eller to
+polarisationer af 16-bit netværksdata (SDR-bridges, Linrad og de indbyggede
+inputs), *F1* / *F2* = det samme i flydende komma, *S1* / *S2* = lydkort,
+*Flex H* / *Flex H+V* = det indbyggede FlexRadio-input med en eller to modtagere.
+Lyserød: antallet af polarisationer stemmer ikke med *Xpol*, eller *Nil* = der
+ankommer ingen data. Gul *WS Transmitting*: modtagelsen er dæmpet, mens WS
+sender (se <<WS_MUTE>>). Mens EME65 selv sender, den meddelelse,
+der sendes.
+
+|*QSO Freq*, *QSO DF*
+|QSO-frekvensen (kHz) og offset (Hz), der er indstillet i Wide Graph.
+
+|*Rx noise*
+|Støjniveau for X (og Y) i dB og andelen af samples, som støjblankeren
+har fjernet. Rød over 30 %. Sigt efter ca. 20 dB uden signaler.
+
+|JT65-felt
+|Den valgte JT65-submode.
+
+|*Decodes:*
+|Antallet af dekodninger i den seneste periode.
+
+|*WS linked* / *WS not linked*
+|Kun med *Send data to WS* slået til: grøn, når WS svarer, rød, når det ikke
+gør. Værktøjstippet fortæller, hvad du skal kontrollere, se <<WS_LINK>>.
+
+|Q65-felt
+|Den valgte Q65-submode.
+
+|*Avg*
+|Antal JT65-perioder, der er midlet.
+
+|Samplerate
+|For eksempel *96 kHz* eller *192 kHz*, vist efter en ændring i Settings.
+|===
+
+Statusmeddelelser fra de indbyggede inputs (radio fundet, tunet, kalibreret)
+vises til højre i 30 s.
+
+[[KEYBOARD]]
+=== Tastaturgenveje
+
+[cols="1,4",options="header"]
+|===
+|Tast |Handling
+
+|kbd:[F1] |Åbner denne vejledning (menu:Help[EME65 User Guide]).
+|kbd:[F2] |Åbner *Setup / Options*.
+|kbd:[F3] |Slår EME65's sender fra og til igen.
+|kbd:[F4] |Rydder *DX Call* og *DX Grid* (og vælger Tx6 med menu:Setup[F4 sets Tx6]).
+|kbd:[F6] / kbd:[Shift+F6] |Åbner den næste fil / dekoder alle resterende filer i mappen.
+|kbd:[F11] / kbd:[F12] |Flytter QSO-offset (DF) ned / op til nærmeste multiplum af 5 Hz.
+|kbd:[Alt+G] |Genererer standardmeddelelserne.
+|kbd:[Ctrl+L] |Slår *DX Call* op og genererer standardmeddelelserne.
+|kbd:[Alt+T] |Åbner *Tx Tune*.
+|kbd:[Alt+Shift+E] |Åbner `wsjt.log` i editoren.
+|kbd:[Shift+F10] |Åbner *Astronomical Data*.
+|kbd:[Ctrl+F1] |Åbner *About EME65*.
+|===
+
+Wide Graph har sine egne taster til zoom (se <<WIDE_GRAPH_MOUSE>>).
+
+[[CLICK_ACTIONS]]
+=== Klik på en station
+
+Du kan klikke på en station i hovedvinduet, i *Messages*, i *Band Map*
+og på en kaldesignaletiket i Wide Graph. Et klik et vilkårligt sted på en dekodningslinje
+tager den station, der sendte meddelelsen.
+
+[cols="2,5",options="header"]
+|===
+|Handling |Resultat
+
+|Klik
+|Sætter stationen i *DX Call* og dens locator i *DX Grid* (fra meddelelsen,
+ellers fra `CALL3.TXT`), skifter Tx-mode til dekodningens mode og
+genererer Tx-meddelelserne. Advarer med "Possible dupe", når stationen står i
+din log. I hovedvinduet og i *Messages* sætter den også *Tx first*
+modsat stationens minut og vælger Tx2, når meddelelsen
+indeholder dit kaldesignal.
+
+|kbd:[Ctrl]+klik
+|Hovedvindue og *Messages*: som et klik, med dekodningens signalrapport
+i JT65-meddelelserne (Q65-meddelelser indeholder den altid).
+
+|Dobbeltklik
+|Kun med menu:View[Double-clicking activates Enable Tx]: som et klik, og
+slår *Enable Tx* til, i EME65 eller i WS (se <<WS_CLICKS>>).
+|===

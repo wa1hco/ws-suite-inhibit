@@ -19,6 +19,11 @@ public:
   static void register_transceivers (logger_type *, TransceiverFactory::Transceivers *);
   static void unregister_transceivers ();
 
+  // N6NU: shared rig server (rigctld-ws) support
+  static bool can_share (unsigned model);
+  static unsigned net_rigctl_model ();
+  static QStringList rig_server_confs (unsigned model, TransceiverFactory::ParameterPack const&);
+
   explicit HamlibTransceiver (logger_type *, unsigned model_number, TransceiverFactory::ParameterPack const&,
                               QObject * parent = nullptr);
   // PTT-only helper used under DXLab/HRD/OmniRig wrappers (no CAT model).
@@ -46,6 +51,9 @@ private:
   void apply_physical_ptt (bool radiate);
   void start_tx_inhibit_gate ();
   void stop_tx_inhibit_gate ();
+  // True when this rig's PTT line is a local RTS/DTR pin the inhibit
+  // thread can write. Shared-rig CAT PTT is filtered by the gate instead.
+  bool inhibit_serial_ptt () const;
 
   bool ptt_on_ = false;
   bool do_pwr_;
@@ -53,7 +61,7 @@ private:
   bool do_swr_;
   bool do_alc_;
 
-  // True when PTT method is RTS or DTR.
+  // True when TX Inhibit is armed: local RTS/DTR, or shared-rig CAT.
   bool use_tx_inhibit_ = false;
   TxInhibitGate * inhibit_gate_ = nullptr;
 

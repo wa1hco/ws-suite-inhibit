@@ -3,12 +3,14 @@
 
 image::menu-Filters.png[Menuen Filtre]
 
-Hurtigfiltre til Band Activity-ruden. De lister, de bruger (Ignore-listen,
+Hurtigfiltre til ruden Bånd Aktivitet. De lister, de bruger (Ignore-listen,
 Whitelist, områder), indstilles under menu:Fil[Indstillinger > Filtre],
 se <<SETTINGS_FILTERS>>. Alle filtre kan kombineres. Afkrydsningsfeltet *BP*
-i hovedvinduet omgår dem med ét klik. Mens et Skjul-filter er
+i hovedvinduet omgår dem med ét klik. Mens et *Skjul*-filter er
 slået til, bliver statusfeltet cyan og viser "Receiving, Filters On"
-(grønt "Receiving, Filters bypassed" med *BP*).
+(grønt "Receiving, Filters bypassed" med *BP*). Meddelelser med
+kaldesignalet i *DX kaldesignal* kommer igennem *Skjul*-punkterne for stationer kørt før på
+båndet, områder og kontinenter (se <<MAIN_FILTERS>>).
 
 [cols="2,5",options="header"]
 |===
@@ -26,7 +28,7 @@ i dag", medmindre den tilhørende indstilling på fanen *Filtre* tilføjer i gå
 til listen; slet den fra menuen *Fil*.
 
 |*Ignorer stationer kørt før på båndet*
-|Stationerne forbliver synlige, men WS svarer dem ikke automatisk
+|Disse stationer forbliver synlige, men WS svarer dem ikke automatisk
 (CQ: First / Max Dist / Max dB / Min dB, Wait and Pounce, Wait and Reply).
 
 |*Ignorer stationer, kørt i dag eller i går*
@@ -57,8 +59,8 @@ området. Når du har angivet et område, viser punktet dets navn
 |Lilla baggrund for kaldesignaler fra det pågældende område.
 
 |*Fremhæv poster på Whitelist*
-|Magenta baggrund for kaldesignaler, der indeholder en post fra Whitelist.
-Selve Whitelist-filteret behøver ikke at være slået til.
+|Magenta baggrund for kaldesignaler, der indeholder en post fra Whitelist. Selve
+Whitelist-filteret behøver ikke at være slået til.
 |===
 
 [[MENU_DECODE]]
@@ -82,6 +84,8 @@ WS viser kun de punkter, der gælder for den aktuelle mode. Nogle kræver
 |*Dybt*
 |Bedste følsomhed, langsommere, med en lidt større risiko for falske dekodninger.
 Nedtonet i Echo, FreqCal og JT65 med VHF-funktioner.
+
+I JTTY, RTTY, PSK og CW har dybden ingen virkning.
 
 |*Brug multitrådet FT8-dekoder*
 |Kun FT8. Kører flere dekodertråde parallelt. På et travlt bånd giver det
@@ -155,7 +159,9 @@ Call, DX Grid og `CALL3.TXT`.
 |*Aktiver AP*
 |Det første af de to punkter. Kun FT8: a priori (AP) dekodning, som
 bruger dit kaldesignal, DX Call og QSO-tilstanden til at finde svagere meddelelser.
-AP-dekodninger markeres `a1` ... `a8`.
+AP-dekodninger markeres `a1` ... `a8`. Kaldesignaler med `/P` eller `/R` får den fulde
+AP-hjælp (også i Q65). I FT8, FT4 og FST4 genkender AP også det RR73,
+som WSJT-X 3.3 sender i en anden intern form.
 
 |*Aktiver AP*
 |Det andet punkt. Kun JT65 med VHF-funktioner: AP-dekodning for JT65.
@@ -165,14 +171,19 @@ AP-dekodninger markeres `a1` ... `a8`.
 |Efter en vellykket dekodning inden for *F Tol* af Rx-frekvensen nulstilles
 gennemsnittet, så den næste meddelelse starter forfra.
 
-|*Accepter klikhændelser fra WS-MAP/EME65*
-|Q65 og JT65 med VHF-funktioner (standard til). Et klik på en station i
-WS-MAP eller EME65 sætter DX Call, grid, frekvens og periode i WS.
-Med *Dobbelt-klik på et kaldesignal Aktivere Tx* slået til starter et dobbeltklik også QSO'en. Det henter
-også de dekodninger, som EME65 videresender.
+|*Forbind WS med WS-MAP/EME65*
+|Alle modes (standard til). Hele forbindelsen til den WS-MAP- eller EME65-instans,
+der er valgt under *WS-MAP/EME65-kilde*: WS-MAP's modtager følger WS' dial-frekvens,
+og et klik på en station i WS-MAP eller EME65 sætter DX Call, grid, frekvens
+og periode i WS (Q65 og JT65 med VHF-funktioner; WS-MAP's FT8/FT4-wide-klik
+i alle modes). Med *Dobbelt-klik på et kaldesignal Aktivere Tx* slået til starter et
+dobbeltklik også QSO'en. Desuden henter den de dekodninger, som WS-MAP
+og EME65 videresender. Slået fra udveksler denne WS-instans intet med WS-MAP eller
+EME65. Slå den fra i en anden instans, for eksempel en, der hopper mellem bånd,
+så den ikke kan flytte modtageren i den WS-MAP, din første instans arbejder med.
 
 |*Reservér WS-MAP*
-|Vises, når klikhændelser accepteres. Hvis flere WS-instanser overvåger
+|Vises, når forbindelsen er aktiv (Q65 og JT65 med VHF-funktioner). Hvis flere WS-instanser overvåger
 den samme WS-MAP/EME65-kilde, reagerer kun den instans, der har reservationen,
 på klik. En reservation frigives automatisk, hvis dens instans holder op med at
 forny den i 10 s. Knappen *Reservér WS-MAP* i hovedvinduet gør det samme.
@@ -182,19 +193,53 @@ a|*WS-MAP/EME65-kilde*
 image::menu-Decode-QMAP_source.png[Undermenuen WS-MAP/EME65-kilde]
 a|Hvilken WS-MAP- eller EME65-instans WS lytter til.
 
-* *Auto* (standard) og *1*: standardinstansen (Instance ID 1 eller
-ikke angivet i WS-MAP's indstillinger). Brug dette med en enkelt WS-MAP.
+Menuen viser, hvad der kører på hvert Instance ID lige nu, for eksempel
+_EME65 - 144_, og hvilken anden WS der bruger det.
+
+* *1* (standard): det rigtige valg til én WS med én WS-MAP eller EME65.
 * *2*, *3*, *4*: kun instansen med det pågældende Instance ID.
 
 Et skift af kilde frigiver en eventuel reservation. Ændringen træder i kraft med det samme;
 det anbefales at genstarte WS bagefter.
+
+|*Send dobbeltklik til andre WS-instanser*
+|Et dobbeltklik på en dekodning i denne WS sendes også videre til de andre
+WS-instanser på denne computer, der modtager dobbeltklik. Nyttigt med en anden
+instans, der kun lytter, for eksempel på en SDR.
+
+|*Modtag dobbeltklik fra andre WS-instanser*
+|Et dobbeltklik i en anden WS-instans på denne computer virker også her,
+som om det var gjort her: frekvens, *DX kaldesignal*, *DX Grid*, Tx-periode og meddelelser
+(kun samme mode).
+
+|*Kun én Tx ad gangen med andre WS-instanser*
+|Til to eller flere WS-instanser, der nøgler én radio, for eksempel H- og
+V-polarisation på EME. *Aktiver Tx* i én af dem slår *Aktiver Tx* fra i alle
+andre WS-instanser, hvor dette er markeret, på denne computer og på det lokale
+netværk. En udsendelse, der allerede er i gang, gøres færdig. WS melder også
+sin egen Tx til N6NU SDR-broerne, så en bro med *Pause RX when another bridge transmits*
+holder pause, mens WS sender.
+
+|*Send min frekvens til andre WS-instanser*
+|Til H/V-modtagelse med to WS-instanser (V følger H). Markér dette i H-instansen,
+den der kører Doppler-tracking. WS sender så den Rx-frekvens, radioen melder,
+inklusive Doppler-korrektion, til de andre WS-instanser på denne computer og på
+det lokale netværk, ved hver ændring og hvert 2. sekund.
+
+|*Følg frekvensen fra en anden WS-instans...*
+|Markér dette i V-instansen, og vælg H-instansen på listen over instanser, der
+sender deres frekvens. Denne WS sætter så sin radio på H-instansens frekvens,
+hver gang den ændres, inklusive Doppler-korrektion. Slå Doppler-tracking fra
+her; H-instansen klarer det for begge. Den følger kun på samme bånd og ikke,
+mens denne WS sender. H og V kan køre på én computer eller på to computere på
+det samme lokale netværk.
 
 |*Disable klik på Vandfaldet*
 |JT65 og Q65 med VHF-funktioner. Beskytter dine Rx/Tx-offsets mod utilsigtede
 klik på vandfaldet. Hold kbd:[Alt] nede for alligevel at klikke.
 
 |*Skjul AP-information*
-|Kun FT8. Fjerner mærkerne `a1` ... `a9` og `?` fra viste dekodninger.
+|Kun FT8. Fjerner mærkerne `a1` ... `a8` og `?` fra viste dekodninger.
 
 |*Reducer falske dekodninger*
 |FT8, ikke i særlige driftsformer. Fjerner svage dekodninger, der virker
@@ -204,8 +249,11 @@ Med den enkelttrådede dekoder skjules dekodninger under -20 dB også,
 hvis kaldesignalerne ikke findes i `ALLCALL7.TXT` og ikke ligner gyldige kaldesignaler.
 
 |*Fuld Duplex mode*
-|Fortsætter med at modtage og dekode, mens du sender, f.eks. med audio fra en
+|Fortsætter med at modtage og dekode, mens du sender, f.eks. med lyd fra en
 anden modtager eller en WebSDR. Virker for FT8, FT4, Q65, MSK144 og de øvrige modes.
+WS optager så med en større lydkortbuffer (ca. ét sekund), så den
+modtagne lyd ikke afbrydes, når en udsendelse slutter (for eksempel
+dit eget signal, der kommer tilbage fra QO-100).
 |===
 
 [[MENU_MODE]]
@@ -213,8 +261,9 @@ anden modtager eller en WebSDR. Virker for FT8, FT4, Q65, MSK144 og de øvrige m
 
 image::menu-Mode.png[Menuen Mode]
 
-Vælger driftsmode. Menuen er låst, mens du sender. Detaljer om de
-enkelte modes findes i WSJT-X User Guide.
+Vælger driftsmode. Menuen er låst, mens du sender. Detaljer om
+WSJT-X-modes findes i WSJT-X User Guide; RTTY, PSK og CW
+er beskrevet i <<CONVERSATIONAL_MODES>>.
 
 [cols="2,5",options="header"]
 |===
@@ -245,8 +294,31 @@ enkelte modes findes i WSJT-X User Guide.
 |EME, ionosfærisk scatter og rain scatter fra VHF til mikrobølger. Submodes A-E,
 perioder 15-300 s. Bruges sammen med WS-MAP.
 
+|*FSK441*
+|Klassisk meteorscatter-mode (15 eller 30 s perioder), kompatibel med MSHV.
+Højreklik på knappen *MSK* for at skifte til den. Med *IARU Region* 1 eller
+*Alle* bruger WS standardmeddelelserne for Region 1 (`26 26`, `R26 R26`,
+`RRRR RRRR`). Bånd Aktivitet viser bredden af hvert ping i ms og dets
+rapport i kolonnerne *Width* og *Rpt*; som i MSK144 viser azimutlinjen
+under *DX Grid* også det bedste hot spot (*A* eller *B*) og
+elevationen (*El*).
+
+|*JTTY*
+|Tastaturmode som RTTY, til contests og chat, uden faste T/R-perioder.
+Fra WSJT-X 3.2. Se <<JTTY>>.
+
 |*MSK144*
 |Meteorscatter på 6 m og 2 m.
+
+|*PSK/QPSK*
+|PSK31 og de hurtigere PSK- og QPSK-submodes, den klassiske tastaturmode til
+chat. Se <<PSK_MODE,Tastaturmodes: PSK>>.
+
+|*RTTY*
+|Almindelig 45,45 Bd RTTY, til contests og chat. Se <<RTTY_MODE,Tastaturmodes: RTTY>>.
+
+|*CW*
+|Morse, med en dekoder baseret på et neuralt netværk eller en klassisk dekoder. Se <<CW_MODE,Tastaturmodes: CW>>.
 
 |*FST4W*
 |WSPR-lignende beacon-mode til LF/MF, perioder 2-30 min.
@@ -259,6 +331,10 @@ perioder 15-300 s. Bruges sammen med WS-MAP.
 
 |*FreqCal*
 |Frekvenskalibrering af din radio. Se <<MENU_TOOLS>>.
+
+|*PI4*
+|Modtager fyrene i OZ2M's Next Generation Beacons, 10 m og op
+(kun modtagelse). Se <<PI4_MODE>>.
 |===
 
 [[MENU_TOOLS]]
@@ -274,9 +350,9 @@ image::menu-Tools.png[Menuen Værktøjer]
 |Sletter det referencespektrum, der er ved at blive målt.
 
 |*Måler reference spectrum*
-|Starter *Monitor* og beregner gennemsnittet af det modtagne audiospektrum. Klik på
-*Stop* for at gemme det i `refspec.dat`. Marker
-*Ref Spec* i Wide Graf for at udjævne audio med dette filter.
+|Starter *Monitor* og beregner gennemsnittet af det modtagne lydspektrum. Klik på
+*Stop* for at gemme det i `refspec.dat`. Markér
+*Ref Spec* i Wide Graf for at udjævne lyden med dette filter.
 
 |*Måler fase response*
 |Slår MSK144-fasetræning til eller fra. WS træner på dekodninger fra

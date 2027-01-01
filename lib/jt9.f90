@@ -122,7 +122,7 @@ program jt9
   TRperiod=60.d0
 
   do
-     call getopt('hs:e:a:b:r:m:p:d:f:F:w:t:9876543WYqkTMUSZL:S:H:c:G:x:g:X:Q:C:R:N:E:D:',     &
+     call getopt('hs:e:a:b:r:m:p:d:f:F:w:t:98765432WYqkTMUSZL:S:H:c:G:x:g:X:Q:C:R:N:E:D:',     &
           long_options,c,optarg,arglen,stat,offset,remain,.true.)
      if (stat .ne. 0) then
         exit
@@ -281,6 +281,7 @@ program jt9
   
   allocate(shared_data)
   nflatten=0
+  call hashcalls_io(trim(data_dir)//'/hashcalls.txt',.true.)
   do iarg = offset + 1, offset + remain
      call get_command_argument (iarg, optarg, arglen)
      infile = optarg(:arglen)
@@ -307,7 +308,7 @@ program jt9
      endif
      shared_data%id2=0          !??? Why is this necessary ???
      if(mode.eq.5) npts=21*3456
-     if(mode.eq.52) npts=21*1728
+     if(mode.eq.52) npts=23*1728   !11 blocks, 3.17 s of the 3.75 s period (WS decodes 3.31 s)
      if(mode.eq.66) npts=TRperiod*12000
      do iblk=1,npts/kstep
         k=iblk*kstep
@@ -495,6 +496,7 @@ program jt9
      call multimode_decoder(shared_data%ss,shared_data%id2, &
           shared_data%params,nfsample)
   enddo
+  call hashcalls_io(trim(data_dir)//'/hashcalls.txt',.false.)
 
   call timer('jt9     ',1)
   call timer('jt9     ',101)
@@ -515,5 +517,43 @@ program jt9
   endif
   call fftwf_cleanup_threads()
   call fftwf_cleanup()
+
+contains
+
+! WS-MAP decodes each slice and period with a one-shot jt9, whose callsign
+! hash table starts empty, so a hashed call (W1AW/5, /P, long calls) never
+! resolves. Only when <data_dir>/hashcalls.txt exists (WS-MAP writes it, one
+! call per line, oldest first): read it into the table before decoding, and
+! write the table back after, with what this run learned. Without the file
+! nothing changes.
+subroutine hashcalls_io(fname,lread)
+  use packjt77, only : save_hash_call, calls22, nzhash
+  character(len=*), intent(in) :: fname
+  logical, intent(in) :: lread
+  character(len=13) :: c13
+  integer :: lu,ios,i,n10,n12,n22
+  logical :: there
+
+  inquire(file=fname,exist=there)
+  if(.not.there) return
+  if(lread) then
+     open(newunit=lu,file=fname,status='old',action='read',iostat=ios)
+     if(ios.ne.0) return
+     do
+        read(lu,'(a)',iostat=ios) c13
+        if(ios.ne.0) exit
+        c13=adjustl(c13)
+        if(len_trim(c13).ge.3) call save_hash_call(c13,n10,n12,n22)
+     enddo
+     close(lu)
+  else
+     open(newunit=lu,file=fname,status='replace',action='write',iostat=ios)
+     if(ios.ne.0) return
+     do i=nzhash,1,-1                 !oldest first: a re-read keeps the order
+        write(lu,'(a)') trim(calls22(i))
+     enddo
+     close(lu)
+  endif
+end subroutine hashcalls_io
 
 end program jt9

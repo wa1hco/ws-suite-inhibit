@@ -1,0 +1,225 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+La finestra *Wideband Waterfall* (menu:View[Wideband Waterfall]) s'obre amb
+WS-MAP. El títol comença amb la banda, p. ex. _20m - Wideband Waterfall_,
+seguida de la instància i de l'equip.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+La finestra té tres parts:
+
+* la *cascada ampla* a dalt, amb una escala de freqüència en MHz i kHz,
+  els indicatius descodificats i els segments de mode;
+* la *cascada ampliada* a sota, uns quants kHz al voltant de la freqüència
+  seleccionada amb resolució d'Hz, amb la seva pròpia escala en kHz;
+* la *fila de controls* a baix de tot.
+
+=== Fila de controls
+
+image::widegraph-controls.png[Fila de controls del Wide Graph]
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*Span* i la casella de kHz
+|L'amplada de la cascada ampla. *Span Auto* mostra tot el flux IQ;
+*Span 20* ... *Span 256*, amplades fixes; *Span User* fa editable la
+casella de kHz (10-256 kHz). La roda del ratolí també la canvia (vegeu més
+avall). Cada banda conserva el seu propi span.
+
+|*View:*
+|Quina part del flux mostra la cascada quan el span és més estret que el
+flux. *View: stream centre*: el centre del flux. *View: decode window*: el
+centre de la finestra de descodificació dels modes amples (vegeu
+<<FT8_WIDE_SETTINGS>>). *View: manual*: el centre indicat a la casella de
+MHz. El flux en si no es mou. Cada banda conserva la seva pròpia vista.
+
+|Casella de MHz
+|El centre de la vista. Editable amb *View: manual*; les fletxes mouen la
+vista en passos d'1 kHz. Altrament mostra el centre en ús.
+
+|Etiqueta d'interval
+|L'interval de freqüència mostrat, p. ex. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Nombre d'espectres que es fan mitjana per cada línia de la cascada (1-20,
+per defecte 10). Un valor més alt fa la cascada més lenta i més suau.
+
+|*Gain*
+|Contrast de la cascada (-20 a 20).
+
+|*Zero*
+|Brillantor de la cascada (-100 a 100). Cada banda conserva el seu propi
+Zero.
+
+|*Auto Zero*
+|Ajusta el Zero una vegada a partir del nivell de soroll de les últimes
+línies, una mica més fosc que el soroll.
+
+|*Auto*
+|WS-MAP ajusta el Zero tot sol: després de cada canvi de banda, un cop
+arriben les primeres línies, i després cada 30 s quan el nivell de soroll
+s'ha mogut. Mentre està activat, *Zero* i *Auto Zero* queden en gris.
+Desactivat: el Zero ajustat es conserva per banda.
+
+|*2D Spec*
+|Substitueix la cascada ampliada per un gràfic d'espectre de la vista ampla
+(verd; els senyals forts, vermells).
+
+|*Center:*
+|La freqüència seleccionada en MHz: el marcador verd de la cascada ampla
+més el DF de la cascada ampliada.
+
+|*IQ rate:*
+|La freqüència de mostreig IQ i com s'ha triat (_auto_, _manual_ ...).
+Groc quan la freqüència no coincideix amb la que anuncia el pont SDR (les
+descodificacions surten malmeses fins que totes dues coincideixen) o quan
+WS-MAP no ha pogut consultar el pont en iniciar-se. Gris amb _(no stream)_
+quan fa 2 s que no arriben dades IQ.
+
+|*Show callsigns*
+|Mostra els indicatius descodificats a la cascada. El mateix que
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Quant de temps es queda un indicatiu a la cascada després de l'última
+descodificació, en períodes (1-5, per defecte 5).
+
+|*Clear*
+|Treu tots els indicatius de la cascada. Tornen a aparèixer quan es tornen
+a descodificar.
+|===
+
+Amb la freqüència IQ a *Auto* (vegeu <<SETTINGS_IO>>), WS-MAP es reinicia
+tot sol quan el pont comença a enviar a una altra freqüència.
+
+[[CALLSIGN_LABELS]]
+=== Indicatius i segments
+
+Els indicatius descodificats apareixen damunt dels seus senyals. Els seus
+colors:
+
+[cols="2,5",options="header"]
+|===
+|Etiqueta |Significat
+
+|Negre sobre verd
+|L'estació crida CQ.
+
+|Groc sobre negre
+|Qualsevol altre missatge.
+
+|Negre sobre taronja, emmarcat
+|Un Fox: una estació que envia missatges d'estil DXpedició (FT8 wide, amb
+*Mark Fox-style stations* activat).
+
+|Blanc sobre vermell
+|L'estació seleccionada per a un QSO (l'indicatiu DX a WS-MAP i a WS).
+|===
+
+La transparència, la mida de la lletra i la posició de les etiquetes
+s'ajusten al menú *View*. Els indicatius d'una banda s'esborren quan el
+flux canvia de banda.
+
+En els modes amples, uns claudàtors a l'escala de freqüència marquen els
+segments de mode de la banda: FT8, FT4, FT2, JTTY, RTTY i DX (la freqüència
+de DXpedició d'FT8). Els claudàtors de JTTY i RTTY mostren l'interval que
+reben realment els canals de l'skimmer. menu:View[Mode segments (FT8/FT4-wide)]
+tria quins es mostren.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Ratolí i tecles en Q65
+
+[cols="2,5",options="header"]
+|===
+|Acció |Resultat
+
+|Clic a la cascada ampla
+|Selecciona aquella freqüència (marcador verd); la cascada ampliada mostra
+la zona del voltant.
+
+|kbd:[Ctrl]+clic a la cascada ampla
+|A més posa el dial de WS en aquell kHz.
+
+|Doble clic a la cascada ampla
+|Selecciona la freqüència i descodifica al voltant amb una tolerància de
+500 Hz.
+
+|Clic a la cascada ampliada
+|Posa la freqüència de descodificació (DF, marcador verd) en aquell punt.
+
+|Doble clic a la cascada ampliada
+|Posa el DF i hi descodifica amb una tolerància de com a màxim 100 Hz.
+
+|Clic dret en una cascada
+|Mou el marcador vermell de TX.
+
+|Clic / doble clic sobre un indicatiu
+|Transfereix l'estació a WS / a més inicia el QSO (vegeu <<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Ratolí i tecles en els modes amples
+
+En FT8, FT4, FT2, JTTY i RTTY wide la cascada es pot ampliar i desplaçar.
+També n'hi ha un resum a menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Acció |Resultat
+
+|Roda del ratolí sobre la cascada ampla
+|Amplia o redueix al voltant del cursor (posa *Span User*).
+
+|Arrossegar l'escala de freqüència
+|Mou la vista amunt o avall per la banda.
+
+|Doble clic a l'escala de freqüència
+|La vista per defecte de la banda: centrada en els segments FT8 i FT4 quan
+una vista de 20 kHz els conté tots dos (20 m), altrament en FT8.
+
+|Clic a la cascada ampla
+|Només hi mou la cascada ampliada. Amb spans grans un píxel és ample, per
+això un clic simple no sintonitza WS.
+
+|kbd:[Ctrl]+clic a la cascada ampla
+|A més hi sintonitza WS: a una estació descodificada a menys de ±25 Hz,
+altrament a la freqüència tal qual.
+
+|Clic sobre un indicatiu
+|Selecciona l'estació i hi sintonitza WS.
+
+|Doble clic sobre un indicatiu
+|... i inicia el QSO.
+
+|Clic a la cascada ampliada
+|Sintonitza WS a l'estació que hi ha, amb precisió d'Hz (o a la
+freqüència). El doble clic inicia el QSO.
+|===
+
+Primer fes clic a la cascada; després aquestes tecles mouen la vista:
+
+[cols="2,5",options="header"]
+|===
+|Tecla |Resultat
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Amunt / avall per la banda una desena part de la vista.
+
+|amb kbd:[Shift] / kbd:[Ctrl]
+|Mitja vista / 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|Una vista sencera.
+
+|kbd:[+] / kbd:[-]
+|Amplia / redueix.
+
+|kbd:[Home]
+|La vista per defecte de la banda.
+|===
+
+Cada banda conserva la seva pròpia vista, span i Zero. Una banda sense vista
+pròpia comença amb la seva vista per defecte.

@@ -20,6 +20,15 @@ namespace qmap_runtime {
 // into instance A's INI on a rate change).
 extern QString g_config_path;
 
+// --rig-name <name> as given (empty when not passed or invalid). The
+// User Guide follows the language of the WS instance of that name.
+extern QString g_rig_name;
+
+// Set by the main window to have main() start a new WS-MAP (same --config)
+// once this one has shut down - after the window and its radio input are
+// gone, so the two never hold the radio at the same time.
+extern bool g_relaunch;
+
 // --decode-log <path> CLI: when non-empty, mainwindow.cpp appends one
 // CSV-friendly line per decode to this file (in addition to showing
 // it in the GUI). Used by the regression harness to verify decodes

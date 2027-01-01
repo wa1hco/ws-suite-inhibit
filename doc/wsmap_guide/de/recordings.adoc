@@ -1,0 +1,104 @@
+[[RECORDINGS]]
+== Aufnahmen
+
+WS-MAP kann die empfangenen IQ-Daten als `.qm`-Dateien speichern und später
+abspielen, zum Beispiel um andere Einstellungen zu probieren oder eine
+Bandöffnung zu zeigen.
+
+=== Speichern
+
+Wählen Sie im Menü *Save*:
+
+[cols="2,5",options="header"]
+|===
+|Eintrag |Was gespeichert wird
+
+|*None*
+|Nichts (Standard).
+
+|*Save decoded*
+|Nur Perioden, in denen etwas dekodiert wurde.
+
+|*Save all*
+|Jede Periode.
+|===
+
+Während gespeichert wird, ist die Schaltfläche *Monitor* gelb und die
+Statusleiste zeigt *Save decoded* oder *Save all*. Die Dateien landen im
+*Save Directory* der Registerkarte *Station* (Standard: der Ordner `save`
+der Instanz, siehe <<FILES>>).
+
+[cols="2,5",options="header"]
+|===
+|Betriebsart |Dateien
+
+|Q65
+|Eine Datei pro Minute, Name `yyMMdd_hhmm.qm`.
+
+|Wide-Modes
+|Eine Datei pro 15-s-Periode mit der IQ-Rate des Datenstroms, Name
+`yyMMdd_hhmmss.qm` (bis 7,7 MB pro Datei bei 256 kHz). Nur ganze Perioden
+werden gespeichert; die erste beginnt also mit der nächsten Periode nach
+dem Einschalten von *Monitor*. Mit *Save decoded* wird eine Periode
+geschrieben, wenn während oder kurz nach ihr etwas dekodiert wurde. Die
+Datei hält auch fest, welche Wide-Modes an waren.
+|===
+
+Während eine Aufnahme abgespielt wird, wird nichts gespeichert.
+
+[[PLAYBACK]]
+=== Öffnen und Abspielen
+
+menu:File[Open] schaltet *Monitor* aus und fragt nach einer `.qm`- oder
+`.iq`-Datei.
+
+*Q65-Aufnahmen* (eine Minute) werden eingelesen, im Wasserfall gezeichnet
+und dekodiert, wie in QMAP. menu:File[Open next in directory] (kbd:[F6])
+nimmt die nächste Datei des Ordners, menu:File[Decode remaining files in
+directory] (kbd:[Shift+F6]) dekodiert alle folgenden Dateien nacheinander.
+
+*Aufnahmen der Wide-Modes* werden als Live-Datenstrom in Echtzeit
+abgespielt:
+
+* WS-MAP schaltet die Wide-Modes ein, mit denen die Aufnahme gemacht wurde.
+* Die Aufnahme muss mit der IQ-Rate gemacht sein, mit der WS-MAP läuft;
+  sonst nennt eine Meldung die Rate, mit der WS-MAP zu starten ist.
+* Die Wiedergabe beginnt mit der nächsten geraden oder ungeraden Periode,
+  in der die Datei aufgenommen wurde, damit gerade/ungerade stimmen. Bis
+  dahin zeigt die Statusleiste in Rot _<file>: waiting for the next full
+  even/odd period (hh:mm:ss)_, danach _Playback: <file> (recorded hh:mm:ss)
+  plays since hh:mm:ss_. Der Wasserfall läuft nur, während eine Datei
+  spielt.
+* *Monitor* bleibt aus und wird cyan. Ein Klick auf *Monitor* beendet die
+  Wiedergabe und kehrt zum Live-Empfang zurück.
+* *Open* spielt eine Datei. *Open next in directory* und *Decode remaining
+  files in directory* spielen die nächste bzw. alle folgenden; während
+  einer Wiedergabe benutzt, reihen sie sich dahinter ein, sodass die
+  Wiedergabe ohne Lücke weiterläuft. Aufeinanderfolgende Perioden laufen
+  nahtlos hintereinander, so bleibt Text über eine Periodengrenze hinweg
+  ganz.
+* Die Wiedergabe erfolgt mit dem aufgenommenen Pegel.
+* Dekodierungen sehen aus wie live, gehen aber weder an WS noch an PSK
+  Reporter.
+* Hat der Ordner keine weiteren Dateien, meldet die Statusleiste _Playback
+  no more recordings in the folder_.
+
+=== Weitere Dateieinträge
+
+[cols="2,5",options="header"]
+|===
+|Eintrag |Funktion
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Löscht nach einer Rückfrage die Aufnahmen im *Save Directory*: die
+Q65-Dateien (`yyMMdd_hhmm`) und die Dateien der Wide-Modes (`yyMMdd_hhmmss`).
+
+|*Export .wav file at fQSO (60 s)*
+|Q65, für eine geöffnete Aufnahme: schreibt das Signal auf der gewählten
+Frequenz als 12-kHz-`.wav`-Datei (`000000_nnnnnn.wav` im Instanz-Ordner),
+die WS öffnen kann.
+
+|*Export .wav file at fQSO (30 s, first part)* / *(30 s, second part)*
+|Dasselbe für die erste oder zweite halbe Minute (Q65-30).
+|===
+

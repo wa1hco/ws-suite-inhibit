@@ -20,7 +20,9 @@ vagy *Sztereo*.
 
 |*TCI audio használata (újraindítás szükséges)* / *Rx 0 dB*
 |Csak TCI rádiónál (pl. SDR) látható. A hang ekkor hangkártya helyett a
-TCI kapcsolaton érkezik, és az eszközöknél *TCI audio* látható. Az *Rx*
+TCI kapcsolaton érkezik, és az eszközöknél *TCI audio* látható.
+A *FlexRadio (direct)* rignél az eszközöknél *FlexRadio audio* látható:
+a hang a rádióból jön, lásd <<FLEXRADIO>>. Az *Rx*
 csökkenti a vett hang szintjét (0 és -50 dB között). Módosítása után
 indítsa újra a WS-t.
 

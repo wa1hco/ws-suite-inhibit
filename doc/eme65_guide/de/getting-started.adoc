@@ -1,0 +1,64 @@
+[[GETTING_STARTED]]
+== Erste Schritte
+
+=== Die Fenster
+
+[cols="2,5",options="header"]
+|===
+|Fenster |Inhalt
+
+|*Hauptfenster* (<<MAIN_WINDOW>>)
+|Die Dekodierungen auf der QSO-Frequenz, die Tx-Nachrichten, die Knöpfe zum
+Empfangen, Dekodieren und Senden sowie die Statusleiste.
+
+|*Wide Graph* (<<WIDE_GRAPH>>)
+|Das Wasserfalldiagramm des ganzen Empfangsfensters (oben) und ein
+gezoomter Wasserfall um die QSO-Frequenz (unten), mit den dekodierten
+Rufzeichen darauf. Wird beim Start immer geöffnet.
+
+|*Messages* (<<MESSAGES>>)
+|Alle Dekodierungen des ganzen Fensters der letzten Minuten, nach Frequenz.
+
+|*Band Map* (<<BAND_MAP>>)
+|Eine Zeile pro Station: Frequenz (kHz) und Rufzeichen.
+
+|*Astronomical Data* (<<ASTRO>>)
+|Position von Mond und Sonne, Doppler, Himmelstemperatur.
+
+|*Radio* (<<RADIO_PANEL>>)
+|Das FlexRadio und seine zwei Empfänger, wenn es der Eingang ist.
+|===
+
+EME65 merkt sich, welche Fenster offen waren, und ihre Positionen.
+
+=== Erster Start
+
+. Öffnen Sie menu:Setup[Options] (kbd:[F2]). Tragen Sie auf der
+Registerkarte *Station* *My Call* und *My Grid* ein, möglichst 6-stellig
+(nötig zum Dekodieren von Aufnahmen).
+. Wählen Sie auf der Registerkarte *I/O Devices* den Eingang und die
+Abtastrate (siehe <<INPUTS>>). Bei zwei Polarisationen haken Sie *Xpol*
+auf der Registerkarte *Station* an.
+. Wählen Sie im Menü *Mode* die zu dekodierenden Betriebsarten
+(Standard JT65B und Q65B).
+. Stellen Sie die Empfangsfrequenz ein: Mit einer SDR-Bridge oder Linrad
+kommt sie mit dem Datenstrom; bei einem eingebauten Eingang tippen Sie sie
+in das Mittenfrequenzfeld des Wide Graph (<<WIDE_GRAPH_CONTROLS>>).
+. Um Stationen mit WS zu arbeiten, haken Sie hier menu:WS[Send data to WS]
+an und in WS menu:Dekodieren[WS mit WS-MAP/EME65 verbinden] (siehe
+<<WS_LINK>>).
+
+=== So wird dekodiert
+
+EME65 arbeitet in Perioden von einer Minute, synchron zur Computeruhr. Es
+beginnt jede Periode zweimal zu dekodieren: bei etwa Sekunde 52 und noch
+einmal bei Sekunde 56, wenn die ganze Q65-Aussendung angekommen ist. JT65
+und Q65 werden in derselben Periode dekodiert, wenn beide im Menü *Mode*
+gewählt sind.
+
+* Die *Breitband*-Dekodierungen umfassen das ganze Fenster, das *Span* und
+*Offset* im Wide Graph wählen. Sie erscheinen in *Messages* und *Band Map*.
+* Die *Schmalband*-Dekodierungen auf der QSO-Frequenz (innerhalb *Tol*)
+erscheinen im Hauptfenster.
+
+Halten Sie die Computeruhr auf eine Sekunde genau.

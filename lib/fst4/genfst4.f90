@@ -37,10 +37,7 @@ subroutine genfst4(msg0,ichk,msgsent,msgbits,i4tone,iwspr)
          exit
       endif
    enddo
-   do i=1,37                               !Strip leading blanks
-      if(message(1:1).ne.' ') exit
-      message=message(i+1:)
-   enddo
+   message=adjustl(message)                !Strip leading blanks
 
    i3=-1
    n3=-1

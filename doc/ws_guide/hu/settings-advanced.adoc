@@ -116,9 +116,9 @@ ellenőrzése (internet szükséges). A Fox megadja a 16 karakteres *Kulcs*
 értékét, és minden *Időköz* számú üzenetet aláír (1 = minden üzenetet).
 
 |*OTP üzenetek megjelenítése* / *OTP URL*
-|Hound állomásoknak: a WS a Fox kódjait az *OTP URL* címen ellenőrzi
+|Vadász állomásoknak: a WS a Fox kódjait az *OTP URL* címen ellenőrzi
 (alapértelmezés: `https://www.9dx.cc`). Az *OTP üzenetek megjelenítése* az
-ellenőrző üzeneteket a Sáv-aktivitásban jeleníti meg.
+ellenőrző üzeneteket a Sáv-aktivításban jeleníti meg.
 
 |*CQ egyedi versenynévvel* / *Verseny neve*
 |Pl. `CQ PACC`-t hív CQ TEST, RU vagy WW helyett. *Fox*, *Vadász* vagy

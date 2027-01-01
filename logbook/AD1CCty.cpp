@@ -551,7 +551,7 @@ auto AD1CCty::findState ( QString const& grid) const -> QString
     //if (gridIndex < 0 || gridIndex > maxIndex) {
         //std::cout << "Prefix: " << prefix.toStdString() << " Index " << gridIndex << '\n';
     //}
-    for (int i = 0; i < gridNumPrefix + 1; i ++) {
+    for (int i = 0; i < gridNumPrefix; i ++) {
         if (gridPrefix[i] == prefix) {
             QString state = gridState[i] [gridIndex];
             //if (state.length() < 2 ) {

@@ -12,7 +12,10 @@ image::settings-radio.png["Beállítások, Rádió fül",align="center"]
 |*Rig*
 |A rádió típusa, vagy a rádiót kezelő vezérlőprogram (DX Lab Suite
 Commander, Flrig, Ham Radio Deluxe, Hamlib NET rigctl, OmniRig Rig 1/2,
-TCI Client). A *Nincs* azt jelenti, hogy nincs CAT-vezérlés.
+MultiRig Rig 1-4 (MultiRig.Net, az OmniRig utódja, csak Windows),
+TCI Client). A *Nincs* azt jelenti, hogy nincs CAT-vezérlés. A *FlexRadio
+(direct)* hangkártya, DAX és CAT-program nélkül, a hálózaton át vezérel
+egy FlexRadiót, lásd <<FLEXRADIO>>.
 
 |*Lekérd.időköz*
 |Milyen gyakran olvassa ki a WS a frekvenciát és az üzemmódot a rádióból.
@@ -29,7 +32,8 @@ jelzik a változásokat, szürke (nem választható).
 |*Port*
 |A CAT-interfész soros portja (pl. COM3 vagy /dev/ttyUSB0). Vezérlőprogram
 esetén *Hálózati Szerver* vagy *TCI szerver* lesz belőle (`host:port`);
-az ezen a számítógépen futó alapértelmezéshez hagyja üresen. Néhány SDR
+az ezen a számítógépen futó alapértelmezéshez hagyja üresen (TCI esetén
+`127.0.0.1:40001`, amelyet a lista felkínál). Néhány SDR
 készletnél *USB eszköz* lesz belőle.
 
 |*Baud Rate* / *Data Bits* / *Stop Bits*
@@ -45,7 +49,26 @@ Hamlib által az adott típushoz ismert értéket tartja meg.
 pl. egy interfész tápellátásához. Hagyja üresen, hacsak nem tudja
 biztosan, hogy szükség van rá. Nem használható olyan vonalra, amely
 ugyanazon a porton PTT-re szolgál.
+
+|*Share rig on port*
+|A WS ezen a porton (1024–65535, alapértelmezés 4532) rig szervert (`rigctld-ws`) indít
+a rádióhoz, így más programok is használhatják egyidejűleg a rádiót: egy második WS,
+vagy egy naplóprogram, például a Log4OM, az N1MM Logger+ vagy a
+GridTracker. Ezek a *Hamlib NET rigctl* rig beállítással kapcsolódnak a
+`127.0.0.1:<port>` címre. Maga a WS is a szerveren keresztül kommunikál a rádióval. Ha
+a porton már válaszol egy rig szerver (például egy másik WS példányé), a WS azt
+használja. Csak olyan rádióknál érhető el, amelyeket a Hamlib közvetlenül
+soros, USB- vagy hálózati porton vezérel; szürke (nem választható) *Nincs*,
+*Hamlib NET rigctl*, FLRig (amely maga is több programot szolgál ki), OmniRig,
+DX Lab Suite Commander, Ham Radio Deluxe és TCI esetén.
 |===
+
+A *Share rig on port* használatakor a *DTR* vagy *RTS* PTT-t a rig szerver kezeli,
+és a WS rajta keresztül kapcsolja adásra a rádiót. A *TX tiltás engedélyezése* továbbra is
+visszatartja a WS saját adásait; azokat a programokat, amelyek maguk kapcsolják adásra a megosztott
+rádiót, nem állítja meg.
+A szerver leáll, ha kiveszi az opció jelölését, vagy bezárja a WS-t; az azt
+használó programok ekkor elveszítik a rádiót.
 
 ==== Hamlib frissítése
 
@@ -62,7 +85,8 @@ meg. Csak Windows alatt működnek; Linux és macOS alatt a csoport neve
 
 |*Hamlib frissítése*
 |Letölti a legújabb Hamlib DLL-t, amely gyakran új rádiók támogatását
-hozza vagy javítja. Az aktuális DLL biztonsági másolatként megmarad. Az új
+hozza vagy javítja. Ha egy szerver nem válaszol, a WS a következővel
+próbálkozik. Az aktuális DLL biztonsági másolatként megmarad. Az új
 DLL használatához indítsa újra a WS-t.
 
 |*Frissítés visszavonása*
@@ -145,10 +169,16 @@ működik.
 
 Split esetén a WS 500 Hz-es lépésekben mozgatja az adási tárcsafrekvenciát,
 hogy az adási hangfrekvencia 1500 és 2000 Hz között maradjon. A hang
-felharmonikusai így a rádió szűrőjén kívül esnek, és a jel tiszta marad. Ez
-FT4, FT8 és FST4 módban érvényes, valamint minden módban, ha a *VHF és
-almód funkciók engedélyezése* ki van kapcsolva. A Doppler-követéshez is
-split kell.
+felharmonikusai így a rádió szűrőjén kívül esnek, és a jel tiszta marad.
+48 MHz alatt ez minden módban érvényes. 48 MHz-től felfelé szintén minden
+módban érvényes, kivéve ha a *Dekódolás az EME késedelem után* (*Általános* fül)
+be van kapcsolva: ekkor csak az FT2, FT4, FT8 és FST4 mozgatja a
+tárcsafrekvenciát, a többi módban az a helyén marad, ahogy EME-nél szokásos.
+A split ilyenkor is bekapcsolva marad, mert a Doppler-követéshez szükség van rá.
+
+A WS a kijelzett frekvenciából indul ki. Transzverter esetén adja meg annak
+eltolását a *Frekvenciák* fülön (*Állomás információk*), hogy a WS a valódi
+sávot mutassa; különben kapcsolja ki a *Szimulál* beállítást.
 
 ==== CAT ellenőrzése és PTT ellenőrzése
 
@@ -178,7 +208,8 @@ meg.
 |*PWR, SWR és ALC megjelenítése*
 |Adás közben megmutatja a kimenő teljesítményt (wattban, a *Pwr* csúszka
 mellett), valamint az SWR-t és az ALC-t az állapotsorban. 1,5 feletti
-SWR-nél a mező sárga, 2,0 felett piros lesz. Olyan rádió kell hozzá, amely
+SWR-nél a mező sárga, 2,0 felett piros lesz. A *FlexRadio (direct)* esetén is
+működik. Olyan rádió kell hozzá, amely
 jelenti ezeket az értékeket; nem érhető el *Nincs*, OmniRig, DX Lab Suite
 Commander, Ham Radio Deluxe, illetve Kenwood TS-480/850/870 esetén.
 

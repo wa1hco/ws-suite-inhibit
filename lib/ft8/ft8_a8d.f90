@@ -31,7 +31,8 @@ subroutine ft8_a8d(dd,mycall,dxcall,dxgrid,f1a,xdt,fbest,xsnr,plog,msgbest)
   integer itone(NN)
   integer itone_best(NN)
   integer ipk(1)
-  logical newdat
+  logical newdat,dstd,mstd
+  integer nrun,ndx
 
   f1=f1a
   newdat=.true.
@@ -53,14 +54,30 @@ subroutine ft8_a8d(dd,mycall,dxcall,dxgrid,f1a,xdt,fbest,xsnr,plog,msgbest)
   fbest=0.
   msgbest=''
   itone_best=0
-  do imsg=1,NMSGS
+! A standard /R or /P DX call adds a CQ without a grid and the <MyCall> forms
+! (see getmsg): 211, or 411 with a standard MyCall.
+  nrun=NMSGS
+  ndx=len_trim(dxcall)
+  call stdcall_suffix(dxcall,dstd)
+  if(dstd .and. ndx.gt.3) then
+     if(dxcall(ndx-1:ndx).eq.'/R' .or. dxcall(ndx-1:ndx).eq.'/P') then
+        call stdcall_suffix(mycall,mstd)
+        nrun=211
+        if(mstd) nrun=411
+     endif
+  endif
+  do imsg=1,nrun
      call getmsg(imsg,mycall,dxcall,dxgrid,msg)
+     if(len_trim(msg).eq.0) cycle
 
 ! Source-encode the message, get itone(), and generate complex FT8 waveform.
      i3=-1
      n3=-1
      call pack77(msg,i3,n3,c77)
      call genft8(msg,i3,n3,msgsent,msgbits,itone)
+! Not a candidate: bad message, or a message that fell back to free text
+! (a steady carrier would otherwise match its constant tones)
+     if(i3.lt.0 .or. (i3.eq.0 .and. n3.eq.0) .or. msgsent(1:3).eq.'***') cycle
      call gen_ft8wave(itone,NN,32,bt,fsd,0.0,cwave,xjunk,1,NWAVE)
      cwave(NWAVE:)=0.
 

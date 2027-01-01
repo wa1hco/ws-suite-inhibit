@@ -1,4 +1,4 @@
-WS - WEAK SIGNAL DIGITAL MODES SUITE
+WS - WEAK SIGNAL DIGITAL MODE SUITE
 
 WS is a suite of programs for weak-signal digital communication in amateur
 radio by Uwe Risse DG2YCB et al. WS was formerly known as WSJT-X Improved
@@ -14,6 +14,154 @@ I am not aware of any adverse effects. However, use it at your own risk!
 Support: https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community
 
 CHANGELOG
+
+VERSIONS WS_v3.3.0
+
+WS v3.3.0 offers spectacular new features: more digital modes (JTTY, RTTY, PSK/QPSK,
+CW, FSK441, PI4), native FlexRadio support, the innovative WS-MAP v2.0 which allows
+simultaneous reception of FT8, FT4, FT2, JTTY, and RTTY with up to 48 kHz bandwidth,
+further improvements to EME65, as well as many other useful improvements and fixes.
+
+In the WS main program:
+
+ - New modes: In addition to Joe's JTTY mode, WS now also supports true RTTY,
+   PSK/QPSK, CW, FSK441 and PI4:
+   - All keyboard modes (i.e., JTTY, RTTY, PSK, QPSK, and CW) use the same user
+     interface, and allow N1MM Logger+ integration. Intelligent per-station color
+     coding makes it easier to track multiple QSOs. CQ messages are highlighted in
+     bold. Alert sounds and highlighting for My Call/DX Call/Grid lines are supported.
+   - RTTY: with 45.45 Bd and a 170 Hz shift. Multi-channel decoder with frequency
+     tracking, RSID detection, adjustable squelch and per-station color coding.
+   - PSK/QPSK: PSK31 and its relatives (PSK31/63/125/250 and QPSK31/63/125/250).
+     Supports upper/lower case and umlauts.
+   - CW: Including the innovative DeepCW decoder based on neural-network technology.
+     Note: it needs ONNX Runtime, which is unfortunately not available on Windows 7
+     or 32-bit builds; that's why the GridTracker (GT) CW decoder is available as an
+     alternative.
+   - FSK441: many VHF DXers asked us to bring this mode back. We've even implemented
+     a basic Auto Seq (only for the message types commonly used in Region 1).
+   - PI4 (receive only): allows you to receive digital beacons that use the PI4
+     protocol developed by OZ2M.
+   - All mode buttons now have right-click events assigned to them, so that the
+     frequently used modes can be accessed with a single click (FT4/FT2, JTTY/RTTY,
+     MSK/FSK, Q65/Q65 Pileup, JT65/JT9, PSK/CW, see tooltips). The eighth mode button
+     (for PSK/CW) is now also available for the standard and widescreen versions.
+     It can be enabled in the View menu. The AL version already had it.
+ - Direct FlexRadio connection:
+   - WS can now connect to FlexRadio rigs (FLEX-6000/8000 series) directly over the
+     network: receive audio, transmit audio and PTT all come from the radio - no sound
+     card, no DAX, no CAT program and no virtual cables needed. SmartSDR may run at
+     the same time, but it does not have to.
+   - A new Radio panel shows and sets slice selection, antenna (incl. Antenna Genius),
+     transmit state, Tx and tune power with per-band memory, Tune, forward power/SWR/PA
+     temperatures, and Power Genius XL / Tuner Genius XL control. The radio panel is
+     available in three views (Full, Compact, Mini).
+ - Callsign overlays on the waterfall:
+   - A third position for the callsign overlays is now available, where the label stack
+     starts a little lower, making the most recent signals on the waterfall more visible.
+   - The new "Max 10 decodes" option temporarily hides all overlays when there are more
+     than 10 decodes (e.g. if there are many FT8 signals), and automatically resumes
+     them the next time you switch modes or bands—no manual switching is required.
+   - Callsign overlays are now also displayed for the keyboard modes provided that a
+     callsign could be extracted.
+ - New "Logbook" entry in the View menu: A window opens displaying the WS logbook. You
+   can search for entries, or edit, delete, or export them. Statistics can also be
+   displayed (number of QSOs, calls, grids and DXCCs per band).
+ - New "Heard by" feature: based on the PSK Reporter MQTT feed, a status bar shows for
+   your DX station whether it is reporting, whether it heard you, whether it is
+   responding to you, or whether others are working it - plus a one-click PSK Reporter
+   map of your own call.
+ - Faster FT8 decoding when using the single-threaded decoder, and better a-priori
+   handling for /R and /P calls and RR73 messages.
+ - New "Share rig on port" option in the Settings | Radio tab: WS starts its own rigctld
+   server with one click so several programs (a second WS, Log4OM, N1MM+, GridTracker, 
+   etc.) can share one radio through a single CAT port.
+ - WS now also supports the new MultiRig.Net protocol. It's similar to OmniRig, but
+   supports up to 4 rigs instead of 2. Note that MultiRig.Net is Windows-only!
+ - The Log QSO button now briefly flashes cyan when a QSO has been logged. This allows
+   you to see whether the QSO was logged, even with automatic logging enabled.
+ - New "Share logbook" option in Settings | Reporting so several WS instances (e.g. an
+   H/V EME pair or contest PCs) can write one shared ADIF log and still know who was
+   worked.
+ - Improvements for EME operation:
+   - Q65 Pileup: adopted WSJT-X's "copied last period" flag. Stations that copied your
+     previous transmission are now marked even without an internet connection
+     (green "#" evidence, yellow LiveCQ reports).
+   - Active Stations: "worked before" and "Wanted only" now work per band straight from
+     the ADIF log; a day picker limits the view to chosen contest days.
+   - ARRL EME Cabrillo log export: File | Export ARRL EME Cabrillo log.
+   - A new "Own Echo (CW with radio)" option in the Astronomical Data window allows you
+     to use the CW mode on your radio and a Morse key to transmit CW. WS keeps updating
+     the Tx VFO with the Doppler-corrected frequency, so your own echo returns exactly
+     onto your RX frequency.
+ - Settings | Frequencies now offers to add newly suggested built-in frequencies without
+   losing your own list.
+ - Band Hopping: you can now select mode for the 8 selectable frequencies by a right-click.
+ - Split (Rig or Fake It): below 48 MHz WS now moves the Tx dial in 500 Hz steps in
+   every mode, including JTTY, RTTY, PSK, CW and Q65 on HF. From 48 MHz up this depends
+   on "Decode after EME delay" instead of "Enable VHF and submode features": with it on,
+   only FT2, FT4, FT8 and FST4 shift. Split itself stays on for Doppler tracking. With
+   a transverter, enter its offset in Settings | Frequencies, or switch Fake It off.
+ - Multiple WS instances: A WS instance without the --rig-name=NAME startup parameter no
+   longer terminates the jt9 processes of the other instances.
+ - Fixed numerous bugs, including a crash on "OKQSY" free text, false FT2 startup message,
+   TUNE tone offsets, and reliability fixes for the decoders (JT65 VHF lorentzian hang, 
+   WSPR, leading spaces).
+ - New and updated User Guides for WS, WS-MAP and EME65 in all supported languages.
+
+WS-MAP v2.0:
+
+ - WS-MAP version 2.0 is now a full-fledged wideband receiver of the WS Suite. Just as
+   before, it can be used for EME operations to receive Q65 (60 s and 30 s submodes);
+   now it can also be used for terrestrial work: receiving FT8, FT4, FT2, JTTY and RTTY
+   at the same time, in a decode window of up to 48 kHz bandwidth (IQ streams up to 256 kHz
+   wide). Optional JTTY/RTTY contest windows for skimming the full contest ranges. In the
+   Wide Graph, Span and Zero values are kept per band.
+ - JTTY Chat and RTTY Chat windows (with squelch and Clear button) allow you to easily
+   follow JTTY or RTTY QSOs.
+ - Band Map offers different column layouts (from a single column up to one column per
+   mode).
+ - The most widely used SDRs can now be connected directly, without bridge software:
+   RTL-SDR dongles (rtlsdr.dll shipped), SDRplay receivers (incl. RSPduo), and FlexRadio
+   rigs - the radio found on the network or by direct IP address, attached to SmartSDR/a
+   Maestro or with its own panadapters; sample rates up to 256 kHz for RTL-SDR and
+   SDRplay (FlexRadio up to 192 kHz).
+ - New Radio panel to control FlexRadio radios directly from WS-MAP (dial, slice,
+   antenna, gain, levels; Full/Compact/Mini views).
+ - Several improvements regarding robustness, stability, and speed of the program.
+ - New options for entering transverter offsets per band, as well as Frequency | "Keep
+   WS's dial in the center".
+ - Last but not least: WS-MAP now has its own User Guide. Access it from the Help menu.
+   There is also information on to get started with FT8/FT4 wide.
+
+EME65 v4.1:
+
+ - Further improvements and fixes in the interaction with the WS main program: 
+   - Forwarded decodes only drive the WS sequencer when they are addressed to you.
+   - Your own transmitted periods are no longer decoded (no false decodes, and no
+     Tx minutes saved to disk).
+   - Late decodes keep the correct TR period.
+   - A waterfall double-click can now tune WS to a signal EME65 cannot decode.
+   - EME65 now feeds WS's Active Stations window with all its JT65 and Q65 decodes,
+     click-to-work included.
+ - Decoder improvements: a sync peak now blanks only its own signal's bandwidth, so a
+   weak station close to a strong one is found again; eliminated the JT65 false decodes;
+   Q65 now applies dPhi when combining the two polarizations; noise blanker no longer
+   latches after a WS transmission; new 128 and 256 kHz sample rates.
+ - The most widely used SDRs can now be connected directly, without bridge software:
+   FlexRadio rigs with true H/V reception on the two SCUs and automatic self-calibration
+   ("V follows H"), SDRplay receivers (an RSPduo can serve as a full X-pol H/V receiver
+   with both tuners), and RTL-SDR dongles.
+ - New Radio panel to control FlexRadio rig models directly from EME65 (dial, Calibrate
+   H/V, H and V gain and level, Full/Compact/Mini views).
+ - Like WS-MAP, EME65 now also supports sample rates up to 256 kHz.
+ - Many smaller fixes: My Call is stored in capitals, beacons are labeled by their call
+   instead of their locator, Messages and Band Map keep the newest decodes in busy
+   contest periods, two EME65 instances on one PC no longer interfere with each other,
+   the input status line clears itself, SDRplay AGC is held during transmission.
+ - New option for entering transverter offsets per band.
+ - EME65 now has its own User Guide (Help menu).
+
 
 VERSIONS WS_v3.2.1
 

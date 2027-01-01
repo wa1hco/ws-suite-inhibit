@@ -1,6 +1,8 @@
 #include "WorkedBefore.hpp"
 
+#include <algorithm>
 #include <functional>
+#include <memory>
 #include <stdexcept>
 #include <boost/functional/hash.hpp>
 #include <boost/multi_index_container.hpp>
@@ -15,12 +17,17 @@
 #include <QChar>
 #include <QString>
 #include <QByteArray>
+#include <QCryptographicHash>
 #include <QStandardPaths>
 #include <QDir>
 #include <QFileInfo>
 #include <QFile>
+#include <QBuffer>
+#include <QLockFile>
+#include <QTimer>
 #include <QTextStream>
 #include <QDateTime>
+#include <QVector>
 #include "Configuration.hpp"
 #include "USStates.hpp"
 #include "revision_utils.hpp"
@@ -68,7 +75,8 @@ struct worked_entry
 {
   explicit worked_entry (QString const& call, QString const& grid, QString const& band
                          , QString const& mode, QString const& country, AD1CCty::Continent continent
-                         , int CQ_zone, int ITU_zone, QString const& state = {})
+                         , int CQ_zone, int ITU_zone, QString const& state = {}
+                         , QDate const& date = {})
     : call_ {call}
     , grid_ {grid}
     , band_ {band}
@@ -79,6 +87,26 @@ struct worked_entry
     , ITU_zone_ {ITU_zone}
     , state_ {state}
   {
+    add_date (date);
+  }
+
+  // Note a QSO_DATE for this entry (invalid dates are ignored).
+  void add_date (QDate const& date) const
+  {
+    if (!date.isValid ()) return;
+    auto const pos = std::lower_bound (dates_.begin (), dates_.end (), date);
+    if (pos == dates_.end () || *pos != date) dates_.insert (pos, date);
+  }
+
+  // Worked on one of days; an empty set means on any date.
+  bool worked_on (QSet<QDate> const& days) const
+  {
+    if (days.isEmpty ()) return true;
+    for (auto const& date : dates_)
+      {
+        if (days.contains (date)) return true;
+      }
+    return false;
   }
 
   QString call_;
@@ -90,6 +118,11 @@ struct worked_entry
   int CQ_zone_;
   int ITU_zone_;
   QString state_;
+
+  // Every QSO_DATE seen for this entry, sorted, no repeats (empty if the
+  // records had none). Not part of the entry's identity or of any index, so
+  // it may be updated in place; see insert_worked().
+  mutable QVector<QDate> dates_;
 };
 
 bool operator == (worked_entry const& lhs, worked_entry const& rhs)
@@ -267,6 +300,17 @@ namespace
 {
  // auto const logFileName = "wsjtx_log.adi"; //VCO
 
+  // Insert an entry, or, if an equal entry is already there, add its QSO
+  // dates to that one.
+  void insert_worked (worked_before_database_type& worked, worked_entry const& entry)
+  {
+    auto const result = worked.insert (entry);
+    if (!result.second)
+      {
+        for (auto const& date : entry.dates_) result.first->add_date (date);
+      }
+  }
+
   // Exception class suitable for using with QtConcurrent across
   // thread boundaries
   class LoaderException final
@@ -320,15 +364,25 @@ namespace
     return QString {};
   }
 
-  worked_before_database_type loader (QString const& path, AD1CCty const * prefixes)
+  // data: parse these bytes (records another instance appended to a shared
+  // log) instead of the file
+  worked_before_database_type loader (QString const& path, AD1CCty const * prefixes
+                                      , QByteArray const * data)
   {
     worked_before_database_type worked;
     QFile inputFile {path};
-    if (inputFile.exists ())
+    QBuffer memory;
+    QIODevice * device {&inputFile};
+    if (data)
       {
-        if (inputFile.open (QFile::ReadOnly))
+        memory.setData (*data);
+        device = &memory;
+      }
+    if (data || inputFile.exists ())
+      {
+        if (device->open (QIODevice::ReadOnly))
           {
-            QTextStream in {&inputFile};
+            QTextStream in {device};
             QString buffer;
             bool pre_read {false};
             int end_position {-1};
@@ -403,7 +457,7 @@ namespace
                           {
                             state.clear ();
                           }
-                        worked.emplace (call.toUpper ()
+                        insert_worked (worked, worked_entry {call.toUpper ()
                                         , grid // not interested in 6-digit grids
                                         , extractField (record, "BAND").toUpper ()
                                         , mode
@@ -411,17 +465,84 @@ namespace
                                         , entity.continent
                                         , entity.CQ_zone
                                         , entity.ITU_zone
-                                        , state);
+                                        , state
+                                        , QDate::fromString (extractField (record, "QSO_DATE"), "yyyyMMdd")});
                       }
                   }
               }
           }
         else
           {
-            throw LoaderException (std::runtime_error {QCoreApplication::translate ("WorkedBefore", "Error opening ADIF log file for read: %0").arg (inputFile.errorString ()).toLocal8Bit ()});
+            throw LoaderException (std::runtime_error {QCoreApplication::translate ("WorkedBefore", "Error opening ADIF log file for read: %0").arg (device->errorString ()).toLocal8Bit ()});
           }
       }
     return worked;
+  }
+
+  // "Share logbook": what another instance appended to the log since we
+  // last read it (complete records only), or reload when it shrank or was
+  // rewritten (View > Logbook saves edits).
+  struct poll_result
+  {
+    qint64 known {-1};          // the size this check started from
+    bool reload {false};
+    bool unchanged {false};     // size and time stamp as before: not read
+    QByteArray appended;        // whole records, ending at an <eor>
+    QByteArray hash;            // of the log's first known + appended bytes
+    QDateTime modified;         // the time stamp of the log read
+  };
+
+  QByteArray log_hash (QByteArray const& bytes)
+  {
+    return QCryptographicHash::hash (bytes, QCryptographicHash::Sha1);
+  }
+
+  struct log_baseline
+  {
+    qint64 size {0};
+    QByteArray hash {log_hash ({})};
+    QDateTime modified;
+  };
+
+  // Runs on a worker thread: a log on a slow network drive must not stall
+  // the GUI every 2 s. Touches only the file. Every 2 s it only looks at the
+  // size and time stamp; the file is read when they change, and the hash of
+  // the part read before tells an append from a rewrite.
+  poll_result check_log (QString const& path, qint64 known, qint64 hashed,
+                         QByteArray const& hash, QDateTime const& modified)
+  {
+    poll_result result;
+    result.known = known;
+    QFileInfo const info {path};
+    qint64 const size = info.exists () ? info.size () : 0;
+    if (size < known)
+      {
+        result.reload = true;   // erased or rewritten
+        return result;
+      }
+    result.modified = info.lastModified ();
+    QFile file {path};
+    if ((size == known && result.modified == modified) || !file.open (QIODevice::ReadOnly))
+      {
+        result.unchanged = true;
+        return result;
+      }
+    auto const bytes = file.readAll ();
+    if (bytes.size () < known || log_hash (bytes.left (hashed)) != hash)
+      {
+        result.reload = true;   // rewritten
+        return result;
+      }
+    auto const added = bytes.mid (known);
+    int end = added.toLower ().lastIndexOf ("<eor>");
+    if (end >= 0)
+      {
+        end += 5;               // with the line end, as our own add () counts it
+        while (end < added.size () && ('\r' == added[end] || '\n' == added[end])) ++end;
+        result.appended = added.left (end);
+      }
+    result.hash = log_hash (bytes.left (known + result.appended.size ()));
+    return result;
   }
 }
 
@@ -438,7 +559,29 @@ public:
   {
     if (loader_watcher_.isRunning ()) loader_watcher_.waitForFinished ();
     prefixes_.reload (configuration_);
-    async_loader_ = QtConcurrent::run (loader, current_path (), &prefixes_);
+    // taken before the load: what is appended meanwhile is read by the next
+    // check (twice at most, and insert_worked () merges duplicates)
+    QFileInfo const info {current_path ()};
+    known_size_ = info.exists () ? info.size () : 0;
+    known_path_ = current_path ();
+    // "Share logbook": the hash of the log as it is when loaded, taken on
+    // the loader's thread just before it reads the log; the checks go on
+    // from there
+    auto const baseline = std::make_shared<log_baseline> ();
+    baseline_ = baseline;
+    auto const path = current_path ();
+    auto const * prefixes = &prefixes_;
+    async_loader_ = QtConcurrent::run ([path, prefixes, baseline] {
+        QFile file {path};
+        if (file.open (QIODevice::ReadOnly))
+          {
+            baseline->modified = QFileInfo {path}.lastModified ();
+            auto const bytes = file.readAll ();
+            baseline->size = bytes.size ();
+            baseline->hash = log_hash (bytes);
+          }
+        return loader (path, prefixes, nullptr);
+      });
     loader_watcher_.setFuture (async_loader_);
   }
 
@@ -452,6 +595,15 @@ public:
   QFutureWatcher<worked_before_database_type> loader_watcher_;
   QFuture<worked_before_database_type> async_loader_;
   worked_before_database_type worked_;
+  // "Share logbook": the log is checked every 2 s for other instances' QSOs
+  QTimer poll_timer_;
+  QFutureWatcher<poll_result> poll_watcher_;
+  QString known_path_;
+  qint64 known_size_ {0};       // bytes of the log already read or written by us
+  std::shared_ptr<log_baseline> baseline_;
+  qint64 hashed_size_ {0};      // the first bytes of the log that hash_ is of
+  QByteArray hash_;
+  QDateTime modified_;          // the log's time stamp when last read
 };
 
 WorkedBefore::WorkedBefore (Configuration const * configuration)
@@ -464,6 +616,12 @@ WorkedBefore::WorkedBefore (Configuration const * configuration)
       try
         {
           m_->worked_ = m_->loader_watcher_.result ();
+          if (m_->baseline_)
+            {
+              m_->hashed_size_ = m_->baseline_->size;
+              m_->hash_ = m_->baseline_->hash;
+              m_->modified_ = m_->baseline_->modified;
+            }
           n = m_->worked_.size ();
         }
       catch (LoaderException const& e)
@@ -474,6 +632,45 @@ WorkedBefore::WorkedBefore (Configuration const * configuration)
       LOG_DEBUG(QString{"WorkedBefore::reload: CTY.DAT version %1"}.arg (cty_ver));
       Q_EMIT finished_loading (n, cty_ver, error);
     });
+  connect (&m_->poll_timer_, &QTimer::timeout, [this] () {
+      if (!m_->configuration_->share_log () || m_->loader_watcher_.isRunning ()
+          || m_->poll_watcher_.isRunning ()) return;
+      auto const path = m_->current_path ();
+      if (path != m_->known_path_) return; // reload () pending
+      m_->poll_watcher_.setFuture (QtConcurrent::run (check_log, path, m_->known_size_, m_->hashed_size_, m_->hash_, m_->modified_));
+    });
+  connect (&m_->poll_watcher_, &QFutureWatcher<poll_result>::finished, [this] () {
+      auto const result = m_->poll_watcher_.result ();
+      // our own logging or a reload moved on meanwhile: the next check
+      // starts from there
+      if (result.known != m_->known_size_ || m_->current_path () != m_->known_path_
+          || m_->loader_watcher_.isRunning ()) return;
+      if (result.reload)
+        {
+          reload ();
+          return;
+        }
+      if (result.unchanged) return;
+      m_->hashed_size_ = result.known + result.appended.size ();
+      m_->hash_ = result.hash;
+      m_->modified_ = result.modified;
+      if (result.appended.isEmpty ()) return;
+      // a header in front, so that the loader reads the records as a log
+      QByteArray const data {"<eoh>\n" + result.appended.trimmed () + '\n'};
+      try
+        {
+          auto const parsed = loader (m_->known_path_, &m_->prefixes_, &data);
+          for (auto const& entry : parsed) insert_worked (m_->worked_, entry);
+          m_->known_size_ += result.appended.size ();
+          LOG_DEBUG (QString {"WorkedBefore: %1 QSO(s) from the shared log"}.arg (parsed.size ()));
+        }
+      catch (LoaderException const& e)
+        {
+          LOG_WARN ("WorkedBefore: shared log: " << e.error ());
+          reload ();
+        }
+    });
+  m_->poll_timer_.start (2000);
   reload ();
 }
 
@@ -516,6 +713,16 @@ bool WorkedBefore::add (QString const& call
   if (call.size ())
     {
       auto const& entity = m_->prefixes_.lookup (call);
+      // "Share logbook": other instances append to the same file, one at a
+      // time under a lock file next to it (declared before file: released
+      // after the record is written and the file closed)
+      QLockFile lock {m_->current_path () + ".lock"};
+      if (m_->configuration_->share_log ())
+        {
+          lock.setStaleLockTime (30000);
+          if (!lock.tryLock (2000))
+            LOG_WARN ("Could not lock the shared ADIF log, appending anyway: " << m_->current_path ());
+        }
       QFile file {m_->current_path ()};
       if (!file.open(QIODevice::Text | QIODevice::Append))
         {
@@ -523,6 +730,8 @@ bool WorkedBefore::add (QString const& call
         }
       else
         {
+          qint64 const size_at_open {file.size ()};
+          {
           QTextStream out {&file};
           if (!file.size ())
             {
@@ -531,7 +740,7 @@ bool WorkedBefore::add (QString const& call
               out <<            // new file
                 QString {
                   "ADIF Export\n"
-                  "<adif_ver:5>3.1.1\n"
+                  "<adif_ver:5>3.1.8\n"
                   "<created_timestamp:15>%0\n"
                   "<programid:6>WSJT-X\n"
                   "<programversion:%1>%2\n"
@@ -552,6 +761,11 @@ bool WorkedBefore::add (QString const& call
                  Qt::endl
 #endif
                  ;
+          }
+          // our own record is no news for the shared-log check, unless
+          // another instance appended since we last looked
+          if (size_at_open == m_->known_size_ && file.fileName () == m_->known_path_)
+            m_->known_size_ = file.size ();
         }
       auto state = extract_adif_state (QString::fromUtf8 (ADIF_record));
       // Derive state from grid or callsign database when STATE field is missing
@@ -575,8 +789,18 @@ bool WorkedBefore::add (QString const& call
         {
           state.clear ();
         }
-      m_->worked_.emplace (call.toUpper (), grid.left (4).toUpper (), band.toUpper (), mode.toUpper ()
-                           , entity.entity_name, entity.continent, entity.CQ_zone, entity.ITU_zone, state);
+      // QSO_DATE of the record being logged; today (UTC) if it has none
+      QDate date;
+      try
+        {
+          date = QDate::fromString (extractField (QString::fromUtf8 (ADIF_record), "QSO_DATE"), "yyyyMMdd");
+        }
+      catch (LoaderException const&)
+        {
+        }
+      if (!date.isValid ()) date = QDateTime::currentDateTimeUtc ().date ();
+      insert_worked (m_->worked_, worked_entry {call.toUpper (), grid.left (4).toUpper (), band.toUpper (), mode.toUpper ()
+                           , entity.entity_name, entity.continent, entity.CQ_zone, entity.ITU_zone, state, date});
     }
   return true;
 }
@@ -673,6 +897,54 @@ bool WorkedBefore::grid_worked (QString const& grid, QString const& mode, QStrin
         }
     }
   return false;
+}
+
+namespace
+{
+  // Any entry of an equal_range worked on one of days (C++11: no generic lambda)
+  template<typename Range>
+  bool any_worked_on (Range const& range, QSet<QDate> const& days)
+  {
+    for (auto it = range.first; it != range.second; ++it)
+      {
+        if (it->worked_on (days)) return true;
+      }
+    return false;
+  }
+}
+
+bool WorkedBefore::call_worked_on_days (QString const& call, QString const& mode, QString const& band,
+                                        QSet<QDate> const& days) const
+{
+  if (days.isEmpty ()) return call_worked (call, mode, band);
+  if (mode.size ())
+    {
+      auto const& index = m_->worked_.get<call_mode_band> ();
+      return band.size ()
+        ? any_worked_on (index.equal_range (std::make_tuple (call.toUpper (), mode.toUpper (), band.toUpper ())), days)
+        : any_worked_on (index.equal_range (std::make_tuple (call.toUpper (), mode.toUpper ())), days);
+    }
+  auto const& index = m_->worked_.get<call_band> ();
+  return band.size ()
+    ? any_worked_on (index.equal_range (std::make_tuple (call.toUpper (), band.toUpper ())), days)
+    : any_worked_on (index.equal_range (std::make_tuple (call.toUpper ())), days);
+}
+
+int WorkedBefore::calls_worked_on_days (QString const& band, QSet<QDate> const& days) const
+{
+  auto const wanted_band = band.toUpper ();
+  int count {0};
+  QString last_counted;
+  // Ordered by call, then band: each call's entries are adjacent.
+  for (auto const& entry : m_->worked_.get<call_band> ())
+    {
+      if (entry.call_ == last_counted) continue;
+      if (!wanted_band.isEmpty () && entry.band_ != wanted_band) continue;
+      if (!entry.worked_on (days)) continue;
+      last_counted = entry.call_;
+      ++count;
+    }
+  return count;
 }
 
 bool WorkedBefore::call_worked (QString const& call, QString const& mode, QString const& band) const

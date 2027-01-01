@@ -1,0 +1,150 @@
+[[WINDOWS]]
+== Messages、Band Map、その他のウィンドウ
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Messages window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Messages] で開きます。直近数分間のすべての広帯域デコードを一覧表示し、
+デコードのたびに書き直します: 列は `Freq DF Pol UTC dB`、メッセージ、JT65には
+`#`、Q65には `:` が付きます。**Xpol** がオンの場合、メッセージにグリッドを含む
+JT65の行には送信に使う偏波も表示されます: `+` アンテナでは **H** または **V**、
+`x` アンテナでは `/` または `\`。kHzは上の行と異なる場合だけ表示されます。
+
+[cols="2,5",options="header"]
+|===
+|コントロール |機能
+
+|**CQ Only**
+|CQメッセージだけを表示します。
+
+|**CQ{asterisk} Only**
+|まだ交信していない局（Band Mapで {asterisk} の付いた局）のCQメッセージだけを
+表示します。
+
+|**Last 3 CQs**
+|同じCQ（同じ局の同じメッセージ）は、最新の3行だけを表示します。そのうち最初の行の
+末尾に (+N) が付き、それより古いN行が省略されていることを示します。既定でオン。
+LiveCQとPSK Reporterには、これまでどおりすべてのデコードが送られます。
+
+|クリック / ダブルクリック
+|その局を選びます（<<CLICK_ACTIONS>> 参照）。
+|===
+
+* 色はデコードの経過時間を示します: **Newest**、**2nd**、**3rd**、**Oldest**
+（<<SETTINGS_COLORS>> 参照）。各色は **Timeout** の4分の1（最低3分）に
+相当します。
+* **Timeout (min)**（<<SETTINGS_STATION>>、既定値20）より古いデコードは
+削除されます。
+* 混雑したピリオドでも最新のデコードは必ず保持されます。一覧がいっぱいに
+なると、最も古い行から削除されます。
+* menu:File[Erase Band Map and Messages]（または **Erase** の素早い2回クリック）で、
+このウィンドウとBand Mapを空にします。
+
+ここに表示されるデコードは、LiveCQとPSK Reporterにアップロードされるものと
+同じです（<<SETTINGS_LIVECQ>> 参照）。
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Band Map window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Band Map] で開きます。**Timeout** 以内に聞こえた局を1局につき1行、
+MHzの整数部を超える部分のkHzとコールサインで、周波数順に表示します。ウィンドウの
+幅が十分あれば2列になります。コールサインの前の {asterisk} は、その局が
+自局のログ（`wsjt.log`）にないことを示します。色は **Messages** と同様に経過時間を
+示します。コールサインをクリックまたはダブルクリックするとその局を選びます
+（<<CLICK_ACTIONS>> 参照）。
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Astronomical Data window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Astro Data]（kbd:[Shift+F10]）で開きます。フォントサイズは
+**Station** タブ（**Astro Font Size**）で設定します。データは **My
+Grid**、**DX Grid**、受信周波数について計算されます。
+
+[cols="1,4",options="header"]
+|===
+|行 |意味
+
+|**Az**、**El** |自局から見た月の方位角と仰角。
+|**MyDop** |自局のエコーのドップラーシフト（Hz）。
+|**DxAz**、**DxEl**、**DxDop** |DX局から見た月の方位角と仰角、および自局とDX局の間のドップラーシフト。
+|**Dec** |月の赤緯。
+|**SunAz**、**SunEl** |太陽の方位角と仰角。
+|**Tsky** |受信周波数での月の背後の空の温度（K）。
+|**MNR** |自局とDX局の間の偏波のずれによる損失（dB、直線偏波）。
+|**Dgrd** |最良の場合と比べた、空の温度と月の距離による劣化（dB）。
+|===
+
+EME65はアンテナ追尾プログラム用に、月、太陽、ドップラー、QSO周波数を毎秒
+**AzEl Directory**（<<SETTINGS_STATION>>）の `azel.dat` に書き込みます。
+
+**Pointing Tests**（チェックボックス）で、太陽雑音による指向テスト用の
+コントロールを表示します: 位置 **1**～**6**、**Offset**（度）、**Dwell**（秒）。
+**Auto Cycle** はオフセット位置を順に移動し、**On Off** は太陽上と太陽外を交互に
+切り替えます。どちらも測定したノイズをデータディレクトリの `pointing.out` に、
+オフセットを含む太陽の位置を `azel.dat` に書き込みます。
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Radio panel] で開きます。一番上の行の右端にあるボックスで表示を選びます:
+**Full**、**Compact**（既定値）、**Mini**（無線機、スライス、送信状態と、
+出力・SWRメーター1つだけ）。EME65は選んだ表示を記憶します。
+内蔵のFlexRadio入力用で、それ以外の入力ではその旨が表示されます。
+
+[cols="2,5",options="header"]
+|===
+|部分 |表示内容
+
+|ヘッダー
+|無線機のモデルとニックネーム、接続状態（**Own panadapters**、**Attached to
+SmartSDR**、**Connecting to the radio**、**Waiting for SmartSDR**、**Not
+connected**）、EME65が追従するスライス。接続していない間は、ステータス行に
+その理由が赤で表示されます（<<INPUT_FLEX>> 参照）。
+
+|受信機
+|HとVそれぞれ1行: アンテナポートと周波数、および直近のH/V校正の結果（時刻、
+移動したサンプル数、回転した角度、相関）。
+
+|**Frequency**
+|独自のパンアダプターの場合のみ: 受信機の中心周波数（MHz）。新しい値を入力して
+kbd:[Enter] を押すと同調し直します（Wide Graphも追従します）。無線機の送信中は
+受け付けられません。
+
+|**Calibrate H/V**
+|HとVを今すぐ揃え直します。受信機2が約3秒間受信機1のアンテナに切り替わり、
+元に戻ります。
+
+|**H**、**V** の行
+|各受信機のRFゲイン（プリアンプ）を無線機のステップで表示し（独自の
+パンアダプターでは設定可能）、IQレベルをdBFSで表示します。HとVは同程度に
+保ってください。2台目の受信機がない場合、Vの行はグレー表示になり、その理由
+（**Xpol off**、**one SCU**、**not open**）が表示されます。
+
+|アンテナ、送信、アンプ
+|スライスのアンテナ、送信状態、出力、SWR、ALC、PAの値、および無線機にある場合は
+Power Genius XL / Tuner Genius XL。表示専用です。
+
+|ステータス行
+|パネルで可能な操作、または最後に発生した問題（例えば無線機からIQが来ない）。
+|===
+
+EME65自身のスライスが送信することはありません。
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[Tx Tuneウィンドウ,align="center"]
+
+menu:Setup[Tx Tune]（kbd:[Alt+T]）は、EME65自身のI/Q送信出力用です。
+**Tx Power** で出力レベルを設定します。**Enable Tx I/Q Adjustment** をオンにすると、
+不要な側波帯を抑圧するためのI/Qの振幅と位相のスライダー（粗調整と微調整）が
+有効になります。**Tune** は、もう一度クリックするか **OK** または **Cancel** を
+押すまで、1270 Hzの連続トーンを送信します。

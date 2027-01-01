@@ -10,6 +10,7 @@ EmulateSplitTransceiver::EmulateSplitTransceiver (logger_type * logger,
   , rx_frequency_ {0}
   , tx_frequency_ {0}
   , split_ {false}
+  , ptt_ {false}
 {
   // Connect update signal of wrapped Transceiver object instance to ours.
   connect (wrapped_.get (), &Transceiver::update, this, &EmulateSplitTransceiver::handle_update);
@@ -37,6 +38,7 @@ void EmulateSplitTransceiver::set (TransceiverState const& s, unsigned sequence_
   rx_frequency_ = s.frequency ();
   tx_frequency_ = s.tx_frequency ();
   split_ = s.split ();
+  ptt_ = s.ptt ();
 
   TransceiverState emulated_state {s};
   if (s.ptt () && split_) emulated_state.frequency (s.tx_frequency ());
@@ -64,6 +66,11 @@ void EmulateSplitTransceiver::handle_update (TransceiverState const& state,
 
       // These are always what was requested in prior set state operation
       new_state.tx_frequency (tx_frequency_);
+      // Tx that WS did not ask for: another slice or client keyed the
+      // radio (SmartSDR CAT reports Tx on every slice's port, KC8YDS/N8HRZ)
+      // or it was keyed by hand. Nothing was moved to the Tx frequency, so
+      // the radio is on the Rx frequency: show that one.
+      if (state.ptt () && !ptt_ && rx_frequency_) new_state.tx_frequency (rx_frequency_);
       new_state.split (split_);
 
 #if WSJT_TRACE_CAT

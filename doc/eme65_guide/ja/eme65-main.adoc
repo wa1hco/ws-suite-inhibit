@@ -1,0 +1,77 @@
+= EME65ユーザーガイド
+:doctype: book
+:lang: ja
+:toc: left
+:toc-title: 目次
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: 注記
+
+// ヘッダー画像はWSガイドのもので、そこから読み込みます。
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== EME65ユーザーガイド
+
+[preface]
+== このガイドについて
+
+**EME65** は __WS - Weak Signal Digital Mode
+Suite__（**WS**、**WS-MAP**、**EME65**）の広帯域EMEプログラムです。最大90 kHz幅
+（より高いサンプルレートでは最大250 kHz）のウィンドウ内にあるすべてのJT65とQ65-60の
+信号を、オプションで2偏波から同時にデコードし、**Messages** と **Band
+Map** ウィンドウに表示し、クリックした局をWSに渡します。QSOはWSが行います。
+
+EME65はK1JTの __MAP65__ から生まれました。デコーダー、偏波の処理、基本的な
+運用手順はMAP65のものであり、
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+が現在もそれらを説明しています。
+
+EME65は1分間のEMEモード専用に作られています: **JT65**（A、B、C）と
+**Q65-60**（A～E）。より短いQ65のピリオド、FT8、その他の広帯域モードは
+WS-MAPの役割です。
+
+このガイドは意図的に簡潔にしています。EME65のすべてのウィンドウ、すべての
+メニュー、すべての設定と、EME65がMAP65に追加した機能を説明します: 内蔵の
+受信機入力（FlexRadio、RTL-SDR、SDRplay）、WSとのリンク、新しいデコードと
+表示のオプションです。
+
+NOTE: EME65には日本語のユーザーインターフェースがありません。そのため本書では、
+メニューとコントロールをEME65の表示どおり英語の名前で記載しています。
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== メニュー
+
+image::menubar.png[EME65のメニューバー]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== 設定
+
+**Setup / Options** ウィンドウは menu:Setup[Options] または kbd:[F2] で開きます。
+**OK** で設定が保存されます。入力の変更はすぐに有効になります（サンプルレートの
+変更には、再起動が必要な場合があります）。
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

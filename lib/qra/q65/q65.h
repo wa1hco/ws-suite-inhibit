@@ -38,8 +38,11 @@
 // this value is only ever used in a plain bounds check).
 #define Q65_FULLAPLIST_SIZE	411
 
+// Guard bins on each side of the 64-tone s3 symbol spectrum (decoupled from nM=64)
+// (WSJT-X 3.3.0-beta13; must match Q65_GUARD_BINS in q65.f90)
+#define Q65_GUARD_BINS 128
 // maximum number of weights for the fast-fading metric evaluation
-#define Q65_FASTFADING_MAXWEIGTHS 65
+#define Q65_FASTFADING_MAXWEIGTHS (Q65_GUARD_BINS + 1)
 
 extern float q65_llh;
 

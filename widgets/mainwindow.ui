@@ -26,7 +26,7 @@
    <string notr="true"/>
   </property>
   <widget class="QWidget" name="centralWidget">
-   <layout class="QVBoxLayout" name="verticalLayout_6" stretch="0,0">
+   <layout class="QVBoxLayout" name="verticalLayout_6" stretch="5,1">
     <item>
      <widget class="QSplitter" name="decodes_splitter">
       <property name="orientation">
@@ -1320,6 +1320,498 @@
             <set>Qt::AlignCenter</set>
            </property>
           </widget>
+         </item>
+         <item row="0" column="4" colspan="2">
+          <widget class="QLabel" name="labDialFreq">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::WheelFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>USB dial frequency</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QLabel {
+  font-family: MS Shell Dlg 2;
+  font-size: 16pt;
+   color : yellow;
+   background-color : black;
+}
+QLabel[oob=&quot;true&quot;] {
+  background-color: red;
+}</string>
+           </property>
+           <property name="text">
+            <string>14.078 000</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+           <property name="margin">
+            <number>5</number>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="4" colspan="2">
+          <widget class="QLabel" name="labUTC">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QLabel {
+  font-family: MS Shell Dlg 2;
+  font-size: 16pt;
+  background-color : black;
+  color : yellow;
+}</string>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Sunken</enum>
+           </property>
+           <property name="lineWidth">
+            <number>2</number>
+           </property>
+           <property name="midLineWidth">
+            <number>0</number>
+           </property>
+           <property name="text">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt; 2015 Jun 17 &lt;/p&gt;&lt;p align=&quot;center&quot;&gt; 01:23:45 &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+           <property name="margin">
+            <number>5</number>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="2" rowspan="3">
+          <layout class="QGridLayout" name="gridLayout_4">
+           <property name="horizontalSpacing">
+            <number>6</number>
+           </property>
+           <property name="verticalSpacing">
+            <number>0</number>
+           </property>
+           <item row="2" column="0">
+            <layout class="QVBoxLayout" name="verticalLayout_11">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <item>
+              <widget class="QSpinBox" name="sbNB">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>100</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+               <property name="suffix">
+                <string>  %</string>
+               </property>
+               <property name="prefix">
+                <string>NB  </string>
+               </property>
+               <property name="minimum">
+                <number>-2</number>
+               </property>
+               <property name="maximum">
+                <number>25</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_3">
+               <property name="spacing">
+                <number>0</number>
+               </property>
+               <item>
+                <widget class="SignalMeter" name="signal_meter_widget">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Minimum" vsizetype="MinimumExpanding">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>100</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;30dB recommended when only noise present&lt;br/&gt;Green when good&lt;br/&gt;Red when clipping may occur&lt;br/&gt;Yellow when too low&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                 <property name="accessibleName">
+                  <string>Rx Signal</string>
+                 </property>
+                 <property name="accessibleDescription">
+                  <string>30dB recommended when only noise present
+Green when good
+Red when clipping may occur
+Yellow when too low</string>
+                 </property>
+                 <property name="frameShape">
+                  <enum>QFrame::Panel</enum>
+                 </property>
+                 <property name="frameShadow">
+                  <enum>QFrame::Sunken</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>0</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item row="2" column="1">
+            <layout class="QVBoxLayout" name="verticalLayout_15">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <item>
+              <widget class="QPushButton" name="houndButton">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Toggle FT8 hound mode On/Off.&lt;br&gt;Right-click to activate or deactivate SuperFox mode.</string>
+               </property>
+               <property name="text">
+                <string>H</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="ft8Button">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Switch to FT8 mode.&lt;br&gt;Right-click to toggle last used contest mode On/Off.</string>
+               </property>
+               <property name="text">
+                <string>FT8</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="ft4Button">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to FT4 mode. Right-click to switch to FT2 mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>FT4</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="jttyButton">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to JTTY mode. Right-click to switch to RTTY mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>JTTY</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="msk144Button">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to MSK144 mode. Right-click to switch to FSK441 mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>MSK</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="q65Button">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to Q65 mode.&lt;br&gt; Right-click to switch to Q65 Pileup mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>Q65</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="jt65Button">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to JT65 mode. &lt;br&gt;Right-click to switch to JT9 mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>JT65</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pskButton">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::StrongFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to PSK/QPSK mode. &lt;br&gt;Right-click to switch to CW mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>PSK</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="echoButton">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to Echo mode&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="text">
+                <string>Echo</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item row="0" column="0" colspan="2">
+            <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,0">
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>6</number>
+             </property>
+             <item>
+              <widget class="BandComboBox" name="bandComboBox">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select operating band or enter frequency in MHz or enter kHz increment followed by k.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="accessibleName">
+                <string>Frequency entry</string>
+               </property>
+               <property name="accessibleDescription">
+                <string>Select operating band or enter frequency in MHz or enter kHz increment followed by k.</string>
+               </property>
+               <property name="editable">
+                <bool>true</bool>
+               </property>
+               <property name="maxVisibleItems">
+                <number>28</number>
+               </property>
+               <property name="insertPolicy">
+                <enum>QComboBox::NoInsert</enum>
+               </property>
+               <property name="sizeAdjustPolicy">
+                <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="readFreq">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If orange or red there has been a rig control failure, click to reset and read the dial frequency.  S implies split mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="accessibleDescription">
+                <string>If orange or red there has been a rig control failure, click to reset and read the dial frequency. S implies split mode.</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+ font-family: helvetica;
+ font-size: 9pt;
+ font-weight: bold;
+ background-color: white;
+ color: black;
+ border-style: solid;
+ border-width:1px;
+ border-radius:10px;
+ border-color: gray;
+ max-width:20px;
+ max-height:20px;
+ min-width:20px;
+ min-height:20px;
+}
+QPushButton[state=&quot;error&quot;] {
+ background-color: red;
+}
+QPushButton[state=&quot;warning&quot;] {
+ background-color: orange;
+}
+QPushButton[state=&quot;ok&quot;] {
+ background-color: #00ff00;
+}</string>
+               </property>
+               <property name="text">
+                <string>?</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
          </item>
          <item row="0" column="6" rowspan="3">
           <widget class="QStackedWidget" name="controls_stack_widget">
@@ -3225,7 +3717,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG6.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG6 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3247,7 +3739,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG1.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG1 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3263,7 +3755,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG2.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG2 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3273,7 +3765,7 @@ Double-click to reset to the standard 73 message</string>
                         <item row="7" column="0">
                          <widget class="QCheckBox" name="cbQRG7">
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG7.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG7 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3301,7 +3793,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG8 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG8 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3326,7 +3818,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG5.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG5 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3342,7 +3834,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG3.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG3 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3358,7 +3850,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG4.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG4 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3374,7 +3866,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Right-click to toggle between FT8 and FT2 mode for QRG8.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Include QRG8 in band hopping.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="text">
                            <string/>
@@ -3402,7 +3894,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG7 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG7 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3436,7 +3928,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG6 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG6 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3470,7 +3962,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG5 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG5 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3504,7 +3996,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG4 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG4 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3538,7 +4030,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG3 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG3 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3572,7 +4064,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG2 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG2 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3606,7 +4098,7 @@ Double-click to reset to the standard 73 message</string>
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;FT8 or FT2 QRG1 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;QRG1 in kHz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                           <property name="showGroupSeparator" stdset="0">
                            <bool>true</bool>
@@ -3640,12 +4132,12 @@ Double-click to reset to the standard 73 message</string>
              <item row="2" column="0">
               <layout class="QHBoxLayout" name="JTTY_horizontalLayout_1">
                <item>
-                <widget class="QCheckBox" name="cbLowerCase">
+                <widget class="QCheckBox" name="cbIncludeTime">
                  <property name="toolTip">
-                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Check to display received messages in lower case.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Show the UTC start time of each decoded message.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                  <property name="text">
-                  <string>Lower case</string>
+                  <string>Include Time</string>
                  </property>
                 </widget>
                </item>
@@ -3663,17 +4155,109 @@ Double-click to reset to the standard 73 message</string>
                 </spacer>
                </item>
                <item>
-                <widget class="QCheckBox" name="cbIncludeTime">
+                <widget class="QCheckBox" name="cbLowerCase">
                  <property name="toolTip">
-                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Show the UTC start time of each decoded message.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Check to display received messages in lower case.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                  <property name="text">
-                  <string>Include Time</string>
+                  <string>Lower case</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <spacer name="horizontalSpacer_9">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_submode">
+                 <property name="text">
+                  <string>Submode:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="comboBoxSubmode">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="toolTip">
+                  <string>Select PSK submode</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_11">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="cbNF">
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Noise filter; when enabled, a message must be at least 3 characters long or contain CQ, DE, TU or 73.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                 <property name="text">
+                  <string>Noise filter</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_12">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_squelch">
+                 <property name="text">
+                  <string>Squelch:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="sbSquelch">
+                 <property name="toolTip">
+                  <string>Decode squelch threshold in dB</string>
+                 </property>
+                 <property name="suffix">
+                  <string> dB</string>
+                 </property>
+                 <property name="maximum">
+                  <number>30</number>
+                 </property>
+                 <property name="value">
+                  <number>5</number>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_10">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>
                  </property>
@@ -3695,7 +4279,7 @@ Double-click to reset to the standard 73 message</string>
                <item>
                 <widget class="QComboBox" name="comboBoxJttyStyle">
                  <property name="toolTip">
-                  <string>F1-F8 message set: Contest (exchange-oriented), FT8 (chat-QSO-oriented, with a %R report) or Custom (your own eight, started from the Contest set). Each set keeps its own edits.</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;F1-F8 message set: Contest (exchange-oriented), FT8 (chat-QSO-oriented, with a %R report), RTTY (conversational QSO) or Custom (your own, four short starters). Each set keeps its own edits.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                  <item>
                   <property name="text">
@@ -3705,6 +4289,11 @@ Double-click to reset to the standard 73 message</string>
                  <item>
                   <property name="text">
                    <string>FT8</string>
+                  </property>
+                 </item>
+                 <item>
+                  <property name="text">
+                   <string>RTTY</string>
                   </property>
                  </item>
                  <item>
@@ -3765,7 +4354,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="0">
                   <widget class="QLineEdit" name="msg1">
                    <property name="toolTip">
-                    <string>Macro for F1: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F1: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3775,7 +4364,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="1">
                   <widget class="QLineEdit" name="msg2">
                    <property name="toolTip">
-                    <string>Macro for F2: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F2: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3795,7 +4384,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="3">
                   <widget class="QLineEdit" name="msg4">
                    <property name="toolTip">
-                    <string>Macro for F4: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F4: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3845,7 +4434,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="1" column="2">
                   <widget class="QLineEdit" name="msg3">
                    <property name="toolTip">
-                    <string>Macro for F3: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F3: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3875,7 +4464,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="0">
                   <widget class="QLineEdit" name="msg5">
                    <property name="toolTip">
-                    <string>Macro for F5: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F5: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3885,7 +4474,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="1">
                   <widget class="QLineEdit" name="msg6">
                    <property name="toolTip">
-                    <string>Macro for F6: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F6: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3895,7 +4484,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="2">
                   <widget class="QLineEdit" name="msg7">
                    <property name="toolTip">
-                    <string>Macro for F7: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F7: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3905,7 +4494,7 @@ Double-click to reset to the standard 73 message</string>
                  <item row="3" column="3">
                   <widget class="QLineEdit" name="msg8">
                    <property name="toolTip">
-                    <string>Macro for F8: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report</string>
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Macro for F8: %M my call, %H his call, %N serial number, %E exchange, %G grid, %R report, %Q next call&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignCenter</set>
@@ -3955,6 +4544,9 @@ Double-click to reset to the standard 73 message</string>
                </item>
                <item row="4" column="1">
                 <widget class="QLineEdit" name="Tx_Message">
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The station to call next. %Q in the F-key messages sends this call (for example TU NOW %Q %E), and after sending it becomes the DX Call. Empty: %Q sends the DX Call.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
@@ -3995,7 +4587,11 @@ Double-click to reset to the standard 73 message</string>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QLineEdit" name="lineEdit"/>
+                  <widget class="QLineEdit" name="lineEdit">
+                   <property name="toolTip">
+                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The station to call next. %Q in the F-key messages sends this call (for example TU NOW %Q %E), and after sending it becomes the DX Call. Empty: %Q sends the DX Call.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                   </property>
+                  </widget>
                  </item>
                 </layout>
                </item>
@@ -4033,6 +4629,12 @@ Double-click to reset to the standard 73 message</string>
                    </property>
                    <item>
                     <widget class="QPushButton" name="pbR2T_2">
+                     <property name="minimumSize">
+                      <size>
+                       <width>25</width>
+                       <height>0</height>
+                      </size>
+                     </property>
                      <property name="maximumSize">
                       <size>
                        <width>30</width>
@@ -4071,6 +4673,12 @@ Double-click to reset to the standard 73 message</string>
                    </item>
                    <item>
                     <widget class="QPushButton" name="pbT2R_2">
+                     <property name="minimumSize">
+                      <size>
+                       <width>25</width>
+                       <height>0</height>
+                      </size>
+                     </property>
                      <property name="maximumSize">
                       <size>
                        <width>30</width>
@@ -4111,6 +4719,30 @@ Double-click to reset to the standard 73 message</string>
                     <number>1500</number>
                    </property>
                   </widget>
+                 </item>
+                 <item>
+                  <layout class="QHBoxLayout" name="cwDecoder_horizontalLayout">
+                   <item>
+                    <widget class="QLabel" name="label_decoder">
+                     <property name="text">
+                      <string>Decoder:</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="comboBoxDecoder">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="toolTip">
+                      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CW receive decoder: DeepCW (neural) or GT (GridTracker)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
                  </item>
                  <item>
                   <spacer name="verticalSpacer_11">
@@ -4780,470 +5412,6 @@ Double-click to reset to the standard 73 message</string>
            </widget>
           </widget>
          </item>
-         <item row="0" column="4" colspan="2">
-          <widget class="QLabel" name="labDialFreq">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::WheelFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>USB dial frequency</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QLabel {
-  font-family: MS Shell Dlg 2;
-  font-size: 16pt;
-   color : yellow;
-   background-color : black;
-}
-QLabel[oob=&quot;true&quot;] {
-  background-color: red;
-}</string>
-           </property>
-           <property name="text">
-            <string>14.078 000</string>
-           </property>
-           <property name="alignment">
-            <set>Qt::AlignCenter</set>
-           </property>
-           <property name="margin">
-            <number>5</number>
-           </property>
-          </widget>
-         </item>
-         <item row="2" column="4" colspan="2">
-          <widget class="QLabel" name="labUTC">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QLabel {
-  font-family: MS Shell Dlg 2;
-  font-size: 16pt;
-  background-color : black;
-  color : yellow;
-}</string>
-           </property>
-           <property name="frameShape">
-            <enum>QFrame::StyledPanel</enum>
-           </property>
-           <property name="frameShadow">
-            <enum>QFrame::Sunken</enum>
-           </property>
-           <property name="lineWidth">
-            <number>2</number>
-           </property>
-           <property name="midLineWidth">
-            <number>0</number>
-           </property>
-           <property name="text">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt; 2015 Jun 17 &lt;/p&gt;&lt;p align=&quot;center&quot;&gt; 01:23:45 &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="alignment">
-            <set>Qt::AlignCenter</set>
-           </property>
-           <property name="margin">
-            <number>5</number>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="2" rowspan="3">
-          <layout class="QGridLayout" name="gridLayout_4">
-           <property name="horizontalSpacing">
-            <number>6</number>
-           </property>
-           <property name="verticalSpacing">
-            <number>0</number>
-           </property>
-           <item row="2" column="0">
-            <layout class="QVBoxLayout" name="verticalLayout_11">
-             <property name="spacing">
-              <number>6</number>
-             </property>
-             <item>
-              <widget class="QSpinBox" name="sbNB">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>100</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignCenter</set>
-               </property>
-               <property name="suffix">
-                <string>  %</string>
-               </property>
-               <property name="prefix">
-                <string>NB  </string>
-               </property>
-               <property name="minimum">
-                <number>-2</number>
-               </property>
-               <property name="maximum">
-                <number>25</number>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
-               <property name="spacing">
-                <number>0</number>
-               </property>
-               <item>
-                <widget class="SignalMeter" name="signal_meter_widget">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Minimum" vsizetype="MinimumExpanding">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>100</width>
-                   <height>16777215</height>
-                  </size>
-                 </property>
-                 <property name="toolTip">
-                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;30dB recommended when only noise present&lt;br/&gt;Green when good&lt;br/&gt;Red when clipping may occur&lt;br/&gt;Yellow when too low&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                 </property>
-                 <property name="accessibleName">
-                  <string>Rx Signal</string>
-                 </property>
-                 <property name="accessibleDescription">
-                  <string>30dB recommended when only noise present
-Green when good
-Red when clipping may occur
-Yellow when too low</string>
-                 </property>
-                 <property name="frameShape">
-                  <enum>QFrame::Panel</enum>
-                 </property>
-                 <property name="frameShadow">
-                  <enum>QFrame::Sunken</enum>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="horizontalSpacer">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>0</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
-             </item>
-            </layout>
-           </item>
-           <item row="2" column="1">
-            <layout class="QVBoxLayout" name="verticalLayout_15">
-             <property name="spacing">
-              <number>6</number>
-             </property>
-             <item>
-              <widget class="QPushButton" name="houndButton">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>Toggle FT8 hound mode On/Off.&lt;br&gt;Right-click to activate or deactivate SuperFox mode.</string>
-               </property>
-               <property name="text">
-                <string>H</string>
-               </property>
-               <property name="checkable">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="ft8Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>Switch to FT8 mode.&lt;br&gt;Right-click to toggle last used contest mode On/Off.</string>
-               </property>
-               <property name="text">
-                <string>FT8</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="ft4Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>Switch to FT4 mode</string>
-               </property>
-               <property name="text">
-                <string>FT4</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="ft2Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="text">
-                <string>FT2</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="msk144Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to MSK144 mode. Right-click to switch to FSK441 mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="text">
-                <string>MSK</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="q65Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to Q65 mode.&lt;br&gt; Right-click to switch to Q65 Pileup mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="text">
-                <string>Q65</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="jt65Button">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::StrongFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to JT65 mode. &lt;br&gt;Right-click to switch to JT9 mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="text">
-                <string>JT65</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="echoButton">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch to Echo mode&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="text">
-                <string>Echo</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-           <item row="0" column="0" colspan="2">
-            <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,0">
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>6</number>
-             </property>
-             <item>
-              <widget class="BandComboBox" name="bandComboBox">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select operating band or enter frequency in MHz or enter kHz increment followed by k.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="accessibleName">
-                <string>Frequency entry</string>
-               </property>
-               <property name="accessibleDescription">
-                <string>Select operating band or enter frequency in MHz or enter kHz increment followed by k.</string>
-               </property>
-               <property name="editable">
-                <bool>true</bool>
-               </property>
-               <property name="maxVisibleItems">
-                <number>28</number>
-               </property>
-               <property name="insertPolicy">
-                <enum>QComboBox::NoInsert</enum>
-               </property>
-               <property name="sizeAdjustPolicy">
-                <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="readFreq">
-               <property name="enabled">
-                <bool>false</bool>
-               </property>
-               <property name="toolTip">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If orange or red there has been a rig control failure, click to reset and read the dial frequency.  S implies split mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
-               <property name="accessibleDescription">
-                <string>If orange or red there has been a rig control failure, click to reset and read the dial frequency. S implies split mode.</string>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
- font-family: helvetica;
- font-size: 9pt;
- font-weight: bold;
- background-color: white;
- color: black;
- border-style: solid;
- border-width:1px;
- border-radius:10px;
- border-color: gray;
- max-width:20px;
- max-height:20px;
- min-width:20px;
- min-height:20px;
-}
-QPushButton[state=&quot;error&quot;] {
- background-color: red;
-}
-QPushButton[state=&quot;warning&quot;] {
- background-color: orange;
-}
-QPushButton[state=&quot;ok&quot;] {
- background-color: #00ff00;
-}</string>
-               </property>
-               <property name="text">
-                <string>?</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </item>
         </layout>
        </item>
       </layout>
@@ -5315,9 +5483,11 @@ QPushButton[state=&quot;ok&quot;] {
        <string>Position</string>
       </property>
       <addaction name="actionCallsign_position_top"/>
+      <addaction name="actionCallsign_position_below_top"/>
       <addaction name="actionCallsign_position_bottom"/>
      </widget>
      <addaction name="actionCallsign_overlay_enabled"/>
+     <addaction name="actionCallsign_overlay_max"/>
      <addaction name="separator"/>
      <addaction name="actionCallsign_persist_1"/>
      <addaction name="actionCallsign_persist_2"/>
@@ -5336,6 +5506,7 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="actionFast_Graph"/>
     <addaction name="contest_log_action"/>
     <addaction name="fox_log_action"/>
+    <addaction name="actionLog_Book"/>
     <addaction name="actionColors"/>
     <addaction name="actionActiveStations"/>
     <addaction name="actionSWL_Mode"/>
@@ -5344,9 +5515,12 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="actionEnable_QSY_Popups"/>
     <addaction name="actionBand_Buttons"/>
     <addaction name="actionVHF_UHF_Buttons"/>
+    <addaction name="actionShow_PSK_button"/>
     <addaction name="actionUse_Dark_Style"/>
     <addaction name="separator"/>
     <addaction name="menuCallsign_overlay"/>
+    <addaction name="actionRadio_panel"/>
+    <addaction name="actionHeard_by"/>
    </widget>
    <widget class="QMenu" name="menuFilters">
     <property name="title">
@@ -5458,7 +5632,6 @@ QPushButton[state=&quot;ok&quot;] {
      <property name="title">
       <string>WS-MAP/EME65 source</string>
      </property>
-     <addaction name="actionQmapSourceAuto"/>
      <addaction name="actionQmapSource1"/>
      <addaction name="actionQmapSource2"/>
      <addaction name="actionQmapSource3"/>
@@ -5481,6 +5654,11 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="actionAccept_QMAP_click_events"/>
     <addaction name="actionClaimQmapClicks"/>
     <addaction name="menuQMAP_source"/>
+    <addaction name="actionWsRelaySend"/>
+    <addaction name="actionWsRelayAccept"/>
+    <addaction name="actionTxLink"/>
+    <addaction name="actionDialLinkSend"/>
+    <addaction name="actionDialLinkFollow"/>
     <addaction name="actionDisable_clicks_on_waterfall"/>
     <addaction name="separator"/>
     <addaction name="actionHide_AP_info"/>
@@ -5512,6 +5690,7 @@ QPushButton[state=&quot;ok&quot;] {
     </property>
     <addaction name="actionRelease_Notes"/>
     <addaction name="actionWS_Home_Page"/>
+    <addaction name="actionHV_Instances_Guide"/>
     <addaction name="separator"/>
     <addaction name="actionWSJT_X_User_Guide"/>
     <addaction name="actionFT8_DXpedition_Mode_User_Guide"/>
@@ -5547,8 +5726,13 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="actionJT65"/>
     <addaction name="actionQ65"/>
     <addaction name="separator"/>
+    <addaction name="actionFSK441"/>
     <addaction name="actionJTTY"/>
     <addaction name="actionMSK144"/>
+    <addaction name="actionPSK31"/>
+    <addaction name="actionRTTY"/>
+    <addaction name="separator"/>
+    <addaction name="actionCW"/>
     <addaction name="separator"/>
     <addaction name="actionFST4W"/>
     <addaction name="actionWSPR"/>
@@ -5556,6 +5740,8 @@ QPushButton[state=&quot;ok&quot;] {
     <addaction name="actionEcho"/>
     <addaction name="separator"/>
     <addaction name="actionFreqCal"/>
+    <addaction name="separator"/>
+    <addaction name="actionPI4"/>
    </widget>
    <widget class="QMenu" name="menuConfig">
     <property name="title">
@@ -6145,6 +6331,17 @@ QPushButton[state=&quot;ok&quot;] {
     <string>Draw decoded callsigns as labels on top of the audio waterfall at their respective frequencies.</string>
    </property>
   </action>
+  <action name="actionCallsign_overlay_max">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Max 10 decodes</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Suspend the callsign overlay while more than 10 decodes are present, e.g. on busy FT8 frequencies.&lt;/p&gt;&lt;p&gt;The overlay resumes automatically when the mode or band changes. The &amp;quot;Show decoded callsigns&amp;quot; menu item keeps its check state.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
   <action name="actionCallsign_persist_1">
    <property name="checkable">
     <bool>true</bool>
@@ -6234,6 +6431,14 @@ QPushButton[state=&quot;ok&quot;] {
     <string>Top of waterfall</string>
    </property>
   </action>
+  <action name="actionCallsign_position_below_top">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>A little lower</string>
+   </property>
+  </action>
   <action name="actionCallsign_position_bottom">
    <property name="checkable">
     <bool>true</bool>
@@ -6315,6 +6520,11 @@ QPushButton[state=&quot;ok&quot;] {
   <action name="actionQuick_Start_Guide_to_WSJT_X_2_7_and_QMAP">
    <property name="text">
     <string>Quick-Start Guide to WSJT-X 2.7 and QMAP</string>
+   </property>
+  </action>
+  <action name="actionHV_Instances_Guide">
+   <property name="text">
+    <string>H/V and several instances</string>
    </property>
   </action>
   <action name="actionWS_Home_Page">
@@ -6937,7 +7147,7 @@ QPushButton[state=&quot;ok&quot;] {
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>Accept WS-MAP/EME65 click events</string>
+    <string>Connect WS with WS-MAP/EME65</string>
    </property>
   </action>
   <action name="actionClaimQmapClicks">
@@ -6954,7 +7164,71 @@ QPushButton[state=&quot;ok&quot;] {
     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Claim exclusive click-to-work rights for the subscribed WS-MAP source. Check this when two or more WS instances watch the same WS-MAP source and only one should act on clicks.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
-  <action name="actionQmapSourceAuto">
+  <action name="actionWsRelaySend">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Send double-clicks to other WS instances</string>
+   </property>
+   <property name="statusTip">
+    <string>A double-click on a decode here is also handed to the other WS instances on this PC that accept double-clicks</string>
+   </property>
+  </action>
+  <action name="actionWsRelayAccept">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Accept double-clicks from other WS instances</string>
+   </property>
+   <property name="statusTip">
+    <string>A double-click made in another WS instance on this PC works here too: dial, DX Call, Grid, Tx period and messages (same mode only)</string>
+   </property>
+  </action>
+  <action name="actionTxLink">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>One Tx at a time with other WS instances</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;For two or more WS instances that key one radio (for example H and V pol). Enable Tx here turns Enable Tx off in every other WS instance that has this ticked, on this PC and the local network. A transmission that is already running finishes.&lt;/p&gt;&lt;p&gt;WS also reports its own Tx to the N6NU SDR bridges (TxLink), so a bridge with "Pause RX when another bridge transmits" pauses on it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="statusTip">
+    <string>Enable Tx here turns Enable Tx off in the other WS instances that have this ticked</string>
+   </property>
+  </action>
+  <action name="actionDialLinkSend">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Send my dial to other WS instances</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;For H/V receiving with two WS instances: tick this in the H instance, the one that runs Doppler tracking. WS then sends the Rx dial its rig reports, Doppler correction included, to the other WS instances on this PC and the local network.&lt;/p&gt;&lt;p&gt;In the V instance tick &quot;Follow the dial of another WS instance&quot; instead.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="statusTip">
+    <string>Other WS instances can follow the dial of this one (V follows H)</string>
+   </property>
+  </action>
+  <action name="actionDialLinkFollow">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Follow the dial of another WS instance...</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;For H/V receiving with two WS instances: tick this in the V instance and pick the H instance. This WS then sets its rig to the dial of the H instance, Doppler correction included, whenever it changes. Turn Doppler tracking off here; the H instance does it for both.&lt;/p&gt;&lt;p&gt;Only on the same band, and not while this WS transmits. The H instance needs &quot;Send my dial to other WS instances&quot; ticked.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="statusTip">
+    <string>Set the rig of this WS to the dial of another WS instance (V follows H)</string>
+   </property>
+  </action>
+  <action name="actionQmapSource1">
    <property name="checkable">
     <bool>true</bool>
    </property>
@@ -6962,21 +7236,7 @@ QPushButton[state=&quot;ok&quot;] {
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Auto</string>
-   </property>
-   <property name="toolTip">
-    <string>Watch WS-MAP's legacy/default shared-memory segment (mem_qmap). Safe zero-config default -- matches every WS-MAP instance before per-instance IDs existed, and any single WS-MAP running today.</string>
-   </property>
-  </action>
-  <action name="actionQmapSource1">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
     <string>1</string>
-   </property>
-   <property name="toolTip">
-    <string>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 1 (or left at default -- ID 1 uses the same legacy segment as Auto). Restart WS to apply.</string>
    </property>
   </action>
   <action name="actionQmapSource2">
@@ -6986,9 +7246,6 @@ QPushButton[state=&quot;ok&quot;] {
    <property name="text">
     <string>2</string>
    </property>
-   <property name="toolTip">
-    <string>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 2 (mem_qmap_2). Restart WS to apply.</string>
-   </property>
   </action>
   <action name="actionQmapSource3">
    <property name="checkable">
@@ -6996,9 +7253,6 @@ QPushButton[state=&quot;ok&quot;] {
    </property>
    <property name="text">
     <string>3</string>
-   </property>
-   <property name="toolTip">
-    <string>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 3 (mem_qmap_3). Restart WS to apply.</string>
    </property>
   </action>
   <action name="actionQmapSource4">
@@ -7008,9 +7262,6 @@ QPushButton[state=&quot;ok&quot;] {
    <property name="text">
     <string>4</string>
    </property>
-   <property name="toolTip">
-    <string>Watch only the WS-MAP instance whose Settings dialog has Instance ID set to 4 (mem_qmap_4). Restart WS to apply.</string>
-   </property>
   </action>
   <action name="actionFSK441">
    <property name="checkable">
@@ -7018,6 +7269,70 @@ QPushButton[state=&quot;ok&quot;] {
    </property>
    <property name="text">
     <string>FSK441</string>
+   </property>
+  </action>
+  <action name="actionRTTY">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>RTTY</string>
+   </property>
+  </action>
+  <action name="actionPSK31">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>PSK/QPSK</string>
+   </property>
+  </action>
+  <action name="actionCW">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>CW</string>
+   </property>
+  </action>
+  <action name="actionShow_PSK_button">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Show PSK Button</string>
+   </property>
+  </action>
+  <action name="actionPI4">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>PI4</string>
+   </property>
+  </action>
+  <action name="actionRadio_panel">
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The FlexRadio window: slice, antennas, power, meters, amplifier and tuner. For the rig FlexRadio (direct) (File &amp;gt; Settings &amp;gt; Radio).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="text">
+    <string>Radio panel</string>
+   </property>
+  </action>
+  <action name="actionHeard_by">
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The stations that report hearing you on PSK Reporter, live: distance, SNR, band, mode, counts. Listens only while the window is open.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="text">
+    <string>Heard by</string>
+   </property>
+  </action>
+  <action name="actionLog_Book">
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Browse, find, edit, import and export the QSOs of the ADIF log.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="text">
+    <string>Logbook</string>
    </property>
   </action>
  </widget>

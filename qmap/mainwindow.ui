@@ -586,6 +586,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <addaction name="actionSettings"/>
     <addaction name="separator"/>
     <addaction name="actionOpen_QMAP_data_directory"/>
+    <addaction name="actionWrite_log_file"/>
     <addaction name="separator"/>
     <addaction name="actionExit"/>
    </widget>
@@ -632,11 +633,38 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <string>Callsign position</string>
      </property>
      <addaction name="actionCallsign_position_top"/>
+     <addaction name="actionCallsign_position_below_top"/>
      <addaction name="actionCallsign_position_bottom"/>
+    </widget>
+    <widget class="QMenu" name="menuMode_segments">
+     <property name="title">
+      <string>Mode segments (FT8/FT4-wide)</string>
+     </property>
+     <addaction name="actionSegments_show"/>
+     <addaction name="separator"/>
+     <addaction name="actionSegments_FT8"/>
+     <addaction name="actionSegments_FT4"/>
+     <addaction name="actionSegments_FT2"/>
+     <addaction name="actionSegments_JTTY"/>
+     <addaction name="actionSegments_RTTY"/>
+     <addaction name="actionSegments_DX"/>
+    </widget>
+    <widget class="QMenu" name="menuBand_Map_columns">
+     <property name="title">
+      <string>Band Map columns</string>
+     </property>
+     <addaction name="actionBandMap_single"/>
+     <addaction name="actionBandMap_ft8_ft4"/>
+     <addaction name="actionBandMap_ft8_ft4_dx"/>
+     <addaction name="actionBandMap_per_mode"/>
     </widget>
     <addaction name="actionAstro_Data"/>
     <addaction name="actionWide_Waterfall"/>
     <addaction name="actionBand_Map"/>
+    <addaction name="menuBand_Map_columns"/>
+    <addaction name="actionJTTY_Chat"/>
+    <addaction name="actionRTTY_Chat"/>
+    <addaction name="actionRadio_panel"/>
     <addaction name="separator"/>
     <addaction name="menuWaterfall_palette"/>
     <addaction name="menuTick_spacing"/>
@@ -648,6 +676,8 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <addaction name="menuCallsign_transparency"/>
     <addaction name="menuCallsign_font"/>
     <addaction name="menuCallsign_position"/>
+    <addaction name="separator"/>
+    <addaction name="menuMode_segments"/>
     <addaction name="separator"/>
     <addaction name="actionSync_WSJTX"/>
    </widget>
@@ -663,8 +693,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <property name="title">
      <string>Help</string>
     </property>
+    <addaction name="actionRelease_Notes"/>
+    <addaction name="actionUser_Guide"/>
+    <addaction name="separator"/>
     <addaction name="actionQuick_Start_Guide_to_WSJT_X_2_7_and_QMAP"/>
     <addaction name="actionQuick_Start_Guide_to_Q65"/>
+    <addaction name="separator"/>
     <addaction name="actionAbout"/>
    </widget>
    <widget class="QMenu" name="menuMode">
@@ -680,10 +714,45 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <addaction name="actionQ65E"/>
     <addaction name="separator"/>
     <addaction name="actionAlso_Q65_30x"/>
+    <addaction name="separator"/>
+    <addaction name="actionFT8_wide"/>
+    <addaction name="actionFT4_wide"/>
+    <addaction name="actionFT2_wide"/>
+    <addaction name="actionJTTY_wide"/>
+    <addaction name="actionRTTY_wide"/>
+    <addaction name="actionJTTY_contest"/>
+    <addaction name="actionRTTY_contest"/>
+    <addaction name="actionFT8_wide_settings"/>
+   </widget>
+   <widget class="QMenu" name="menuFrequency">
+    <property name="title">
+     <string>Frequency</string>
+    </property>
+    <addaction name="actionFollow_WS"/>
+    <addaction name="separator"/>
+    <addaction name="actionDial_160m"/>
+    <addaction name="actionDial_80m"/>
+    <addaction name="actionDial_60m"/>
+    <addaction name="actionDial_40m"/>
+    <addaction name="actionDial_30m"/>
+    <addaction name="actionDial_20m"/>
+    <addaction name="actionDial_17m"/>
+    <addaction name="actionDial_15m"/>
+    <addaction name="actionDial_12m"/>
+    <addaction name="actionDial_10m"/>
+    <addaction name="actionDial_6m"/>
+    <addaction name="actionDial_2m"/>
+    <addaction name="actionDial_222"/>
+    <addaction name="actionDial_432"/>
+    <addaction name="actionDial_902"/>
+    <addaction name="actionDial_1296"/>
+    <addaction name="separator"/>
+    <addaction name="actionEnter_frequency"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuView"/>
    <addaction name="menuMode"/>
+   <addaction name="menuFrequency"/>
    <addaction name="menuSave"/>
    <addaction name="menuHelp"/>
   </widget>
@@ -732,7 +801,58 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Band Map</string>
    </property>
    <property name="toolTip">
-    <string>Vertical frequency-axis view of recently-decoded stations, retained longer than the waterfall's own callsign overlay (10/15/30 min, configurable in the Band Map window). Click a station the same as on the waterfall or decoded-text list.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Vertical frequency-axis view of recently-decoded stations, retained longer than the waterfall's own callsign overlay (10/15/30 min, configurable in the Band Map window). Click a station the same as on the waterfall or decoded-text list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionRTTY_Chat">
+   <property name="text">
+    <string>RTTY Chat</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The RTTY skimmer's own reading window, kept apart from JTTY Chat (RTTY has no error correction, so its text can be garbage): one channel's conversation in time order, the message being received growing in place, and the stations heard on the channel. Click a station to tune WS to it in RTTY.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionJTTY_Chat">
+   <property name="text">
+    <string>JTTY Chat</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A reading window for the JTTY skimmer: one channel's conversation in time order, the message being received growing in place, and the stations heard on the channel. Click a station to work it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionBandMap_single">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Single column</string>
+   </property>
+  </action>
+  <action name="actionBandMap_ft8_ft4">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT8 | FT4</string>
+   </property>
+  </action>
+  <action name="actionBandMap_ft8_ft4_dx">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT8 | FT4 | DX/JTTY</string>
+   </property>
+  </action>
+  <action name="actionBandMap_per_mode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>One column per mode</string>
+   </property>
+   <property name="toolTip">
+    <string>Every mode in its own column (FT8, FT4, FT2, JTTY, Q65 ...), no DX column</string>
    </property>
   </action>
   <action name="actionOpen">
@@ -998,14 +1118,91 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Q65-60E</string>
    </property>
   </action>
+  <action name="actionFT8_wide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT8 wide (max. 48 kHz)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Decode FT8 across a window (default 48 kHz) of the IQ stream, 15 s periods. Q65 decoding is parked while this is on.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionFT4_wide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT4 wide (max. 48 kHz)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Decode FT4 across the same window, 7.5 s periods. Can run together with FT8 wide. Q65 decoding is parked while this is on.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionFT2_wide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT2 wide (around the FT2 dial)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Decode FT2 (3.75 s periods) in the slices around the band's FT2 dial, four times per 15 s. Can run together with FT8/FT4 wide. Q65 decoding is parked while this is on.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionJTTY_wide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>JTTY wide (around the JTTY dial)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Skim JTTY continuously in the slices around the band's JTTY dial (one decoder process per 2.6 kHz slice). Can run together with the other wide modes. Q65 decoding is parked while this is on.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionRTTY_wide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>RTTY wide (around the RTTY dial)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Skim RTTY (45.45 Bd, 170 Hz) continuously in the slices at the band's RTTY dial in WS (dial .. dial + 3 kHz; 20 m: 14.087, 17 m: 18.106, 40 m: 7.040), or with RTTY contest window where the major contests cluster. None on bands without an RTTY dial (6 m and up). Frequencies are the lower tone (space), as WS's RTTY Rx/Tx. Runs beside JTTY wide and the FT modes (its own slices and decoder processes). Receive only: a click tunes WS to the station in RTTY mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionJTTY_contest">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>JTTY contest window</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;JTTY wide covers the band's RTTY contest span instead of the dial (20 m: 14.080-14.150, about 27 slices, about one CPU core per 10 slices; the workers run at low priority so FT8/FT4 decoding keeps its CPU).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionRTTY_contest">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>RTTY contest window</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;RTTY wide and the RTTY brackets take the ranges where the major RTTY contests cluster (Ed AJ6V): 80 m 3.550-3.620, 40 m 7.030-7.074 and 7.078-7.115, 20 m 14.078-14.145, 15 m 21.078-21.135, 10 m 28.078-28.135. Needs an IQ stream of at least 192 kHz: at 96 kHz most of 80 and 40 m is outside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionFT8_wide_settings">
+   <property name="text">
+    <string>FT8 wide settings...</string>
+   </property>
+  </action>
   <action name="actionQSG_Q65">
    <property name="text">
     <string>Quick-Start Guide to Q65</string>
-   </property>
-  </action>
-  <action name="actionRelease_Notes">
-   <property name="text">
-    <string>Release Notes</string>
    </property>
   </action>
   <action name="actionSettings">
@@ -1087,7 +1284,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Show callsigns on Waterfall</string>
    </property>
    <property name="toolTip">
-    <string>Mirror of the WideGraph &quot;Show callsigns&quot; checkbox. Toggling either one updates the other.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Mirror of the WideGraph &quot;Show callsigns&quot; checkbox. Toggling either one updates the other.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionTick_5kHz">
@@ -1203,12 +1400,97 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Top of waterfall</string>
    </property>
   </action>
+  <action name="actionCallsign_position_below_top">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>A little lower</string>
+   </property>
+  </action>
   <action name="actionCallsign_position_bottom">
    <property name="checkable">
     <bool>true</bool>
    </property>
    <property name="text">
     <string>Bottom of waterfall (above divider)</string>
+   </property>
+  </action>
+  <action name="actionSegments_show">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Show segments</string>
+   </property>
+  </action>
+  <action name="actionSegments_FT8">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT8</string>
+   </property>
+  </action>
+  <action name="actionSegments_FT4">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT4</string>
+   </property>
+  </action>
+  <action name="actionSegments_FT2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>FT2</string>
+   </property>
+  </action>
+  <action name="actionSegments_JTTY">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>JTTY</string>
+   </property>
+  </action>
+  <action name="actionSegments_RTTY">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>RTTY (the RTTY dial, or the contest ranges with RTTY contest window)</string>
+   </property>
+  </action>
+  <action name="actionSegments_DX">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>DX (FT8 DXpedition)</string>
    </property>
   </action>
   <action name="actionSync_WSJTX">
@@ -1225,9 +1507,143 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Click to transfer Fsked, submode, and TR period to WS; double-click to start a QSO&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
+  <action name="actionRadio_panel">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Radio panel</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The FlexRadio: slice, antenna, transmit state and meters, Power Genius XL / Tuner Genius XL (read-only for now). The SDRplay: its gain, live, and its level&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionWrite_log_file">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Write log file</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Diagnostics (radio connection, SDR input, decoder summaries) to wsmap.log in the data directory, instance-N for instances 2-4. The previous session is kept as wsmap.log.1.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
   <action name="actionOpen_QMAP_data_directory">
    <property name="text">
     <string>Open WS-MAP data directory</string>
+   </property>
+  </action>
+  <action name="actionFollow_WS">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Follow WS</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;RTL-SDR / SDRplay: the window follows WS's dial. Picking a band or entering a frequency turns this off.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionDial_160m">
+   <property name="text">
+    <string>160m   1.840 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_80m">
+   <property name="text">
+    <string>80m   3.573 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_60m">
+   <property name="text">
+    <string>60m   5.357 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_40m">
+   <property name="text">
+    <string>40m   7.074 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_30m">
+   <property name="text">
+    <string>30m   10.136 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_20m">
+   <property name="text">
+    <string>20m   14.074 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_17m">
+   <property name="text">
+    <string>17m   18.100 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_15m">
+   <property name="text">
+    <string>15m   21.074 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_12m">
+   <property name="text">
+    <string>12m   24.915 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_10m">
+   <property name="text">
+    <string>10m   28.074 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_6m">
+   <property name="text">
+    <string>6m   50.313 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_2m">
+   <property name="text">
+    <string>2m   144.174 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_222">
+   <property name="text">
+    <string>222   222.100 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_432">
+   <property name="text">
+    <string>432   432.100 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_902">
+   <property name="text">
+    <string>902   903.100 MHz</string>
+   </property>
+  </action>
+  <action name="actionDial_1296">
+   <property name="text">
+    <string>1296   1296.100 MHz</string>
+   </property>
+  </action>
+  <action name="actionEnter_frequency">
+   <property name="text">
+    <string>Enter frequency ...</string>
+   </property>
+  </action>
+  <action name="actionUser_Guide">
+   <property name="text">
+    <string>WS-MAP User Guide</string>
+   </property>
+  </action>
+  <action name="actionRelease_Notes">
+   <property name="text">
+    <string>Release Notes</string>
    </property>
   </action>
  </widget>
@@ -1236,7 +1652,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
   <customwidget>
    <class>DisplayText</class>
    <extends>QTextBrowser</extends>
-   <header>widgets/displaytext.h</header>
+   <header>displaytext.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

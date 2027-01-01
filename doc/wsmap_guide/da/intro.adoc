@@ -1,0 +1,54 @@
+[[INTRO]]
+== Kom i gang
+
+=== Det skal du bruge
+
+* *En IQ-kilde* (se <<IQ_INPUTS>>). En af følgende:
+** en SDR-bridge eller Linrad, der sender Linrad-UDP-datagrammer til WS-MAP
+   (96, 128, 192 eller 256 kHz);
+** en FlexRadio på LAN'et, læst direkte over netværket;
+** en RTL-SDR-dongle (driverbiblioteket installeres sammen med WS på Windows);
+** en SDRplay RSP (kræver SDRplay API, installeres fra sdrplay.com).
+* *WS* på samme computer, til click-to-work og til at følge båndet
+  (se <<WORKING_WITH_WS>>). WS-MAP kører også alene som modtager.
+* *CPU*: Q65-dekodning kører én eller nogle få gange i minuttet. Wide-modes
+  bruger flere kerner, se <<WIDE_CPU>>.
+
+=== Første start
+
+. Start WS-MAP fra Start-menuen eller skrivebordsgenvejen *WS-MAP*
+  (programfilen `wsmap.exe` i WS-mappen `bin`).
+. Åbn menu:File[Settings ...] (kbd:[F2]). Indtast *My Call* og *My Grid* på
+  fanen *Station*.
+. Vælg *Input* på fanen *SDR setup*. Til en bridge eller Linrad beholder du
+  *Network (SDR bridge or Linrad)* og kontrollerer porten på fanen
+  *I/O Devices*. Klik på *OK*, og genstart WS-MAP, når statuslinjen beder om det.
+. *Wideband Waterfall* (Wide Graph) åbner sammen med hovedvinduet. Brug
+  *Auto Zero* til at indstille lysstyrken (se <<WIDE_GRAPH>>).
+. Vælg mode i menuen *Mode*: en Q65-submode til EME og VHF, eller
+  en eller flere wide-modes til HF.
+. Sæt i WS hak ved menu:Dekod[Forbind WS med WS-MAP/EME65] (slået til som standard).
+
+Hovedvinduet viser dekodningerne, Wide Graph spektret med de
+dekodede kaldesignaler. Klik på et kaldesignal for at gøre WS klar til den station.
+
+[[MODES_OVERVIEW]]
+=== Q65 eller wide-modes
+
+WS-MAP kører på en af to måder, valgt i menuen *Mode*:
+
+[cols="2,5",options="header"]
+|===
+|Mode |Hvad WS-MAP gør
+
+|*Q65-60A* ... *Q65-60E*
+|Dekoder Q65 over hele IQ-strømmen i perioder på et minut (EME og
+VHF/UHF/mikrobølger). Med *Also Q65-30x* dekoder den også den Q65-30-submode,
+der står i menuen, i begge halve minutter. Den valgte Q65-submode bevares,
+mens en wide-mode kører, og vender tilbage, når du slår wide-modes fra.
+
+|*FT8 wide*, *FT4 wide*, *FT2 wide*, *JTTY wide*, *RTTY wide*
+|Dekoder disse terrestriske modes i et vindue af båndet, i en vilkårlig
+kombination på én gang. Q65-dekodningen er sat på pause, så længe en wide-mode er
+slået til. Valg af en Q65-submode slår alle wide-modes fra. Se <<WIDE_MODES>>.
+|===

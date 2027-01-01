@@ -11,7 +11,7 @@ image::settings-frequencies.png["Beállítások, Frekvenciák fül",align="cente
 
 |*Meredekség* / *Eltérés*
 |A rádió ismert skálahibáját korrigálja: +
-`rádiófrekvencia = Eltérés + (1 + Meredekség / 1 000 000) × f` +
+`rig frequency = Intercept + (1 + Slope / 1 000 000) × f` +
 ahol az *Eltérés* Hz-ban, a *Meredekség* ppm-ben értendő. A rádiónak
 küldött és onnan visszaolvasott frekvenciák korrigálódnak, így a WS a valós
 frekvenciát mutatja. Ha a rádió pontos, hagyja mindkettőt 0-n.
@@ -74,8 +74,37 @@ vannak kijelölt bejegyzések, a WS megkérdezi, hogy csak azokat mentse-e.
 |*Összevonás ...*
 |Egy `.qrg` vagy `.qrg.json` fájl bejegyzéseit hozzáadja a listához.
 
+|*Javasolt frekvenciák hozzáadása ...*
+|Megnyitja a beépített frekvenciák listáját (lásd lent).
+
 |*Reset*
 |Visszaállítja az alapértelmezett listát (előtte a WS rákérdez).
+|===
+
+===== Javasolt frekvenciák
+
+Ha egy új WS verzió olyan frekvenciákat hoz, amelyek hiányoznak az Ön
+listájából, a táblázat fölött egy megjegyzés jelenik meg: _Új javasolt
+frekvenciák érhetők el_. Ezeket a lista visszaállítása nélkül adhatja
+hozzá.
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Mire szolgál
+
+|*Javaslatok böngészése...*
+|Megnyitja a *Javasolt frekvenciák hozzáadása* ablakot: a beépített
+frekvenciák listáját *Sáv*, *Üzemmód*, *Régió*, *Skálafrekvencia*,
+*Leírás* és *Állapot* (*Új*, vagy már szerepel a listában) oszloppal.
+Szűrheti *Sáv* és *Üzemmód* szerint, vagy a *Csak új javaslatok*, *A
+listámban már szereplő frekvenciák megjelenítése* és *Csak a kijelöltek
+megjelenítése* opcióval. Jelölje be a kívánt frekvenciákat, és kattintson
+a *Kijelöltek hozzáadása* gombra. Ezek akkor maradnak meg, ha a
+*Beállítások* ablakot *OK* gombbal zárja be.
+
+|*Elvetés*
+|Elrejti a megjegyzést. Csak akkor jelenik meg újra, ha egy későbbi verzió
+további új frekvenciákat hoz.
 |===
 
 ==== Állomás információk

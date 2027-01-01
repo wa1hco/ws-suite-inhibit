@@ -51,7 +51,6 @@ contains
 ! spacings: 1 2 4 8 16 for A B C D E.  Birdies are detected and
 ! excised.  Candidates are returned in the structure array cand().
 
-      integer, parameter :: MAX_PEAKS = 100
       real pavg(-20:20)
       real base, bw, diffhz, df3, flip, flip_top, pmax, snr1, snr_top, tstep
       real(real64) f0
@@ -60,7 +59,7 @@ contains
       integer, allocatable :: indx(:)
       logical skip
 
-      call wb_sync(ss, savg, xpol, jz, nfa, nfb)          !Output to sync() array
+      call wb_sync(ss, savg, xpol, jz, nfa, nfb, nts_jt65, nts_q65)   !Output to sync() array
 
       tstep = 2048.0/11025.0        !0.185760 s: 0.5*tsym_jt65, 0.3096*tsym_q65
       df3 = real(nrate_active)/real(nfft_active)
@@ -92,7 +91,12 @@ contains
    !         ' snr_top=' // rtoa(snr_top) // ' flip_top=' // rtoa(flip_top))
             
       k = 0
-      do i = 1, MAX_PEAKS
+      ! Walk every ranked bin, not just the first 100: the loop stops at
+      ! SNR1_THRESHOLD or MAX_CANDIDATES. A strong signal scores highly in
+      ! over a hundred adjacent bins, so a fixed limit on ranked bins let
+      ! two strong JT65 signals use them all up before a weaker signal elsewhere
+      ! in the band was reached (W3SZ, WSJT-X 3.3.0-beta6 cef302c0a).
+      do i = 1, iz
          if ((iz + 1 - i) .lt. 1) cycle !w3sz debug
          n = indx(iz + 1 - i) + ia - 1
          f0 = 0.001*(n - 1)*df3
@@ -153,7 +157,7 @@ contains
       return
    end subroutine get_candidates
 
-   subroutine wb_sync(ss, savg, xpol, jz, nfa, nfb)
+   subroutine wb_sync(ss, savg, xpol, jz, nfa, nfb, nts_jt65, nts_q65)
       use iso_c_binding
       use debug_log
       use indexx_mod
@@ -169,13 +173,14 @@ contains
       real,    intent(in)    :: savg(4,nfft_active)
       logical, intent(in)    :: xpol
       integer, intent(in)    :: jz, nfa, nfb
+      integer, intent(in)    :: nts_jt65, nts_q65
 
       integer, parameter :: LAGMAX = 30
       real(c_float) :: savg_med(4)
       real ccf4(4), ccf4best(4), a(3)
       real base, bw, ccf, ccfmax, df3, fac, flip, poldeg, spk, syncmin, tstep
       integer i, i0, ia, ib, ipolbest, j, ja, jb, k, lag, lagbest
-      integer nbw, nguard, npol, ipol
+      integer nbw, nguard, npol, ipol, nbw_q65, nbw_jt65
       logical first
       integer isync(22)
       integer jsync0(63), jsync1(63)
@@ -321,18 +326,31 @@ contains
       call pctile(sync(ia:ib)%ccfmax, ib - ia + 1, 50, base)
       sync(ia:ib)%ccfmax = sync(ia:ib)%ccfmax/base
 
-      bw = 65*4*1.66666667                        !Q65-60C bandwidth
-      nbw = int(bw/df3 + 1)                            !Number of bins to blank
+! Each sync peak blanks the bins its own signal spans. This used to be the
+! Q65-60C bandwidth (433 Hz) for every peak, whatever the modes: at 144 MHz a
+! JT65B signal's peak then also blanked a Q65-60A (or JT65) signal up to
+! ~460 Hz above it, which never became a candidate. N1AV 2026-11-24: W0PR
+! (JT65B) 460 Hz below WB7QXU (Q65-60A, -19 dB, H) hid WB7QXU for 4 minutes
+! that WS decoded. Now: the selected sub-mode's bandwidth for the peak's type
+! (Q65 65 tones, JT65 178 Hz per spacing unit), never more than the old value.
+      bw = 65*4*1.66666667                        !Q65-60C bandwidth: the upper limit
+      nbw = int(bw/df3 + 1)
+      nbw_q65 = min(nbw, int(65*max(1, nts_q65)*1.66666667/df3 + 1))
+      nbw_jt65 = min(nbw, int(178.0*max(1, nts_jt65)/df3 + 1))
       syncmin = 2.0
       nguard = 10
       do i = ia, ib
          if (sync(i)%ccfmax .lt. syncmin) cycle
          if ((i .lt. 1) .or. (i .gt. (nfft_active - nbw))) cycle !w3sz debug
-         spk = maxval(sync(i:i + nbw)%ccfmax)
-         ip = maxloc(sync(i:i + nbw)%ccfmax)
+         k = nbw_q65                                 !Look for the peak within bin i's signal
+         if (sync(i)%iflip .ne. 0) k = nbw_jt65
+         spk = maxval(sync(i:i + k)%ccfmax)
+         ip = maxloc(sync(i:i + k)%ccfmax)
          i0 = ip(1) + i - 1
+         k = nbw_q65                                 !and blank the peak's own signal
+         if (sync(i0)%iflip .ne. 0) k = nbw_jt65
          ja = min(i, i0 - nguard)
-         jb = i0 + nbw + nguard
+         jb = i0 + k + nguard
          if (ja .lt. 1) cycle !ja = 1  !w3sz debug
          if (jb .lt. 1) cycle !jb = 1  !w3sz debug
          if (ja .gt. nfft_active) cycle !ja = NFFT  !w3sz debug

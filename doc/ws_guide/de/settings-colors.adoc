@@ -64,9 +64,10 @@ Gearbeitet-Markierungen. Sie passieren auch den Filter *Nur CQ*, der dann
 mit *CQ/73* beschriftet ist. Standardmäßig an.
 
 |*Alle Nachrichten hervorheben*
-|Jede dekodierte Nachricht wird wie ein CQ hervorgehoben und erhält Land und
-Gearbeitet-Markierungen, nicht nur CQ-Rufe (und 73-Nachrichten mit der Option
-darüber). Standardmäßig aus.
+|Jede dekodierte Nachricht erhält Land und Gearbeitet-Markierungen, nicht nur
+CQ-Rufe (und 73-Nachrichten mit der Option darüber). In diesen anderen Zeilen wird
+nur der Ländername hervorgehoben; die Nachricht selbst behält ihre normalen
+Farben. Standardmäßig aus.
 
 |*Orange hervorheben:* / *Blau hervorheben:*
 |Weißer Text auf orangem / blauem Hintergrund für die Rufzeichen, Locatoren,

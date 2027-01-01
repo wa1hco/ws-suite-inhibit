@@ -21,7 +21,7 @@ bool SoundOutput::checkStream () const
     switch (m_stream->error ())
       {
       case QAudio::OpenError:
-        Q_EMIT error (tr ("An error opening the audio output device has occurred."));
+        // Q_EMIT error (tr ("An error opening the audio output device has occurred."));
         break;
 
       case QAudio::IOError:

@@ -1,0 +1,133 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[EME65 Wide Graph,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Wide Waterfall] åbner den; EME65 åbner den altid ved opstart.
+
+* Det *øverste vandfald* viser modtagevinduet: dets frekvensskala er
+kHz over hele MHz. QSO-frekvensen er markeret med en grøn streg.
+* Det *nederste vandfald* er en zoomet visning omkring QSO-frekvensen, dets skala
+er offset (DF) i Hz.
+* Etiketten nederst til højre viser Rx- og Tx-frekvenserne.
+
+[[WIDE_GRAPH_CONTROLS]]
+=== Kontroller
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*SR*
+|Sampleraten i kHz (96, 128, 192 eller 256).
+
+|*Offset*
+|Forskyder det viste vindue, -24 til +24 kHz fra centret.
+
+|*Span*
+|Vinduets bredde, fra 50 kHz op til 90 kHz ved 96 kHz samplerate, 125 ved
+128, 190 ved 192 og 250 ved 256 kHz (standard 60). *Span* og *Offset* bestemmer også det vindue, EME65
+dekoder: signaler uden for det dekodes ikke.
+
+|*N Avg*
+|Antal spektre, der midles pr. vandfaldslinje (1 til 20, standard 10).
+
+|*Gain*, *Zero*
+|Vandfaldets kontrast og lysstyrke.
+
+|*Auto Zero*
+|Indstiller *Zero* ud fra det aktuelle støjniveau.
+
+|*2D Spectrum*
+|Viser bredbåndsspektret som en kurve i den nederste rude i stedet for det
+zoomede vandfald.
+
+|*Lock Tx=Rx Freq*
+|Holder Tx-frekvensen på QSO-frekvensen.
+
+|*Force Center Freq (MHz)* og felt
+|Bruger den frekvens, der er indtastet i feltet, som vinduets center i stedet
+for den, inputtet melder. Med inputtene FlexRadio (egne panadaptere),
+RTL-SDR og SDRplay kan feltet altid redigeres: det er
+modtagerens frekvens; indtast en ny, og tryk på kbd:[Enter] for at tune om.
+
+|*Set Rx Freq*
+|Kun Si570-modtagere (se <<SETTINGS_SI570>>): tuner Si570 til den
+gennemtvungne centerfrekvens.
+
+|*Show callsigns*
+|Viser de dekodede kaldesignaler på det øverste vandfald ved deres frekvens
+(slået til som standard, også menu:View[Show callsigns on Waterfall]). Q65-etiketter er
+gule, JT65-etiketter cyan; *DX Call* er rød, CQ-kald har grøn
+baggrund. Klik på en etiket for at tage stationen (se <<CLICK_ACTIONS>>).
+
+|*x TR*
+|Hvor mange perioder en etiket bliver efter stationens seneste dekodning (1 til 5,
+standard 5).
+
+|*Clear*
+|Fjerner alle etiketter. De kommer tilbage med de næste dekodninger.
+|===
+
+Etiketternes udseende (gennemsigtighed, skriftstørrelse, placering) indstilles i menuen
+*View* (<<MENU_VIEW>>).
+
+[[WIDE_GRAPH_MOUSE]]
+=== Mus og taster
+
+[cols="2,5",options="header"]
+|===
+|Handling |Resultat
+
+|Klik i det øverste vandfald eller på dets skala
+|Sætter QSO-frekvensen (hele kHz). Med
+menu:Decode[Allow re-decoding of past 3 periods] vælger et klik på en række fra en
+tidligere periode den periode til *Decode*.
+
+|Højreklik i det øverste vandfald
+|Sætter Tx-frekvensen (medmindre *Lock Tx=Rx Freq*).
+
+|Dobbeltklik i det øverste vandfald
+|Sætter QSO-frekvensen, DF til 0 og *Tol* til 500 Hz og dekoder der
+med det samme. Tuner også WS derhen (se <<WS_TUNE>>).
+
+|Klik i det nederste vandfald
+|Sætter offset DF. Højreklik: Tx-offset.
+
+|Dobbeltklik i det nederste vandfald
+|Sætter DF og dekoder ved QSO-frekvens + DF med *Tol* på højst 100 Hz.
+Med menu:Decode[Keep last period in RAM] dekoder den den senest dekodede
+periode igen, med din *Tol*. Tuner også WS derhen (se <<WS_TUNE>>).
+
+|Klik / dobbeltklik på en kaldesignaletiket
+|Tager stationen / slår også *Enable Tx* til (se <<CLICK_ACTIONS>>).
+
+|Musehjul over det øverste vandfald
+|Zoomer ind og ud omkring musemarkøren (trin 5, 10, 20, 30, 48, 96,
+192 kHz).
+
+|Træk i den øverste skala
+|Panorerer visningen.
+
+|kbd:[+] / kbd:[-]
+|Zoom ind / ud omkring midten.
+
+|kbd:[Left] / kbd:[Right]
+|Panorér med en tiendedel af visningen (med kbd:[Shift]: en halv).
+
+|kbd:[PgUp] / kbd:[PgDn]
+|Panorér med en hel visning.
+
+|kbd:[Home]
+|Tilbage til hele vinduet.
+
+|kbd:[F11] / kbd:[F12]
+|Flyt DF ned / op til nærmeste multiplum af 5 Hz.
+|===
+
+Når musen holdes over vandfaldet, vises frekvensen under markøren.
+
+NOTE: Zoom ændrer kun billedet. EME65 bliver ved med at dekode det vindue,
+som *Span* og *Offset* vælger; mens der er zoomet ind, siger titellinjen det, for
+eksempel "Wide Graph - view 20 kHz (decoding 60 kHz, Home = back)".
+Zoom-tasterne virker efter et klik eller et trin med hjulet i vandfaldet.

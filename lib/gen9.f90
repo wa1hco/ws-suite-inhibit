@@ -32,10 +32,7 @@ subroutine gen9(msg0,ichk,msgsent,i4tone,itype)
         endif
      enddo
 
-     do i=1,22                               !Strip leading blanks
-        if(message(1:1).ne.' ') exit
-        message=message(i+1:)
-     enddo
+     message=adjustl(message)                !Strip leading blanks
 
      call packmsg(message,i4Msg6BitWords,itype) !Pack into 12 6-bit bytes
      call unpackmsg(i4Msg6BitWords,msgsent) !Unpack to get msgsent

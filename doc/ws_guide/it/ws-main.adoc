@@ -1,39 +1,48 @@
-= Guida utente WS
+= Guida utente di WS
 :doctype: book
 :lang: it
 :toc: left
-:toclevels: 2
 :toc-title: Indice
+:toclevels: 2
 :icons: font
 :imagesdir: ../en/images
 :experimental:
 :notitle:
+:note-caption: Nota
+:tip-caption: Suggerimento
+:important-caption: Importante
+:warning-caption: Attenzione
+:caution-caption: Cautela
+:figure-caption: Figura
+:table-caption: Tabella
+:example-caption: Esempio
 
-image::ws-header.png[WS - Suite di modi digitali per segnali deboli,682,126]
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
 
 [discrete]
-== Guida utente WS
+== Guida utente di WS
 
 [preface]
 == Informazioni su questa guida
 
-WS è una suite di programmi per le comunicazioni digitali con segnali deboli
+WS è una suite di programmi per le comunicazioni digitali a segnale debole
 nel radiantismo: *WS* (il programma principale), *WS-MAP* (monitor a banda
-larga Q65/FT8) ed *EME65* (JT65/Q65 a banda larga per EME). WS deriva da
-_WSJT-X_ ed era noto in precedenza come _WSJT-X Improved_. Tutti i modi e le
-procedure operative di base sono le stesse di WSJT-X; per questi aspetti la
-https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[Guida utente WSJT-X]
+larga per Q65/FT8) ed *EME65* (JT65/Q65 a banda larga per EME). WS deriva da
+_WSJT-X_ ed era noto in precedenza come _WSJT-X Improved_. I modi di WSJT-X e
+le procedure operative di base sono gli stessi di WSJT-X; per questi aspetti la
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
 resta il riferimento.
 
 Questa guida è volutamente breve. Spiega ogni menu e ogni
-impostazione di WS e ciò che WS aggiunge a WSJT-X.
+impostazione di WS e ciò che WS aggiunge a WSJT-X, compresi i modi da tastiera
+RTTY, PSK e CW (vedere <<CONVERSATIONAL_MODES>>).
 
 include::intro-variants.adoc[]
 
 include::main-window.adoc[]
 
 [[MENUS]]
-== Menù
+== Menu
 
 I menu sono gli stessi in tutte e tre le varianti grafiche.
 
@@ -46,13 +55,15 @@ include::menus-2.adoc[]
 [[SETTINGS]]
 == Impostazioni
 
-Apri la finestra *Impostazioni* con menu:File[Impostazioni] o kbd:[F2].
-Le impostazioni vengono salvate per configurazione (vedi <<MENU_CONFIGURATIONS>>).
-Passa il mouse su un controllo per vederne il suggerimento.
+La finestra *Impostazioni* si apre con menu:File[Impostazioni] o con kbd:[F2].
+Le impostazioni vengono salvate per ciascuna configurazione (vedere <<MENU_CONFIGURATIONS>>).
+Passando il mouse su un controllo se ne visualizza il tooltip.
 
 include::settings-general.adoc[]
 
 include::settings-radio.adoc[]
+
+include::flexradio.adoc[]
 
 include::settings-audio.adoc[]
 
@@ -69,5 +80,7 @@ include::settings-advanced.adoc[]
 include::settings-alerts.adoc[]
 
 include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
 
 include::support.adoc[]

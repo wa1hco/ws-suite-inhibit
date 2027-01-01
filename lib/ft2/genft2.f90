@@ -48,10 +48,7 @@ subroutine genft2(msg0,ichk,msgsent,i4tone,itype)
            exit
         endif
      enddo
-     do i=1,37                               !Strip leading blanks
-        if(message(1:1).ne.' ') exit
-        message=message(i+1:)
-     enddo
+     message=adjustl(message)                !Strip leading blanks
 
      if(message(1:1).eq.'<') then
         i2=index(message,'>')

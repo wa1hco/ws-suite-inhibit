@@ -1,10 +1,13 @@
 #include "widegraph.h"
+#include "sample_rates.h"
 #include <algorithm>
+#include <cmath>
 #include <QCheckBox>
 #include <QDateTime>
 #include <QHBoxLayout>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -30,10 +33,14 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   m_bIQxt=false;
   connect(ui->widePlot, SIGNAL(freezeDecode1(int)),this,
           SLOT(wideFreezeDecode(int)));
+  connect(ui->widePlot, &CPlotter::waterfallDoubleClicked,
+          this,         &WideGraph::waterfallDoubleClicked);
   // Click-to-work: relay CPlotter's callsignClicked up to MainWindow.
   connect(ui->widePlot, &CPlotter::callsignClicked,
           this,         &WideGraph::callsignClicked);
   // Past-period decode: relay CPlotter's pastPeriodClicked up to MainWindow.
+  connect(ui->widePlot, &CPlotter::zoomRequested, this, &WideGraph::zoomView);
+  connect(ui->widePlot, &CPlotter::panRequested, this, &WideGraph::panView);
   connect(ui->widePlot, &CPlotter::pastPeriodClicked,
           this,         &WideGraph::pastPeriodClicked);
 
@@ -50,29 +57,32 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   ui->gainSpinBox->setValue(ui->widePlot->getPlotGain());
   int n = settings.value("FreqSpan",60).toInt();
   int w = settings.value("PlotWidth",1000).toInt();
-  ui->freqSpanSpinBox->setValue(n);
-
   // Span floor 50, not 60: the span also sets the wideband decode window
   // (decode() derives nfa/nfb from it), so an operator with nothing above
   // 50 kHz narrows both the display and the decoder's scan. 3.0.1 had no
   // floor at all; 60 slipped in with the 192 kHz sample-rate work.
-  if (g_sampleRate == 96000 || g_sampleRate == 95238)
-      setFreqSpanLimits(50, 90);
-  else
-      setFreqSpanLimits(50, 190);
+  // The range first: the spin box's .ui maximum would clamp a saved span
+  // above 190 kHz (128 kHz: 125, 256 kHz: 250).
+  setFreqSpanLimits(50, maxFreqSpanKHz(g_sampleRate));
+  ui->freqSpanSpinBox->setValue(n);
+  n = ui->freqSpanSpinBox->value();
   updateSpanFromSpinbox();
 
   extern int g_sampleRate;          // at top of widegraph.cpp
   ui->widePlot->setNSpan(n);
-  double sr_kHz = g_sampleRate / 1000.0;   // 96.0 or 192.0
+  double sr_kHz = g_sampleRate / 1000.0;   // 96, 128, 192 or 256
   int sr_display = int(sr_kHz + 0.5);
   ui->srValueLabel->setText(QString::number(sr_display));
   int nbpp = int(n * g_activeNfft / (w * sr_kHz) + 0.5);
   if (nbpp < 1) nbpp = 1;                  // safety
   ui->widePlot->setBinsPerPixel(nbpp);
+  m_nbppDecode = nbpp;
   m_waterfallAvg = settings.value("WaterfallAvg",10).toInt();
   ui->waterfallAvgSpinBox->setValue(m_waterfallAvg);
   ui->freqOffsetSpinBox->setValue(settings.value("FreqOffset",0).toInt());
+  m_zoomSpanKhz = settings.value("ViewSpanKhz", 0.0).toDouble();
+  m_zoomCenterKhz = settings.value("ViewCenterKhz", 0.0).toDouble();
+  m_viewPending = m_zoomSpanKhz > 0.0;
   // Restore the last clicked/tuned DF (the marker position in the zoomed
   // waterfall) so it survives a restart instead of resetting to 0.
   ui->widePlot->m_DF = settings.value("DF", 0).toInt();
@@ -111,10 +121,13 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   }
   {
     const int pos = settings.value("decode_label_position",
-                                   static_cast<int>(DecodeLabelPosition::Top)).toInt();
-    m_decodeLabelPosition = (pos == static_cast<int>(DecodeLabelPosition::Bottom))
-        ? DecodeLabelPosition::Bottom
-        : DecodeLabelPosition::Top;
+                                   static_cast<int>(DecodeLabelPosition::BelowTop)).toInt();
+    if      (pos == static_cast<int>(DecodeLabelPosition::Bottom))
+      m_decodeLabelPosition = DecodeLabelPosition::Bottom;
+    else if (pos == static_cast<int>(DecodeLabelPosition::BelowTop))
+      m_decodeLabelPosition = DecodeLabelPosition::BelowTop;
+    else
+      m_decodeLabelPosition = DecodeLabelPosition::Top;
     if (ui && ui->widePlot) ui->widePlot->setDecodeLabelPosition(m_decodeLabelPosition);
   }
   connect(&m_ageTimer, &QTimer::timeout, this, &WideGraph::ageDecodeLabels);
@@ -130,10 +143,10 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
     auto* showCb = new QCheckBox("Show callsigns", this);
     showCb->setObjectName("decodeLabelShowCb");
     showCb->setChecked(m_decodeLabelsEnabled);
-    showCb->setToolTip("Overlay decoded callsigns on the waterfall at "
+    showCb->setToolTip("<html><head/><body><p>Overlay decoded callsigns on the waterfall at "
                        "their decoded frequency. Q65 labels render "
                        "yellow, JT65 labels cyan. Uncheck to hide all "
-                       "labels (existing entries are cleared).");
+                       "labels (existing entries are cleared).</p></body></html>");
     connect(showCb, &QCheckBox::toggled,
             this, &WideGraph::setDecodeLabelsEnabled);
     // Keep the row checkbox in sync when the View-menu mirror flips it.
@@ -145,9 +158,9 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
     ageSpin->setRange(1, 5);
     ageSpin->setValue(m_decodeLabelPeriods);
     ageSpin->setSuffix(" x TR");
-    ageSpin->setToolTip("How many TR periods a decoded callsign label "
+    ageSpin->setToolTip("<html><head/><body><p>How many TR periods a decoded callsign label "
                         "stays on the waterfall after its last fresh "
-                        "decode. Default 5 = 5 minutes for Q65-60.");
+                        "decode. Default 5 = 5 minutes for Q65-60.</p></body></html>");
     connect(ageSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, [this](int v) {
                 m_decodeLabelPeriods = v;
@@ -156,9 +169,9 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
 
     auto* clearBtn = new QPushButton("Clear", this);
     clearBtn->setObjectName("decodeLabelClearBtn");
-    clearBtn->setToolTip("Remove all decoded callsign labels from the "
+    clearBtn->setToolTip("<html><head/><body><p>Remove all decoded callsign labels from the "
                          "waterfall. Existing decodes will re-appear "
-                         "if EME65 decodes them again.");
+                         "if EME65 decodes them again.</p></body></html>");
     connect(clearBtn, &QPushButton::clicked, this, [this]() {
         m_decodeLabels.clear();
         if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
@@ -214,7 +227,9 @@ void WideGraph::saveSettings()
   settings.setValue("PlotWidth",ui->widePlot->plotWidth());
   settings.setValue("FreqSpan",ui->freqSpanSpinBox->value());
   settings.setValue("WaterfallAvg",ui->waterfallAvgSpinBox->value());
-  settings.setValue("FreqOffset",ui->widePlot->freqOffset());
+  settings.setValue("FreqOffset",ui->freqOffsetSpinBox->value());   // the plotter's is the view's when zoomed
+  settings.setValue("ViewSpanKhz",m_zoomSpanKhz);
+  settings.setValue("ViewCenterKhz",m_zoomCenterKhz);
   settings.setValue("DF",ui->widePlot->m_DF);
   settings.setValue("ForceCenterFreqBool",m_bForceCenterFreq);
   settings.setValue("ForceCenterFreqMHz",m_dForceCenterFreq);
@@ -379,11 +394,16 @@ void WideGraph::dataSink2(float s[], int nkhz, int ihsym, int ndiskdata,
   float swide[2048];
   float smax;
   double df;
-  int nbpp = ui->widePlot->binsPerPixel();
+  int nbpp = ui->widePlot->binsPerPixel();      // the view's; the decode window's is m_nbppDecode
   static int n=0;
   static int nkhz0=-999;
   static int ntrz=0;
     
+  m_nkhz = nkhz;
+  if (m_viewPending && ui->widePlot->plotWidth() > 1) {
+    m_viewPending = false;
+    applyView();
+  }
   if ((int)splot.size() != g_activeNfft)
     splot.assign(g_activeNfft, 0.0f);
   df = double(g_sampleRate) / double(g_activeNfft);
@@ -410,7 +430,7 @@ void WideGraph::dataSink2(float s[], int nkhz, int ihsym, int ndiskdata,
     n=0;
 
     int w = ui->widePlot->plotWidth();
-    qint64 sf = nkhz + ui->widePlot->freqOffset() - 0.5*w*nbpp*df/1000.0;
+    qint64 sf = nkhz + ui->widePlot->freqOffset() - 0.5*w*nbpp*df/1000.0;   // the view's offset
     if (sf != ui->widePlot->startFreq())
         ui->widePlot->SetStartFreq(sf);
 
@@ -468,6 +488,7 @@ void WideGraph::dataSink2(float s[], int nkhz, int ihsym, int ndiskdata,
 
 void WideGraph::on_freqOffsetSpinBox_valueChanged(int f)
 {
+  if (m_zoomSpanKhz > 0.0) return;           // zoomed: the view keeps its own center
   ui->widePlot->SetFreqOffset(f);
 }
 
@@ -503,8 +524,20 @@ void WideGraph::on_gainSpinBox_valueChanged(int value)
 
 void WideGraph::keyPressEvent(QKeyEvent *e)
 {  
+  // View keys, after a click or a wheel step in the waterfall: + / - zoom
+  // around the middle, Left / Right a tenth of the view (Shift: half),
+  // Page Up / Down a whole view, Home = back to the decode window.
+  const double span = ui->widePlot->m_fSpan;
+  const double step = (e->modifiers() & Qt::ShiftModifier) ? 0.5*span : 0.1*span;
   switch(e->key())
   {
+  case Qt::Key_Plus: case Qt::Key_Equal: zoomView(0.5, 1);  return;
+  case Qt::Key_Minus:                    zoomView(0.5, -1); return;
+  case Qt::Key_Left:                     panView(-step);    return;
+  case Qt::Key_Right:                    panView(step);     return;
+  case Qt::Key_PageUp:                   panView(span);     return;
+  case Qt::Key_PageDown:                 panView(-span);    return;
+  case Qt::Key_Home:                     resetView();       return;
   case Qt::Key_F11:
     emit f11f12(11);
     break;
@@ -526,14 +559,133 @@ int WideGraph::nSpan()
   return ui->widePlot->m_nSpan;
 }
 
+// The decode window: what Span and Offset select, whatever the view shows.
+// Unzoomed the two are the same, and these read the plotter as they always
+// did.
 float WideGraph::fSpan()
 {
-  return ui->widePlot->m_fSpan;
+  if (m_zoomSpanKhz <= 0.0) return ui->widePlot->m_fSpan;
+  const double df = double(g_sampleRate) / double(g_activeNfft);
+  return float(ui->widePlot->plotWidth() * m_nbppDecode * df / 1000.0);
 }
 
 int WideGraph::nStartFreq()
 {
-  return ui->widePlot->startFreq();
+  if (m_zoomSpanKhz <= 0.0) return ui->widePlot->startFreq();
+  return int(m_nkhz + ui->freqOffsetSpinBox->value() - 0.5*fSpan());
+}
+
+void WideGraph::setCenterEditable(bool on)
+{
+  m_centerEditable = on;
+  ui->fCenterLineEdit->setEnabled(on || m_bForceCenterFreq);
+  ui->fCenterLineEdit->setToolTip(on ? tr("FlexRadio: the receivers' center frequency (MHz). "
+                                          "Type a new one and press Enter to retune.")
+                                     : QString());
+}
+
+void WideGraph::setForceCenterAllowed(bool on)
+{
+  ui->cbFcenter->setEnabled(on);
+  ui->cbFcenter->setToolTip(on ? QString()
+                               : tr("<html><head/><body><p>Attached to SmartSDR: the center frequency is "
+                                    "SmartSDR's H panadapter. Tune or drag that panadapter in SmartSDR; "
+                                    "a forced center here would only shift the numbers on the scale.</p></body></html>"));
+}
+
+void WideGraph::setCenterMHz(double mhz)
+{
+  m_dForceCenterFreq = mhz;
+  ui->fCenterLineEdit->setText(QString::number(mhz, 'f', 6).remove(QRegularExpression("0+$")).remove(QRegularExpression("\\.$")));
+}
+
+int WideGraph::binsPerPixelFor(double span_khz) const
+{
+  const int w = std::max(1, ui->widePlot->plotWidth());
+  const int nbpp = int(span_khz * g_activeNfft / (w * (g_sampleRate / 1000.0)) + 0.5);
+  return std::max(1, nbpp);
+}
+
+// Zoom around x_frac (0..1 across the view): the frequency there stays put.
+// Steps walk the presets WS-MAP offers (5 10 20 30 48 96 192 kHz); out past
+// the decode window's width the view is the decode window again.
+void WideGraph::zoomView(double x_frac, int steps)
+{
+  static const double presets[] = {5, 10, 20, 30, 48, 96, 192};
+  const double span0 = ui->widePlot->m_fSpan;          // what is shown now
+  const double c0 = m_zoomSpanKhz > 0.0 ? m_zoomCenterKhz : ui->freqOffsetSpinBox->value();
+  // Compared in bins per pixel, the picture's real step: on a narrow window
+  // neighbors like 48 and 50 kHz come out the same and must be skipped.
+  double span = span0;
+  for (int s = 0; s < std::abs(steps); ++s) {
+    const int nb = binsPerPixelFor(span);
+    double next = span;
+    if (steps > 0) {
+      for (double p : presets) if (binsPerPixelFor(p) < nb) next = p;  // largest preset below
+    } else {
+      for (int i = int(sizeof presets / sizeof presets[0]) - 1; i >= 0; --i)
+        if (binsPerPixelFor(presets[i]) > nb) next = presets[i];       // smallest preset above
+    }
+    span = next;
+  }
+  if (binsPerPixelFor(span) >= m_nbppDecode) { resetView(); return; }   // as wide as the decode window
+  const double f = c0 + (x_frac - 0.5)*span0;          // under the cursor
+  m_zoomSpanKhz = span;
+  m_zoomCenterKhz = f - (x_frac - 0.5)*span;
+  applyView();
+}
+
+void WideGraph::panView(double delta_khz)
+{
+  if (m_zoomSpanKhz <= 0.0) {                          // pan from the decode window as shown
+    m_zoomSpanKhz = ui->widePlot->m_fSpan;
+    m_zoomCenterKhz = ui->freqOffsetSpinBox->value();
+  }
+  m_zoomCenterKhz += delta_khz;
+  applyView();
+}
+
+void WideGraph::resetView()
+{
+  m_zoomSpanKhz = 0.0;
+  m_zoomCenterKhz = 0.0;
+  applyView();
+}
+
+// The plotter shows the view: its bins per pixel and its offset. The view
+// stays inside the stream; unzoomed it is Span and Offset as always.
+void WideGraph::applyView()
+{
+  int nbpp = m_nbppDecode;
+  int offset = ui->freqOffsetSpinBox->value();
+  QString title = tr("Wide Graph");
+  if (m_zoomSpanKhz > 0.0 && binsPerPixelFor(m_zoomSpanKhz) >= m_nbppDecode) {
+    m_zoomSpanKhz = 0.0;                               // as wide as the decode window: no zoom
+    m_zoomCenterKhz = 0.0;
+  }
+  if (m_zoomSpanKhz > 0.0) {
+    nbpp = binsPerPixelFor(m_zoomSpanKhz);
+    const double df = double(g_sampleRate) / double(g_activeNfft);
+    const double shown = ui->widePlot->plotWidth() * nbpp * df / 1000.0;
+    const double edge = std::max(0.0, 0.5*(g_sampleRate / 1000.0) - 0.5*shown);
+    m_zoomCenterKhz = std::max(-edge, std::min(edge, m_zoomCenterKhz));
+    offset = int(std::lround(m_zoomCenterKhz));
+    title = tr("Wide Graph - view %1 kHz (decoding %2 kHz, Home = back)")
+                .arg(shown, 0, 'f', 0).arg(fSpan(), 0, 'f', 0);
+  }
+  setWindowTitle(title);
+  ui->widePlot->setBinsPerPixel(nbpp);
+  ui->widePlot->SetFreqOffset(offset);
+  if (m_nkhz) {
+    // Recenter on the offset just set, and place the picture now -- the
+    // waterfall's own update (dataSink2) only comes with the next spectra,
+    // and never for a file that has finished playing.
+    ui->widePlot->SetCenterFreq(-1);
+    const double df = double(g_sampleRate) / double(g_activeNfft);
+    ui->widePlot->SetStartFreq(qint64(m_nkhz + offset - 0.5*ui->widePlot->plotWidth()*nbpp*df/1000.0));
+  }
+  ui->widePlot->UpdateOverlay();
+  ui->widePlot->update();
 }
 
 void WideGraph::wideFreezeDecode(int n)
@@ -605,7 +757,7 @@ void WideGraph::on_cbFcenter_stateChanged(int n)
     ui->fCenterLineEdit->setEnabled(true);
     ui->pbSetRxHardware->setEnabled(true);
   } else {
-    ui->fCenterLineEdit->setDisabled(true);
+    ui->fCenterLineEdit->setEnabled(m_centerEditable);
     ui->pbSetRxHardware->setDisabled(true);
   }
 }
@@ -613,6 +765,7 @@ void WideGraph::on_cbFcenter_stateChanged(int n)
 void WideGraph::on_fCenterLineEdit_editingFinished()
 {
   m_dForceCenterFreq=ui->fCenterLineEdit->text().toDouble();
+  emit centerFreqEdited(m_dForceCenterFreq);
 }
 
 void WideGraph::on_pbSetRxHardware_clicked()
@@ -715,8 +868,10 @@ void WideGraph::updateSpanFromSpinbox()
     int nbpp = int(n * g_activeNfft / (w * (g_sampleRate / 1000.0)) + 0.5);
     if (nbpp < 1) nbpp = 1;
 
-    if (w > 0)
-        ui->widePlot->setBinsPerPixel(nbpp);
+    if (w > 0) {
+        m_nbppDecode = nbpp;                 // the decode window; the view may differ
+        applyView();
+    }
 
     // setBinsPerPixel only stores the value; the frequency scale is
     // renumbered in DrawOverlay, which nothing else triggers on a span

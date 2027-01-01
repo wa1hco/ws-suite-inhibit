@@ -39,6 +39,7 @@ public:
   void draw(float swide[], bool bScroll, bool bRed);		//Update the waterfall
   void drawTotalPower(float pdB);
   void replot();
+  void drawSavedWaterfall();
   void SetRunningState(bool running);
   void setPlotZero(int plotZero);
   int  plotZero();
@@ -64,6 +65,8 @@ public:
   void setNsps(double trperiod, int nsps);
   void setTxFreq(int n);
   void setMode(QString mode);
+  void setPskBaud(double baud) { m_pskBaud = baud; }
+  void setCwWpm(int wpm) { m_cwWpm = wpm; }
   void setSubMode(int n);
   void SetPercent2DScreen(int percent);
   int  Fmax();
@@ -230,8 +233,10 @@ private:
   double  m_dialFreq;
   double  m_xOffset;
   double  m_TRperiod;
+  double  m_pskBaud {31.25};
+  int     m_cwWpm {20};
 
-  float   m_sum[2048];
+  float   m_sum[8192];                 // MAX_SCREENSIZE columns (plotter.cpp)
 
   qint32  m_dBStepSize;
   qint32  m_FreqUnits;

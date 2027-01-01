@@ -1,70 +1,69 @@
 [[MAIN_WINDOW]]
 == Finestra principal
 
-La finestra principal de WS té l'aspecte i el funcionament de la finestra
-principal de WSJT-X, amb botons addicionals i més accions del ratolí. La Guia
-d'usuari de WSJT-X descriu els controls estàndard. Aquest capítol tracta només
-del que és nou o diferent a WS: tot el que es fa servir fora dels menús i del
-diàleg *Configuració*.
-menu:Ajuda[Ordres especials del ratolí] en dona un resum breu.
+La finestra principal de WS té l'aspecte i el funcionament de la de WSJT-X, amb
+botons addicionals i més accions del ratolí. La guia d'usuari de WSJT-X descriu els
+controls estàndard. Aquest capítol tracta només el que és nou o diferent a
+WS: tot el que es fa servir fora dels menús i del diàleg *Configuració*.
+menu:Ajuda[Ordres especials del ratolí] en dona un breu resum.
 
 image::WS.png[Finestra principal de WS,align="center"]
 
 [[WAIT_FEATURES]]
 === Funcions Wait
 
-Les funcions Wait acaben un QSO per tu quan l'altra estació no respon de
-seguida o s'esvaeix per QSB. Totes necessiten *Seqüència Automàtica* marcada
-i *Activa les funcions Wait* a la pestanya *General* (activat per defecte,
-vegeu <<SETTINGS_GENERAL>>).
+Les funcions Wait acaben un QSO per tu quan l'altra estació no
+respon de seguida o s'esvaeix per QSB. Totes necessiten *Seqüència Automàtica* marcada i
+*Activa les funcions Wait* a la pestanya *General* (activat per defecte, vegeu
+<<SETTINGS_GENERAL>>).
 
-WARNING: Amb una funció Wait armada, un missatge rebut pot posar l'equip en
-transmissió sense que toquis res. Tingues l'amplificador, l'acoblador i
-l'antena a punt, o desarma la funció.
+WARNING: Amb una funció Wait armada, un missatge rebut pot passar l'equip
+a transmissió sense que toquis res. Tingues l'amplificador, l'acoblador
+i l'antena a punt, o desarma la funció.
 
 [cols="2,5",options="header"]
 |===
 |Funció |Com funciona
 
 |*Wait and Reply*
-|S'arma automàticament mentre hi ha un indicatiu a *Indicatiu DX* i *Activar TX*
-està desactivat. Quan aquesta estació et crida (un missatge amb el teu
-indicatiu i el seu, sense 73), WS activa *Activar TX* i continua el QSO. També
+|S'arma automàticament mentre hi ha un indicatiu a *Indicatiu DX* i *Activar TX* està
+desactivat. Quan aquesta estació et crida (un missatge amb el teu indicatiu i el seu,
+sense 73), WS activa *Activar TX* i continua el QSO. També
 torna a enviar RR73 si l'altra estació no ha copiat el primer. Funciona
-en FT2, FT4, FT8, FST4, JT4, JT9, JT65, MSK144 i Q65. TX es torna a desactivar
+en FT2, FT4, FT8, FST4, JT4, JT9, JT65, MSK144 i Q65. La TX es torna a desactivar
 al cap de 8 períodes (12 en MSK144).
 
 |*Wait and Call*
-|Fes clic al botó *Indicatiu DX* (es posa vermell). Quan l'estació d'*Indicatiu DX*
+|Fes clic al botó *Indicatiu DX* (es torna vermell). Quan l'estació del quadre *Indicatiu DX*
 torna a aparèixer amb CQ, RRR, RR73 o 73, WS la crida fins a tres vegades.
 Funciona en FT2, FT4, FT8, FST4, MSK144 i Q65, en operació normal o com a
-Hound d'FT8. Es desarma amb *Aturar TX*, *Aturar*, desactivant *Activar TX*,
-tornant a fer clic a *Indicatiu DX*, o tan bon punt l'estació et respon (el QSO
-continua llavors amb normalitat).
+Hound de FT8. Es desarma amb *Aturar TX*, *Aturar*, desactivant *Activar TX*,
+tornant a fer clic a *Indicatiu DX* o tan bon punt l'estació et respon (aleshores el QSO
+continua amb normalitat).
 
 |*Wait and Pounce*
-|Tria un mode *CQ:* diferent de *CQ: None* (vegeu <<CQ_SELECTOR>>) i després
-fes clic dret a *Activar TX* (es posa taronja). WS respon al següent CQ: el
-primer, o l'estació més llunyana, més forta o més feble del període.
-Torna a fer clic dret a *Activar TX*, o fes clic a *Aturar TX* o *Aturar*, per
-desarmar-la. No disponible com a Fox.
+|Selecciona un mode *CQ:* diferent de *CQ: None* (vegeu <<CQ_SELECTOR>>) i després
+fes clic dret a *Activar TX* (es torna taronja). WS respon al següent CQ: el
+primer, o l'estació més llunyana, més forta o més feble del
+període. Per desarmar-la, torna a fer clic dret a *Activar TX* o fes clic a *Aturar TX* o
+*Aturar*. No disponible com a Fox.
 |===
 
-Wait and Pounce respecta els filtres. Per exemple, WS pot esperar només crides
-CQ amb un prefix, locator, indicatiu o paraula clau determinats. Amb *Filters for
-Wait & Pounce only* totes les descodificacions continuen visibles, però Wait and
-Pounce només respon a les estacions que passen els filtres (vegeu <<SETTINGS_FILTERS>>).
+Wait and Pounce respecta els filtres. Per exemple, WS pot esperar només crides CQ
+amb un prefix, locator, indicatiu o paraula clau determinats. Amb *Utilitza els filtres
+només per a Wait and Pounce, CQ: First, etc.* totes les descodificacions continuen visibles, però Wait and Pounce
+només respon les estacions que passen els filtres (vegeu <<SETTINGS_FILTERS>>).
 
-*Activar TX* i *Indicatiu DX* es posen grocs sempre que un missatge rebut pugui
-activar TX: amb un indicatiu a *Indicatiu DX*, *Seqüència Automàtica* activada i les
-funcions Wait habilitades, i sempre en mode Hound. Fes clic dret a *Indicatiu DX* per
-esborrar *Indicatiu DX*, *Locator DX* i els missatges estàndard; això desarma alhora
-Wait and Reply i Wait and Call.
+*Activar TX* i *Indicatiu DX* es tornen grocs sempre que un missatge rebut pugui
+activar la TX: amb un indicatiu a *Indicatiu DX*, *Seqüència Automàtica* activada i les funcions
+Wait habilitades, i sempre en mode Hound. Fes clic dret a *Indicatiu DX* per
+esborrar *Indicatiu DX*, *Locator DX* i els missatges estàndard; això desarma alhora Wait
+and Reply i Wait and Call.
 
 [[CQ_SELECTOR]]
 === Selector CQ: i llista d'ignorats
 
-La casella *CQ:* al costat de *Seqüència Automàtica* és visible quan *Seqüència Automàtica* està marcada.
+El quadre *CQ:* al costat de *Seqüència Automàtica* és visible quan *Seqüència Automàtica* està marcada.
 
 [cols="2,5",options="header"]
 |===
@@ -74,8 +73,8 @@ La casella *CQ:* al costat de *Seqüència Automàtica* és visible quan *Seqü�
 |Comportament estàndard de WSJT-X.
 
 |*CQ: First*
-|Quan crides CQ, WS respon a la primera estació que et crida. Amb Wait
-and Pounce, respon al primer CQ.
+|Quan crides CQ, WS respon la primera estació que et crida. Amb Wait
+and Pounce, respon el primer CQ.
 
 |*CQ: Max Dist*
 |Tria l'estació més llunyana (cal un locator per calcular la distància).
@@ -84,15 +83,15 @@ and Pounce, respon al primer CQ.
 |Tria l'estació més forta / més feble.
 |===
 
-El botó *Ignora* (o kbd:[Ctrl+I]) posa l'indicatiu d'*Indicatiu DX* a
+El botó *Ignora* (o kbd:[Ctrl+I]) posa l'indicatiu del quadre *Indicatiu DX* a
 la llista d'ignorats. Amb menu:Filtres[Ignora les estacions de la llista d'ignorats]
 marcat, els modes *CQ:* (Wait and Pounce) se salten aquestes estacions;
-menu:Filtres[Amaga les estacions de la llista d'ignorats] les treu de l'activitat
-a la banda. Buida la llista amb menu:Arxiu[Esborra la llista d'ignorats]. Vegeu
+menu:Filtres[Amaga les estacions de la llista d'ignorats] les treu d'Activitat a la
+banda. Buida la llista amb menu:Arxiu[Esborra la llista d'ignorats]. Vegeu
 <<MENU_FILTERS>> per a les altres opcions *Ignora* i *Amaga*.
 
 [[MOUSE_SHORTCUTS]]
-=== Dreceres del ratolí i dels botons
+=== Dreceres de ratolí i de botons
 
 ==== Gràfic Ampli
 
@@ -107,10 +106,10 @@ a la banda. Buida la llista amb menu:Arxiu[Esborra la llista d'ignorats]. Vegeu
 |Fixa la freqüència de TX.
 
 |Doble clic dret / kbd:[Ctrl]+clic esquerre
-|Posa RX i TX a la mateixa freqüència (RX = TX).
+|Fixa RX i TX a la mateixa freqüència (RX = TX).
 
 |Casella *Barres*
-|Mostra les barres de freqüència de RX (verda) i TX (vermella) a la cascada.
+|Mostra les barres de freqüència de RX (verda) i de TX (vermella) a la cascada.
 
 |Casella *Freq*
 |Una ajuda emergent mostra la freqüència d'àudio sota el punter del ratolí.
@@ -119,17 +118,24 @@ a la banda. Buida la llista amb menu:Arxiu[Esborra la llista d'ignorats]. Vegeu
 |Mostra l'hora UTC a la cascada a l'*Esquerra* o a la *Dreta*, o *Desactivat*.
 |===
 
+En canviar la mida de la finestra Gràfic Ampli es conserva la cascada ja dibuixada.
+Per al doble clic en els modes de teclat, vegeu <<CONVERSATIONAL_MODES>>.
+
 ==== Indicatius a la cascada
 
 Amb menu:Veure[Indicatius a la cascada > Mostra els indicatius descodificats] (o *Mostra
 indicatius* al Gràfic Ampli), els indicatius descodificats apareixen com a etiquetes a la
-cascada a la seva freqüència: vermell per a l'indicatiu d'*Indicatiu DX*, verd per a
-CQ, negre per a la resta. La casella *× TR* fixa quants períodes es manté una
-etiqueta; *Esborra* elimina totes les etiquetes. Fes clic esquerre a una etiqueta per posar
-l'indicatiu i el locator a *Indicatiu DX* / *Locator DX*, fixar RX en aquest senyal,
-ajustar *Alternar període TX Parell/Senar* per a la resposta i generar els missatges
-estàndard. La font, la transparència i la posició són al menú *Veure* (vegeu <<MENU_VIEW>>).
-En Q65, menu:Descodificar[Desactiva els clics a la cascada] desactiva els clics a les etiquetes.
+cascada, a la seva freqüència: en vermell l'indicatiu del quadre *Indicatiu DX*, en taronja una
+estació que et crida, en verd els CQ (en gris una estació ja treballada a la banda, amb
+menu:Filtres[Ressalta els indicatius treballats abans a la banda]), en negre la resta.
+El quadre *× TR* fixa quants períodes es manté una etiqueta;
+*Esborra* elimina totes les etiquetes. Un clic esquerre sobre una etiqueta posa l'indicatiu i el
+locator a *Indicatiu DX* / *Locator DX*, fixa la RX en aquest senyal, ajusta *Alternar període TX Parell/Senar*
+per a la resposta i genera els missatges estàndard. En JTTY, RTTY, PSK31 i CW el
+clic també fixa la TX en aquest senyal, així respons a la freqüència de l'estació; un
+clic en un altre lloc de la cascada només mou la RX. La font, la transparència i la
+posició són al menú *Veure* (vegeu <<MENU_VIEW>>). En Q65,
+menu:Descodificar[Desactiva els clics a la cascada] desactiva els clics sobre les etiquetes.
 
 ==== Botons
 
@@ -148,22 +154,22 @@ torna a fer clic dret per aturar-lo. Cal un model d'equip de Hamlib que admeti l
 |Arma Wait and Call / esborra *Indicatiu DX*, *Locator DX* i els missatges.
 
 |Clic dret a *Cercar* / *Afegir* / *Ignora*
-|Cerca l'indicatiu d'*Indicatiu DX* a qrz.com / hamqth.com / qrzcq.com al navegador.
+|Cerca l'indicatiu del quadre *Indicatiu DX* a qrz.com / hamqth.com / qrzcq.com al navegador.
 
 |*Esborrar*
 |Amb *Comportament alternatiu del botó Esborrar* (<<SETTINGS_GENERAL>>): un clic
-esborra l'activitat a la banda, un clic dret esborra la freqüència de RX i un doble clic
-esborra totes dues.
+buida Activitat a la banda, un clic dret buida Freqüència de RX i un doble clic buida
+totes dues.
 
 |Clic dret a *Descodificar*
-|Allibera un descodificador penjat.
+|Desbloqueja un descodificador penjat.
 
 |Clic dret a *només CQ*
-|Mostra només els missatges que contenen l'indicatiu d'*Indicatiu DX*. La casella es posa
-vermella i mostra *Indicatiu DX*; torna a fer clic dret per tornar enrere.
+|Mostra només els missatges que contenen l'indicatiu del quadre *Indicatiu DX*. El quadre es torna vermell
+i mostra *Indicatiu DX*; torna a fer clic dret per tornar enrere.
 
-|Clic dret a *TX 5*
-|Conserva el teu text lliure de TX5 (groc) perquè no s'esborri.
+|Clic dret a *Tx5*
+|Conserva el text lliure de Tx5 (groc) perquè no s'esborri.
 
 |Clic dret a *Alternar període TX Parell/Senar*
 |Bloqueja la casella. Fes clic dret al botó *MSK* per desbloquejar-la.
@@ -178,38 +184,490 @@ vermella i mostra *Indicatiu DX*; torna a fer clic dret per tornar enrere.
 |Clic dret a *Q65* / *JT65*
 |Canvia al mode Q65 Pileup / a JT9.
 
-|Roda del ratolí sobre la freqüència de dial, o clic esquerre / clic dret
-|Canvia la freqüència de dial en -1 kHz / +1 kHz.
+|Clic dret a *JTTY*
+|Canvia a RTTY. Aleshores el botó mostra *RTTY* i es torna groc.
+
+|Clic dret a *PSK*
+|Canvia a CW. Aleshores el botó mostra *CW* i es torna groc. El botó *PSK*
+es mostra sempre a la disposició AL; a les disposicions estàndard i panoràmica
+es mostra amb menu:Veure[Show PSK Button].
+
+|*Log QSO*
+|S'il·lumina en cian durant mig segon cada vegada que es registra un QSO, també quan WS
+el registra automàticament.
+
+|Roda del ratolí sobre la freqüència del dial, o clic esquerre / clic dret
+|Canvia la freqüència del dial en -1 kHz / +1 kHz.
 |===
 
 [[BAND_BUTTONS]]
 === Botons de banda
 
 menu:Veure[Botons de banda] afegeix una fila de botons de banda, a les tres variants
-de la interfície. Fes clic a un botó per anar a la freqüència del mode actual de la
-teva llista de freqüències. En FT8, FT4 i FT2, un clic dret de 80 m a 10 m porta
-a la freqüència DXpedition d'FT8 d'aquesta banda (6 m: només FT8).
-menu:Veure[Botons VHF / UHF] canvia la fila a les bandes de 8 m a 13 cm.
+de la interfície. Fes clic a un botó per anar a la freqüència del mode actual de
+la teva llista de freqüències. En FT8, FT4 i FT2, un clic dret de 80 m a 10 m porta
+a la freqüència de DXpedition de FT8 d'aquella banda (6 m: només FT8).
+menu:Veure[Botons VHF / UHF] canvia la fila a les bandes de 8 m a
+24 GHz.
 
 A 2 m, un clic dret porta a 4 m (regions 1 i 3) o a 1,25 m (regió 2);
 a 70 cm, un clic dret porta a 23 cm.
 
+[[BAND_HOPPING]]
+=== Salt de banda amb freqüències pròpies
+
+La pestanya *3* a la dreta de la finestra principal conté els controls del salt de banda:
+una casella per banda (de 160 m a 70 cm), el botó *Salt de banda* i vuit
+files, de *QRG1* a *QRG8*, cadascuna amb una casella i una freqüència en kHz.
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|Caselles de banda
+|Bandes on saltar. WS va a la freqüència FT8 preferida de la banda
+(vegeu <<SETTINGS_FREQUENCIES>>) i fa servir FT8.
+
+|*QRG1* ... *QRG8*
+|Les teves pròpies freqüències. Escriu la freqüència en kHz al quadre i marca
+la casella del davant per incloure-la en el salt.
+
+|Clic dret a una freqüència *QRG*
+|Tria el mode per a aquesta freqüència: FT8 (per defecte), FT4, FT2, FSK441,
+JTTY, MSK144, PSK31 (PSK/QPSK), RTTY, CW, Q65, JT65, JT9, FST4 o PI4. El quadre
+pren el color del mode; FT8 queda sense color. Quan WS salta a aquesta freqüència, també
+canvia a aquest mode.
+
+|*Salt de banda*
+|Activa el salt de banda (botó vermell, *Band Hopping On* en vermell a la barra
+d'estat) o el desactiva. WS canvia a la següent banda o freqüència marcada cada dos
+minuts complets, o cada minut amb *Salt de banda cada minut*
+(<<SETTINGS_GENERAL>>). Els canvis a les caselles s'apliquen de seguida. No
+es pot activar mentre *Activar TX* està activat, i no es fa cap salt mentre
+WS transmet o sintonitza.
+
+|Clic dret a *Salt de banda*
+|Durant el salt: passa de seguida a la següent banda o freqüència marcada.
+Amb el salt desactivat: reprodueix un so de prova al dispositiu d'àudio predeterminat.
+|===
+
+[[CONVERSATIONAL_MODES]]
+=== Modes de teclat: JTTY, RTTY, PSK i CW
+
+JTTY, RTTY, PSK (PSK31 i les seves variants) i CW són modes de teclat per a
+concursos i converses. Comparteixen una mateixa disposició de finestra. A diferència dels altres modes,
+no tenen períodes de T/R fixos: una transmissió comença quan envies
+alguna cosa, i el text es descodifica a mesura que arriba. Selecciona'ls al menú *Mode*
+o amb els botons:
+
+* Botó *JTTY*: JTTY. Clic dret: RTTY (aleshores el botó mostra *RTTY*).
+* Botó *PSK*: PSK. Clic dret: CW (aleshores el botó mostra *CW*). La disposició
+  AL sempre té aquest botó; les disposicions estàndard i panoràmica el mostren
+  amb menu:Veure[Show PSK Button].
+
+image::WS-JTTY.png[WS en mode JTTY,align="center"]
+
+El panell esquerre, *Totes les descodificacions*, mostra tots els senyals del mode dins
+la banda de pas; el panell dret, *Freqüència de QSO*, mostra els senyals que són dins de
+*F Tol* al voltant de *RX*, i les teves pròpies transmissions. Una línia té la forma
+`[UTC] Freq dB message`; en JTTY, RTTY i CW creix a mesura que el text
+arriba.
+
+Cada estació rep el seu propi color de fons pastel (fins a vuit alhora),
+de manera que pots seguir una conversa a *Totes les descodificacions*. Una estació conserva
+el seu color mentre es manté a la seva freqüència. Les línies amb CQ, CQDX o QRZ surten
+en negreta. Les teves pròpies transmissions apareixen sobre fons groc a *Freqüència de
+QSO*, marcades amb `Tx`. Amb menu:Veure[Utilitza l'estil fosc] els colors són
+més foscos, amb text blanc.
+
+Quan WS pot llegir l'indicatiu del remitent en un missatge complet, també
+el mostra com a etiqueta a la cascada, com en els altres modes (vegeu
+menu:Veure[Indicatius a la cascada]). Un text sense un remitent clar no rep
+cap etiqueta.
+
+*Activar TX* està amagat en aquests modes: *F1* a *F8* i *Envia
+missatge* inicien una transmissió, i kbd:[Esc] o *Aturar TX* l'aturen.
+
+==== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|Doble clic sobre una paraula en un panell de descodificació
+|Posa la paraula (l'indicatiu) a *Indicatiu DX*, o el remitent del missatge si
+la paraula no és un indicatiu. Cerca el locator i fixa *RX* i *TX* a la freqüència d'aquella
+línia, de manera que *Freqüència de QSO* segueix l'estació i respons a la seva
+freqüència. L'SNR de l'última línia
+d'aquella estació passa a ser l'informe per a `%R`. En CW també ajusta *TX
+WPM* a la velocitat d'aquella estació (al pas més proper).
+
+|kbd:[Shift]+doble clic sobre una paraula en un panell de descodificació
+|Posa, en canvi, l'indicatiu a *Crida el següent*. *Indicatiu DX* i *RX* queden com
+estan, de manera que pots preparar l'estació següent durant un QSO.
+
+|*Minúscules*
+|JTTY, RTTY i PSK. JTTY i RTTY només transmeten majúscules: la casella canvia
+el seu text entre tot majúscules i tot minúscules. PSK envia majúscules i
+minúscules tal com les escrius; la casella ho passa tot a minúscules. Amagada en CW.
+
+|*Inclou l'hora*
+|Afegeix l'hora UTC d'inici a cada línia descodificada.
+
+|*Submode* / *TX WPM*
+|PSK: el submode (vegeu <<PSK_MODE>> més avall). CW: la velocitat de transmissió (vegeu
+<<CW_MODE>> més avall). No es mostra en JTTY ni en RTTY.
+
+|*Decoder:*
+|Només CW: *DeepCW* o *GT* (vegeu <<CW_MODE>> més avall).
+
+|*Squelch:*
+|RTTY, PSK i CW: les descodificacions per sota d'aquest nivell no es mostren. Cada mode
+conserva el seu propi valor (vegeu les seccions de cada mode més avall).
+
+|*Estil de missatge*
+|Tria el joc de vuit missatges de *F1* a *F8*: *Concurs* (orientat a
+l'intercanvi), *FT8* (orientat al QSO, amb locator i informe), *RTTY* (un QSO normal
+en RTTY o PSK, no de concurs) o *Personalitzat* (un QSO curt de *F1* a *F4*; de *F5*
+a *F8* queden buits per als teus textos). Cada joc conserva les seves pròpies modificacions.
+Els jocs són els mateixos en els quatre modes.
+
+|*F1* ... *F8* i els camps de sota
+|Cada camp conté un missatge; el botó o la tecla de funció l'envia
+(les tecles també funcionen quan el Gràfic Ampli té el focus).
+Els missatges enviats mentre hi ha una transmissió en curs s'hi afegeixen al final.
+kbd:[Esc] atura una transmissió.
+
+|Camp de text i *Envia missatge*
+|Envia qualsevol text que escriguis (també amb kbd:[Enter]). Les macros també hi funcionen.
+
+|*Crida el següent*
+|L'estació que cal cridar a continuació: escriu-la, o fes-hi kbd:[Shift]+doble clic en un
+panell de descodificació. `%Q` als missatges envia aquest indicatiu (per
+exemple *F6* `TU NOW %Q %E`); un cop enviat aquest missatge, l'indicatiu
+passa a ser l'*Indicatiu DX* (WS també en cerca el locator) i el quadre torna a quedar
+buit. Quan el quadre és buit,
+`%Q` envia l'*Indicatiu DX*.
+
+|*Número de sèrie*
+|El número de sèrie per a l'intercanvi de concurs. Augmenta en una unitat cada vegada que
+WS envia un missatge que comença amb `TU` (per exemple *F6* del joc
+Concurs); aleshores WS també registra el QSO, com fa *Log QSO*.
+
+|*TX* / *RX* / *F Tol*
+|Freqüència d'àudio de TX i de RX i amplada del panell *Freqüència de QSO*, com en
+els altres modes. Els botons de fletxa copien RX a TX i TX a RX. JTTY i CW
+comparteixen un mateix *F Tol*; RTTY i PSK conserven el seu (valors per defecte: JTTY i CW
+20 Hz, RTTY 50 Hz, PSK 20 Hz).
+|===
+
+Macros als missatges:
+
+[cols="1,5",options="header"]
+|===
+|Macro |Se substitueix per
+
+|`%M` |El teu indicatiu.
+|`%H` |L'indicatiu del quadre *Indicatiu DX*. Quan una estació et crida mentre *Indicatiu DX*
+i *Crida el següent* són tots dos buits, WS escriu el seu indicatiu a *Indicatiu DX*
+automàticament, des de la seva primera crida (no si és una estació que has treballat
+avui o ahir a la mateixa banda i el mateix mode); si no, fes doble clic a l'indicatiu.
+Mentre *Indicatiu DX* és buit, no s'envia res al seu lloc.
+|`%Q` |El següent corresponsal: l'indicatiu de *Crida el següent*, o l'*Indicatiu DX* quan aquest quadre és buit.
+|`%N` |El número de sèrie, amb tres xifres (p. ex. `007`).
+|`%E` |L'intercanvi: el número de sèrie, o el teu intercanvi de Field Day o de RTTY Roundup
+quan aquesta activitat especial d'operació està activa (<<SETTINGS_ADVANCED>>).
+|`%G` |El teu locator: sis caràcters als jocs FT8, RTTY i Personalitzat (si en tens sis a la configuració), quatre al joc Concurs.
+|`%R` |L'informe, p. ex. `-07`.
+|===
+
+Els jocs per defecte:
+
+[cols="1,2,2,5",options="header"]
+|===
+|Tecla |Concurs |FT8 |Personalitzat
+|F1 |`CQ %M CQ` |`%H %M %G` |`CQ CQ de %M %M CQ`
+|F2 |`%H %E` |`%H %M %R` |`%H de %M %M k`
+|F3 |`%H TU CQ %M CQ` |`%H %M R%R` |`%H de %M tnx ur 599 599 %G %G k`
+|F4 |`%M` |`%H %M RRR` |`%H RRR tnx fr QSO 73 de %M sk`
+|F5 |`%H` |`%H %M 73` |(buit)
+|F6 |`TU NOW %Q %E` |`CQ %M %G` |(buit)
+|F7 |`%H AGN?` |(buit) |(buit)
+|F8 |`%E` |(buit) |(buit)
+|===
+
+El joc *RTTY*, per a un QSO normal (*F5* queda buit per al teu nom i QTH):
+
+[cols="1,7",options="header"]
+|===
+|Tecla |RTTY
+|F1 |`CQ CQ CQ de %M %M %M pse k`
+|F2 |`%H %H de %M %M %M k`
+|F3 |`%H de %M tnx call ur 599 599 loc %G %G %H de %M k`
+|F4 |`%H de %M r r tnx ur 599 599 loc %G %G %H de %M k`
+|F5 |(buit)
+|F6 |`%H de %M sri no copy pse agn agn %H de %M k`
+|F7 |`QRZ? QRZ? de %M %M k`
+|F8 |`%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk`
+|===
+
+En RTTY, PSK i CW les macros es converteixen en text normal. RTTY i CW envien en
+majúscules; PSK envia el text tal com l'escrius, en majúscules i minúscules.
+
+==== Tornar a descodificar, enregistraments i registre al log
+
+[cols="2,5",options="header"]
+|===
+|Acció |Resultat
+
+|*Descodificar*
+|Torna a descodificar l'àudio del període actual (fins a 3 minuts). En CW
+això triga una estona; mentrestant WS no accepta cap entrada.
+
+|Doble clic a la cascada
+|Torna a descodificar des d'uns 5 s abans del moment del clic fins al primer
+missatge complet (com a màxim 40 s), de manera que pots llegir al panell dret qualsevol QSO
+de la cascada. kbd:[Ctrl]+doble clic torna a descodificar tot el període,
+com fa *Descodificar*.
+
+|menu:Arxiu[Obrir]
+|Descodifica un arxiu `.wav` enregistrat. En CW tot l'arxiu es descodifica de cop
+un cop llegit.
+
+|menu:Guardar[Guarda el descodificat] / menu:Guardar[Guardar-ho tot]
+|WS escriu l'àudio en un arxiu `.wav` al final de cada període de 3 minuts
+i quan comences a transmetre. *Guarda el descodificat* només conserva un arxiu si
+s'hi ha descodificat alguna cosa.
+
+|El menú *Descodificar*
+|*Ràpid*, *Normal* i *Profunda* no tenen cap efecte en aquests modes. WS conserva la
+teva elecció per als altres modes.
+|===
+
+L'àudio es recull en períodes de 3 minuts. Els descodificadors continuen funcionant
+més enllà del límit del període, de manera que no s'hi perd cap text; una línia en curs simplement
+continua com a línia nova.
+
+Les línies rebudes van a `ALL.TXT` quan són completes, i el text transmès,
+quan s'envia. *Log QSO* registra el QSO amb el mode JTTY (com a MFSK amb
+submode JTTY al log ADIF), RTTY, CW o el submode de PSK (p. ex. PSK63,
+com a PSK amb aquest submode). Quan envies un missatge que conté `73` com a paraula, WS
+obre la finestra *Log QSO* amb *Registra el QSO*, o registra el QSO
+immediatament amb *Registra automàticament* (<<SETTINGS_REPORTING>>).
+
+En RTTY, PSK i CW, WS també extreu del text rebut els indicatius de les estacions
+que transmeten, un cop llegits de manera fiable (per
+exemple després de CQ o DE, o diverses vegades). Amb *Activa PSK Reporter*
+a la pestanya *Informes*, els publica a PSK Reporter, i
+els envia com a descodificacions als programes complementaris per UDP com ara JTAlert o
+GridTracker (<<SETTINGS_REPORTING>>). Els arxius enregistrats no es publiquen a
+PSK Reporter, i *Descodificar* no informa res per segona vegada.
+
+La llista de freqüències de treball té freqüències de dial per a RTTY (de 160 m a 10 m),
+PSK31 (de 160 m a 23 cm) i CW (de 2200 m a 70 cm). Si mantens la teva pròpia
+llista, afegeix-les amb *Afegeix freqüències suggerides* (<<SETTINGS_FREQUENCIES>>).
+
+[[JTTY]]
+==== JTTY
+
+A l'hora d'operar, JTTY és com RTTY, però molt més robust. Prové de
+WSJT-X 3.2.
+
+TIP: JTTY empaqueta en molt poques trames els missatges de concurs que segueixen la forma del joc Concurs.
+En concursos, mantingues aquestes formes per obtenir les transmissions més curtes.
+
+A Windows, WS treballa amb N1MM Logger+ en JTTY i RTTY com un motor de RTTY
+(interfície MMTTY). En RTTY, els missatges de N1MM surten com a text RTTY. N1MM inicia WS amb l'opció de línia d'ordres
+`--n1mm-tcp-port <port>`; aleshores WS canvia a JTTY per si mateix. La configuració
+de N1MM es descriu al capítol JTTY de la guia d'usuari de WSJT-X 3.2.
+
+[[RTTY_MODE]]
+==== RTTY
+
+image::WS-RTTY.png[WS en RTTY a 20 m amb el Gràfic Ampli,align="center"]
+
+RTTY estàndard de radioaficionat: 45,45 Bd, desplaçament de 170 Hz, Baudot (només
+majúscules). *RX* i *TX* són el to inferior; el to de marca és el superior,
+170 Hz més amunt (polaritat RTTY normal amb l'equip en USB). Els pals de porteria verds i vermells i les
+barres de RX/TX a la cascada se situen sobre tots dos tons, igual que les barres blanques
+que segueixen el ratolí.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*Squelch:*
+|*Desactivat* (0) o d'1 a 30 dB per sobre del soroll; per defecte *Desactivat*. Desactivat correspon al llindar
+més baix del descodificador (3 dB), de manera que d'1 a 3 funcionen com Desactivat. Només un senyal nou ha de superar
+l'squelch; una estació que ja s'està descodificant no queda tallada per l'squelch, i per tant el QSB no
+en talla el text. Mantingues-lo baix: els valors alts perden estacions febles, sobretot amb
+QRM de fonia a la banda de pas.
+|===
+
+Cada transmissió comença amb una breu seqüència de repòs perquè els receptors s'hi
+puguin enganxar, i cada missatge comença en una línia nova.
+
+[[PSK_MODE]]
+==== PSK
+
+menu:Mode[PSK/QPSK] (o el botó *PSK*) selecciona PSK. *RX* i *TX* són
+la vora inferior del senyal; els pals de porteria n'abasten l'amplada de banda. L'etiqueta
+del mode a la barra d'estat mostra el submode.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*Submode*
+|*PSK31* (per defecte), *PSK63*, *PSK125*, *PSK250*, *QPSK31*, *QPSK63*,
+*QPSK125* o *QPSK250*.
+
+|*Squelch:*
+|De 0 a 30 dB, per defecte 10 dB; 0 = desactivat.
+|===
+
+Una línia de PSK apareix quan el missatge és complet (com a mínim tres
+caràcters), amb la seva hora UTC quan *Inclou l'hora* està marcat.
+
+[[CW_MODE]]
+==== CW
+
+El to s'envia a la freqüència de *TX*, i *RX* és la freqüència de
+l'estació amb què treballes. Els pals de porteria abasten 2 Hz per cada WPM de velocitat (com a mínim
+50 Hz). *Freqüència de QSO* mostra les línies dins de *F Tol* al voltant de *RX*, però com a
+mínim dins de 25 Hz.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*Decoder:*
+|*DeepCW* (per defecte): un descodificador de xarxa neuronal. Descodifica la freqüència de *RX*
+i fins a cinc senyals més alhora. Necessita ONNX Runtime
+1.23 o posterior, que no admet Windows 7 ni cap compilació de 32 bits;
+en aquests casos l'entrada apareix en gris, la seva ajuda emergent n'explica el motiu i
+descodifica GT. +
+*GT*: el descodificador de GridTracker. Segueix la velocitat de cada emissor i funciona en
+qualsevol sistema.
+
+|*TX WPM*
+|Velocitat de transmissió, de 5 a 40 WPM en passos de 5, per defecte 20.
+
+|*Squelch:*
+|*Desactivat* (per defecte), o de -19 a 20 dB. El nivell és en dB en 2500 Hz, la mateixa
+escala que la columna dB. Les línies només es mostren per als senyals per sobre
+d'aquest nivell, tant a la freqüència de *RX* com a la resta.
+
+|*Noise filter*
+|Desactivat per defecte. Amaga les línies amb menys de tres caràcters (sense comptar
+els espais) tret que continguin CQ, DE, TU o 73 com a paraula, de manera que les
+lletres soltes que produeix el soroll (`E`, `T`, `EE` ...) no apareixen. Una línia
+apareix tan bon punt té tres caràcters. Funciona amb tots dos descodificadors.
+|===
+
+Transmissió: lletres A-Z (també Ä, Ö, Å, Ü i ß), xifres i
+`. , ? ' ! / ( ) & : ; = + - _ " $ @`. Escriu els prosignes entre parèntesis angulars:
+`<SK>`, `<AR>`, `<AS>`, `<KN>`, `<BK>`, `<BT>`, `<CL>`, `<HH>`, `<SN>`,
+`<VE>` i `<KA>`.
+
+Recepció:
+
+* *DeepCW* només coneix les lletres A-Z, les xifres, la coma, el punt, la barra,
+  el signe d'interrogació i l'espai. Els signes que no coneix surten com les
+  lletres més properes: `=` (`+-...-+`) apareix com `BT`, `+` (`+.-.-.+`) com `AR`,
+  i `-` (`+-....-+`) normalment també com `BT`. No pot llegir Ä, Ö, Å, Ü ni
+  ß. Tria *GT* per a text amb aquests signes.
+* *GT* també mostra `= + - : ' ( ) " @ !` i Ä, Ö, Å, Ü i ß.
+
+[[PI4_MODE]]
+=== Balises PI4
+
+PI4 és el mode de les Next Generation Beacons dissenyades per OZ2M, des de
+10 m fins a les microones. Una balisa repeteix cada minut el mateix: la
+trama PI4 de 0 a 24,3 s després del minut complet, després el seu indicatiu
+en CW a partir de 25 s i una portadora sense modular fins a 59,5 s. WS
+només rep PI4; el descodificador segueix el de MSHV.
+
+* Tria menu:Mode[PI4]. *Activar TX* queda desactivat. Els controls són
+*RX*, *F Tol*, *T/R* i *Esborra mitjana*. PI4 no està disponible mentre hi
+ha seleccionada una activitat especial d'operació (Fox, Hound, Field Day,
+RU, WW Digi, ARRL Digi).
+* El període és de 30 s. Un cop per minut, cap al segon 30, WS descodifica
+el període que ha començat al minut complet; l'altre mig minut
+(identificació CW i portadora) no es descodifica. Com en FT8, el rellotge
+del PC ha d'anar en hora.
+* El Gràfic ràpid mostra tota la banda de pas en lloc del Gràfic Ampli.
+* *RX* (de 500 a 1500 Hz, per defecte 1008 com a MSHV) i *F Tol* (de 100 a
+400 Hz, per defecte 400) fixen on busca la balisa el descodificador.
+* Les línies descodificades apareixen sense colors i sense alertes.
+* Pot ser que una balisa feble només es descodifiqui a partir de la mitjana
+de diversos minuts. *Esborra mitjana* reinicia aquesta mitjana.
+
+[cols="2,5",options="header"]
+|===
+|Columna |Significat
+
+|*UTC*
+|El minut de la trama.
+
+|*dB*
+|Relació senyal-soroll.
+
+|*DT*
+|Inici de la trama després del minut complet, en segons (MSHV mostra el
+mateix valor).
+
+|*Freq*
+|Freqüència d'àudio de la balisa en Hz.
+
+|*Message*
+|L'indicatiu o el text de la balisa (fins a 8 caràcters).
+
+|*Width*
+|Amplada mesurada del senyal en Hz.
+
+|*Sync*
+|La marca de sincronisme i la seva intensitat: `+*+` normal, `#` amb el patró
+de sincronisme invertit, `+**+` descodificat a partir de la mitjana de
+diversos minuts.
+|===
+
+La llista de freqüències (<<SETTINGS_FREQUENCIES>>) té entrades PI4 de 10 m
+a 1,25 cm: 28,2702, 40,0702, 50,4702, 70,0702 (Regió 1), 144,4702,
+432,4702, 1296,9292, 2400,9292, 3400,9292, 5760,9292, 10368,9292 i
+24048,9292 MHz. Una *QRG* del salt de banda també pot fer servir PI4
+(<<BAND_HOPPING>>).
+
+En PI4, menu:Arxiu[Obrir] llegeix tota la gravació, no només els primers
+30 s: fitxers mono a 12 kHz, o a 6 kHz tal com els escriu l'enregistrador
+PI-RX d'OZ2M, de fins a 10 minuts. WS descodifica totes les trames
+completes que conté. L'UTC surt de l'hora del nom del fitxer
+(`yymmdd_hhmmss.wav` tal com el desa WS, `band_yymmdd_hhmmss_mmm.wav` de
+PI-RX). Si el nom no porta hora, WS cerca trames a tot el fitxer i mostra
+UTC 000000.
+
 [[MAIN_FILTERS]]
 === Filtres a la finestra principal
 
-L'etiqueta d'estat de la part inferior esquerra indica quan els filtres amaguen
-descodificacions: passa del verd *Rebent* al cian *Receiving, Filters On*. Marca *BP*
-(bypass) per desactivar tots els filtres una estona sense perdre'n els
-ajustos; l'etiqueta mostra llavors *Receiving, Filters bypassed*. Les llistes de
-filtres es configuren a la pestanya *Filtres* (<<SETTINGS_FILTERS>>); els filtres
+L'etiqueta d'estat de baix a l'esquerra indica quan els filtres amaguen descodificacions:
+canvia de *Rebent* en verd a *Receiving, Filters On* en cian. Marca *BP*
+(bypass) per desactivar tots els filtres durant una estona sense perdre'n
+els ajustos; aleshores l'etiqueta mostra *Receiving, Filters bypassed*. Les llistes
+de filtres es configuren a la pestanya *Filtres* (<<SETTINGS_FILTERS>>); els filtres
 ràpids són al menú *Filtres* (<<MENU_FILTERS>>).
+
+Els missatges que contenen l'indicatiu del quadre *Indicatiu DX* sempre passen: la
+llista negra, la llista blanca, els filtres de territori i de continent, *Amaga
+les estacions treballades abans a la banda*, *Amaga les estacions treballades avui o
+ahir*, *Amaga les estacions de la llista d'ignorats* i *només CQ* no amaguen mai el teu
+corresponsal de QSO.
 
 [[BAND_ACTIVITY_INFO]]
 === Distància, azimut i estats dels EUA
 
-Si un missatge conté un locator vàlid, l'activitat a la banda pot mostrar la
-distància i l'azimut per ortodròmia, alineats en columnes amb el país.
-Amb *Mostra els estats dels EUA*, també es mostra l'estat dels EUA o la província canadenca.
+Si un missatge conté un locator vàlid, Activitat a la banda pot mostrar la
+distància i l'azimut de cercle màxim, alineats en columnes amb el país.
+Amb *Mostra els estats dels EUA*, també es mostra l'estat dels EUA o la província del Canadà.
 Activa aquestes opcions i ajusta l'espaiat de les columnes a la pestanya *General*
 (<<SETTINGS_GENERAL>>).
 
@@ -219,12 +677,12 @@ Activa aquestes opcions i ajusta l'espaiat de les columnes a la pestanya *Genera
 Amb *CQ amb nom de concurs individual* i un *Nom del concurs* de fins a 4 lletres (p. ex. PACC)
 a la pestanya *Avançat*, WS crida "CQ PACC" en lloc de "CQ TEST" o
 "CQ RU" quan hi ha una activitat especial d'operació activa (modes FT, MSK144,
-Q65; no com a Fox o Hound).
+Q65; no com a Fox ni com a Hound).
 
 Amb *Activitat especial d'operació als comentaris* a la pestanya *Informes*
 (<<SETTINGS_REPORTING>>), el comentari de *Log QSO* s'omple amb
 l'activitat, p. ex. "EU VHF Contest", "ARRL Field Day" o, amb un nom de concurs
-individual, "PACC Contest". Els comentaris retinguts i *informa dels dB's als
+individual, "PACC Contest". Els comentaris conservats i *informa dels dB's als
 comentaris* tenen prioritat.
 
 [[LIVECQ_CHECKS]]
@@ -232,9 +690,9 @@ comentaris* tenen prioritat.
 
 Amb *Activa LiveCQ de Q65* a la pestanya *Informes* (<<SETTINGS_REPORTING>>)
 i el mode Q65, WS pregunta al servidor LiveCQ un cop per període quines estacions
-han descodificat el teu indicatiu. Aquestes estacions reben una marca de verificació i un
-marc verd brillant a la seva etiqueta de la cascada, i una marca de verificació a la finestra
-Estacions actives en mode Q65 Pileup. Així el DX pot triar les estacions que
+han descodificat el teu indicatiu. Aquestes estacions reben una marca de verificació i un marc
+verd brillant a la seva etiqueta de la cascada, i una marca de verificació a la finestra Estacions
+actives en mode Q65 Pileup. Així el DX pot triar els corresponsals que
 realment el copien. La part inferior de la finestra Estacions actives mostra
 *LiveCQ connected* o un *LiveCQ NO CONNECTION* en vermell.
 
@@ -242,28 +700,54 @@ realment el copien. La part inferior de la finestra Estacions actives mostra
 === Inhibició de TX
 
 Amb *Activa la inhibició de TX* a la pestanya *Ràdio* (<<SETTINGS_RADIO>>), un altre
-programa pot mantenir WS fora de l'aire mentre una ràdio prioritària a la mateixa banda
-transmet. L'etiqueta d'estat mostra llavors *Inhibeix*.
+programa pot mantenir WS fora de l'aire mentre una ràdio prioritària transmet a la mateixa
+banda. Aleshores l'etiqueta d'estat mostra *Inhibeix*.
+
+[[RIG_RECONNECT]]
+=== Reconnexió de l'equip i vigilància de la descodificació
+
+Amb un equip TCI (programari SDR com ExpertSDR o SmartSDR mitjançant un pont
+TCI), WS es torna a connectar per si mateix quan cau la connexió: ho torna a intentar
+cada 5 s i mostra *Equip: <motiu> - reconnectant (<intent>)* a la
+barra d'estat. El diàleg *Error de control de l'equip* només apareix al cap d'uns dos
+minuts sense èxit. Tan bon punt l'equip torna a respondre, la barra d'estat
+mostra *Equip: de nou en línia* i un diàleg d'error obert es tanca tot sol. Amb
+equips Hamlib, WS ho torna a intentar una vegada i després mostra el diàleg, com abans.
+
+En FT8, FT4 i FT2, un vigilant comprova que la descodificació continua mentre
+reps. Si no s'ha descodificat res durant tres períodes (com a mínim 30 s;
+45 s en FT8), WS
+torna a configurar el període de recepció i mostra *La descodificació s'havia aturat; s'ha tornat
+a aplicar el període FT8*. Els teus ajustos es mantenen tal com estan.
 
 [[WSMAP_CLICKS]]
 === Clic per treballar des de WS-MAP i EME65
 
-Amb menu:Descodificar[Accepta els clics de WS-MAP/EME65] marcat, un clic sobre un
-indicatiu a WS-MAP o EME65 fixa a WS l'*Indicatiu DX*, el *Locator DX*, la freqüència, el
+Amb menu:Descodificar[Connecta WS amb WS-MAP/EME65] marcat, un clic sobre un
+indicatiu a WS-MAP o EME65 ajusta a WS *Indicatiu DX*, *Locator DX*, la freqüència, el
 període de TX i el submode. Un doble clic allà també pot activar
 *Activar TX*. Això funciona en JT65 i Q65 amb *Activa les funcions de VHF i
-submode*. WS també processa les descodificacions que reenvia EME65.
-El teu *Indicatiu DX* i *Locator DX* es tornen a enviar, perquè WS-MAP o EME65 els puguin
+submode*. WS també processa les descodificacions que li reenvia EME65.
+El teu *Indicatiu DX* i el teu *Locator DX* es tornen a enviar, de manera que WS-MAP o EME65 els poden
 seguir.
 
+Un clic sobre una estació JTTY o RTTY que WS-MAP descodifica en els seus modes de banda ampla
+canvia WS a JTTY o RTTY, sintonitza l'equip de manera que l'estació quedi a prop de
+1500 Hz, hi fixa *RX* i *TX* i posa l'indicatiu a *Indicatiu DX*.
+
+Un doble clic a la cascada d'EME65 sintonitza WS en aquest senyal, fins i tot en un que
+EME65 no ha descodificat: en Q65 i JT65, i no mentre WS transmet, el
+dial es mou de manera que el to de sincronisme quedi a 1500 Hz (Q65) o a 1270 Hz (JT65).
+El mode, *Indicatiu DX* i la TX es mantenen tal com estan.
+
 Si diverses instàncies de WS vigilen la mateixa font, fes clic a *Reclama WS-MAP* a
-la que ha d'actuar amb els clics. Tria la font amb
+la que ha de reaccionar als clics. Tria la font amb
 menu:Descodificar[Origen WS-MAP/EME65] (vegeu <<MENU_DECODE>>).
 
 [[QSY_WINDOWS]]
 === Creador de missatges i Monitor QSY
 
-Aquestes finestres t'ajuden a acordar un QSY amb el teu corresponsal, per exemple
+Aquestes finestres t'ajuden a acordar un QSY amb el teu corresponsal de QSO, per exemple
 d'una freqüència d'EME a una altra banda.
 
 [cols="2,5",options="header"]
@@ -271,31 +755,31 @@ d'una freqüència d'EME a una altra banda.
 |Finestra |Què fa
 
 |menu:Veure[Creador de missatges]
-|Crea una petició de QSY breu (banda, mode i kHz) per a l'estació d'*Indicatiu
+|Construeix una breu sol·licitud de QSY (banda, mode i kHz) per a l'estació del quadre *Indicatiu
 DX*, la posa al missatge de text lliure i activa *Activar TX*.
 
 |menu:Veure[Activa les finestres emergents de missatges]
-|Quan un missatge rebut et demana fer QSY, una finestra emergent mostra la petició i
+|Quan un missatge rebut et demana fer QSY, una finestra emergent mostra la sol·licitud i
 et permet respondre OKQSY o NOQSY.
 
 |menu:Veure[Monitor QSY]
-|Llista totes les peticions de QSY sentides, amb UTC, indicatiu, freqüència i mode.
+|Llista totes les sol·licituds de QSY sentides, amb UTC, indicatiu, freqüència i mode.
 |===
 
 [[DIAGNOSTIC_MODE]]
 === Mode de diagnòstic
 
-El mode de diagnòstic recull dades per trobar problemes de WS o del seu control
-de l'equip (errors de Hamlib, ports COM que no responen, etc.).
+El mode de diagnòstic recull dades per trobar problemes de WS o del seu
+control de l'equip (errors de Hamlib, ports COM que no responen, etc.).
 
 . Selecciona menu:Guardar[Mode de diagnòstic].
-. Tanca i reinicia WS, i després reprodueix l'error.
-. Tanca WS tan bon punt hagi aparegut l'error: els arxius de registre creixen de pressa.
+. Tanca i torna a iniciar WS, i després reprodueix l'error.
+. Tanca WS tan bon punt hagi aparegut l'error: els arxius de log creixen ràpidament.
 
-WS crea una carpeta `logs` a l'escriptori (amb una subcarpeta per a cada
-instància `--rig-name`) que conté `ws_syslog.log` i `WS_RigControl.log`.
+WS crea una carpeta `logs` a l'escriptori (amb una subcarpeta per a cada instància
+`--rig-name`) que conté `ws_syslog.log` i `WS_RigControl.log`.
 Obre'ls amb un editor de text o envia'ls als desenvolupadors. El mode de diagnòstic
-es desactiva sol la propera vegada que es tanca WS; per cancel·lar-lo abans,
+es desactiva tot sol la propera vegada que es tanca WS; per cancel·lar-lo abans,
 selecciona menu:Guardar[Registre d'esdeveniments predeterminat].
 
 [[DARK_STYLE]]
@@ -306,4 +790,4 @@ reiniciar. També adapta les línies de la cascada i els colors dels botons. Amb
 l'estil fosc, tria colors de fons més suaus (pastel) a la pestanya *Colors*.
 Vegeu <<MENU_VIEW>>.
 
-image::WS-AL_dark_style.png[WS AL amb estil fosc,align="center"]
+image::WS-AL_dark_style.png[WS AL en estil fosc,align="center"]

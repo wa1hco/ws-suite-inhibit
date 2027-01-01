@@ -5,9 +5,9 @@ image::settings-colors.png["Indstillinger, fanen Farver",align="center"]
 
 ==== Dekode Farvelade
 
-WS farvelægger dekodninger efter kategori. Alt undtagen *CQ i meddelse*,
+WS farver dekodninger efter kategori. Alt undtagen *CQ i meddelse*,
 *Mit kaldesignal i meddelse*, *Afsendt meddelse* og *LoTW Bruger* kræver
-*Vis DXCC, gird og Worked B4 status* på fanen *Generel*.
+*Vis DXCC, grid, og worked-b4 status* på fanen *Generel*.
 
 [cols="2,5",options="header"]
 |===
@@ -64,14 +64,16 @@ worked-before-markeringer. De kommer også igennem filteret *Kun CQ*, som så
 får etiketten *CQ/73*. Slået til som standard.
 
 |*Fremhæv alle meddelelser*
-|Hver dekodet meddelelse fremhæves som et CQ og får lande- og
-worked-before-markeringer, ikke kun CQ-kald (og 73-meddelelser med indstillingen
-ovenfor). Slået fra som standard.
+|Hver dekodet meddelelse får lande- og worked-before-markeringer, ikke kun
+CQ-kald (og 73-meddelelser med indstillingen ovenfor). På disse andre linjer
+fremhæves kun landenavnet; selve meddelelsen beholder sine normale farver.
+Slået fra som standard.
 
 |*Highlight orange:* / *Highlight Blå:*
 |Hvid tekst på orange / blå baggrund for de kaldesignaler, grids,
 præfikser og CQ-retninger, der er skrevet i feltet nedenfor. Disse indtastninger
-udløser også alarmen *Wanted* på fanen *Alerts*.
+udløser også alarmen *Ønskede kaldesignaler, grids, præfikser og retningskald*
+på fanen *Alerts*.
 |===
 
 Indtastninger til *Highlight orange* og *Highlight Blå* (store eller små bogstaver):

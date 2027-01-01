@@ -32,10 +32,7 @@ subroutine genqra64(msg0,ichk,msgsent,itone,itype)
         endif
      enddo
 
-     do i=1,22                               !Strip leading blanks
-        if(message(1:1).ne.' ') exit
-        message=message(i+1:)
-     enddo
+     message=adjustl(message)                !Strip leading blanks
 
      call chkmsg(message,cok,nspecial,flip)
      call packmsg(message,dgen,itype)    !Pack message into 72 bits

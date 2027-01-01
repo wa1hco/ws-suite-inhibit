@@ -1,0 +1,198 @@
+[[MAIN_WINDOW]]
+== 主視窗
+
+image::EME65.png["正在播放錄製檔的 EME65：Wide Graph、Astronomical Data、Messages 與主視窗",align="center"]
+
+EME65 正在播放一個含有二十個 JT65B 電臺的錄製檔：上方是帶有呼號標籤的
+Wide Graph，其下依序是 **Astronomical Data**、
+**Messages** 視窗與主視窗。
+
+上方窗格顯示 QSO 頻率上（**Tol** 範圍內）的窄頻解碼。
+欄標題為 `Freq DF Pol UTC DT dB Message RC DS
+TxPol`：整數 MHz 以上的 kHz、以 Hz 表示的偏移、極化角度、UTC、
+時間偏移、訊號報告、訊息以及 MAP65 的品質指標。在勾選
+**Xpol** 且訊息中含有網格時，**TxPol** 是應該用來發射的
+極化。JT65 的行帶有 `#`，Q65 的行帶有 `:`。
+
+按一下解碼行，會將該電臺填入 **DX Call** 與 **DX Grid**
+（請參閱 <<CLICK_ACTIONS>>）。
+
+[[MAIN_CONTROLS]]
+=== 按鈕與控制項
+
+[cols="2,5",options="header"]
+|===
+|控制項 |功能
+
+|**Log QSO**
+|確認後，將 QSO（日期、時間、DX Call、DX Grid 以及
+以 MHz 表示的波段）附加到 `wsjt.log`。已記錄的電臺會被視為已通聯（請參閱
+<<BAND_MAP>>）。
+
+|**Stop**
+|停止監聽。
+
+|**Monitor**
+|開始與停止監聽（開啟時為綠色）。EME65 啟動時
+監聽為開啟。
+
+|**Decode**
+|在 QSO 頻率上再次解碼最近一個週期。若在 Wide Graph 上選取了過去的
+週期，按鈕會顯示該週期的時間
+（**Decode 12:03**），並改為解碼已儲存的該週期（請參閱 <<MENU_DECODE>>）。
+
+|**Erase**
+|清除主視窗。在半秒內按兩下，還會清除
+**Messages** 與 **Band Map**。按右鍵會清除 **DX Call**、**DX Grid** 以及
+Tx 訊息。
+
+|**Enable Tx**
+|EME65 本身的發射功能：在您的 Tx
+分鐘發射所選的 Tx 訊息（開啟時為紅色）。由 WS 發射時不需要此項。
+
+|**Halt Tx**
+|立即停止發射。
+
+|**DX Call**、**DX Grid**
+|您要通聯的電臺。可自行輸入，或透過按一下設定。
+
+|**Lookup**
+|在 `CALL3.TXT` 中查詢 **DX Call**，並填入 **DX Grid**。
+
+|**Add**
+|在 `CALL3.TXT` 中新增或取代 **DX Call** 及其 **DX Grid**。會詢問該
+電臺是否已知在 EME 上活動（這些項目供
+menu:Decode[Only EME calls] 使用）。舊檔案會保留為 `CALL3.OLD`。
+
+|**GenStdMsgs**
+|為 **DX Call** 產生標準訊息 Tx1 至 Tx6。
+
+|**Tx first**
+|在第一個（偶數）分鐘發射。當您按一下在第二分鐘發射的
+電臺時，會自動設定此項。
+
+|**Tx JT65 #** / **Tx Q65 :**
+|EME65 發射時使用的模式。按一下即可切換。按一下解碼時，
+會切換為該解碼的模式。
+
+|**Set Tx Freq**
+|將 Tx 頻率設為 QSO 頻率。
+
+|**Max Drift**
+|Q65：解碼器搜尋的最大頻率漂移，單位為
+每次傳輸的符號率（0 至 50，預設 0）。
+
+|**NB** 與滑桿
+|針對脈衝雜訊的雜訊抑制器。被抑制的
+取樣在兩個極化中都會歸零。滑桿（0 至 100，預設
+40）設定門檻：越往右，只抑制越強的脈衝。
+
+|**Tol**
+|窄頻解碼時 QSO 頻率周圍的頻率容差：
+20、50、100、200、500（預設）或 1000 Hz。
+
+|**Tx1** ... **Tx6**
+|Tx 訊息，各有一個選擇鈕與一個按鈕。JT65 簡式
+訊息（RO、RRR、73）以青色背景顯示，自由文字則以粉紅色背景顯示。
+
+|X 與 Y 電平表
+|X（H）頻道的接收電平，以及勾選 **Xpol** 時 Y（V）頻道的接收電平。
+|===
+
+[[STATUS_BAR]]
+=== 狀態列
+
+[cols="2,5",options="header"]
+|===
+|欄位 |意義
+
+|接收狀態
+|**Receiving** 並附上代表所收到資料的代碼：**I1** / **I2** = 一個或兩個
+極化的 16 位元網路資料（SDR 橋接程式、Linrad 與內建
+輸入），**F1** / **F2** = 同樣的資料但為浮點格式，**S1** / **S2** = 音效卡，
+**Flex H** / **Flex H+V** = 使用一部或兩部接收機的內建 FlexRadio 輸入。
+粉紅色：極化數與 **Xpol** 不符，或 **Nil** = 沒有
+收到資料。黃色的 **WS Transmitting**：WS 發射期間接收
+被靜音（請參閱 <<WS_MUTE>>）。EME65 本身發射時，顯示
+正在發送的訊息。
+
+|**QSO Freq**、**QSO DF**
+|在 Wide Graph 上設定的 QSO 頻率（kHz）與偏移（Hz）。
+
+|**Rx noise**
+|X（與 Y）的雜訊電平，以 dB 表示，以及被雜訊
+抑制器移除的取樣比例。超過 30 % 時為紅色。在沒有訊號時，目標約為 20 dB。
+
+|JT65 欄位
+|所選的 JT65 子模式。
+
+|**Decodes:**
+|上一個週期的解碼數。
+
+|**WS linked** / **WS not linked**
+|僅在開啟 **Send data to WS** 時顯示：WS 有回應時為綠色，沒有回應時為紅色。
+其工具提示會說明應檢查什麼，請參閱 <<WS_LINK>>。
+
+|Q65 欄位
+|所選的 Q65 子模式。
+
+|**Avg**
+|已平均的 JT65 週期數。
+
+|取樣率
+|例如 **96 kHz** 或 **192 kHz**，在 Settings 中變更後顯示。
+|===
+
+內建輸入的狀態訊息（找到電臺、已調諧、已校準）
+會在右側顯示 30 秒。
+
+[[KEYBOARD]]
+=== 鍵盤快速鍵
+
+[cols="1,4",options="header"]
+|===
+|按鍵 |動作
+
+|kbd:[F1] |開啟本指南（menu:Help[EME65 User Guide]）。
+|kbd:[F2] |開啟 **Setup / Options**。
+|kbd:[F3] |將 EME65 的發射靜音或取消靜音。
+|kbd:[F4] |清除 **DX Call** 與 **DX Grid**（勾選 menu:Setup[F4 sets Tx6] 時並選擇 Tx6）。
+|kbd:[F6] / kbd:[Shift+F6] |開啟下一個檔案／解碼資料夾中所有剩餘的檔案。
+|kbd:[F11] / kbd:[F12] |將 QSO 偏移（DF）向下／向上移到下一個 5 Hz 的倍數。
+|kbd:[Alt+G] |產生標準訊息。
+|kbd:[Ctrl+L] |查詢 **DX Call** 並產生標準訊息。
+|kbd:[Alt+T] |開啟 **Tx Tune**。
+|kbd:[Alt+Shift+E] |在編輯器中開啟 `wsjt.log`。
+|kbd:[Shift+F10] |開啟 **Astronomical Data**。
+|kbd:[Ctrl+F1] |開啟 **About EME65**。
+|===
+
+Wide Graph 有自己的縮放按鍵（請參閱 <<WIDE_GRAPH_MOUSE>>）。
+
+[[CLICK_ACTIONS]]
+=== 按一下電臺
+
+您可以在主視窗、**Messages**、**Band Map** 中，
+以及在 Wide Graph 的呼號標籤上按一下電臺。在解碼行的任何位置按一下，
+都會選取發送該訊息的電臺。
+
+[cols="2,5",options="header"]
+|===
+|操作 |結果
+
+|按一下
+|將該電臺填入 **DX Call**，並將其網格填入 **DX Grid**（取自訊息，
+否則取自 `CALL3.TXT`），將 Tx 模式切換為該解碼的模式，並
+產生 Tx 訊息。若該電臺已在您的日誌中，會警告「Possible dupe」。
+在主視窗與 **Messages** 中，還會將 **Tx first** 設為
+與該電臺相反的分鐘，若訊息中
+含有您的呼號，則選擇 Tx2。
+
+|kbd:[Ctrl]+按一下
+|主視窗與 **Messages**：與按一下相同，但 JT65 訊息中會帶入該解碼的訊號報告
+（Q65 訊息一律帶有訊號報告）。
+
+|按兩下
+|僅在勾選 menu:View[Double-clicking activates Enable Tx] 時：與按一下相同，並
+開啟 **Enable Tx**，在 EME65 或 WS 中皆然（請參閱 <<WS_CLICKS>>）。
+|===

@@ -1,0 +1,151 @@
+[[OTHER_WINDOWS]]
+== Band Map, chat- og Astro-vinduer
+
+Disse vinduer åbnes fra menuen *View*. Et vindue, der var åbent, da
+WS-MAP blev lukket, åbner igen ved næste start, på samme sted. Når
+hovedvinduet lukkes, lukkes de alle.
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+Band Map (menu:View[Band Map]) viser de dekodede stationer langs en
+lodret frekvensakse med den laveste frekvens øverst. Den beholder dem længere
+end kaldesignalerne på vandfaldet. Titlen begynder med båndet, f.eks.
+_40m - Band Map_.
+
+Hver post viser frekvensen i kHz og kaldesignalet. CQ-kaldere er
+grønne, Fox-stationer orange, alle andre lysegrå (Settings, fanen *Colors*:
+<<SETTINGS_COLORS>>); en post falmer mod
+gråt, efterhånden som den bliver ældre. *Klik* på en post for at overføre stationen til WS,
+*dobbeltklik* for også at starte QSO'en, som på vandfaldet.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Retain:*
+|Hvor længe en station bliver efter sin seneste dekodning: *10 min* (standard),
+*15 min* eller *30 min*.
+
+|*Clear*
+|Fjerner alle stationer med det samme. Et båndskift gør det samme.
+
+|Stationsantal
+|Hvor mange stationer der er på listen.
+|===
+
+menu:View[Band Map columns] deler listen op i kolonner side om side,
+hver med sin egen frekvensakse:
+
+[cols="2,5",options="header"]
+|===
+|Layout |Kolonner
+
+|*Single column*
+|Alt i én liste (standard).
+
+|*FT8 \| FT4*
+|FT8 (og Q65 og andre modes) til venstre, FT4, FT2, RTTY og JTTY til højre.
+Overskriften nævner kolonnens modes, for eksempel *FT4/FT2/RTTY*.
+
+|*FT8 \| FT4 \| DX/JTTY*
+|Som ovenfor (RTTY bliver hos FT2), plus en tredje kolonne til JTTY og til
+FT8-stationer fra båndets DXpeditions-frekvens og opefter.
+
+|*One column per mode*
+|FT8, FT4, FT2, JTTY, RTTY, Q65 og enhver anden mode i hver sin kolonne;
+ingen DX-kolonne.
+|===
+
+Tomme kolonner skjules. Når vinduet er for smalt til kolonnerne,
+foldes de sidste tilbage ind i den første. Med mere end én kolonne har hver
+en overskrift med sit navn og antal stationer.
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat og RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+menu:View[JTTY Chat] og menu:View[RTTY Chat] er læsevinduer for de
+to skimmere: samtalen på en kanal i tidsrækkefølge, hvor meddelelsen,
+der er ved at blive modtaget, vokser på stedet. Listen til højre viser de stationer,
+der er hørt på kanalen inden for de seneste 15 minutter, med deres antal meddelelser
+og hvornår de sidst blev hørt. *Klik på en station* for at køre den: WS skifter til
+JTTY, eller for RTTY til RTTY-mode (kun modtagelse), og tuner til den.
+
+JTTY Chat viser komplette JTTY-meddelelser, der har bestået kontrollerne i
+<<WIDE_MODES>>, og den voksende tekst på bekræftede kanaler. RTTY Chat
+viser al RTTY-tekst, som den modtages, også når den er forvansket: den er en rå
+RTTY-konsol.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Channel:*
+|*All channels, by time*: alle meddelelser i tidsrækkefølge. *All channels, by
+frequency (QSO flow)*: meddelelser grupperet efter frekvens, laveste først. Under
+disse én post pr. bekræftet kanal med dens frekvens og de
+kaldesignaler, der er hørt der. Valget af alle kanaler huskes.
+
+|*Follow clicks*
+|Et klik på en JTTY- (RTTY-)station hvor som helst (etiket på vandfaldet, Band Map,
+stationsliste) vælger dens kanal her. Slået til som standard.
+
+|*Squelch:*
+|Kun RTTY Chat. Hvor langt begge toner i et nyt signal skal ligge over
+støjen, før det dekodes (*Off* eller 1-30 dB, standard *Off*). Off er
+dekoderens laveste tærskel (3 dB). Højere: mindre skrald, men svage stationer
+går tabt. Et signal, der allerede dekodes, afbrydes ikke af squelchen. En
+ændring genstarter RTTY-slices.
+
+|*Clear*
+|Rydder teksten og stationslisten. Et båndskift gør det samme.
+
+|*Font:*
+|Tekststørrelse, 10-20 punkter (standard 12).
+|===
+
+Statuslinjen nederst viser, hvor mange meddelelser der vises.
+
+[[ASTRO]]
+=== Astro Data
+
+menu:View[Astro Data] (kbd:[Shift+F10]) viser for *My Grid* og den
+aktuelle frekvens: Månens azimut og elevation, egen-Doppler (_SelfDop_),
+Månens deklination, Solens azimut og elevation, frekvensen i MHz,
+himmeltemperatur (_Tsky_), polarisationstab til DX-stationen (_MNR_, dB) og degradering
+(_Dgrd_). Skriftstørrelsen indstilles på fanen *Station* i Settings.
+
+Hvert sekund skriver WS-MAP også Månens og Solens positioner,
+Doppler-værdierne og den valgte frekvens til `azel.dat` i *AzEl Directory*,
+til et antennestyringsprogram.
+
+*Pointing Tests* tilføjer kontroller til test af antennens retning på Solen:
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*1* ... *6*
+|Offset-positioner: *1* / *3* til venstre / højre for Solen i azimut, *4* /
+*6* under / over i elevation, *2, 5* på Solen. Solpositionen, der skrives
+til `azel.dat`, indeholder offset.
+
+|*Offset*
+|Offsettets størrelse (0,5-20 grader, standard 2,5).
+
+|*Dwell*
+|Tid pr. position (15-300 s).
+
+|*Auto Cycle*
+|Gennemløber positionerne 1 til 6 automatisk.
+
+|*On Off*
+|Skifter mellem position 1 (ved siden af) og på Solen.
+|===
+
+Med *Auto Cycle* eller *On Off* føjes hvert sekunds position, offsets og det
+modtagne niveau til `pointing.out` i instansmappen.

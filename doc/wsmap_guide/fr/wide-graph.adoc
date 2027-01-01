@@ -1,0 +1,221 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+La fenêtre *Wideband Waterfall* (menu:View[Wideband Waterfall]) s'ouvre avec
+WS-MAP. Son titre commence par la bande, par exemple _20m - Wideband Waterfall_,
+suivie de l'instance et de la radio.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+La fenêtre comporte trois parties :
+
+* la *cascade large* en haut, avec une échelle de fréquence en MHz et kHz,
+  les indicatifs décodés et les segments de mode ;
+* la *cascade zoomée* en dessous, quelques kHz autour de la fréquence sélectionnée
+  avec une résolution de l'ordre du Hz, avec sa propre échelle en kHz ;
+* la *rangée de commandes* en bas.
+
+=== Rangée de commandes
+
+image::widegraph-controls.png[Rangée de commandes du Wide Graph]
+
+[cols="2,5",options="header"]
+|===
+|Commande |Effet
+
+|*Span* et case kHz
+|Largeur de la cascade large. *Span Auto* affiche l'ensemble du flux IQ ;
+*Span 20* ... *Span 256* sont des largeurs fixes ; *Span User* rend la case kHz
+modifiable (10-256 kHz). La molette de la souris la modifie aussi (voir ci-dessous). Chaque
+bande conserve sa propre largeur.
+
+|*View:*
+|La partie du flux affichée par la cascade lorsque la largeur est inférieure
+à celle du flux. *View: stream centre* : le milieu du flux. *View:
+decode window* : le milieu de la fenêtre de décodage des modes larges (voir
+<<FT8_WIDE_SETTINGS>>). *View: manual* : le centre indiqué dans la case MHz. Le
+flux lui-même ne se déplace pas. Chaque bande conserve sa propre vue.
+
+|Case MHz
+|Le centre de la vue. Modifiable en *View: manual*, ses flèches déplacent la
+vue par pas de 1 kHz. Sinon, elle affiche le centre utilisé.
+
+|Indication de plage
+|La plage de fréquences affichée, par exemple _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Nombre de spectres moyennés par ligne de cascade (1-20, 10 par défaut). Une valeur plus
+élevée rend la cascade plus lente et plus lisse.
+
+|*Gain*
+|Contraste de la cascade (-20 à 20).
+
+|*Zero*
+|Luminosité de la cascade (-100 à 100). Chaque bande conserve son propre Zero.
+
+|*Auto Zero*
+|Règle le Zero une fois à partir du plancher de bruit des dernières lignes, légèrement
+plus sombre que le bruit.
+
+|*Auto*
+|WS-MAP règle le Zero lui-même : après chaque changement de bande, dès que les premières lignes
+sont arrivées, puis toutes les 30 s lorsque le plancher de bruit a bougé. Tant que cette option est active,
+*Zero* et *Auto Zero* sont grisés. Désactivée : le Zero que vous avez réglé est conservé par
+bande.
+
+|*2D Spec*
+|Remplace la cascade zoomée par un graphe du spectre de la vue large
+(vert ; signaux forts en rouge).
+
+|*Center:*
+|La fréquence sélectionnée en MHz : le marqueur vert de la cascade large
+plus le DF de la cascade zoomée.
+
+|*IQ rate:*
+|La fréquence d'échantillonnage IQ et la façon dont elle a été choisie (_auto_, _manual_ ...).
+Jaune lorsque la fréquence ne correspond pas à celle qu'annonce le bridge SDR
+(les décodages sont faussés tant que les deux ne concordent pas) ou lorsque WS-MAP n'a pas pu interroger le
+bridge au démarrage. Gris avec _(no stream)_ lorsqu'aucune donnée IQ n'est arrivée depuis
+2 s.
+
+|*Show callsigns*
+|Affiche les indicatifs décodés sur la cascade. Identique à
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Durée pendant laquelle un indicatif reste sur la cascade après son dernier décodage, en
+périodes (1-5, 5 par défaut).
+
+|*Clear*
+|Retire tous les indicatifs de la cascade. Ils réapparaissent lorsqu'ils sont
+de nouveau décodés.
+|===
+
+Avec la fréquence IQ réglée sur *Auto* (voir <<SETTINGS_IO>>), WS-MAP redémarre de
+lui-même lorsque le bridge commence à émettre à une autre fréquence d'échantillonnage.
+
+[[CALLSIGN_LABELS]]
+=== Indicatifs et segments
+
+Les indicatifs décodés apparaissent au-dessus de leurs signaux. Leurs couleurs :
+
+[cols="2,5",options="header"]
+|===
+|Étiquette |Signification
+
+|Noir sur vert
+|La station lance CQ.
+
+|Jaune sur noir
+|Tout autre message.
+
+|Noir sur orange, encadré
+|Un Fox : une station qui envoie des messages de type DXpédition (FT8 wide, avec
+*Mark Fox-style stations* activé).
+
+|Blanc sur rouge
+|La station sélectionnée pour un QSO (l'indicatif DX dans WS-MAP et dans WS).
+|===
+
+La transparence, la taille de police et la position des étiquettes se règlent dans le
+menu *View*. Les indicatifs d'une bande sont retirés lorsque le flux change de bande.
+
+Dans les modes larges, des crochets sur l'échelle de fréquence marquent les segments de mode
+de la bande : FT8, FT4, FT2, JTTY, RTTY et DX (la fréquence DXpédition
+FT8). Les crochets JTTY et RTTY indiquent la plage que les slices du skimmer
+reçoivent réellement. menu:View[Mode segments (FT8/FT4-wide)] choisit lesquels sont
+affichés.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Souris et touches en Q65
+
+[cols="2,5",options="header"]
+|===
+|Action |Résultat
+
+|Clic dans la cascade large
+|Sélectionne cette fréquence (marqueur vert) ; la cascade zoomée affiche la
+zone qui l'entoure.
+
+|kbd:[Ctrl]+clic dans la cascade large
+|Règle en plus la fréquence dial de WS sur ce kHz.
+
+|Double-clic dans la cascade large
+|Sélectionne la fréquence et décode autour avec une tolérance de 500 Hz.
+
+|Clic dans la cascade zoomée
+|Place la fréquence de décodage (DF, marqueur vert) à cet endroit.
+
+|Double-clic dans la cascade zoomée
+|Place le DF et y décode avec une tolérance de 100 Hz au plus.
+
+|Clic droit dans une cascade
+|Déplace le marqueur Tx rouge.
+
+|Clic / double-clic sur un indicatif
+|Transfère la station à WS / lance en plus le QSO (voir <<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Souris et touches dans les modes larges
+
+En FT8, FT4, FT2, JTTY et RTTY wide, la cascade peut être zoomée et
+déplacée. Un résumé se trouve aussi dans menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Action |Résultat
+
+|Molette de la souris sur la cascade large
+|Zoome ou dézoome autour du curseur (active *Span User*).
+
+|Glisser l'échelle de fréquence
+|Déplace la vue vers le haut ou le bas de la bande.
+
+|Double-clic sur l'échelle de fréquence
+|La vue par défaut de la bande : centrée sur les segments FT8 et FT4 lorsqu'une
+vue de 20 kHz contient les deux (20 m), sinon sur FT8.
+
+|Clic dans la cascade large
+|Déplace seulement la cascade zoomée à cet endroit. Un pixel est large aux grandes largeurs,
+c'est pourquoi un simple clic n'accorde pas WS.
+
+|kbd:[Ctrl]+clic dans la cascade large
+|Accorde en plus WS à cet endroit : sur une station décodée à ±25 Hz près, sinon sur
+la fréquence brute.
+
+|Clic sur un indicatif
+|Sélectionne la station et y accorde WS.
+
+|Double-clic sur un indicatif
+|... et lance le QSO.
+
+|Clic dans la cascade zoomée
+|Accorde WS sur la station à cet endroit, au Hz près (ou sur la fréquence).
+Un double-clic lance le QSO.
+|===
+
+Cliquez d'abord dans la cascade, puis ces touches déplacent la vue :
+
+[cols="2,5",options="header"]
+|===
+|Touche |Résultat
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Vers le haut / le bas de la bande d'un dixième de la vue.
+
+|avec kbd:[Shift] / kbd:[Ctrl]
+|D'une demi-vue / de 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|D'une vue entière.
+
+|kbd:[+] / kbd:[-]
+|Zoom avant / arrière.
+
+|kbd:[Home]
+|La vue par défaut de la bande.
+|===
+
+Chaque bande conserve sa propre vue, sa largeur et son Zero. Une bande sans vue
+propre démarre avec sa vue par défaut.

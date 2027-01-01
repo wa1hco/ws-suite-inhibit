@@ -10,6 +10,10 @@
 #include <QFileInfo>
 #include <QDesktopServices>
 #include <QLocale>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QStringList>
+#include <QDateTime>
 
 #include "revision_utils.hpp"
 
@@ -59,6 +63,7 @@ public:
     // try and find a localized manual, language and country first
     auto file = name_we + '_' + lang + ".html";
     auto target = url.resolved (file);
+    target.setFragment (url.fragment ());
     QNetworkRequest request {target};
     request.setRawHeader ("User-Agent", "WS Manual Checker");
     request.setOriginatingObject (new token {url, lang, name_we, this});
@@ -83,6 +88,7 @@ public:
                     tok->lang_.truncate (pos >= 0 ? pos : 0);
                     file = tok->name_we_ + '_' + (tok->lang_.size () ? tok->lang_ : QString {"en"}) + ".html";
                     target = tok->url_.resolved (file);
+                    target.setFragment (tok->url_.fragment ());
                     QNetworkRequest request {target};
                     request.setRawHeader ("User-Agent", "WS Manual Checker");
                     request.setOriginatingObject (tok);
@@ -94,6 +100,7 @@ public:
                     // give up looking and request the English one
                     file = tok->name_we_ + "_en.html";
                     target = tok->url_.resolved (file);
+                    target.setFragment (tok->url_.fragment ());
                     QDesktopServices::openUrl (target);
                     delete tok;
                   }
@@ -133,6 +140,53 @@ DisplayManual::~DisplayManual ()
 void DisplayManual::display_html_url (QUrl const& url, QString const& name_we, QString const& lang)
 {
   m_->display (url, name_we, lang);
+}
+
+QString DisplayManual::ws_ui_language (QString const& rig_name)
+{
+  // WS keeps it as UILanguage in [MultiSettings] (LanguageMenu::settings_key,
+  // MultiSettings::common_value) of <app>.ini in its ConfigLocation: on
+  // Windows %LOCALAPPDATA%\<app>\<app>.ini, elsewhere the ini sits directly
+  // in the config directory. <app> is "WS", or "WS - <rig>" for --rig-name.
+  // The language is per instance: picked in "WS - FT991", it is in that
+  // ini only. EME65 has no instances and WS-MAP may be started without
+  // one, so with no rig name, or no language in that instance, the WS ini
+  // saved last wins -- WS saves its settings as it runs, so that is the WS
+  // in use (U. Risse, 2026-11-20).
+  QDir const base {QStandardPaths::writableLocation (QStandardPaths::GenericConfigLocation)};
+  auto ini_of = [&base] (QString const& app) {
+#if defined (Q_OS_WIN)
+    return QFileInfo {QDir {base.absoluteFilePath (app)}.absoluteFilePath (app + ".ini")};
+#else
+    return QFileInfo {base.absoluteFilePath (app + ".ini")};
+#endif
+  };
+  auto lang_in = [] (QFileInfo const& ini) {
+    return ini.isFile () ? QSettings {ini.absoluteFilePath (), QSettings::IniFormat}
+                               .value ("MultiSettings/UILanguage").toString ()
+                         : QString {};
+  };
+  if (!rig_name.isEmpty ()) {
+    auto const lang = lang_in (ini_of ("WS - " + rig_name));
+    if (!lang.isEmpty ()) return lang;
+  }
+  QStringList apps {"WS"};
+#if defined (Q_OS_WIN)
+  for (auto const& d : base.entryList ({"WS - *"}, QDir::Dirs | QDir::NoDotAndDotDot)) apps << d;
+#else
+  for (auto const& f : base.entryList ({"WS - *.ini"}, QDir::Files)) apps << QFileInfo {f}.completeBaseName ();
+#endif
+  QString lang;
+  QDateTime newest;
+  for (auto const& app : apps) {
+    auto const ini = ini_of (app);
+    auto const l = lang_in (ini);
+    if (!l.isEmpty () && (newest.isNull () || ini.lastModified () > newest)) {
+      lang = l;
+      newest = ini.lastModified ();
+    }
+  }
+  return lang.isEmpty () ? QString {"en"} : lang;
 }
 
 void DisplayManual::display_html_file (QDir const& dir, QString const& name_we, QString const& lang)

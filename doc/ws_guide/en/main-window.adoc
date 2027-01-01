@@ -50,8 +50,8 @@ disarm. Not available as Fox.
 |===
 
 Wait and Pounce respects the filters. For example, WS can wait only for CQ
-calls with a certain prefix, grid, callsign or keyword. With *Filters for
-Wait & Pounce only* all decodes stay visible, but Wait and Pounce answers
+calls with a certain prefix, grid, callsign or keyword. With *Use filters for
+Wait and Pounce, CQ: First, etc. only* all decodes stay visible, but Wait and Pounce answers
 only stations that pass the filters (see <<SETTINGS_FILTERS>>).
 
 *Enable Tx* and *DX Call* turn yellow whenever a received message may
@@ -70,7 +70,7 @@ The *CQ:* box next to *Auto Seq* is visible when *Auto Seq* is checked.
 |Selection |Result
 
 |*CQ: None*
-|Standard WSJT-X behaviour.
+|Standard WSJT-X behavior.
 
 |*CQ: First*
 |When you call CQ, WS answers the first station that calls you. With Wait
@@ -118,15 +118,22 @@ Activity. Clear the list with menu:File[Erase Ignore List]. See
 |Shows the UTC on the waterfall on the *Left* or *Right*, or *Off*.
 |===
 
+Resizing the Wide Graph window keeps the waterfall that is already drawn.
+For the double-click in the keyboard modes see <<CONVERSATIONAL_MODES>>.
+
 ==== Callsigns on the waterfall
 
 With menu:View[Callsigns on waterfall > Show decoded callsigns] (or *Show
 Callsigns* in the Wide Graph), decoded calls appear as labels on the
-waterfall at their frequency: red for the call in *DX Call*, green for
-CQ, black for the rest. The *× TR* box sets how many periods a label
-stays; *Clear* removes all labels. Left-click a label to put the call and
+waterfall at their frequency: red for the call in *DX Call*, orange for a
+station that calls you, green for CQ (gray for a station worked before on
+the band, with menu:Filters[Highlight callsigns worked before on band]),
+black for the rest. The *× TR* box
+sets how many periods a label stays; *Clear* removes all labels. Left-click a label to put the call and
 grid in *DX Call* / *DX Grid*, set Rx to that signal, set *Tx even/1st*
-for the reply and generate the standard messages. Font, transparency and
+for the reply and generate the standard messages. In JTTY, RTTY, PSK31 and
+CW the click sets Tx to that signal too, so you answer on the station's
+frequency; a click elsewhere in the waterfall moves only Rx. Font, transparency and
 position are in the *View* menu (see <<MENU_VIEW>>). In Q65,
 menu:Decode[Disable clicks on waterfall] turns label clicks off.
 
@@ -177,6 +184,18 @@ and reads *DX Call*; right-click again to go back.
 |Right-click *Q65* / *JT65*
 |Switches to Q65 Pileup mode / JT9.
 
+|Right-click *JTTY*
+|Switches to RTTY. The button then reads *RTTY* and turns yellow.
+
+|Right-click *PSK*
+|Switches to CW. The button then reads *CW* and turns yellow. The *PSK*
+button is always shown in the AL layout; in the standard and widescreen
+layouts it is shown with menu:View[Show PSK Button].
+
+|*Log QSO*
+|Lights up cyan for half a second whenever a QSO is logged, also when WS
+logs it automatically.
+
 |Mouse wheel over the dial frequency, or left-click / right-click
 |Changes the dial frequency by -1 kHz / +1 kHz.
 |===
@@ -189,10 +208,438 @@ variants. Click a button to go to the frequency of the current mode in
 your frequency list. In FT8, FT4 and FT2, right-click 80 m to 10 m to go
 to the FT8 DXpedition frequency of that band (6 m: FT8 only).
 menu:View[VHF / UHF Buttons] switches the row to the bands from 8 m to
-13 cm.
+24 GHz.
 
 On 2 m, a right-click goes to 4 m (Regions 1 and 3) or 1.25 m (Region 2);
 on 70 cm, a right-click goes to 23 cm.
+
+[[BAND_HOPPING]]
+=== Band hopping with your own frequencies
+
+Tab *3* on the right of the main window holds the band hopping controls:
+a checkbox per band (160 m to 70 cm), the *Band Hopping* button and eight
+rows *QRG1* to *QRG8*, each a checkbox and a frequency in kHz.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Band checkboxes
+|Bands to hop to. WS goes to the preferred FT8 frequency of the band
+(see <<SETTINGS_FREQUENCIES>>) and uses FT8.
+
+|*QRG1* ... *QRG8*
+|Your own frequencies. Type the frequency in kHz into the box and check
+the box in front of it to include it in the hopping.
+
+|Right-click a *QRG* frequency
+|Chooses the mode for this frequency: FT8 (default), FT4, FT2, FSK441,
+JTTY, MSK144, PSK31 (PSK/QPSK), RTTY, CW, Q65, JT65, JT9, FST4 or PI4. The box
+takes the color of the mode; FT8 stays uncolored. When WS hops to this frequency it also
+switches to that mode.
+
+|*Band Hopping*
+|Switches band hopping on (red button, red *Band Hopping On* in the status
+bar) or off. WS changes to the next checked band or frequency every other
+full minute, or every minute with *Band hopping every minute*
+(<<SETTINGS_GENERAL>>). Changes to the checkboxes apply at once. It
+cannot be switched on while *Enable Tx* is on, and no hop happens while
+WS transmits or tunes.
+
+|Right-click *Band Hopping*
+|While hopping: goes to the next checked band or frequency at once.
+While off: plays a test sound on the default audio device.
+|===
+
+[[CONVERSATIONAL_MODES]]
+=== Keyboard modes: JTTY, RTTY, PSK and CW
+
+JTTY, RTTY, PSK (PSK31 and its relatives) and CW are keyboard modes for
+contests and chats. They share one window layout. Unlike the other modes
+they have no fixed T/R periods: a transmission starts when you send
+something, and text is decoded as it arrives. Select them on the *Mode*
+menu or with the buttons:
+
+* *JTTY* button: JTTY. Right-click: RTTY (the button then reads *RTTY*).
+* *PSK* button: PSK. Right-click: CW (the button then reads *CW*). The AL
+  layout always has this button; the standard and widescreen layouts show it
+  with menu:View[Show PSK Button].
+
+image::WS-JTTY.png[WS in JTTY mode,align="center"]
+
+The left pane, *All Decodes*, shows every signal of the mode in the
+passband; the right pane, *QSO Frequency*, shows the signals within
+*F Tol* of *Rx*, and your own transmissions. A line reads
+`[UTC] Freq dB message`; in JTTY, RTTY and CW it grows while the text
+comes in.
+
+Each station gets its own pastel background color (up to eight at a
+time), so you can follow a conversation in *All Decodes*. A station keeps
+its color while it stays on its frequency. Lines with CQ, CQDX or QRZ are
+bold. Your own transmissions appear on a yellow background in *QSO
+Frequency*, marked `Tx`. With menu:View[Use Dark Style] the colors are
+darker, with white text.
+
+When WS can read the sender's callsign from a complete message, it also
+shows it as a label on the waterfall, as in the other modes (see
+menu:View[Callsigns on waterfall]). Text without a clear sender gets no
+label.
+
+*Enable Tx* is hidden in these modes: *F1* to *F8* and *Send
+Message* start a transmission, kbd:[Esc] or *Halt Tx* stops it.
+
+==== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|Double-click a word in a decode pane
+|Puts the word (the call) into *DX Call*, or the sender of the message if
+the word is not a callsign. It looks up the grid and sets *Rx* and *Tx* to the
+frequency of that line, so *QSO Frequency* follows the station and you answer
+on its frequency. The SNR of that
+station's last line becomes the report for `%R`. In CW it also sets *TX
+WPM* to the speed of that station (to the nearest step).
+
+|kbd:[Shift]+double-click a word in a decode pane
+|Puts the call into *Call Next* instead. *DX Call* and *Rx* stay as they
+are, so you can line up the next station during a QSO.
+
+|*Lower case*
+|JTTY, RTTY and PSK. JTTY and RTTY carry capitals only: the box switches
+their text between all upper and all lower case. PSK sends upper and
+lower case as you type it; the box makes it all lower case. Hidden in CW.
+
+|*Include Time*
+|Adds the UTC start time to every decoded line.
+
+|*Submode:* / *TX WPM*
+|PSK: the submode (see <<PSK_MODE>> below). CW: the transmit speed (see
+<<CW_MODE>> below). Not shown in JTTY and RTTY.
+
+|*Decoder:*
+|CW only: *DeepCW* or *GT* (see <<CW_MODE>> below).
+
+|*Squelch:*
+|RTTY, PSK and CW: decodes below this level are not shown. Each mode
+keeps its own value (see the mode sections below).
+
+|*Message style*
+|Chooses the set of eight messages on *F1* to *F8*: *Contest* (exchange
+oriented), *FT8* (QSO oriented, with grid and report), *RTTY* (a normal
+RTTY or PSK QSO, no contest) or *Custom* (a short QSO on *F1* to *F4*;
+*F5* to *F8* are left empty for your own texts). Each set keeps its own edits.
+The sets are the same in all four modes.
+
+|*F1* ... *F8* and the fields below them
+|Each field holds one message; the button or the function key sends it
+(the keys work while the Wide Graph has the focus too).
+Messages sent while a transmission is running are appended to it.
+kbd:[Esc] stops a transmission.
+
+|Text field and *Send Message*
+|Sends any text you type (also with kbd:[Enter]). Macros work here too.
+
+|*Call Next*
+|The station to call next: type it, or kbd:[Shift]+double-click it in a
+decode pane. `%Q` in the messages sends this call (for
+example *F6* `TU NOW %Q %E`); once that message has gone out, the call
+becomes the *DX Call* (WS looks up its grid too) and the box is empty again. When the box is empty,
+`%Q` sends the *DX Call*.
+
+|*Serial Number*
+|The serial number for the contest exchange. It goes up by one each time
+WS sends a message that starts with `TU` (for example *F6* in the Contest
+set); WS then also logs the QSO, as *Log QSO* does.
+
+|*Tx* / *Rx* / *F Tol*
+|Audio Tx and Rx frequency and the width of the *QSO Frequency* pane, as in
+the other modes. The arrow buttons copy Rx to Tx and Tx to Rx. JTTY and CW
+share one *F Tol*, RTTY and PSK keep their own (defaults: JTTY and CW
+20 Hz, RTTY 50 Hz, PSK 20 Hz).
+|===
+
+Macros in the messages:
+
+[cols="1,5",options="header"]
+|===
+|Macro |Replaced by
+
+|`%M` |Your call.
+|`%H` |The call in *DX Call*. When a station calls you while *DX Call* and *Call
+Next* are both empty, WS enters its call in *DX Call* by itself, from its first
+call (not a station you worked today or yesterday on the same band and mode);
+otherwise double-click the call. While *DX Call* is empty, nothing is sent in
+its place.
+|`%Q` |The next caller: the call in *Call Next*, or the *DX Call* when that box is empty.
+|`%N` |The serial number, three digits (e.g. `007`).
+|`%E` |The exchange: the serial number, or your Field Day or RTTY Roundup
+exchange when that Special Operating Activity is active (<<SETTINGS_ADVANCED>>).
+|`%G` |Your grid: six characters in the FT8, RTTY and Custom sets (if Settings has six), four in the Contest set.
+|`%R` |The report, e.g. `-07`.
+|===
+
+The default sets:
+
+[cols="1,2,2,5",options="header"]
+|===
+|Key |Contest |FT8 |Custom
+|F1 |`CQ %M CQ` |`%H %M %G` |`CQ CQ de %M %M CQ`
+|F2 |`%H %E` |`%H %M %R` |`%H de %M %M k`
+|F3 |`%H TU CQ %M CQ` |`%H %M R%R` |`%H de %M tnx ur 599 599 %G %G k`
+|F4 |`%M` |`%H %M RRR` |`%H RRR tnx fr QSO 73 de %M sk`
+|F5 |`%H` |`%H %M 73` |(empty)
+|F6 |`TU NOW %Q %E` |`CQ %M %G` |(empty)
+|F7 |`%H AGN?` |(empty) |(empty)
+|F8 |`%E` |(empty) |(empty)
+|===
+
+The *RTTY* set, for a normal QSO (*F5* is left empty for your name and QTH):
+
+[cols="1,7",options="header"]
+|===
+|Key |RTTY
+|F1 |`CQ CQ CQ de %M %M %M pse k`
+|F2 |`%H %H de %M %M %M k`
+|F3 |`%H de %M tnx call ur 599 599 loc %G %G %H de %M k`
+|F4 |`%H de %M r r tnx ur 599 599 loc %G %G %H de %M k`
+|F5 |(empty)
+|F6 |`%H de %M sri no copy pse agn agn %H de %M k`
+|F7 |`QRZ? QRZ? de %M %M k`
+|F8 |`%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk`
+|===
+
+In RTTY, PSK and CW the macros become plain text. RTTY and CW send in
+capitals; PSK sends your text as typed, upper and lower case.
+
+==== Decoding again, recordings and logging
+
+[cols="2,5",options="header"]
+|===
+|Action |Result
+
+|*Decode*
+|Decodes the audio of the current period (up to 3 minutes) again. In CW
+this takes a while; WS takes no input meanwhile.
+
+|Double-click on the waterfall
+|Decodes again from about 5 s before the time you clicked, until the first
+complete message (at most 40 s), so you can read any QSO on the waterfall
+in the right pane. kbd:[Ctrl]+double-click decodes the whole period again,
+as *Decode* does.
+
+|menu:File[Open]
+|Decodes a recorded `.wav` file. In CW the whole file is decoded at once
+after it is read.
+
+|menu:Save[Save decoded] / menu:Save[Save all]
+|WS writes the audio to a `.wav` file at the end of every 3-minute period
+and when you start to transmit. *Save decoded* keeps a file only if
+something was decoded.
+
+|The *Decode* menu
+|*Fast*, *Normal* and *Deep* have no effect in these modes. WS keeps your
+choice for the other modes.
+|===
+
+Audio is collected in 3-minute periods. The decoders run on across the
+period boundary, so no text is lost there; a line in progress simply
+continues as a new line.
+
+Received lines go to `ALL.TXT` when they are complete, transmitted text
+when it is sent. *Log QSO* logs the QSO with the mode JTTY (as MFSK with
+submode JTTY in the ADIF log), RTTY, CW or the PSK submode (e.g. PSK63,
+as PSK with that submode). When you send a message with `73` as a word, WS
+opens the *Log QSO* window with *Prompt me to log QSO*, or logs the QSO at
+once with *Log automatically* (<<SETTINGS_REPORTING>>).
+
+In RTTY, PSK and CW, WS also picks the callsigns of the transmitting
+stations out of the received text, once they are read reliably (for
+example after CQ or DE, or several times). With *Enable PSK Reporter
+Spotting* on the *Reporting* tab it spots them to PSK Reporter, and it
+sends them as decodes to UDP companion programs such as JTAlert or
+GridTracker (<<SETTINGS_REPORTING>>). Recorded files are not spotted to
+PSK Reporter, and *Decode* reports nothing a second time.
+
+The working frequency list has dial frequencies for RTTY (160 m to 10 m),
+PSK31 (160 m to 23 cm) and CW (2200 m to 70 cm). If you keep your own
+list, add them with *Add suggested frequencies* (<<SETTINGS_FREQUENCIES>>).
+
+[[JTTY]]
+==== JTTY
+
+JTTY is operationally like RTTY but far more robust. It comes from
+WSJT-X 3.2.
+
+TIP: JTTY packs contest messages in the form of the Contest set into very
+few frames. Keep to these forms in contests for the shortest transmissions.
+
+On Windows, WS works with N1MM Logger+ in JTTY and RTTY like an RTTY
+engine (MMTTY interface). In RTTY, N1MM's messages go out as RTTY text. N1MM starts WS with the command-line option
+`--n1mm-tcp-port <port>`; WS then switches to JTTY by itself. The setup
+in N1MM is described in the JTTY chapter of the WSJT-X 3.2 User Guide.
+
+[[RTTY_MODE]]
+==== RTTY
+
+image::WS-RTTY.png[WS in RTTY on 20 m with the Wide Graph,align="center"]
+
+Standard amateur RTTY: 45.45 Bd, 170 Hz shift, Baudot (capital letters
+only). *Rx* and *Tx* are the lower tone; the mark tone is the upper one,
+170 Hz higher (normal RTTY polarity with the rig in USB). The green and red goal posts and the
+Rx/Tx bars on the waterfall stand on both tones, and so do the white bars
+that follow the mouse.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Squelch:*
+|*Off* (0) or 1 to 30 dB above the noise, default *Off*. Off is the decoder's
+lowest threshold (3 dB), so 1 to 3 work like Off. Only a new signal must pass
+the squelch; a station already being decoded is not cut by it, so QSB does not
+cut its text. Keep it low: higher values lose weak stations, above all with
+voice QRM in the passband.
+|===
+
+Every transmission starts with a short idle sequence for the receivers to
+lock on, and every message starts on a new line.
+
+[[PSK_MODE]]
+==== PSK
+
+menu:Mode[PSK/QPSK] (or the *PSK* button) selects PSK. *Rx* and *Tx* are
+the lower edge of the signal; the goal posts span its bandwidth. The mode
+label in the status bar shows the submode.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Submode:*
+|*PSK31* (default), *PSK63*, *PSK125*, *PSK250*, *QPSK31*, *QPSK63*,
+*QPSK125* or *QPSK250*.
+
+|*Squelch:*
+|0 to 30 dB, default 10 dB; 0 = off.
+|===
+
+A PSK line appears once the message is complete (at least three
+characters), with its UTC time when *Include Time* is checked.
+
+[[CW_MODE]]
+==== CW
+
+The tone is sent on the *Tx* frequency, and *Rx* is the frequency of the
+station you work. The goal posts span 2 Hz per WPM of speed (at least
+50 Hz). *QSO Frequency* shows the lines within *F Tol* of *Rx*, but at
+least within 25 Hz.
+
+[cols="2,5",options="header"]
+|===
+|Setting |What it does
+
+|*Decoder:*
+|*DeepCW* (default): a neural-network decoder. It decodes the *Rx*
+frequency and up to five more signals at a time. It needs ONNX Runtime
+1.23 or newer, which does not support Windows 7 or any 32-bit build;
+there the entry is grayed out, its tooltip says why, and
+GT decodes. +
+*GT*: the GridTracker decoder. It follows each sender's speed and runs on
+every system.
+
+|*TX WPM*
+|Transmit speed, 5 to 40 WPM in steps of 5, default 20.
+
+|*Squelch:*
+|*Off* (default), or -19 to 20 dB. The level is in dB in 2500 Hz, the same
+scale as the dB column. Lines are shown only for signals above it, at the
+*Rx* frequency and elsewhere.
+
+|*Noise filter*
+|Off by default. Hides lines with fewer than three characters (spaces
+not counted) unless they contain CQ, DE, TU or 73 as a word, so the
+single letters that noise produces (`E`, `T`, `EE` ...) stay away. A line
+appears as soon as it has three characters. Works with both decoders.
+|===
+
+Transmitting: letters A-Z (also Ä, Ö, Å, Ü and ß), digits and
+`. , ? ' ! / ( ) & : ; = + - _ " $ @`. Type prosigns in angle brackets:
+`<SK>`, `<AR>`, `<AS>`, `<KN>`, `<BK>`, `<BT>`, `<CL>`, `<HH>`, `<SN>`,
+`<VE>` and `<KA>`.
+
+Receiving:
+
+* *DeepCW* knows only the letters A-Z, the digits, comma, period, slash,
+  question mark and the space. Signs it does not know come out as the
+  nearest letters: `=` (`+-...-+`) appears as `BT`, `+` (`+.-.-.+`) as `AR`,
+  and `-` (`+-....-+`) usually as `BT` too. It cannot read Ä, Ö, Å, Ü or
+  ß. Choose *GT* for text with these signs.
+* *GT* also prints `= + - : ' ( ) " @ !` and Ä, Ö, Å, Ü and ß.
+
+[[PI4_MODE]]
+=== PI4 beacons
+
+PI4 is the mode of the Next Generation Beacons designed by OZ2M, from 10 m
+up to the microwaves. A beacon
+sends the same sequence every minute: the PI4 frame from 0 to 24.3 s after the full
+minute, then its callsign in CW from 25 s and a plain carrier until 59.5 s.
+WS only receives PI4; the decoder follows MSHV's.
+
+* Select menu:Mode[PI4]. *Enable Tx* stays off. The controls are *Rx*,
+*F Tol*, *T/R* and *Clear Avg*. PI4 is not available while a special
+operating activity (Fox, Hound, Field Day, RU, WW Digi, ARRL Digi) is
+selected.
+* The period is 30 s. Once a minute, at about 30 s past, WS decodes the
+period that started on the full minute; the other half minute (CW ID and
+carrier) is not decoded. As for FT8, the PC clock must be right.
+* In PI4 the Fast Graph replaces the Wide Graph and shows the whole passband.
+* *Rx* (500 to 1500 Hz, default 1008 as in MSHV) and *F Tol* (100 to
+400 Hz, default 400) set where the decoder looks for the beacon.
+* Decoded lines appear without colors and without alerts.
+* A weak beacon may decode only from the average of several minutes.
+*Clear Avg* starts that average over.
+
+[cols="2,5",options="header"]
+|===
+|Column |Meaning
+
+|*UTC*
+|The minute of the frame.
+
+|*dB*
+|Signal-to-noise ratio.
+
+|*DT*
+|Start of the frame after the full minute, in seconds (MSHV shows the
+same value).
+
+|*Freq*
+|Audio frequency of the beacon in Hz.
+
+|*Message*
+|The beacon's callsign or text (up to 8 characters).
+
+|*Width*
+|Measured width of the signal in Hz.
+
+|*Sync*
+|The sync marker and its strength: `+*+` normal, `#` with the sync pattern
+inverted, `+**+` decoded from the average of several minutes.
+|===
+
+The frequency list (<<SETTINGS_FREQUENCIES>>) has PI4 entries from 10 m to
+1.25 cm: 28.2702, 40.0702, 50.4702, 70.0702 (Region 1), 144.4702,
+432.4702, 1296.9292, 2400.9292, 3400.9292, 5760.9292, 10368.9292 and
+24048.9292 MHz. A *QRG* in band hopping can use PI4 too (<<BAND_HOPPING>>).
+
+menu:File[Open] reads the whole recording in PI4, not only its first 30 s:
+mono files at 12 kHz, or at 6 kHz as OZ2M's PI-RX recorder writes them, up
+to 10 minutes long. WS decodes every complete frame in it. The UTC comes
+from the time in the file name (`yymmdd_hhmmss.wav` as WS saves it,
+`band_yymmdd_hhmmss_mmm.wav` from PI-RX). Without a time in the name WS
+searches the whole file for frames and shows UTC 000000.
 
 [[MAIN_FILTERS]]
 === Filters in the main window
@@ -203,6 +650,12 @@ changes from green *Receiving* to cyan *Receiving, Filters On*. Check *BP*
 settings; the label then reads *Receiving, Filters bypassed*. The filter
 lists are set up on the *Filters* tab (<<SETTINGS_FILTERS>>); quick
 filters are in the *Filters* menu (<<MENU_FILTERS>>).
+
+Messages that contain the callsign in *DX Call* always pass: the
+Blacklist, the Whitelist, the territory and continent filters, *Hide
+stations worked before on band*, *Hide stations worked today or
+yesterday*, *Hide stations from Ignore List* and *CQ only* never hide your
+QSO partner.
 
 [[BAND_ACTIVITY_INFO]]
 === Distance, azimuth and US States
@@ -245,16 +698,42 @@ With *Enable TX Inhibit* on the *Radio* tab (<<SETTINGS_RADIO>>), another
 program can hold WS off the air while a priority radio on the same band
 transmits. The status label then shows *Inhibit*.
 
+[[RIG_RECONNECT]]
+=== Rig reconnect and decode watchdog
+
+With a TCI rig (SDR software such as ExpertSDR or SmartSDR via a TCI
+bridge), WS reconnects by itself when the connection drops: it tries again
+every 5 s and shows *Rig: <reason> - reconnecting (<attempt>)* in the
+status bar. The *Rig Control Error* dialog appears only after about two
+minutes without success. As soon as the rig answers again, the status bar
+shows *Rig: back online* and an open error dialog closes by itself. With
+Hamlib rigs, WS retries once and then shows the dialog, as before.
+
+In FT8, FT4 and FT2, a watchdog checks that decoding goes on while you
+receive. If nothing has been decoded for three periods (at least 30 s;
+45 s in FT8), WS
+sets up the receive period again and shows *Decoding had stalled; the FT8
+period was re-applied*. Your settings stay as they are.
+
 [[WSMAP_CLICKS]]
 === Click-to-work from WS-MAP and EME65
 
-With menu:Decode[Accept WS-MAP/EME65 click events] checked, clicking a
+With menu:Decode[Connect WS with WS-MAP/EME65] checked, clicking a
 callsign in WS-MAP or EME65 sets *DX Call*, *DX Grid*, the frequency, the
 Tx period and the submode in WS. A double-click there can also switch
 *Enable Tx* on. This works in JT65 and Q65 with *Enable VHF and submode
 features*. WS also processes the decodes forwarded by EME65.
 Your *DX Call* and *DX Grid* are sent back, so WS-MAP or EME65 can follow
 them.
+
+A click on a JTTY or RTTY station that WS-MAP decodes in its wide modes
+switches WS to JTTY or RTTY, tunes the rig so that the station lies near
+1500 Hz, sets *Rx* and *Tx* to it and puts the call in *DX Call*.
+
+A double-click on the EME65 waterfall tunes WS to that signal, also one
+EME65 did not decode: in Q65 and JT65, and not while WS transmits, the
+dial moves so that the sync tone lands on 1500 Hz (Q65) or 1270 Hz (JT65).
+Mode, *DX Call* and Tx stay as they are.
 
 If several WS instances watch the same source, click *Claim WS-MAP* in the
 one that should act on clicks. Choose the source with
@@ -302,8 +781,8 @@ select menu:Save[Default event logging].
 === Dark style
 
 menu:View[Use Dark Style] switches WS to a dark theme at once, without a
-restart. It also adapts the waterfall lines and the button colours. With
-dark style, choose softer (pastel) background colours on the *Colors* tab.
+restart. It also adapts the waterfall lines and the button colors. With
+dark style, choose softer (pastel) background colors on the *Colors* tab.
 See <<MENU_VIEW>>.
 
 image::WS-AL_dark_style.png[WS AL in dark style,align="center"]

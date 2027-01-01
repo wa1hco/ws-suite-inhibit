@@ -1,0 +1,62 @@
+[[FILES]]
+== Dateien und Ordner
+
+WS-MAP legt seine Dateien in einem eigenen Datenordner ab: unter Windows
+`%LOCALAPPDATA%\WSMAP` (menu:File[Open WS-MAP data directory] öffnet ihn).
+Einstellungen einer älteren QMAP-Installation werden beim ersten Start
+einmalig übernommen.
+
+[cols="2,5",options="header"]
+|===
+|Datei oder Ordner |Inhalt
+
+|`wsmap.ini`
+|Die Einstellungen (Datenordner). Ein mit `--rig-name <Name>` gestartetes
+WS-MAP verwendet `wsmap-<Name>.ini`.
+
+|`instance-1` ... `instance-4`
+|Der Arbeitsordner jeder Instanz (nach *Instance ID*). Aufnahmen,
+exportierte `.wav`-Dateien, `fadd.txt`, `azel.dat` und `pointing.out`
+landen hier.
+
+|`instance-N\save`
+|Standard-*Save Directory* für Aufnahmen.
+
+|`all_qmap.txt`
+|Jede Dekodierung, eine Zeile pro Dekodierung: Q65 und die Wide-Modes (FT8,
+FT4, FT2, JTTY, RTTY). Bei Instanz 1 im Datenordner, bei den Instanzen 2-4
+im Instanz-Ordner.
+
+|`wsmap.log`
+|Diagnosedaten, mit eingeschaltetem menu:File[Write log file]: Datenordner
+bei Instanz 1, Instanz-Ordner bei den Instanzen 2-4. Die vorige Sitzung
+bleibt als `wsmap.log.1` erhalten.
+
+|`fadd.txt`
+|Die Liste der *Fadd controls*, ein Wert (MHz) pro Zeile.
+
+|`azel.dat`
+|Positionen von Mond und Sonne, Doppler und die gewählte Frequenz, für die
+Antennennachführung (im *AzEl Directory*).
+|===
+
+
+=== Kommandozeile
+
+[cols="2,5",options="header"]
+|===
+|Option |Funktion
+
+|`--rig-name <Name>`
+|Verwendet die Einstellungsdatei `wsmap-<Name>.ini`, für eine zweite
+Instanz.
+
+|`--config <Datei>`
+|Verwendet die angegebene Einstellungsdatei.
+
+|`--samplerate <Hz>`
+|Läuft mit dieser IQ-Rate, unabhängig von der Einstellung.
+
+|`--open <Datei>`
+|Öffnet beim Start eine Aufnahme, wie menu:File[Open].
+|===

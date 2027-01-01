@@ -4,22 +4,24 @@
 image::menu-Filters.png[Menu Filtres]
 
 Filtres rapides pour le volet Activité de la bande. Les listes qu'ils utilisent (Liste
-d'ignorés, Liste blanche, territoires) se configurent dans menu:Fichier[Paramètres > Filtres],
+d'ignorés, Liste blanche, territoires) se définissent dans menu:Fichier[Paramètres > Filtres],
 voir <<SETTINGS_FILTERS>>. Tous les filtres peuvent être combinés. La case *BP*
-de la fenêtre principale les contourne d'un seul clic. Tant qu'un filtre *Masquer*
-est actif, l'étiquette d'état devient cyan et affiche "Receiving, Filters On"
-("Receiving, Filters bypassed" en vert avec *BP*).
+de la fenêtre principale les contourne d'un clic. Tant qu'un filtre *Masquer*
+est actif, l'indicateur d'état devient cyan et affiche « Receiving, Filters On »
+(vert « Receiving, Filters bypassed » avec *BP*). Les messages contenant
+l'indicatif de *Indicatif DX* passent les éléments *Masquer* pour les stations déjà contactées sur
+la bande, les territoires et les continents (voir <<MAIN_FILTERS>>).
 
 [cols="2,5",options="header"]
 |===
 |Élément de menu |Fonction
 
 |*Masquer les stations déjà contactées sur la bande*
-|Masque les messages des indicatifs déjà présents dans votre journal sur la bande en cours.
+|Masque les messages des indicatifs déjà présents dans votre journal sur la bande actuelle.
 
 |*Masquer les stations contactées aujourd'hui ou hier*
-|Masque les indicatifs consignés aujourd'hui (ou hier). L'élément affiche "... contactées
-aujourd'hui", sauf si l'option correspondante de l'onglet *Filtres* ajoute la veille.
+|Masque les indicatifs consignés aujourd'hui (ou hier). L'élément s'intitule « ... contactées
+aujourd'hui » sauf si l'option correspondante de l'onglet *Filtres* ajoute la veille.
 
 |*Masquer les stations de la Liste d'ignorés*
 |Masque les indicatifs de la Liste d'ignorés. Le bouton *Ignorer* ajoute l'indicatif DX
@@ -37,11 +39,11 @@ aujourd'hui", sauf si l'option correspondante de l'onglet *Filtres* ajoute la ve
 
 |*Masquer les stations du territoire 1* ... *4*
 |Masque les stations dont le nom de pays contient le texte saisi pour ce
-territoire. Dès que vous saisissez un territoire, l'élément affiche son nom
-(p. ex. "Masquer les stations de Italy").
+territoire. Dès que vous avez saisi un territoire, l'élément affiche son nom
+(p. ex. « Masquer les stations de Italy »).
 
-|*Masquer les stations d'Europe*, *Amérique du Nord*, *Amérique du Sud*, *Asie*,
-*Afrique*, *Océanie*, *Antarctique*
+|*Masquer les stations d'Europe*, *d'Amérique du Nord*, *d'Amérique du Sud*, *d'Asie*,
+*d'Afrique*, *d'Océanie*, *de l'Antarctique*
 |Masque toutes les stations de ce continent. Pratique pour n'afficher que le DX.
 
 |*Mettre en évidence les indicatifs déjà contactés sur la bande*
@@ -58,7 +60,7 @@ territoire. Dès que vous saisissez un territoire, l'élément affiche son nom
 
 |*Mettre en évidence les entrées de la Liste blanche*
 |Fond magenta pour les indicatifs qui contiennent une entrée de la Liste blanche. Le
-filtre Liste blanche lui-même n'a pas besoin d'être activé.
+filtre Liste blanche lui-même n'a pas besoin d'être actif.
 |===
 
 [[MENU_DECODE]]
@@ -66,7 +68,7 @@ filtre Liste blanche lui-même n'a pas besoin d'être activé.
 
 image::menu-Decode.png[Menu Décodage]
 
-WS n'affiche que les éléments qui s'appliquent au mode en cours. Certains nécessitent
+WS n'affiche que les éléments qui s'appliquent au mode actuel. Certains nécessitent
 *Activer les fonctions VHF et sous-mode* (menu:Fichier[Paramètres > Général]).
 
 [cols="2,5",options="header"]
@@ -83,10 +85,12 @@ WS n'affiche que les éléments qui s'appliquent au mode en cours. Certains néc
 |Meilleure sensibilité, plus lent, avec un risque légèrement plus élevé de faux décodages.
 Grisé en Echo, FreqCal et JT65 avec les fonctions VHF.
 
+En JTTY, RTTY, PSK et CW, la profondeur n'a aucun effet.
+
 |*Utiliser le décodeur FT8 multithread*
-|FT8 uniquement. Exécute plusieurs threads de décodage en parallèle. Sur une bande chargée, cela
-donne généralement plus de décodages. Pour le travail sur des signaux extrêmement faibles, le
-décodeur *Profond* monothread est souvent meilleur. Configurez-le sous *Réglages*.
+|FT8 uniquement. Fait tourner plusieurs threads de décodage en parallèle. Sur une bande chargée,
+cela donne en général plus de décodages. Pour le travail en signaux extrêmement faibles, le
+décodeur *Profond* à un seul thread est souvent meilleur. Configurez-le sous *Réglages*.
 
 a|*Réglages*
 
@@ -100,34 +104,34 @@ a|Réglage fin du décodeur FT8 multithread. Sans effet tant que
 image:menu-Decode-Parameters-FT8_threads.png[Nombre de threads]
 !*Auto* (par défaut) laisse quelques cœurs libres : avec 2 à 4 cœurs logiques, il
 en utilise un de moins, avec 5 à 8 deux de moins, avec 9 à 15 trois de moins, et avec 16
-ou plus il en utilise 12. *1* à *12* fixent directement le nombre, plafonné au nombre de cœurs.
+ou plus il en utilise 12. *1*-*12* fixent directement le nombre, plafonné au nombre de cœurs.
 
 !*Cycles de décodage* +
 image:menu-Decode-Parameters-Decoding_cycles.png[Cycles de décodage]
 !*1*, *2* ou *3* (par défaut) cycles de 3 passes chacun, soit 3, 6 ou 9 passes.
-Plus de cycles trouvent plus de signaux faibles mais prennent plus de temps. Les décodages anticipés (voir
+Plus de cycles trouvent plus de signaux faibles mais prennent plus de temps. Les décodages précoces (voir
 *Démarrage du décodeur*) utilisent toujours 2 cycles.
 
 !*Sensibilité fréq. RX du QSO* +
 image:menu-Decode-Parameters-QSO_RX_freq_sensitivity.png[Sensibilité fréq. RX du QSO]
 !*Faible*, *Moyen* (par défaut), *Élevé*. Seuil d'un décodeur spécial
-qui recherche les messages attendus de l'indicatif DX sur votre fréquence Rx
-pendant un QSO. Plus élevé donne plus de décodages, mais aussi plus de faux.
-En mode Hound, *Faible* est toujours utilisé.
+qui cherche, pendant un QSO, les messages attendus de l'indicatif DX sur votre fréquence
+Rx. Plus élevé donne plus de décodages mais aussi plus de faux
+décodages. En mode Hound, *Faible* est toujours utilisé.
 
 !*Sensibilité du décodeur* +
 image:menu-Decode-Parameters-Decoder_sensitivity.png[Sensibilité du décodeur]
 !*Minimum* : seuils de synchronisation normaux. *Utiliser des seuils bas* : seuils de
-synchronisation plus bas, donc davantage de candidats essayés. *Utiliser une sous-passe* (par défaut) : seuils
+synchronisation plus bas, si bien que davantage de candidats sont essayés. *Utiliser une sous-passe* (par défaut) : seuils
 bas plus des sous-passes supplémentaires pour signaux faibles. Plus sensible signifie aussi plus de charge CPU.
 
 !*Démarrage du décodeur* +
 image:menu-Decode-Parameters-Decoder_start.png[Démarrage du décodeur]
-!Moment où le décodage démarre dans la période de 15 s.
-*2 étapes* : décodage anticipé à environ 11,8 s, décodage final à 14,1 s.
-*3 étapes* : à environ 11,8, 13,2 et 14,4 s.
+!Le moment où le décodage démarre dans la période de 15 s.
+*2 étapes* : décodage précoce vers 11,8 s, décodage final à 14,1 s.
+*3 étapes* : vers 11,8, 13,2 et 14,4 s.
 *Tôt* : un décodage à 13,8 s. *Normal* (par défaut) : 14,1 s.
-*Tard* : 14,4 s. Les réglages par étapes affichent plus tôt les signaux forts.
+*Tard* : 14,4 s. Les réglages en étapes affichent plus tôt les signaux forts.
 
 !*Recherche large bande de l'indicatif DX*
 !Activé (par défaut) : recherche AP des messages de l'indicatif DX sur toute la
@@ -138,74 +142,119 @@ bande passante. Désactivé : uniquement dans une fenêtre étroite autour de la
 période, il n'est affiché qu'une fois, avec le report le plus fort.
 
 !*Ignorer les décodages a8*
-!Désactive la tentative "a8" : un décodage, sur la fréquence Rx, du
+!Désactive la tentative « a8 » : un décodage, sur la fréquence Rx, du
 message attendu de l'indicatif DX, construit à partir de *Indicatif DX* et *Locator DX*.
 !===
 
 |*Activer le moyennage*
-|JT4, JT65 et Q65 avec les fonctions VHF. Moyenne les périodes successives pour
+|JT4, JT65 et Q65 avec les fonctions VHF. Fait la moyenne de périodes successives pour
 décoder des signaux trop faibles pour une seule période. Les volets deviennent *Décodages sur une
 période* et *Décodages moyennés*.
 
 |*Activer la recherche approfondie*
-|JT4 et JT65 avec les fonctions VHF. Quand le décodage normal échoue, il
+|JT4 et JT65 avec les fonctions VHF. Lorsque le décodage normal échoue, elle
 compare le signal à des messages probables construits à partir de votre indicatif, de l'indicatif
 DX, du locator DX et de `CALL3.TXT`.
 
 |*Activer AP*
 |Le premier des deux éléments. FT8 uniquement : décodage a priori (AP), qui
 utilise votre indicatif, l'indicatif DX et l'état du QSO pour trouver des messages plus faibles.
-Les décodages AP sont marqués `a1` ... `a8`.
+Les décodages AP sont marqués `a1` ... `a8`. Les indicatifs avec `/P` ou `/R` bénéficient de toute
+l'aide AP (aussi en Q65). En FT8, FT4 et FST4, l'AP reconnaît aussi le RR73
+que WSJT-X 3.3 envoie sous une autre forme interne.
 
 |*Activer AP*
 |Le second élément. JT65 avec les fonctions VHF uniquement : décodage AP pour JT65.
 
 
 |*Effacer auto. le moyennage après décodage*
-|Après un décodage réussi dans la *Tol F* autour de la fréquence Rx, efface
+|Après un décodage réussi dans *Tol F* autour de la fréquence Rx, efface
 la moyenne pour que le message suivant reparte de zéro.
 
-|*Accepter les clics de WS-MAP/EME65*
-|Q65 et JT65 avec les fonctions VHF (activé par défaut). Un clic sur une station dans
-WS-MAP ou EME65 règle dans WS l'indicatif DX, le locator, la fréquence et la période.
-Avec *Double-clic sur un indicatif active Tx* activé, un double-clic démarre aussi le QSO. Cela
-importe également les décodages transmis par EME65.
+|*Connecter WS avec WS-MAP/EME65*
+|Tous les modes (activé par défaut). L'ensemble de la liaison avec l'instance WS-MAP ou EME65
+choisie sous *Source WS-MAP/EME65* : le récepteur de WS-MAP suit la fréquence de WS,
+et un clic sur une station dans WS-MAP ou EME65 règle l'indicatif DX, le locator, la fréquence
+et la période dans WS (Q65 et JT65 avec les fonctions VHF ; les clics FT8/FT4-wide de WS-MAP
+dans tous les modes). Avec *Double-clic sur un indicatif active Tx* activé, un
+double-clic lance aussi le QSO. La liaison apporte aussi les décodages que WS-MAP
+et EME65 transmettent. Désactivée, cette instance de WS n'échange rien avec WS-MAP ni avec
+EME65. Désactivez-la dans une seconde instance, par exemple une qui fait du saut de bande,
+pour qu'elle ne puisse pas déplacer le récepteur du WS-MAP avec lequel travaille votre première instance.
 
 |*Revendiquer WS-MAP*
-|Affiché lorsque les clics sont acceptés. Si plusieurs instances de WS surveillent
+|Affiché lorsque la connexion est établie (Q65 et JT65 avec les fonctions VHF). Si plusieurs instances de WS surveillent
 la même source WS-MAP/EME65, seule l'instance qui détient la revendication réagit
 aux clics. Une revendication est abandonnée automatiquement si son instance cesse
-de la rafraîchir pendant 10 s. Le bouton *Revendiquer WS-MAP* de la fenêtre principale fait de même.
+de la renouveler pendant 10 s. Le bouton *Revendiquer WS-MAP* de la fenêtre principale fait de même.
 
 a|*Source WS-MAP/EME65*
 
 image::menu-Decode-QMAP_source.png[Sous-menu Source WS-MAP/EME65]
-a|L'instance de WS-MAP ou d'EME65 que WS écoute.
+a|L'instance WS-MAP ou EME65 qu'écoute WS.
 
-* *Auto* (par défaut) et *1* : l'instance par défaut (Instance ID 1 ou
-non défini dans les paramètres de WS-MAP). À utiliser avec un seul WS-MAP.
+Le menu montre ce qui tourne en ce moment sur chaque Instance ID, par exemple
+_EME65 - 144_, et quel autre WS l'utilise.
+
+* *1* (par défaut) : le bon choix pour un WS avec un seul WS-MAP ou EME65.
 * *2*, *3*, *4* : uniquement l'instance ayant cet Instance ID.
 
 Changer de source libère toute revendication. Le changement prend effet immédiatement ;
 il est toutefois recommandé de redémarrer WS ensuite.
+
+|*Envoyer les double-clics aux autres instances de WS*
+|Un double-clic sur un décodage dans ce WS est aussi transmis aux autres instances
+de WS de cet ordinateur qui acceptent les double-clics. Utile avec une deuxième
+instance qui ne fait qu'écouter, par exemple sur un SDR.
+
+|*Accepter les double-clics des autres instances de WS*
+|Un double-clic fait dans une autre instance de WS de cet ordinateur agit ici
+aussi, comme s'il avait été fait ici : VFO, *Indicatif DX*, *Locator DX*, période Tx et
+messages (même mode uniquement).
+
+|*Une seule émission à la fois avec les autres instances de WS*
+|Pour deux instances de WS ou plus qui manipulent un seul poste, par exemple
+les polarisations H et V en EME. *Activer Tx* dans l'une d'elles désactive
+*Activer Tx* dans toutes les autres instances de WS où cette option est cochée,
+sur cet ordinateur et sur le réseau local. Une émission déjà en cours se termine.
+WS signale aussi sa propre émission aux bridges SDR N6NU : un bridge avec
+*Pause RX when another bridge transmits* se met en pause pendant que WS émet.
+
+|*Envoyer ma fréquence aux autres instances de WS*
+|Pour la réception H/V avec deux instances de WS (V suit H). Cochez ceci dans
+l'instance H, celle qui fait le suivi Doppler. WS envoie alors la fréquence de
+réception indiquée par le poste, correction Doppler comprise, aux autres
+instances de WS sur cet ordinateur et sur le réseau local, à chaque changement
+et toutes les 2 s.
+
+|*Suivre la fréquence d'une autre instance de WS...*
+|Cochez ceci dans l'instance V et choisissez l'instance H dans la liste des
+instances qui envoient leur fréquence. Ce WS règle alors son poste sur la
+fréquence de l'instance H à chaque changement, correction Doppler comprise.
+Désactivez ici le suivi Doppler ; l'instance H le fait pour les deux. Il ne suit
+que sur la même bande et pas pendant que ce WS émet. H et V peuvent tourner sur
+un ordinateur ou sur deux ordinateurs du même réseau local.
 
 |*Désactiver les clics sur la cascade*
 |JT65 et Q65 avec les fonctions VHF. Protège vos décalages Rx/Tx contre les clics
 accidentels sur la cascade. Maintenez kbd:[Alt] pour cliquer malgré tout.
 
 |*Masquer les informations AP*
-|FT8 uniquement. Retire les marques `a1` ... `a9` et `?` des décodages affichés.
+|FT8 uniquement. Retire les marques `a1` ... `a8` et `?` des décodages affichés.
 
 |*Réduire les faux décodages*
-|FT8, hors modes de trafic spéciaux. Écarte les décodages faibles qui semblent
-invraisemblables, par exemple des combinaisons étranges de `/P`, `/R`, `R`, d'indicatifs
+|FT8, pas dans les modes d'activité spéciale. Écarte les décodages faibles qui paraissent
+invraisemblables, par exemple des combinaisons inhabituelles de `/P`, `/R`, `R`, d'indicatifs
 hachés ou d'échanges de concours à faible SNR. Ces lignes ne sont pas écrites dans `ALL.TXT`.
-Avec le décodeur monothread, les décodages sous -20 dB sont aussi masqués
+Avec le décodeur à un seul thread, les décodages inférieurs à -20 dB sont aussi masqués
 si les indicatifs ne figurent pas dans `ALLCALL7.TXT` et ne ressemblent pas à des indicatifs valides.
 
 |*Mode full duplex*
-|Continue à recevoir et décoder pendant que vous émettez, p. ex. avec l'audio d'un
+|Continue de recevoir et de décoder pendant que vous émettez, p. ex. avec l'audio d'un
 second récepteur ou d'un WebSDR. Fonctionne en FT8, FT4, Q65, MSK144 et dans les autres modes.
+WS enregistre alors avec un tampon de carte son plus grand (environ une seconde), de sorte que
+l'audio reçu n'est pas interrompu à la fin d'une émission (par exemple
+votre propre signal qui revient de QO-100).
 |===
 
 [[MENU_MODE]]
@@ -214,7 +263,8 @@ second récepteur ou d'un WebSDR. Fonctionne en FT8, FT4, Q65, MSK144 et dans le
 image::menu-Mode.png[Menu Mode]
 
 Sélectionne le mode de trafic. Le menu est verrouillé pendant l'émission. Pour
-le détail de chaque mode, voir le guide utilisateur WSJT-X.
+le détail des modes de WSJT-X, voir le WSJT-X User Guide ; RTTY, PSK et CW
+sont décrits dans <<CONVERSATIONAL_MODES>>.
 
 [cols="2,5",options="header"]
 |===
@@ -233,32 +283,59 @@ le détail de chaque mode, voir le guide utilisateur WSJT-X.
 |Le mode de tous les jours en HF/6 m, périodes de 15 s. Aussi DXpédition (Fox/Hound) et SuperFox.
 
 |*JT4*
-|EME en hyperfréquences et liaisons terrestres avec étalement Doppler.
+|EME en micro-ondes et liaisons terrestres avec étalement Doppler.
 
 |*JT9*
-|Signaux faibles HF/LF, périodes d'une minute.
+|Signaux faibles HF/LF, périodes de 1 minute.
 
 |*JT65*
 |EME en VHF/UHF et JT65 HF classique.
 
 |*Q65*
-|EME, diffusion ionosphérique et diffusion par la pluie de la VHF aux hyperfréquences. Sous-modes A-E,
-périodes de 15 à 300 s. Utilisé avec WS-MAP.
+|EME, diffusion ionosphérique et rain scatter de la VHF aux micro-ondes. Sous-modes A-E,
+périodes de 15-300 s. Utilisé avec WS-MAP.
+
+|*FSK441*
+|Mode classique de meteor scatter (périodes de 15 ou 30 s), compatible avec MSHV.
+Faites un clic droit sur le bouton *MSK* pour y passer. Avec *Région IARU* 1 ou
+*Toutes*, WS utilise les messages standard de la Région 1 (`26 26`, `R26 R26`,
+`RRRR RRRR`). Activité de la bande affiche la durée de chaque ping en ms et son
+report dans les colonnes *Width* et *Rpt* ; comme en MSK144, la ligne d'azimut
+sous *Locator DX* indique aussi le meilleur point chaud (*A* ou *B*) et
+l'élévation (*El*).
+
+|*JTTY*
+|Mode clavier comme le RTTY, pour les concours et les conversations, sans périodes
+T/R fixes. Issu de WSJT-X 3.2. Voir <<JTTY>>.
 
 |*MSK144*
 |Meteor scatter sur 6 m et 2 m.
 
+|*PSK/QPSK*
+|PSK31 et les sous-modes PSK et QPSK plus rapides, le mode clavier classique pour
+les conversations. Voir <<PSK_MODE,Modes clavier : PSK>>.
+
+|*RTTY*
+|RTTY standard à 45,45 Bd, pour les concours et les conversations. Voir <<RTTY_MODE,Modes clavier : RTTY>>.
+
+|*CW*
+|Morse, avec un décodeur à réseau neuronal ou un décodeur classique. Voir <<CW_MODE,Modes clavier : CW>>.
+
 |*FST4W*
-|Mode balise de type WSPR pour LF/MF, périodes de 2 à 30 min.
+|Mode balise de type WSPR pour la LF/MF, périodes de 2-30 min.
 
 |*WSPR*
-|Émissions de balise pour l'étude de la propagation. Les spots sont envoyés à WSPRnet.
+|Émissions de balise pour l'étude de la propagation. Les spots vont à WSPRnet.
 
 |*Echo*
 |Tests d'écho EME : mesure vos propres échos sur la Lune.
 
 |*FreqCal*
-|Étalonnage en fréquence de votre transceiver. Voir <<MENU_TOOLS>>.
+|Étalonnage en fréquence de votre radio. Voir <<MENU_TOOLS>>.
+
+|*PI4*
+|Reçoit les balises des Next Generation Beacons d'OZ2M, à partir de 10 m
+(réception seule). Voir <<PI4_MODE>>.
 |===
 
 [[MENU_TOOLS]]
@@ -274,24 +351,24 @@ image::menu-Tools.png[Menu Outils]
 |Efface le spectre de référence en cours de mesure.
 
 |*Mesurer le spectre de référence*
-|Démarre *Écoute* et moyenne le spectre audio reçu. Cliquez sur
+|Démarre *Écoute* et fait la moyenne du spectre audio reçu. Cliquez sur
 *Stop* pour l'enregistrer dans `refspec.dat`. Cochez
-*Spec réf* dans le Graphique large pour aplanir l'audio avec ce filtre.
+*Spec réf* dans le Graphique large pour aplatir l'audio avec ce filtre.
 
 |*Mesurer la réponse en phase*
 |Active ou désactive l'apprentissage de phase MSK144. WS apprend à partir des décodages de
 l'indicatif DX et enregistre les coefficients d'égalisation de phase dans un fichier du
-répertoire de données. L'apprentissage s'arrête de lui-même dès qu'il dispose de suffisamment de données.
+répertoire de données. L'apprentissage se termine de lui-même dès qu'il dispose de suffisamment de données.
 
 |*Outils d'égalisation ...*
 |Ouvre une fenêtre qui trace la phase et le temps de propagation de groupe mesurés, proposés et actuels,
-ainsi que le spectre de référence. Utilisez-la pour charger (*Phase ...*),
-actualiser ou abandonner les données d'égalisation de phase.
+ainsi que le spectre de référence. Elle sert à charger (*Phase ...*),
+actualiser ou supprimer les données d'égalisation de phase.
 
 |*Exécuter un cycle d'étalonnage en fréquence*
-|En mode FreqCal, réaccorde le transceiver sur la fréquence FreqCal suivante de
-menu:Fichier[Paramètres > Fréquences] à la fin de chaque période, afin de pouvoir
-mesurer successivement plusieurs stations de fréquence connue.
+|En mode FreqCal, réaccorde la radio sur la fréquence FreqCal suivante de
+menu:Fichier[Paramètres > Fréquences] à la fin de chaque période, afin que vous puissiez
+mesurer tour à tour plusieurs stations de fréquence connue.
 
 |*Calculer les paramètres d'étalonnage*
 |Ajuste la pente (ppm) et l'ordonnée à l'origine (Hz) aux mesures de `fmt.all`

@@ -35,7 +35,8 @@ subroutine ft8bvar(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub
   integer*1 message77(77),apmask(174),cw(174),nsmax(8)
   integer itone(79),ip(1),ka(1),nqsoend(3)
   integer, intent(in) :: nQSOProgress,nfqso,nftx,napwid,nthr,ipass,nft8rxfsens
-  logical newdat1,lsubtract,lFreeText,nagainfil,lspecial,unpk77_successvar
+  logical newdat1,lsubtract,lFreeText,nagainfil,lspecial,unpk77_successvar,lrr73a
+  integer, parameter :: mrr73a(19)=2*(/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,1,0,0,1/)-1  ! N6NU: RR73 as 3.3.0-beta4 sends it (32403)
   logical(1), intent(in) :: stophint,lft8subpass,lmycallstd,lhiscallstd,          &
        lqsothread,lft8lowth,lhighsens,lcqcand,levenint,loddint,lnohiscall,        &
        lnomycall,lnohisgrid
@@ -1307,6 +1308,7 @@ subroutine ft8bvar(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub
     !  print*,'hisgrid is ',hisgrid
 
         do isubp2=1,31
+           lrr73a=.false.
            if(isubp2.lt.5) then
               if(lapcqonly .or. lskipnotap) cycle
               if(ltxing) then
@@ -1352,6 +1354,8 @@ subroutine ft8bvar(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub
               if(.not.lhound) then
                  if(lmycallstd .and. (lhiscallstd .or. lnohiscall)) then
                     iaptype=naptypes(nQSOProgress,isubp2-4)
+                    lrr73a=iaptype.eq.66   ! N6NU: RR73 as 3.3.0-beta4 sends it (32403)
+                    if(lrr73a) iaptype=6
                     iaptype2=iaptype
             !  print*,'line 1357 iaptype,isubp1,isubp2 = ',iaptype,isubp1,isubp2
                     if(iaptype.eq.0) cycle
@@ -1471,11 +1475,11 @@ subroutine ft8bvar(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub
                        llrz(75:76)=apmag*(-1)
                        llrz(77)=apmag*(+1)
                     else if(iaptype.gt.3 .and. iaptype.lt.7) then
-                       if(isubp2.eq.8 .or. isubp2.eq.11 .or. isubp2.eq.14) then
+                       if(isubp2.eq.8 .or. isubp2.eq.11 .or. isubp2.eq.14 .or. isubp2.eq.20) then
                           llrz=llrc
-                       else if(isubp2.eq.9 .or. isubp2.eq.12 .or. isubp2.eq.15) then
+                       else if(isubp2.eq.9 .or. isubp2.eq.12 .or. isubp2.eq.15 .or. isubp2.eq.21) then
                           llrz=llrb
-                       else if(isubp2.eq.10 .or. isubp2.eq.13 .or. isubp2.eq.16) then
+                       else if(isubp2.eq.10 .or. isubp2.eq.13 .or. isubp2.eq.16 .or. isubp2.eq.22) then
                           llrz=llrb
                        endif
                        apmask(1:77)=1
@@ -1483,7 +1487,7 @@ subroutine ft8bvar(newdat1,nQSOProgress,nfqso,nftx,napwid,lsubtract,npos,freqsub
                        if(iaptype.eq.5) then
                           llrz(59:77)=apmag*m73
                        else if(iaptype.eq.6) then
-                          llrz(59:77)=apmag*mrr73
+                          llrz(59:77)=apmag*merge(mrr73a,mrr73,lrr73a)
                        else if(iaptype.eq.4) then
                           llrz(59:77)=apmag*mrrr
                        endif

@@ -1,0 +1,73 @@
+[[FILES]]
+== Fájlok és felvételek
+
+=== Adatmappa
+
+Az EME65 beállításait és fájljait saját adatmappájában tárolja, Windowson
+`%LOCALAPPDATA%\EME65` alatt. A menu:File[Open EME65 data directory]
+nyitja meg. Első indításkor az EME65 átveszi egy korábbi MAP65-telepítés
+beállításait (`map65.ini`) és `CALL3.TXT` fájlját.
+
+Egy második, saját beállításokkal futó EME65-höz indítsa el egy névvel,
+például `eme65 --rig-name=432` (vagy `-r 432`) egy saját parancsikon
+tulajdonságaiban. Ekkor a `%LOCALAPPDATA%\EME65 - 432` adatkönyvtárat
+használja, és a nevet a címsorában mutatja. Első indításkor átmásolja a név
+nélküli EME65 beállításait és `CALL3.TXT` fájlját; utána módosítsa, ami eltér,
+legalább a hálózati bemenet UDP *Port* értékét és a menu:WS[Instance ID]
+beállítást.
+
+[cols="2,5",options="header"]
+|===
+|Fájl |Tartalom
+
+|`eme65.ini`
+|Minden beállítás.
+
+|`CALL3.TXT`
+|Hívójel-adatbázis: hívójel, lokátor, EME-jelző. A *Lookup*, az *Add* és
+a JT65 mélykeresés használja. A *Station* fülön másik fájl is választható.
+
+|`wsjt.log`
+|Az Ön QSO-naplója, a *Log QSO* írja. A benne szereplő állomások
+munkáltnak számítanak.
+
+|`map65_rx.log`
+|Minden dekódolás, dátummal és idővel.
+
+|`map65_tx.log`
+|Az EME65 saját adásai.
+
+|`azel.dat`
+|Hold-, Nap- és Doppler-adatok követőprogramok számára, másodpercenként
+(az *AzEl Directory* mappában).
+
+|`pointing.out`
+|A Nappal végzett antennairányítási tesztek eredményei.
+
+|`flexradio.log`
+|A beépített FlexRadio bemenet állapota.
+
+|`save\`
+|Felvételek (*Save Directory*); a `save\ring\` tartalmazza az utolsó
+három periódust az újradekódoláshoz.
+|===
+
+[[RECORDINGS]]
+=== Felvételek
+
+A menu:Save[Save all] beállítással az EME65 minden vett periódust a *Save
+Directory* mappába ír, a periódus UTC-kezdete szerint elnevezve:
+`yyMMdd_hhmm.iq` egy polarizációnál, `yyMMdd_hhmm.tf2` *Xpol* esetén.
+A fájl a középfrekvenciát és 56 s I/Q-adatot tartalmaz.
+
+A menu:File[Open] visszajátssza a felvételt, és az élő adatokhoz hasonlóan
+dekódolja; az *Open next in directory* (kbd:[F6]) és a *Decode remaining
+files in directory* (kbd:[Shift+F6]) végiglép egy mappán. Ne nevezze át
+a fájlokat: az EME65 ezekből veszi az UTC-t, és a *My Grid* alapján
+kiszámítja az akkori Dopplert; lejátszáshoz a lokátornak 6 karakteresnek
+kell lennie. Bekapcsolt *Xpol* mellett az EME65 `.tf2` fájlokat nyit meg,
+egyébként `.iq` fájlokat.
+
+Egy felvétel dekódolásai a *Messages* és a *Band Map* ablakban is
+megjelennek, valamint megjelölve a livecq.n6nu.org oldalon is (lásd
+<<SETTINGS_LIVECQ>>).

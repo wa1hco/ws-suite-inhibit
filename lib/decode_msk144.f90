@@ -15,7 +15,7 @@ subroutine decode_msk144(audio_samples, params, data_dir)
   ! parameters of mskrtd
   integer*2 :: buffer(BLOCK_SIZE)
   real :: tsec   
-  logical :: bshmsg = .false. ! enables shorthand messages  
+  logical :: bshmsg = .true.  ! shorthand (Sh) messages: always tried on receive
   logical :: btrain = .false. ! turns on training in MSK144 mode
   real*8 :: pcoeffs(5) = (/ 0.0, 0.0, 0.0, 0.0, 0.0 /); ! phase equalization
   logical :: bswl = .false.

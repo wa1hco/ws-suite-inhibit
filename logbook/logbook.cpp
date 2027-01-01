@@ -116,6 +116,23 @@ QString const LogBook::cty_version() const
   return worked_before_.cty_version();
 }
 
+namespace
+{
+  bool is_psk_submode (QString const& mode)
+  {
+    static char const * const submodes[] = {
+      "PSK31", "PSK63", "PSK125", "PSK250", "PSK500", "PSK1000",
+      "QPSK31", "QPSK63", "QPSK125", "QPSK250", "QPSK500",
+      "PSK63F", "PSK125R", "PSK250R", "PSK500R", "PSK1000R",
+      "PSKAM10", "PSKAM31", "PSKAM50", "PSKFEC31", "FSK31", "PSK10"
+    };
+    for (auto submode : submodes) {
+      if (mode == QLatin1String (submode)) return true;
+    }
+    return false;
+  }
+}
+
 QByteArray LogBook::QSOToADIF (QString const& hisCall, QString const& hisGrid, QString const& mode,
                                QString const& rptSent, QString const& rptRcvd, QDateTime const& dateTimeOn,
                                QDateTime const& dateTimeOff, QString const& band, QString const& comments,
@@ -127,13 +144,25 @@ QByteArray LogBook::QSOToADIF (QString const& hisCall, QString const& hisGrid, Q
   QString t;
   t = "<call:" + QString::number(hisCall.size()) + ">" + hisCall;
   t += " <gridsquare:" + QString::number(hisGrid.size()) + ">" + hisGrid;
-  if (mode != "FT2" && mode != "FT4" && mode != "FST4" && mode != "Q65")
+  QString adif_mode = mode;
+  QString adif_submode;
+  if (mode == "FT2" || mode == "FT4" || mode == "FST4" || mode == "FST4W"
+      || mode == "Q65" || mode == "JTTY")
     {
-      t += " <mode:" + QString::number(mode.size()) + ">" + mode;
+      adif_mode = "MFSK";
+      adif_submode = mode;
     }
-  else
+  else if (is_psk_submode (mode))
     {
-      t += " <mode:4>MFSK <submode:" + QString::number(mode.size()) + ">" + mode;
+      adif_mode = "PSK";
+      adif_submode = mode;
+    }
+
+  t += " <mode:" + QString::number (adif_mode.size ()) + ">" + adif_mode;
+  if (!adif_submode.isEmpty ())
+    {
+      t += " <submode:" + QString::number (adif_submode.size ()) + ">"
+        + adif_submode;
     }
   t += " <rst_sent:" + QString::number(rptSent.size()) + ">" + rptSent;
   t += " <rst_rcvd:" + QString::number(rptRcvd.size()) + ">" + rptRcvd;

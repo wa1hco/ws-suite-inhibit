@@ -1,0 +1,158 @@
+[[OTHER_WINDOWS]]
+== Band Map, Chat- und Astro-Fenster
+
+Diese Fenster öffnen sich über das Menü *View*. Ein Fenster, das beim
+Beenden von WS-MAP offen war, öffnet sich beim nächsten Start wieder an
+derselben Stelle. Das Schließen des Hauptfensters schließt sie alle.
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+Die Band Map (menu:View[Band Map]) listet die dekodierten Stationen an
+einer senkrechten Frequenzachse, die niedrigste Frequenz oben. Sie behält
+sie länger als die Rufzeichen im Wasserfall. Ihr Titel beginnt mit dem Band,
+z. B. _40m - Band Map_.
+
+Jeder Eintrag zeigt die Frequenz in kHz und das Rufzeichen. CQ-Rufer sind
+grün, Fox-Stationen orange, alle anderen hellgrau (Settings, Registerkarte
+*Colors*: <<SETTINGS_COLORS>>); mit zunehmendem Alter
+verblasst ein Eintrag zu Grau. Ein *Klick* auf einen Eintrag übergibt die
+Station an WS, ein *Doppelklick* startet zusätzlich das QSO, wie im
+Wasserfall.
+
+[cols="2,5",options="header"]
+|===
+|Element |Funktion
+
+|*Retain:*
+|Wie lange eine Station nach ihrer letzten Dekodierung bleibt: *10 min*
+(Standard), *15 min* oder *30 min*.
+
+|*Clear*
+|Entfernt sofort alle Stationen. Ein Bandwechsel tut dasselbe.
+
+|Stationszahl
+|Wie viele Stationen gelistet sind.
+|===
+
+menu:View[Band Map columns] teilt die Liste in nebeneinander liegende
+Spalten mit jeweils eigener Frequenzachse:
+
+[cols="2,5",options="header"]
+|===
+|Anordnung |Spalten
+
+|*Single column*
+|Alles in einer Liste (Standard).
+
+|*FT8 \| FT4*
+|Links FT8 (sowie Q65 und andere Betriebsarten), rechts FT4, FT2, RTTY und JTTY.
+Die Kopfzeile nennt die Betriebsarten der Spalte, zum Beispiel *FT4/FT2/RTTY*.
+
+|*FT8 \| FT4 \| DX/JTTY*
+|Wie oben (RTTY bleibt bei FT2), dazu eine dritte Spalte für JTTY und für FT8-Stationen ab der
+DXpedition-Frequenz des Bandes aufwärts.
+
+|*One column per mode*
+|FT8, FT4, FT2, JTTY, RTTY, Q65 und jede weitere Betriebsart in einer eigenen
+Spalte; keine DX-Spalte.
+|===
+
+Leere Spalten werden ausgeblendet. Ist das Fenster für die Spalten zu
+schmal, fallen die letzten in die erste zurück. Bei mehr als einer Spalte
+trägt jede eine Kopfzeile mit Namen und Zahl der Stationen.
+
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat und RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+menu:View[JTTY Chat] und menu:View[RTTY Chat] sind Lesefenster für die
+beiden Skimmer: das Gespräch auf einem Kanal in zeitlicher Reihenfolge, die
+gerade empfangene Nachricht wächst an Ort und Stelle. Die Liste rechts
+zeigt die in den letzten 15 Minuten auf dem Kanal gehörten Stationen mit
+Zahl der Nachrichten und Zeitpunkt der letzten. Ein *Klick auf eine
+Station* arbeitet sie: WS schaltet auf JTTY bzw. bei RTTY auf die
+Betriebsart RTTY (nur Empfang) und stimmt auf sie ab.
+
+Der JTTY Chat zeigt vollständige JTTY-Nachrichten, die die Prüfungen aus
+<<WIDE_MODES>> bestanden haben, sowie den wachsenden Text auf bestätigten
+Kanälen. Der RTTY Chat zeigt allen RTTY-Text wie empfangen, auch
+verstümmelten: Er ist eine rohe RTTY-Konsole.
+
+[cols="2,5",options="header"]
+|===
+|Element |Funktion
+
+|*Channel:*
+|*All channels, by time*: alle Nachrichten in zeitlicher Reihenfolge.
+*All channels, by frequency (QSO flow)*: Nachrichten nach Frequenz
+gruppiert, die niedrigste zuerst. Darunter ein Eintrag pro bestätigtem
+Kanal mit seiner Frequenz und den dort gehörten Rufzeichen. Die Auswahl
+für alle Kanäle wird gespeichert.
+
+|*Follow clicks*
+|Ein Klick auf eine JTTY- (RTTY-) Station irgendwo (Wasserfall-Etikett,
+Band Map, Stationsliste) wählt hier ihren Kanal. Standardmäßig an.
+
+|*Squelch:*
+|Nur RTTY Chat. Wie weit beide Töne eines neuen Signals über dem Rauschen
+liegen müssen, bevor es dekodiert wird (*Off* oder 1-30 dB, Standard *Off*).
+Off ist die niedrigste Schwelle des Dekoders (3 dB). Höher: weniger Unsinn,
+aber schwache Stationen gehen verloren. Ein Signal, das bereits dekodiert
+wird, bleibt erhalten. Eine Änderung startet die RTTY-Slices
+neu.
+
+|*Clear*
+|Leert Text und Stationsliste. Ein Bandwechsel tut dasselbe.
+
+|*Font:*
+|Schriftgröße, 10-20 Punkt (Standard 12).
+|===
+
+Die Statuszeile unten zeigt, wie viele Nachrichten angezeigt werden.
+
+[[ASTRO]]
+=== Astro Data
+
+menu:View[Astro Data] (kbd:[Shift+F10]) zeigt für *My Grid* und die
+aktuelle Frequenz: Azimut und Elevation des Mondes, Eigen-Doppler
+(_SelfDop_), Deklination des Mondes, Azimut und Elevation der Sonne, die
+Frequenz in MHz, Himmelstemperatur (_Tsky_), Polarisationsverlust zur DX-Station
+(_MNR_, dB) und Degradation (_Dgrd_). Die Schriftgröße wird auf der
+Registerkarte *Station* der Settings eingestellt.
+
+Jede Sekunde schreibt WS-MAP außerdem die Positionen von Mond und Sonne,
+die Doppler-Werte und die gewählte Frequenz nach `azel.dat` im *AzEl
+Directory*, für ein Antennen-Nachführprogramm.
+
+*Pointing Tests* blendet Bedienelemente für Antennen-Ausrichttests an der
+Sonne ein:
+
+[cols="2,5",options="header"]
+|===
+|Element |Funktion
+
+|*1* ... *6*
+|Versatzpositionen: *1* / *3* links / rechts der Sonne im Azimut, *4* /
+*6* unter / über ihr in der Elevation, *2, 5* auf der Sonne. Die nach
+`azel.dat` geschriebene Sonnenposition enthält den Versatz.
+
+|*Offset*
+|Größe des Versatzes (0,5-20 Grad, Standard 2,5).
+
+|*Dwell*
+|Verweildauer pro Position (15-300 s).
+
+|*Auto Cycle*
+|Durchläuft die Positionen 1 bis 6 automatisch.
+
+|*On Off*
+|Wechselt zwischen Position 1 (neben der Sonne) und der Sonne.
+|===
+
+Mit *Auto Cycle* oder *On Off* werden jede Sekunde Position, Versätze und
+Empfangspegel an `pointing.out` im Instanz-Ordner angehängt.

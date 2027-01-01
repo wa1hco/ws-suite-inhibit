@@ -52,6 +52,14 @@ Astro::Astro(QSettings * settings, Configuration const * configuration, QWidget 
   connect (ui_->cbDopplerTracking, &QAbstractButton::toggled, ui_->doppler_widget, &QWidget::setVisible);
   read_settings ();
   ui_->text_label->clear ();
+  connect (ui_->sbQsy, static_cast<void (QSpinBox::*)(int)> (&QSpinBox::valueChanged), this,
+           [this] { Q_EMIT cwQsyChanged (); });
+  // The Offset spin box applies only to "Own Echo (CW with radio)"; gray the spin
+  // box out in every other mode. The radio's toggled signal also covers the
+  // startup restore (read_settings checks the radio without firing clicked).
+  connect (ui_->rbOwnEchoCw, &QAbstractButton::toggled, ui_->sbQsy, [this] (bool on)
+           { ui_->sbQsy->setEnabled (on); });
+  ui_->sbQsy->setEnabled (ui_->rbOwnEchoCw->isChecked ());
 }
 
 Astro::~Astro ()
@@ -79,6 +87,7 @@ void Astro::read_settings ()
   ui_->sbibShift->setValue(shVal);
   bool c=settings_->value("LockSkedFreq",false).toBool();
   ui_->cbLockSkedFreq->setChecked(c);
+  ui_->sbQsy->setValue(settings_->value("CwQsy",0).toInt());
  
   switch (m_DopplerMethod)
     {
@@ -86,6 +95,7 @@ void Astro::read_settings ()
     case 1: ui_->rbFullTrack->setChecked (true); break;
     case 2: ui_->rbConstFreqOnMoon->setChecked (true); break;
     case 3: ui_->rbOwnEcho->setChecked (true); break;
+    case 6: ui_->rbOwnEchoCw->setChecked (true); break;
     case 4: ui_->rbOnDxEcho->setChecked (true); break;
     case 5: ui_->rbCallDx->setChecked (true); break;
     case 10: ui_->rbNoDoppler->setChecked (true); break;
@@ -102,6 +112,7 @@ void Astro::write_settings ()
   settings_->setValue ("EnableShift", ui_->cbEnableShift->isChecked());
   settings_->setValue ("ShiftValue",ui_->sbibShift->value());
   settings_->setValue ("LockSkedFreq",ui_->cbLockSkedFreq->isChecked());
+  settings_->setValue ("CwQsy",ui_->sbQsy->value());
 }
 
 auto Astro::astroUpdate(QDateTime const& t, QString const& mygrid, QString const& hisgrid, Frequency freq,
@@ -204,6 +215,7 @@ auto Astro::astroUpdate(QDateTime const& t, QString const& mygrid, QString const
         break;
         //case 5: // All Doppler correction done here; DX station stays at nominal dial frequency.
       case 3: // Both stations do full correction on Rx and none on Tx
+      case 6: // Own Echo (CW with radio): the same Doppler correction as Own Echo
         //correction.rx = bEchoMode ? m_dop00 : m_dop;
         correction.rx =  m_dop00; // Now always sets RX to *own* echo freq
         break;
@@ -223,7 +235,7 @@ auto Astro::astroUpdate(QDateTime const& t, QString const& mygrid, QString const
       //case 2: correction.tx = -correction.rx;
 	  case 2: correction.tx = -correction.rx + ibShift;
         break;
-      case 3: correction.tx = 0;
+      case 3: case 6: correction.tx = 0;   // Own Echo (CW with radio): tx = 0, the echo lands on the Rx dial
         break;
       case 4: // correction.tx = m_dop - m_dop00;
         correction.tx = ibShift+(2 * (m_dop - (m_dop00/2))) - m_dop;
@@ -241,7 +253,7 @@ auto Astro::astroUpdate(QDateTime const& t, QString const& mygrid, QString const
         correction.rx = 0;
     }
 
-    if (no_tx_QSY && 3 != m_DopplerMethod && 0 != m_DopplerMethod)
+    if (no_tx_QSY && 3 != m_DopplerMethod && 6 != m_DopplerMethod && 0 != m_DopplerMethod)
       {
        // calculate a single correction for transmit half way through
        // the period as a compromise for rigs that can't CAT QSY
@@ -349,6 +361,13 @@ void Astro::on_rbOwnEcho_clicked(bool)
   Q_EMIT tracking_update ();
 }
 
+void Astro::on_rbOwnEchoCw_clicked(bool)
+{
+  m_DopplerMethod = 6;
+  check_split ();
+  Q_EMIT tracking_update ();
+}
+
 void Astro::on_rbCallDx_clicked(bool)
 {
   m_DopplerMethod = 5;
@@ -428,6 +447,11 @@ qint32 Astro::nfRIT()
 qint32 Astro::DopplerMethod()
 {
   return m_DopplerMethod;
+}
+
+qint32 Astro::cwQsy()
+{
+  return ui_->sbQsy->value();
 }
 
 void Astro::on_pbSet_clicked()

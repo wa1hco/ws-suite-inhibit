@@ -1,0 +1,66 @@
+[[GETTING_STARTED]]
+== Első lépések
+
+=== Az ablakok
+
+[cols="2,5",options="header"]
+|===
+|Ablak |Mit mutat
+
+|*Főablak* (<<MAIN_WINDOW>>)
+|A dekódolásokat a QSO-frekvencián, a Tx üzeneteket, a vétel, a
+dekódolás és az adás gombjait, valamint az állapotsort.
+
+|*Wide Graph* (<<WIDE_GRAPH>>)
+|A teljes vételi ablak vízesését (felül) és egy nagyított vízesést a
+QSO-frekvencia körül (alul), rajtuk a dekódolt hívójelekkel. Induláskor
+mindig megnyílik.
+
+|*Messages* (<<MESSAGES>>)
+|A teljes ablak minden dekódolása az utolsó percekből, frekvencia szerint.
+
+|*Band Map* (<<BAND_MAP>>)
+|Állomásonként egy sor: frekvencia (kHz) és hívójel.
+
+|*Astronomical Data* (<<ASTRO>>)
+|A Hold és a Nap helyzete, Doppler, égbolt-hőmérséklet.
+
+|*Radio* (<<RADIO_PANEL>>)
+|A FlexRadio és két vevője, ha az a bemenet.
+|===
+
+Az EME65 megjegyzi, mely ablakok voltak nyitva, és hol helyezkedtek el.
+
+=== Az első indítás
+
+. Nyissa meg a menu:Setup[Options] menüpontot (kbd:[F2]). A *Station* fülön
+adja meg a *My Call* és a *My Grid* értékét, lehetőleg 6 karakterrel (ez
+kell a rögzített fájlok dekódolásához).
+. Az *I/O Devices* fülön válassza ki a bemeneti forrást és a mintavételi
+sebességet (lásd <<INPUTS>>). Két polarizáció esetén kapcsolja be az
+*Xpol* opciót a *Station* fülön.
+. Válassza ki a dekódolandó üzemmódokat a *Mode* menüben (alapértelmezés
+JT65B és Q65B).
+. Állítsa be a vételi frekvenciát: SDR bridge vagy Linrad esetén az
+adatfolyammal együtt érkezik; beépített bemenetnél írja be a Wide Graph
+középfrekvencia-mezőjébe (<<WIDE_GRAPH_CONTROLS>>).
+. Ha a WS-sel szeretne összeköttetéseket lebonyolítani, kapcsolja be itt a
+menu:WS[Send data to WS], a WS-ben pedig a
+menu:Dekódolás[WS összekapcsolása a WS-MAP/EME65-tel] opciót (lásd
+<<WS_LINK>>).
+
+=== Hogyan működik a dekódolás
+
+Az EME65 egyperces periódusokban dolgozik, a számítógép órájához
+szinkronizálva. Minden periódus dekódolását kétszer indítja: kb. az 52.
+másodpercben, majd újra az 56. másodpercben, amikor a teljes Q65 adás
+beérkezett. Ha a *Mode* menüben mindkettő ki van választva, a JT65 és a
+Q65 ugyanabban a periódusban kerül dekódolásra.
+
+* A *szélessávú* dekódolások a teljes ablakot lefedik, amelyet a Wide
+Graph *Span* és *Offset* beállítása kijelöl. Ezek a *Messages* és a *Band
+Map* ablakba kerülnek.
+* A QSO-frekvencián (a *Tol* tartományon belül) végzett *keskenysávú*
+dekódolások a főablakba kerülnek.
+
+Tartsa a számítógép óráját egy másodpercen belül pontosan.

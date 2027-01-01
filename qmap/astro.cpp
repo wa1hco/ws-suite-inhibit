@@ -57,7 +57,11 @@ Astro::~Astro()
 
 bool Astro::isCFOMEnabled() const
 {
-  return ui && ui->cbCFOM && ui->cbCFOM->isChecked();
+  // Off while the box is hidden (the IQ pre-shift is disabled in qmapa.f90):
+  // a CFOMEnabled=true saved before 2026-05-09 kept nCFOM on unseen, and
+  // q65b.f90 then left the half own-echo Doppler out of the FSKED a click
+  // hands to WS - ~500 Hz off on 23 cm (DF7KB 2026-11-26).
+  return ui && ui->cbCFOM && !ui->cbCFOM->isHidden() && ui->cbCFOM->isChecked();
 }
 
 void Astro::astroUpdate(QDateTime t, QString mygrid, QString azelDir, double xavg)

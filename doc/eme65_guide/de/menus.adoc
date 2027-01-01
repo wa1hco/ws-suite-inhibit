@@ -1,0 +1,296 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Menü File]
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Open*
+|Beendet den Empfang und öffnet eine aufgenommene Periode: eine `.iq`-Datei
+oder mit *Xpol* eine `.tf2`-Datei. Sie wird wie Live-Daten dekodiert
+(siehe <<RECORDINGS>>).
+
+|*Open next in directory* kbd:[F6]
+|Öffnet und dekodiert die nächste Datei im selben Ordner.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Öffnet und dekodiert nacheinander alle folgenden Dateien im Ordner.
+
+|*Edit wsjt.log* kbd:[Alt+Shift+E]
+|Öffnet Ihr QSO-Log `wsjt.log` mit dem *Editor command*
+(<<SETTINGS_STATION>>).
+
+|*Delete all {asterisk}.tf2 and {asterisk}.iq files in SaveDir*
+|Löscht nach einer Rückfrage die Aufnahmen im *Save Directory* (Dateien
+mit Namen wie `261114_1203.iq`).
+
+|*Erase Band Map and Messages*
+|Leert beide Fenster. Ebenso zwei schnelle Klicks auf *Erase*.
+
+|*Erase map65_rx.log*
+|Beginnt nach einer Rückfrage `map65_rx.log`, die Aufzeichnung aller
+Dekodierungen, neu.
+
+|*Erase map65_tx.log*
+|Löscht nach einer Rückfrage `map65_tx.log`, die Aufzeichnung der eigenen
+Aussendungen von EME65.
+
+|*Open EME65 data directory*
+|Öffnet das Datenverzeichnis (Einstellungen, Logs, Aufnahmen) im
+Dateimanager (siehe <<FILES>>).
+
+|*Exit*
+|Beendet EME65.
+|===
+
+[[MENU_SETUP]]
+=== Setup
+
+image::menu-Setup.png[Menü Setup]
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Options* kbd:[F2]
+|Öffnet die Einstellungen (siehe <<SETTINGS>>).
+
+|*Adjust Rx I/Q Calibration*
+|Misst das Amplituden- und Phasengleichgewicht des I/Q-Eingangs und
+schreibt es ins Hauptfenster (`Amp: ... Phase: ...`).
+
+|*Apply Rx I/Q Calibration*
+|Wendet die gemessene I/Q-Korrektur an (Häkchen).
+
+|*Find Delta Phi*
+|Nur mit *Xpol*: bestimmt den Phasenversatz zwischen den beiden Kanälen
+(siehe <<XPOL>>).
+
+|*Tx Tune* kbd:[Alt+T]
+|Öffnet das Fenster *Tx Tune* (<<TX_TUNE>>).
+
+|*F4 sets Tx6*
+|kbd:[F4] wählt nach dem Löschen von *DX Call* zusätzlich Tx6 (CQ).
+
+|*FUNcube Dongle Settings*
+|Startet das Programm `qthid` für die Einstellungen eines FUNcube Dongle
+aus dem Programmordner von EME65, falls es dort liegt.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Menü View]
+
+Die geöffneten Fenster tragen einen Haken.
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Astro Data* kbd:[Shift+F10]
+|Öffnet *Astronomical Data* (<<ASTRO>>).
+
+|*Band Map*
+|Öffnet die Band Map (<<BAND_MAP>>).
+
+|*Messages*
+|Öffnet das Fenster Messages (<<MESSAGES>>).
+
+|*Wide Waterfall*
+|Öffnet den Wide Graph (<<WIDE_GRAPH>>).
+
+|*Radio panel*
+|Öffnet das Radio panel des FlexRadio-Eingangs (<<RADIO_PANEL>>).
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[Untermenü Waterfall palette]
+|Farben des Wasserfalls: *Linrad* oder *CuteSDR* (Standard).
+
+|*Show callsigns on Waterfall*
+|Dekodierte Rufzeichen im Wide Graph (Standard an); wie *Show callsigns*
+dort.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[Untermenü Callsign transparency]
+|Transparenz der Rufzeichen-Etiketten: *None* (deckend, Standard), *Low*,
+*Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[Untermenü Callsign font size]
+|*Small (7 pt)*, *Normal (8 pt)* (Standard), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[Untermenü Callsign position]
+|*Top of waterfall*; *A little lower* (Standard), damit die neuesten Signale
+oben sichtbar bleiben; oder *Bottom of waterfall (above divider)*.
+
+|*Double-clicking activates Enable Tx*
+|Ein Doppelklick auf eine Station schaltet zusätzlich *Enable Tx* ein
+(Standard aus). Ohne diese Option bewirkt ein Doppelklick nicht mehr als
+ein Klick. Siehe <<CLICK_ACTIONS>> und <<WS_CLICKS>>.
+
+|*Assign callsign to sh messages (RO/RRR/73)*
+|Leitet die JT65-Kurznachricht der DX-Station als vollständige Nachricht mit
+den erschlossenen Rufzeichen an WS weiter (Standard aus, siehe
+<<WS_FORWARD>>).
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Menü Mode]
+
+Zwei unabhängige Auswahlen: der zu dekodierende JT65-Submodus und der
+Q65-60-Submodus. EME65 dekodiert beide in derselben Periode.
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*No JT65*, *JT65A*, *JT65B*, *JT65C*
+|Zu dekodierender JT65-Submodus (Standard JT65B) oder kein JT65.
+
+|*No Q65*, *Q65A* ... *Q65E*
+|Zu dekodierender Q65-60-Submodus (Standard Q65B) oder kein Q65.
+|===
+
+Die Betriebsart, in der EME65 selbst sendet, stellen Sie mit dem Knopf
+*Tx JT65 #* / *Tx Q65 :* ein (<<MAIN_CONTROLS>>).
+
+[[MENU_DECODE]]
+=== Decode
+
+image::menu-Decode.png[Menü Decode]
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Only EME calls*
+|Die JT65-Tiefensuche verwendet nur die in `CALL3.TXT` als EME-Stationen
+markierten Rufzeichen.
+
+|*No shorthand decodes if Tx1*
+|Nicht umgesetzt: zeigt "Not yet implemented."
+
+|*No Deep Search*, *Normal Deep Search*, *Aggressive Deep Search*
+|JT65-Tiefensuche mit den Rufzeichen aus `CALL3.TXT` (Standard *No Deep
+Search*).
+
+|*Q65 Fast*, *Q65 Normal*, *Q65 Deep*
+|Q65-Dekodiertiefe (Standard Deep).
+
+|*Keep last period in RAM*
+|Behält die zuletzt dekodierte Periode im Speicher. Ein Doppelklick in den
+unteren Wasserfall dekodiert dann diese Periode erneut auf der
+angeklickten Frequenz (± *Tol*) statt der Live-Daten.
+
+|*Allow re-decoding of past 3 periods*
+|Behält die letzten drei Perioden auf der Festplatte (Ordner `ring` im *Save
+Directory*). Klicken Sie im oberen Wasserfall auf eine Zeile einer
+vergangenen Periode: *Decode* zeigt dann deren Uhrzeit und dekodiert sie
+erneut. Eine neue Periode setzt *Decode* zurück.
+
+|*Reduce false decodes*
+|Verwirft Dekodierungen, deren Nachricht kein gültiges Rufzeichen enthält
+oder ein Rufzeichen mit einem Präfix, das kein Land benutzt.
+JT65-Dekodierungen unter -20 dB entfallen auch dann, wenn ihr DT außerhalb
+von -2,0 bis 5,5 s liegt. RO, RRR und 73 werden immer durchgelassen.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Menü Save]
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*None*
+|Keine Aufnahmen (Standard).
+
+|*Save all*
+|Speichert jede empfangene Periode im *Save Directory*: `yyMMdd_hhmm.iq`
+oder mit *Xpol* `.tf2`. Perioden, in denen WS gesendet hat, werden nicht
+gespeichert. Etwa 21 MB pro Periode bei 96 kHz (doppelt so viel mit
+*Xpol*).
+|===
+
+[[MENU_WS]]
+=== WS
+
+image::menu-WSJT_X.png[Menü WS]
+
+Die Verbindung zu WS (siehe <<WS_LINK>>).
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Send data to WS*
+|Schaltet die ganze Verbindung zu WS ein (Standard aus): Klicks,
+weitergeleitete Dekodierungen, *DX Call* aus WS und Stummschalten, während
+WS sendet.
+
+|*Double-click keys WS (else EME65)*
+|Nach einem Doppelklick sendet WS; ausgeschaltet sendet EME65 (Standard
+aus). Siehe <<WS_CLICKS>>.
+
+a|*Waterfall double-click tunes WS*
+
+image::menu-WSJT_X-WfTunesWs.png[Untermenü Waterfall double-click tunes WS]
+|*Off*, *Upper waterfall*, *Lower waterfall* oder *Both waterfalls*
+(Standard). Siehe <<WS_TUNE>>.
+
+|*Continuous Waterfall (keep Rx on while WS transmits)*
+|Empfängt, zeigt an und dekodiert weiter, während WS sendet (Standard aus).
+Siehe <<WS_MUTE>>.
+
+a|*Instance ID*
+
+image::menu-WSJT_X-Instance_ID.png[Untermenü Instance ID]
+|1 (Standard) bis 4. Wirkt nach einem Neustart. Siehe <<INSTANCES>>.
+|===
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Menü Help]
+
+[cols="2,5",options="header"]
+|===
+|Menüpunkt |Funktion
+
+|*Release Notes*
+|Öffnet die Release Notes von WS auf wsjt-x-improved.sourceforge.io.
+
+|*EME65 User Guide* kbd:[F1]
+|Öffnet diese Anleitung auf wsjt-x-improved.sourceforge.io.
+
+|*Quick-Start Guide to Q65*
+|Öffnet die Q65-Kurzanleitung auf wsjt.sourceforge.io (PDF).
+
+|*Quick-Start Guide to WSJT-X 2.5.0 and MAP65 3.0*
+|Öffnet die Kurzanleitung für WSJT-X 2.5.0 und MAP65 3.0 auf
+wsjt.sourceforge.io (PDF).
+
+|*Q65 Sensitivity in MAP65 3.0*
+|Öffnet den Aufsatz zur Q65-Empfindlichkeit in MAP65 auf
+wsjt.sourceforge.io (PDF).
+
+|*Keyboard shortcuts*, *Special mouse commands*, *Available suffixes and add-on-prefixes*
+|Nicht umgesetzt: zeigen "Not yet implemented." Siehe stattdessen
+<<KEYBOARD>> und <<WIDE_GRAPH_MOUSE>>.
+
+|*About EME65* kbd:[Ctrl+F1]
+|Version und Copyright.
+|===
+

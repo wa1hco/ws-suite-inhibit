@@ -7,17 +7,17 @@ image::settings-general.png["Impostazioni, scheda Generale",align="center"]
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Mio Nominativo*
-|Il tuo nominativo.
+|Il proprio nominativo.
 
 |*Mia Griglia*
-|Il tuo locatore Maidenhead, preferibilmente di 6 caratteri (ad es. CM87ux).
-Da esso vengono calcolati distanze e azimut.
+|Il proprio locatore Maidenhead, preferibilmente di 6 caratteri (ad es. CM87ux).
+Distanze e azimut vengono calcolati a partire da esso.
 
 |*Griglia Auto*
-|Permette a programmi esterni (ad es. un'utility GPS) di modificare *Mia Griglia*.
+|Consente a programmi esterni (ad es. un'utilità GPS) di modificare *Mia Griglia*.
 
 |*Regione IARU*
 |Regione 1: Europa, Africa, Medio Oriente, Asia settentrionale. Regione 2: le
@@ -25,20 +25,20 @@ Americhe. Regione 3: Asia meridionale e Pacifico. Seleziona le frequenze
 predefinite corrispondenti.
 
 |*Generazione di messaggi per titolari di nominativi composti di tipo 2*
-|Solo per nominativi con un prefisso o suffisso aggiuntivo che non è nella
-lista breve (menu:Aiuto[Elenco di prefissi e suffissi di tipo 1]). Sceglie quale
-messaggio generato (Tx1, Tx3 o Tx6) contiene il tuo nominativo completo.
+|Solo per nominativi con un prefisso o suffisso aggiuntivo che non compare
+nell'elenco breve (menu:Aiuto[Elenco di prefissi e suffissi di tipo 1]). Sceglie quale
+messaggio generato (Tx1, Tx3 o Tx6) contiene il nominativo completo.
 |===
 
 ==== Display
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Inizia nuovo periodo decodifiche in alto*
 |Ogni periodo inizia in cima ad Attività di Banda e non scorre
-via, così puoi fare doppio clic mentre la decodifica è ancora in corso.
+via, così si può fare doppio clic mentre la decodifica è ancora in corso.
 
 |*Riga vuota tra i periodi di decodifica*
 |Riga di separazione tra i periodi in Attività di Banda.
@@ -50,17 +50,17 @@ via, così puoi fare doppio clic mentre la decodifica è ancora in corso.
 |Miglia invece di chilometri.
 
 |*Evidenzia nominativo DX* / *Evidenzia griglia DX*
-|Evidenzia nei messaggi il nominativo e la griglia del tuo attuale corrispondente.
+|Evidenzia nei messaggi il nominativo e il locatore del corrispondente del QSO in corso.
 
 |*Tx messaggi alla finestra della frequenza Rx*
-|Anche i messaggi che trasmetti compaiono nel riquadro Frequenza Rx.
+|Anche i propri messaggi trasmessi compaiono nel riquadro Frequenza Rx.
 
 |*Evidenzia RRR/RR73/73 nei messaggi diretti a noi*
 |Rende facile individuare la fine di un QSO.
 
 |*Mostra DXCC, griglia e stato lavorato prima*
-|Aggiunge alle decodifiche il paese e i contrassegni nuovo DXCC / nuova griglia / già lavorato.
-Necessario per l'evidenziazione nella scheda *Colori*.
+|Aggiunge alle decodifiche il paese e i contrassegni nuovo DXCC / nuovo locatore / già collegato.
+Necessario per l'evidenziazione della scheda *Colori*.
 
 |*Mostra il prefisso principale invece del nome del country*
 |Più breve: "DL" invece di "Fed. Rep. of Germany".
@@ -76,38 +76,42 @@ Necessario per l'evidenziazione nella scheda *Colori*.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Monitor spento all'avvio*
-|WS si avvia senza decodificare finché non fai clic su *Monitor*.
+|WS si avvia senza decodificare finché non si fa clic su *Monitor*.
 
 |*Il monitor ritorna all'ultima frequenza utilizzata*
 |Attivando *Monitor* si torna all'ultima frequenza monitorata.
-Se non spuntato, viene mantenuta la frequenza attuale del rig.
+Senza spunta resta la frequenza attuale dell'apparato.
 
 |*Fare doppio clic sul nominativo Abilita il Tx*
 |Un doppio clic su una decodifica avvia subito la trasmissione.
 
 |*Disabilita Tx dopo l'invio 73*
-|*Abilita Tx* si spegne dopo un 73 o un messaggio a testo libero.
+|*Abilita Tx* si disattiva dopo un 73 o un messaggio a testo libero.
 
-|*Chiamando CQ forza Call 1º*
-|Quando chiami CQ, *Call 1st* viene spuntato così WS risponde automaticamente al primo chiamante.
+|*Chiamando CQ forza Call 1°*
+|Quando si chiama CQ, *Auto Seq* viene spuntato e il selettore *CQ:* passa
+da *CQ: None* a *CQ: First*, così WS risponde automaticamente al primo
+chiamante (vedere <<CQ_SELECTOR>>).
 
 |*Attacchi F1-F6 alternati*
-|Porta le scorciatoie kbd:[F1]–kbd:[F6] per i messaggi Tx all'assegnazione
-da contest (vedi menu:Aiuto[Scorciatoie da tastiera]).
+|Commuta le scorciatoie kbd:[F1]–kbd:[F6] dei messaggi Tx sull'assegnazione
+per i contest (vedere menu:Aiuto[Scorciatoie da tastiera]).
 
 |*Abilita le funzioni VHF e sottomodalità*
 |Mostra i controlli VHF/UHF/microonde (sottomodi, media, Sh, auto-QSY
-e così via). Disattivala in HF: disabilita la multi-decodifica JT65 a banda larga.
+e così via). Va disattivato in HF: disabilita la multidecodifica JT65 a banda larga.
 
 |*Consenti cambi di frequenza Tx durante la trasmissione*
-|Togli la spunta se il rig non riesce a elaborare comandi CAT durante il Tx (spesso necessario con lo split).
+|Togliere la spunta se l'apparato non elabora comandi CAT durante il Tx (spesso necessario con lo split).
 
 |*Decodifica dopo il ritardo EME*
 |Nei modi da 1 minuto avvia la decodifica più tardi, così vengono inclusi i segnali EME
 ritardati di circa 2,5 s.
+Da 48 MHz in su impedisce anche che lo split sposti la frequenza di Tx a passi
+di 500 Hz, tranne in FT2, FT4, FT8 e FST4 (vedi *Operazione in Split* nella scheda *Radio*).
 
 |*Decodifica singola*
 |Per JT4, JT65, Q65 e FST4: decodifica solo vicino alla frequenza Rx
@@ -115,30 +119,30 @@ ritardati di circa 2,5 s.
 i due riquadri diventano *Decodifiche a periodo singolo* e *Media Decodifiche*.
 
 |*Regola il watchdog*
-|Ferma *Accorda* dopo il numero di secondi impostato.
+|Arresta *Accorda* dopo il numero di secondi impostato.
 
 |*MSK144/Q65: Tx fino alla ricezione di 73*
-|Continua a trasmettere finché non arriva il 73 dell'altra stazione, al massimo 10
-tentativi. Utile per QSO difficili in VHF/UHF/SHF.
+|Continua a trasmettere finché non arriva il 73 dell'altra stazione, al massimo per 10
+tentativi. Utile per i QSO difficili in VHF/UHF/SHF.
 
 |*Apertura/chiusura automatica della finestra dei dati astronomici*
-|Apre la finestra Dati Astronomici quando passi a Q65 o JT65 con
+|Apre la finestra Dati Astronomici quando si passa a Q65 o JT65 con
 *Decodifica dopo il ritardo EME* attivo, e la chiude quando non serve più.
 
 |*ingresso kHz senza k (riavvio richiesto)*
 |Nel campo della frequenza, "164" seguito da kbd:[Enter] significa +164 kHz all'interno
-del MHz corrente (438,065 -> 438,164 MHz). Comodo per saltare tra i segmenti EME
-dal tastierino numerico.
+del MHz attuale (438.065 -> 438.164 MHz). Comodo per saltare tra i segmenti
+EME dal tastierino numerico.
 
 |*Rendere rossa la barra di avanzamento durante la trasmissione*
 |Rende il Tx riconoscibile a colpo d'occhio.
 
 |*ID CW dopo 73* / *Intervallo ID*
-|Invia un ID in CW dopo ogni 73 o testo libero / ogni N minuti (0 = spento),
+|Invia un ID in CW dopo ogni 73 o testo libero / ogni N minuti (0 = disattivato),
 sempre nella parte silenziosa del periodo.
 
 |*Tx watchdog*
-|Ferma le trasmissioni non presidiate dopo il numero di minuti impostato.
+|Arresta le trasmissioni non presidiate dopo il numero di minuti impostato.
 |===
 
 ==== Funzionalità aggiuntive
@@ -147,15 +151,15 @@ Queste opzioni provengono da WSJT-X Improved e non sono presenti in WSJT-X.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Mostra Stati USA*
-|Associa i locatori agli Stati USA e alle Province canadesi (utile senza
-JTAlert). Alcune griglie coprono più stati; in tal caso vengono elencati tutti.
+|Associa i locatori agli Stati USA e alle province canadesi (utile senza
+JTAlert). Alcuni locatori coprono più Stati; in tal caso vengono elencati tutti.
 
 |*Abilita le funzionalità di attesa*
 |Attiva *Wait and Reply*, *Wait and Call* e *Wait and Pounce* (predefinito).
-Vedi <<WAIT_FEATURES>>.
+Vedere <<WAIT_FEATURES>>.
 
 |*Pulire il nominativo DX dopo un QSO* / *Pulire la griglia DX dopo un QSO*
 |Svuota il campo Nominativo DX / Griglia DX quando il QSO viene registrato.
@@ -164,24 +168,24 @@ Vedi <<WAIT_FEATURES>>.
 |Aggiunge distanza e azimut ortodromico a ogni messaggio con un locatore valido.
 
 |*Cancella le decodificazioni dopo il cambio di banda* / *Cancella le decodifiche dopo il cambio di modo*
-|Svuota Attività di Banda quando cambi banda / modo.
+|Svuota Attività di Banda al cambio di banda / di modo.
 
 |*Comportamento alternativo del pulsante Cancella*
-|*Cancella* funziona come in JTDX: il clic sinistro svuota Attività di Banda,
-il clic destro svuota Frequenza Rx, il doppio clic svuota entrambi.
+|*Cancella* funziona come in JTDX: clic sinistro svuota Attività di Banda,
+clic destro svuota Frequenza Rx, doppio clic svuota entrambi.
 
 |*Imposta la frequenza RX uguale alla frequenza TX dopo i QSO*
-|Dopo la registrazione, l'Rx si sposta sulla tua frequenza Tx.
+|Dopo la registrazione, Rx si sposta sulla propria frequenza Tx.
 
 |*Band hopping ogni minuto*
-|Con il band hopping attivo, WS normalmente cambia banda ogni due minuti.
-Spunta questa opzione per cambiare banda ogni minuto.
+|Con il band hopping attivo, WS cambia normalmente banda ogni due minuti.
+Spuntare questa opzione per cambiare banda ogni minuto (vedere <<BAND_HOPPING>>).
 
 |*Allinea DXCC/distanza/azimut* e i due campi numerici
 |Allinea in colonne paese, distanza e azimut. Il primo campo imposta
-gli spazi tra messaggio e paese (anche senza *Align*), il
+gli spazi tra messaggio e paese (anche senza *Allinea*), il
 secondo gli spazi tra paese e distanza/azimut.
 |===
 
-NOTE: Se usi un nominativo con un prefisso o suffisso aggiuntivo, o vuoi
-collegare una stazione di questo tipo, leggi _Nonstandard Callsigns_ nella Guida utente WSJT-X.
+NOTE: Se si usa un nominativo con prefisso o suffisso aggiuntivo, o si vuole
+collegare una stazione di questo tipo, leggere _Nonstandard Callsigns_ nella WSJT-X User Guide.

@@ -63,7 +63,10 @@ extern "C"  {
   /* typedef for consistent gfortran ABI for charlen type hidden arguments */
 #if __GNUC__ > 7         ||  defined(__clang__)
 #if defined(__cplusplus) && !defined(__clang__)
+  /* C++ linkage: GCC 8.1's C++17 <cstddef> declares templates */
+extern "C++" {
 #include <cstddef>
+}
 #else
 #include <stddef.h>
 #endif

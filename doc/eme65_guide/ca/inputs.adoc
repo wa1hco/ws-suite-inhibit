@@ -1,0 +1,294 @@
+[[INPUTS]]
+== Entrades de receptor
+
+EME65 necessita dades I/Q d'una finestra de 96 kHz d'amplada (o 128, 192 o 256 kHz).
+La font es tria a la pestanya *I/O Devices* de Settings (<<SETTINGS_IO>>).
+
+[cols="2,5",options="header"]
+|===
+|Entrada |Per a què serveix
+
+|*Network* (per defecte)
+|Dades UDP en format Linrad d'un pont SDR (FlexRadio, SDRplay, RTL-SDR i
+altres ponts de la suite) o de Linrad. Una o dues polaritzacions. La
+freqüència central arriba amb el flux.
+
+|*SoundCard*
+|Un receptor amb sortida d'àudio I/Q cap a una targeta de so: dos canals
+per polarització, quatre amb *Xpol*.
+
+|*FlexRadio*
+|Un FlexRadio directament des de la xarxa, sense pont. Amb *Xpol* en un
+equip amb dues SCU: H i V als dos receptors de l'equip.
+
+|*RTL-SDR*
+|Un dongle RTL-SDR per USB, sense pont. Una polarització.
+
+|*SDRplay*
+|Un SDRplay RSP per USB, sense pont. Amb *Xpol* en un RSPduo: H i V als
+seus dos sintonitzadors.
+|===
+
+La freqüència de mostreig (*96000 Hz*, *128000 Hz*, *192000 Hz*, *256000 Hz*, o
+*95238 Hz* per a Linrad per la xarxa) és un ajust d'EME65: EME65 no la pren del flux, així
+que configura el pont o Linrad a la mateixa freqüència. Passar a una
+freqüència superior a 96000 Hz o deixar-la requereix reiniciar EME65.
+
+[[INPUT_NETWORK]]
+=== Network (ponts SDR, Linrad)
+
+Configura la sortida Linrad del pont (o la sortida de xarxa de Linrad)
+perquè enviï a aquest ordinador al *Port* configurat aquí (per defecte
+50004), a la freqüència de mostreig configurada aquí. La freqüència central
+del flux més *Fadd* (<<SETTINGS_STATION>>) és el centre del Wide Graph,
+tret que *Force Center Freq* hi estigui marcat. La barra d'estat mostra
+*Receiving I1* (una polarització) o *I2* (dues); vegeu <<STATUS_BAR>>.
+
+[[INPUT_SOUNDCARD]]
+=== SoundCard
+
+Tria el dispositiu d'entrada a la llista (columnes: número de dispositiu,
+canals, API i nom). A Windows la llista ofereix dispositius MME i, quan la
+biblioteca PortAudio instal·lada ho admet, dispositius ASIO: algunes
+targetes de quatre canals per a dues polaritzacions només lliuren les
+quatre entrades a través d'ASIO. Només es llisten els dispositius que
+admeten la freqüència de mostreig seleccionada. *Swap I/Q* i *Gain* només
+s'apliquen a la targeta de so. Ajusta la freqüència de recepció amb *Force
+Center Freq* al Wide Graph (altrament EME65 suposa 144,125 MHz).
+
+[[INPUT_FLEX]]
+=== FlexRadio
+
+image::settings-io_devices-flex.png["I/O Devices amb FlexRadio seleccionat",align="center"]
+
+EME65 es connecta a l'equip pel seu compte. Tria l'equip a la llista
+*Radio*: els equips detectats a la xarxa (el seu tooltip indica si hi ha
+SmartSDR i si hi ha una plaça de client lliure), *First radio found*, o *At
+this address:* amb una adreça IP al camp, per a un equip on no arriba la
+difusió (una altra subxarxa, una VPN).
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*H (X)*
+|Port d'antena del receptor 1, la polarització H (X): ANT1, ANT2, RX_A,
+RX_B, o un port de transvertidor (XVTA, XVTB). Per defecte ANT1.
+
+|*V (Y)*
+|Port d'antena del receptor 2, la polarització V (Y), que es fa servir amb
+*Xpol*. Per defecte ANT2. Ha de ser a l'altra SCU de l'equip (FLEX-6600,
+6700, 8600): RX_A i XVTA comparteixen una SCU, RX_B i XVTB l'altra; ANT1 i
+ANT2 van a la que estigui lliure. Apareix un avís en vermell quan H i V
+comparteixen una SCU.
+
+|*Own panadapters* / *Attach to SmartSDR*
+|*Own panadapters*: EME65 és un client propi i obre H i V a la freqüència
+central del Wide Graph; no cal SmartSDR, però l'equip necessita una plaça
+de client lliure. *Attach to SmartSDR*: EME65 transmet els panadaptadors
+que SmartSDR o un Maestro té oberts (H a l'antena H, V a l'antena V, la
+mateixa freqüència) i en segueix la sintonia.
+
+|*V follows H*
+|*Attach to SmartSDR* amb *Xpol* (activat per defecte, té efecte
+immediatament): SmartSDR i el Maestro recentren cada panadaptador pel seu
+compte quan una slice se sintonitza fora d'ell, de manera que H i V aviat
+queden a uns quants kHz de distància. Quan tots dos panadaptadors porten 1 s sense
+moure's, EME65 porta el panadaptador de V al centre d'H, sintonitza la slice
+de V a la freqüència de la slice d'H (mai mentre transmet) i calibra.
+Desactivat: V queda fora fins que tu mateix poses tots dos panadaptadors en
+un mateix centre.
+
+|*Calibrate H/V after each retune*
+|Amb *Xpol* (activat per defecte): després de cada canvi de la freqüència
+central, el receptor 2 passa a l'antena H durant uns 3 s, s'alinea en
+temps i fase amb el receptor 1 i torna a V. Desactivat, cal tornar a
+trobar *Dphi* després de cada resintonia. EME65 sempre calibra en
+iniciar-se.
+|===
+
+* Amb panadaptadors propis, el camp de freqüència central del Wide Graph i
+el camp *Frequency* del Radio panel sintonitzen tots dos receptors.
+* Un equip amb una sola SCU (per exemple el FLEX-6400) només dona H.
+* *Own panadapters* quan una altra estació (SmartSDR, un Maestro) ja té els
+seus panadaptadors a la banda: l'equip no en té cap més per a EME65. Llavors
+EME65 no es registra a l'equip en absolut, de manera que no pot destorbar
+aquesta estació; el Radio panel diu *Not connected* i el motiu, i EME65 ho
+torna a provar cada 30 s. Fes servir *Attach to SmartSDR*, o inicia EME65
+abans que SmartSDR.
+* *Attach to SmartSDR* sense cap SmartSDR ni Maestro a l'equip: el Radio
+panel diu *Waiting for SmartSDR*, i EME65 ho torna a provar cada 5 s.
+* La freqüència de mostreig és de 96 o 192 kHz (no 128 ni 256 kHz); *Port* no es fa servir.
+* Les slices d'EME65 no transmeten mai.
+* Els missatges d'estat apareixen a la barra d'estat; EME65 també els
+escriu a `flexradio.log` a la carpeta de dades.
+
+El Radio panel mostra els receptors, els seus guanys i nivells
+(<<RADIO_PANEL>>).
+
+[[INPUT_RTLSDR]]
+=== RTL-SDR
+
+image::settings-io_devices-rtl.png["I/O Devices amb RTL-SDR seleccionat",align="center"]
+
+Un receptor, sense *Xpol*. La seva finestra (de 96 a 256 kHz) se situa
+a la freqüència central del Wide Graph, amb l'LO del dongle per sota de la
+finestra perquè el pic de DC en quedi fora. Per resintonitzar, escriu la
+freqüència al camp central del Wide Graph. A Windows `rtlsdr.dll` ve amb
+EME65; el dongle necessita el controlador WinUSB (Zadig). Sense la
+biblioteca, el botó d'opció surt en gris i el seu tooltip n'indica el
+motiu.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*RTL-SDR:*
+|El dongle pel seu número de sèrie USB, o *First dongle found*.
+
+|*Gain*
+|Guany fix del sintonitzador (per defecte 29,7 dB). Un guany fix manté
+estable el nivell de soroll d'un període a l'altre.
+
+|*Correction*
+|Correcció de freqüència del rellotge del dongle en ppm: positiva quan
+mostra les estacions massa baixes (1 ppm són 144 Hz a 144 MHz).
+
+|*AGC*
+|L'AGC propi del sintonitzador en lloc del guany fix. Desactivat és millor
+per a EME.
+
+|*Bias-T (LNA power)*
+|Alimenta un preamplificador de pal pel cable coaxial (RTL-SDR Blog V3/V4 i
+altres dongles amb bias-T). Assegura't que el preamplificador està fet per a
+4,5 V i que res més de la línia no es veu afectat per la tensió contínua.
+
+|*Level*
+|Nivell de sortida en dB (per defecte -40 dB), vegeu <<INPUT_LEVEL>>.
+Té efecte immediatament mentre el canvies; *Cancel* restableix el nivell
+anterior.
+|===
+
+[[INPUT_SDRPLAY]]
+=== SDRplay
+
+image::settings-io_devices-sdrplay.png["I/O Devices amb SDRplay seleccionat",align="center"]
+
+Un receptor o, amb *Xpol*, els dos sintonitzadors d'un RSPduo
+(<<INPUT_RSPDUO>>). La finestra se situa a la freqüència central del Wide
+Graph, amb l'LO per sota de la finestra. Necessita l'API de SDRplay
+instal·lada (de sdrplay.com, com per a SDRuno); sense l'API el botó
+d'opció surt en gris i el seu tooltip n'indica el motiu. Un RSP només el
+pot fer servir un programa alhora.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*SDRplay:*
+|L'RSP pel seu número de sèrie, o *First RSP found*.
+
+|*Tuner*
+|Només RSPduo: sintonitzador *1 (A)* o *2 (B)*, cadascun amb el seu propi
+port d'antena. Només el sintonitzador 2 té el bias-T.
+
+|*Correction*
+|Correcció de freqüència en ppm, com per a l'RTL-SDR.
+
+|*LNA state*
+|0 = màxim guany, més alt = menys guany (per defecte 2). Es rebaixa
+automàticament a l'estat més alt que té l'RSP a la banda.
+
+|*IF AGC*
+|L'AGC d'FI de l'API en lloc de la reducció de guany fixa. Desactivat és
+millor per a EME: amb l'AGC el nivell de soroll salta quan apareixen i
+desapareixen senyals forts.
+
+|*IF gain red.*
+|Reducció fixa del guany d'FI, de 20 a 59 dB (per defecte 40): més =
+menys guany.
+
+|*Bias-T (LNA power)*
+|Alimenta un preamplificador de pal (RSP1A/1B, RSP2, RSPdx, RSPduo al
+sintonitzador 2) amb els 4,7 V de l'RSP.
+
+|*Level*
+|Nivell de sortida en dB (per defecte -25 dB), vegeu <<INPUT_LEVEL>>.
+Té efecte immediatament mentre el canvies; *Cancel* restableix el nivell
+anterior.
+|===
+
+*LNA state*, *IF AGC* i *IF gain red.* tenen efecte en prémer
+*OK*, sense reiniciar l'entrada.
+
+[[INPUT_XVTR]]
+==== Darrere d'un transvertidor (RTL-SDR, SDRplay)
+
+Quan l'RTL-SDR o l'SDRplay està connectat a la FI d'un transvertidor (per exemple
+28 MHz darrere d'un transvertidor de 2 m), fes servir el quadre
+*Transverter (RTL-SDR, SDRplay)* de la pestanya *I/O Devices*:
+
+. Escriu la *SDR IF (MHz)*, és a dir, la freqüència on surt l'inici de cada banda del
+  seu transvertidor (p. ex. 28).
+. Marca les bandes que passen per un transvertidor. En marcar una banda s'omple el
+  seu *Fadd (MHz)*: inici de la banda menys la FI (2 m: 144 - 28 = 116). *Fill ticked bands*
+  omple (sobreescriu) totes les files marcades. Qualsevol Fadd es pot editar.
+. Deixa a 0 el *Fadd* de la pestanya *Station*.
+. Escriu la freqüència real al camp central del Wide Graph, p. ex. 144.13.
+
+Aleshores EME65 sintonitza l'SDR a aquesta freqüència menys el Fadd de la banda
+(28,13 MHz) i mostra la freqüència de RF. Una freqüència d'una banda no marcada
+sintonitza l'SDR directament allà i fa servir l'únic *Fadd* de la pestanya
+*Station*. Per a les altres entrades el quadre surt en gris: els ponts SDR tenen la
+seva pròpia llista de transvertidors per banda.
+
+[[INPUT_RSPDUO]]
+==== RSPduo com a receptor H/V
+
+Amb *Xpol* marcat i un RSPduo seleccionat, EME65 fa funcionar els dos
+sintonitzadors a la mateixa freqüència: H al sintonitzador triat a
+*Tuner*, V a l'altre. Si l'RSPduo no està lliure per a l'ús amb dos
+sintonitzadors (un altre programa fa servir un sintonitzador) o l'RSP no és
+un RSPduo, EME65 fa servir un sol receptor i la línia d'estat ho indica. La
+fase entre els dos sintonitzadors canvia a cada resintonia i a cada inici:
+després cal tornar a trobar *Dphi* (<<XPOL>>).
+
+[[INPUT_LEVEL]]
+=== Ajust del nivell
+
+Per a les entrades integrades RTL-SDR i SDRplay, *Level* fa el paper de la
+First FFT amplitude de Linrad: ajusta'l de manera que *Rx noise* a la barra
+d'estat marqui uns 20 dB sense senyal. Més alt retalla els senyals forts;
+molt més baix perd els febles. Si *Rx noise* marca 0 durant 10 s, la línia
+d'estat de l'entrada avisa que el nivell és massa baix. Mantén fix el guany del receptor (AGC
+desactivat) perquè el nivell de soroll, i el soroll solar, continuïn sent
+comparables d'un període a l'altre.
+
+[[XPOL]]
+=== Dues polaritzacions (Xpol)
+
+Marca *Xpol* a la pestanya *Station* quan l'entrada lliura dues
+polaritzacions: Linrad o un pont amb dos canals, una targeta de so de
+quatre canals, un FlexRadio amb dues SCU o un RSPduo. Llavors EME65 cerca
+la polarització de cada senyal, la mostra a la columna *Pol* i suggereix la
+polarització de TX.
+
+[cols="2,5",options="header"]
+|===
+|Ajust |Què fa
+
+|*+* / *x*
+|Antenes orientades horitzontalment i verticalment (*+*), o a 45° (*x*).
+
+|*Dphi*
+|Desplaçament de fase entre els dos canals en graus (-180 a 180), per
+corregir una diferència de fase dels camins de recepció.
+
+|menu:Setup[Find Delta Phi]
+|Descodifica el període més recent a la freqüència de QSO amb 12 passos de
+fase i escriu el valor que millor s'ajusta a la finestra principal
+(`Best-fit Dphi =
+... deg`). Introdueix-lo com a *Dphi*. Necessita *Xpol* i un senyal JT65 a
+la freqüència de QSO.
+|===
+

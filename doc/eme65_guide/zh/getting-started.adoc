@@ -1,0 +1,60 @@
+[[GETTING_STARTED]]
+== 入门
+
+=== 各个窗口
+
+[cols="2,5",options="header"]
+|===
+|窗口 |显示内容
+
+|**主窗口**（<<MAIN_WINDOW>>）
+|QSO 频率上的解码结果、发射信息、用于
+监听、解码和发射的按钮，以及状态栏。
+
+|**Wide Graph**（<<WIDE_GRAPH>>）
+|整个接收窗口的瀑布图（上部）和 QSO 频率附近的放大瀑布图
+（下部），其上标有解码出的呼号。
+启动时总是打开。
+
+|**Messages**（<<MESSAGES>>）
+|整个窗口最近几分钟内的所有解码结果，按频率排列。
+
+|**Band Map**（<<BAND_MAP>>）
+|每个电台一行：频率（kHz）和呼号。
+
+|**Astronomical Data**（<<ASTRO>>）
+|月球和太阳的位置、多普勒、天空温度。
+
+|**Radio**（<<RADIO_PANEL>>）
+|FlexRadio 作为输入时，显示该电台及其两台接收机。
+|===
+
+EME65 会记住哪些窗口处于打开状态以及它们的位置。
+
+=== 首次启动
+
+. 打开 menu:Setup[Options]（kbd:[F2]）。在 **Station** 选项卡中填写 **My Call**
+和 **My Grid**，网格最好填 6 个字符（解码录制的
+文件时需要）。
+. 在 **I/O Devices** 选项卡中选择输入源和采样率
+（见 <<INPUTS>>）。使用两个极化时，请勾选 **Station** 选项卡中的 **Xpol**。
+. 在 **Mode** 菜单中选择要解码的模式（默认 JT65B 和 Q65B）。
+. 设置接收频率：使用 SDR bridge 或 Linrad 时，频率随
+数据流一起到达；使用内置输入时，请在 Wide Graph 的中心频率
+字段中输入（<<WIDE_GRAPH_CONTROLS>>）。
+. 要用 WS 进行通联，请在此处勾选 menu:WS[Send data to WS]，并在 WS 中勾选
+menu:解码[连接 WS 与 WS-MAP/EME65]（见 <<WS_LINK>>）。
+
+=== 解码的工作方式
+
+EME65 以一分钟为周期工作，与计算机时钟同步。
+每个周期的解码会启动两次：约在第 52 秒，以及在
+第 56 秒整个 Q65 发射到达之后再启动一次。在 **Mode** 菜单中同时选择 JT65 和 Q65 时，
+两者在同一周期内解码。
+
+* **宽带** 解码覆盖 Wide Graph 上 **Span** 和 **Offset**
+所选的整个窗口。结果进入 **Messages** 和 **Band Map**。
+* QSO 频率上（**Tol** 范围内）的 **窄带** 解码结果进入
+主窗口。
+
+请使计算机时钟的误差保持在一秒以内。

@@ -7,89 +7,113 @@ image::settings-radio.png["Impostazioni, scheda Radio",align="center"]
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Rig*
-|Il modello della tua radio, oppure un programma di controllo che gestisce la radio (DX Lab Suite
+|Il modello della propria radio, oppure un programma di controllo che gestisce la radio (DX Lab Suite
 Commander, Flrig, Ham Radio Deluxe, Hamlib NET rigctl, OmniRig Rig 1/2,
-TCI Client). *Nessuno* significa nessun controllo CAT.
+MultiRig Rig 1-4 (MultiRig.Net, il successore di OmniRig, solo Windows),
+TCI Client). *Nessuno* significa nessun controllo CAT. *FlexRadio (direct)*
+controlla una FlexRadio via rete senza scheda audio, DAX né programma CAT,
+vedere <<FLEXRADIO>>.
 
 |*Intervallo di Interrogazione*
-|Ogni quanto WS legge frequenza e modo dal rig. 1–3 s va bene per la maggior parte
-delle radio. Disattivato per i rig che segnalano da soli le variazioni.
+|Ogni quanto WS legge frequenza e modo dall'apparato. 1–3 s va bene per la maggior parte
+delle radio. Disattivato (grigio) per gli apparati che segnalano da soli le variazioni.
 |===
 
 ==== Controllo CAT
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Porta*
-|La porta seriale della tua interfaccia CAT (ad es. COM3 o /dev/ttyUSB0). Per un
+|La porta seriale dell'interfaccia CAT (ad es. COM3 o /dev/ttyUSB0). Per un
 programma di controllo diventa *Server di rete* o *Server TCI*
-(`host:port`); lasciala vuota per il valore predefinito su questo computer. Per
+(`host:port`); lasciarla vuota per il valore predefinito su questo computer (per TCI
+`127.0.0.1:40001`, che l'elenco propone). Per
 alcuni kit SDR diventa *Dispositivo USB*.
 
 |*Baud Rate* / *Bit di dati* / *Bits di Stop*
 |Devono corrispondere al menu CAT della radio. *Predefinito* mantiene il valore che Hamlib
-conosce per il tuo modello.
+conosce per il modello.
 
 |*Handshake*
 |Di solito *Nessuno*. Alcune radio, in particolare alcuni Kenwood, richiedono
-*Hardware* (RTS/CTS). Un'impostazione errata rende il CAT non responsivo.
+*Hardware* (RTS/CTS). Un'impostazione errata lascia il CAT senza risposta.
 
 |*Forza Linee di controllo* *DTR:* / *RTS:*
 |Mantiene DTR o RTS permanentemente *Alto* o *Basso*, ad es. per alimentare
-un'interfaccia. Lascia vuoto se non sei certo che serva. Non disponibile per una
+un'interfaccia. Lasciare vuoto se non si è certi che serva. Non disponibile per una
 linea usata per il PTT sulla stessa porta.
+
+|*Share rig on port*
+|WS avvia un server per l'apparato (`rigctld-ws`) su questa porta
+(da 1024 a 65535, predefinita 4532), così altri programmi possono usare l'apparato
+contemporaneamente: un secondo WS, oppure un logger come Log4OM, N1MM Logger+ o
+GridTracker. Questi si collegano con il rig *Hamlib NET rigctl* a
+`127.0.0.1:<port>`. Anche WS stesso comunica con l'apparato tramite il server. Se
+sulla porta risponde già un server (ad esempio quello di un'altra
+istanza di WS), WS usa quello. Disponibile solo per gli apparati che Hamlib pilota
+direttamente tramite una porta seriale, USB o di rete; disattivato per *Nessuno*,
+*Hamlib NET rigctl*, FLRig (che serve già da sé più programmi), OmniRig,
+DX Lab Suite Commander, Ham Radio Deluxe e TCI.
 |===
+
+Con *Share rig on port*, il PTT *DTR* o *RTS* viene gestito dal server,
+e WS manda in trasmissione l'apparato tramite questo. *Abilita inibizione TX* blocca comunque le
+trasmissioni proprie di WS; i programmi che mandano in trasmissione da sé l'apparato condiviso non
+vengono fermati.
+Il server si arresta quando si toglie la spunta all'opzione o si chiude WS; i programmi che
+lo usano perdono l'apparato in quel momento.
 
 ==== Aggiorna Hamlib
 
 Queste opzioni provengono da WSJT-X Improved e non sono presenti in WSJT-X. Funzionano
 solo su Windows; su Linux e macOS il riquadro si chiama *Hamlib Version*
-e mostra solo la versione in uso.
+e mostra soltanto la versione in uso.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*64-bit* / *32-bit*
-|Quale DLL di Hamlib scaricare. Scegli quella corrispondente alla tua installazione di WS.
+|Quale DLL di Hamlib scaricare. Scegliere quella corrispondente alla propria installazione di WS.
 
 |*Aggiorna Hamlib*
-|Scarica la DLL di Hamlib più recente, che spesso aggiunge o corregge il supporto ai rig.
-La DLL attuale viene conservata come backup. Riavvia WS per usare quella nuova.
+|Scarica la DLL di Hamlib più recente, che spesso aggiunge o corregge il supporto di apparati.
+Se un server non risponde, WS prova il successivo.
+La DLL attuale viene conservata come backup. Riavviare WS per usare quella nuova.
 
 |*Ripristina aggiornamento*
 |Torna alla DLL di backup, anche in questo caso dopo un riavvio.
 
 |*In uso* / *Backup eseguito*
-|La versione di Hamlib con cui WS è in esecuzione e la versione del backup.
+|La versione di Hamlib in uso da WS e la versione del backup.
 |===
 
 ==== Metodo PTT
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*VOX*
-|Il VOX della radio manda in trasmissione il trasmettitore. Non serve alcuna interfaccia.
+|Il VOX della radio manda in trasmissione il trasmettitore. Non richiede interfaccia.
 
 |*CAT*
-|PTT tramite comando CAT, se il rig lo supporta. Di solito la scelta giusta
+|PTT tramite comando CAT, se l'apparato lo supporta. Di solito la scelta giusta
 con un programma di controllo come OmniRig o Flrig.
 
 |*DTR* / *RTS*
-|Una linea di controllo seriale manda in trasmissione il rig. Molte radio USB possono associare questa linea al
+|Una linea di controllo seriale manda in trasmissione l'apparato. Molte radio USB possono associare questa linea al
 PTT (Icom: USB SEND, Yaesu: PC KEYING). *RTS* non è disponibile sulla
 porta CAT con handshake *Hardware*.
 
 |*Porta*
 |Porta seriale per *DTR* / *RTS*; può essere la stessa della porta CAT. Il valore
-*CAT* è per interfacce come OmniRig che commutano le linee da remoto.
+*CAT* è per interfacce come OmniRig che commutano le linee a distanza.
 
 |*Abilita inibizione TX*
 |Per stazioni che condividono una banda con una radio prioritaria (solo PTT *DTR* / *RTS*):
@@ -100,21 +124,21 @@ un altro programma può tenere WS fuori dall'aria mentre quella radio trasmette.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Rear/Data* / *Front/Mic*
-|Seleziona tramite CAT l'ingresso audio Tx del rig, se la radio lo supporta.
-Attivo solo con metodo PTT *CAT*. *Rear/Data* è di solito la scelta migliore.
+|Seleziona tramite CAT l'ingresso audio Tx dell'apparato, se la radio lo supporta.
+Attivo solo con il metodo PTT *CAT*. Di solito *Rear/Data* è la scelta migliore.
 |===
 
 ==== Modo
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Nessuno* / *USB* / *Data/Pkt*
-|Il modo che WS imposta sulla radio. *Data/Pkt* se il rig lo prevede (spesso
+|Il modo che WS imposta sulla radio. *Data/Pkt* se l'apparato lo prevede (spesso
 seleziona l'ingresso audio posteriore e un filtro più largo), altrimenti *USB*.
 *Nessuno* lascia il modo invariato.
 |===
@@ -123,37 +147,44 @@ seleziona l'ingresso audio posteriore e un filtro più largo), altrimenti *USB*.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Rig*
-|Usa lo split della radio (VFO A e B).
+|Usa lo split proprio della radio (VFO A e B).
 
 |*Simula*
-|Usa solo il VFO A e lo risintonizza a ogni trasmissione. Funziona con qualsiasi rig.
+|Usa solo il VFO A e lo risintonizza per ogni trasmissione. Funziona con qualsiasi apparato.
 
 |*Nessuno*
 |Nessuno split (sconsigliato).
 |===
 
-Con lo split, WS sposta la frequenza di sintonia Tx a passi di 500 Hz in modo che l'audio Tx
+Con lo split, WS sposta la frequenza di Tx a passi di 500 Hz in modo che l'audio Tx
 resti tra 1500 e 2000 Hz. Le armoniche audio cadono così fuori dal filtro della
-radio e il segnale resta pulito. Questo vale in FT4, FT8 e
-FST4, e in tutti i modi quando *Abilita le funzioni VHF e sottomodalità* è spento.
-Anche il tracciamento Doppler richiede lo split.
+radio e il segnale resta pulito. Sotto i 48 MHz questo vale in tutti i modi.
+Da 48 MHz in su vale ugualmente in tutti i modi, a meno che
+*Decodifica dopo il ritardo EME* (scheda *Generale*) sia attivo: allora solo FT2,
+FT4, FT8 e FST4 spostano la frequenza, mentre negli altri modi resta dov'è, come
+d'uso in EME. Lo split resta comunque attivo, perché l'inseguimento del Doppler
+lo richiede.
+
+WS si basa sulla frequenza che mostra. Con un transverter, inserite il suo
+offset nella scheda *Frequenze* (*Informazioni Stazione*) così che WS mostri la
+banda reale; altrimenti disattivate *Simula*.
 
 ==== Test CAT e Prova-PTT
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Test CAT*
 |Si collega alla radio con queste impostazioni. Verde: OK. Rosso: errore, con
 un messaggio.
 
 |*Prova-PTT*
-|Manda in trasmissione il trasmettitore senza audio; fai di nuovo clic per rilasciare. Verifica che
-rig e interfaccia commutino come previsto. Con *VOX* usa invece *Accorda* nella
+|Manda in trasmissione il trasmettitore senza audio; un nuovo clic lo rilascia. Verificare che
+apparato e interfaccia commutino come previsto. Con *VOX* usare invece *Accorda* nella
 finestra principale.
 |===
 
@@ -163,21 +194,22 @@ Queste opzioni provengono da WSJT-X Improved e non sono presenti in WSJT-X.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Mostra PWR, SWR e ALC*
-|Durante la trasmissione mostra la potenza di uscita (in watt, accanto al cursore *Pwr*)
-e SWR e ALC nella barra di stato. Un SWR sopra 1,5 colora il campo di
-giallo, sopra 2,0 di rosso. Richiede un rig che riporti questi valori; non
+|Durante la trasmissione mostra la potenza d'uscita (in watt, accanto al cursore *Pwr*)
+e SWR e ALC nella barra di stato. Con un SWR sopra 1,5 il campo diventa
+giallo, sopra 2,0 rosso. Funziona anche con *FlexRadio (direct)*. Richiede un
+apparato che fornisca questi valori; non
 disponibile con *Nessuno*, OmniRig, DX Lab Suite Commander, Ham Radio Deluxe
 o i Kenwood TS-480/850/870.
 
 |*Interrompere la trasmissione quando SWR > 2,5*
-|Interrompe subito la trasmissione e mostra un avviso. Controlla l'antenna.
+|Interrompe subito la trasmissione e mostra un avviso. Controllare l'antenna.
 
 |*Evidenzia ALC > 50%* / *Evidenzia ALC > 90%*
-|Colora il campo di stato di giallo / rosso quando l'ALC supera il limite, così
-ti accorgi del sovrapilotaggio.
+|Il campo di stato diventa giallo / rosso quando l'ALC supera il limite, così
+ci si accorge di un pilotaggio eccessivo.
 |===
 
 Le ultime tre opzioni richiedono *Mostra PWR, SWR e ALC*.

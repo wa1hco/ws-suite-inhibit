@@ -12,6 +12,8 @@ set (common_SRCS
 # and the installer link to (PROJECT_MANUAL). The WSJT-X User Guide sources
 # below it in user_guide/ are kept for reference but no longer built.
 set (WSG_SRCS
+  flexradio.adoc
+  hv-instances.adoc
   intro-variants.adoc
   main-window.adoc
   menus-1.adoc
@@ -354,6 +356,26 @@ foreach (lang ${LANGUAGES})
     )
   list (APPEND htmls "${html}")
   list (APPEND pdfs "${pdf}")
+endforeach ()
+
+# The WS-MAP and EME65 User Guides (doc/wsmap_guide, doc/eme65_guide), HTML
+# only: wsmap-main_<lang>.html and eme65-main_<lang>.html, the names their
+# Help menus open. Their pictures are rendered from the .ui forms by the
+# tools in each guide's folder (see its README.txt). N6NU, 2026-11-15.
+foreach (_guide wsmap eme65)
+  file (GLOB _guide_imgs ${CMAKE_CURRENT_SOURCE_DIR}/${_guide}_guide/en/images/*.png)
+  foreach (lang ${LANGUAGES})
+    file (GLOB _guide_srcs ${CMAKE_CURRENT_SOURCE_DIR}/${_guide}_guide/${lang}/*.adoc)
+    document(
+      HTML
+      SOURCE ${_guide}_guide/${_guide}-main.adoc
+      LANG "${lang}"
+      OUTPUT html
+      ASCIIDOCTOR_OPTIONS -d book -a data-uri -a toc=left
+      DEPENDS ${_guide_srcs} ${_guide_imgs}
+      )
+    list (APPEND htmls "${html}")
+  endforeach ()
 endforeach ()
 
 add_custom_target (docs ALL DEPENDS ${htmls} ${pdfs})

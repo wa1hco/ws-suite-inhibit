@@ -7,53 +7,53 @@ image::settings-frequencies.png["Impostazioni, scheda Frequenze",align="center"]
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Inclinazione* / *Intercetta*
-|Corregge un errore noto della frequenza di sintonia del rig: +
-`frequenza rig = Intercetta + (1 + Inclinazione / 1 000 000) × f` +
-con *Intercetta* in Hz e *Inclinazione* in ppm. Le frequenze inviate al rig e
-rilette da esso vengono corrette, così WS mostra la frequenza reale. Lascia
-entrambi a 0 se il rig è preciso.
+|Corregge un errore noto della sintonia dell'apparato: +
+`rig frequency = Intercept + (1 + Slope / 1 000 000) × f` +
+con *Intercetta* in Hz e *Inclinazione* in ppm. Le frequenze inviate all'apparato e
+lette da esso vengono corrette, così WS mostra la frequenza reale. Lasciare
+entrambi i valori a 0 se l'apparato è preciso.
 |===
 
 TIP: Come misurare questi valori è descritto in _Frequency Calibration_
-nella Guida utente WSJT-X (modo FreqCal).
+nella WSJT-X User Guide (modo FreqCal).
 
 ==== Frequenze di Lavoro
 
-Le frequenze proposte nel selettore di banda della finestra principale. WS mostra
-solo le voci per la tua *Regione IARU* (scheda *Generale*) e il modo corrente.
-Fai doppio clic su una cella per modificarla.
+Le frequenze offerte nel selettore di banda della finestra principale. WS mostra
+solo le voci per la propria *Regione IARU* (scheda *Generale*) e per il modo attuale.
+Un doppio clic su una cella permette di modificarla.
 
 [cols="2,5",options="header"]
 |===
-|Colonna |Cosa fa
+|Colonna |Funzione
 
 |*Regione IARU* / *Modo*
-|Dove e per quale modo la voce viene proposta. Le voci con *Tutto* vengono
-proposte ovunque / in ogni modo.
+|Dove e per quale modo viene offerta la voce. Le voci con *Tutto* vengono
+offerte ovunque / in ogni modo.
 
 |*Frequenza*
 |La frequenza di sintonia in MHz.
 
 |*Pref*
-|La voce preferita per la sua banda e il suo modo. WS la usa quando fai clic su un pulsante
-di banda (menu:Vista[]) o quando cambia banda da solo (band hopping). Per ogni banda e
-modo può essere preferita una sola voce.
+|La voce preferita per la sua banda e il suo modo. WS la usa quando si fa clic su un pulsante
+di banda (menu:Vista[]) o quando cambia banda da solo (band hopping). Per ogni banda e modo
+può esserci una sola voce preferita.
 
 |*Descrizione*
-|La tua etichetta per la voce, mostrata nel selettore di banda.
+|Un'etichetta personale per la voce, mostrata nel selettore di banda.
 
 |*Data/Ora inizio* / *Data/Ora fine*
-|La voce viene proposta solo in questo intervallo, ad es. per una DXpedition. Vuoto = sempre.
+|La voce viene offerta solo in questo periodo, ad es. per una DXpedition. Vuoto = sempre.
 |===
 
-Fai clic destro sulla tabella per queste azioni:
+Con un clic destro sulla tabella sono disponibili queste azioni:
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Elimina*
 |Rimuove le voci selezionate.
@@ -67,37 +67,63 @@ Banda/Modo*, *Descrizione* e un intervallo di date facoltativo.
 
 |*Salva come ...*
 |Salva l'elenco in un file; un nome che termina con `.qrg.json` produce un file JSON.
-Se ci sono voci selezionate, WS chiede se salvare solo quelle.
+Se sono selezionate delle voci, WS chiede se salvare solo quelle.
 
 |*Unisci ...*
 |Aggiunge all'elenco le voci di un file `.qrg` o `.qrg.json`.
+
+|*Aggiungi frequenze suggerite ...*
+|Apre l'elenco delle frequenze integrate (vedere sotto).
 
 |*Ripristina*
 |Ripristina l'elenco predefinito (WS chiede prima conferma).
 |===
 
-==== Informazioni Stazione
+===== Frequenze suggerite
 
-Dati della stazione per banda. Fai doppio clic su una cella per modificarla.
+Quando una nuova versione di WS porta frequenze che mancano nel proprio elenco,
+sopra la tabella compare un avviso: _Sono disponibili nuove frequenze
+suggerite_. Si possono aggiungere senza reimpostare il proprio elenco.
 
 [cols="2,5",options="header"]
 |===
-|Colonna |Cosa fa
+|Controllo |Funzione
+
+|*Sfoglia suggerimenti...*
+|Apre *Aggiungi frequenze suggerite*: un elenco delle frequenze integrate
+con *Banda*, *Modo*, *Regione*, *Frequenza di sintonia*, *Descrizione* e
+*Stato* (*Nuova*, o già presente nel proprio elenco). Si può filtrare per *Banda* e *Modo*,
+oppure con *Solo nuovi suggerimenti*, *Mostra le frequenze già presenti nel mio elenco* e
+*Mostra solo selezionate*. Spuntare quelle desiderate e fare clic su *Aggiungi selezionate*.
+Vengono mantenute quando si chiude *Impostazioni* con *OK*.
+
+|*Nascondi*
+|Nasconde l'avviso. Ricompare solo quando una versione successiva porta altre
+nuove frequenze.
+|===
+
+==== Informazioni Stazione
+
+Dati della propria stazione per ogni banda. Un doppio clic su una cella permette di modificarla.
+
+[cols="2,5",options="header"]
+|===
+|Colonna |Funzione
 
 |*Banda*
 |La banda a cui si riferisce la riga.
 
 |*Offset*
-|Viene sommato alla frequenza visualizzata per ottenere la frequenza del rig, per i
-transverter. Esempio: 144 MHz con una IF a 28 MHz richiede -116 MHz. Predefinito 0.
+|Viene sommato alla frequenza visualizzata per ottenere la frequenza dell'apparato, per
+i transverter. Esempio: 144 MHz con una IF a 28 MHz richiede -116 MHz. Predefinito 0.
 
 |*Descrizione Antenna*
-|Inviata a PSK Reporter mentre sei su questa banda.
+|Inviata a PSK Reporter mentre si opera su questa banda.
 |===
 
-Fai clic destro sulla tabella per *Elimina* (rimuove le righe selezionate) e
+Con un clic destro sulla tabella sono disponibili *Elimina* (rimuove le righe selezionate) e
 *Inserisci ...* (aggiunge una riga: *Banda*, *Offset (MHz)*, *Antenna*).
 
-TIP: Per creare rapidamente le righe, seleziona le voci in *Frequenze di Lavoro* (kbd:[Ctrl]+kbd:[A]
-per tutte) e trascinale su *Informazioni Stazione*. Poi completa offset e
+TIP: Per creare rapidamente le righe, selezionare voci in *Frequenze di Lavoro* (kbd:[Ctrl]+kbd:[A]
+per tutte) e trascinarle su *Informazioni Stazione*. Poi compilare offset e
 antenne.

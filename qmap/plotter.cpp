@@ -1,6 +1,8 @@
 #include "plotter.h"
 #include <math.h>
 #include <algorithm>
+#include <cstdlib>
+#include <QWheelEvent>
 #include <QDebug>
 #include <fstream>
 #include <iostream>
@@ -315,6 +317,33 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
   m_ScalePixmap.fill(Qt::white);
   painter0.drawRect(0, 0, w, 30);
 
+  if (m_wideTune) {
+    // FT8/FT4-wide: the view starts anywhere and zooms far in, so ticks sit on
+    // round kHz at their true positions (same mapping as XfromFreq): a minor
+    // tick every kHz when there is room (else 2, 5, ...), labels as close as
+    // they fit (1, 2, 5, 10 ... kHz).
+    const double pxPerKhz = w / std::max(1e-3, double(m_fSpan));
+    static const int steps[] = {1, 2, 5, 10, 20, 50, 100, 200};
+    int minor = 200, major = 200;
+    for (int s : steps) if (s * pxPerKhz >= 8)  { minor = s; break; }
+    for (int s : steps) if (s >= minor && s * pxPerKhz >= metrics.horizontalAdvance("0000") + 12) { major = s; break; }
+    if (major % minor) minor = major / 5;         // 2 vs 5, 20 vs 50: ticks must land on the labels
+    for (qint64 f = (m_StartFreq / minor) * minor; f <= m_StartFreq + m_fSpan; f += minor) {
+      x = int((f - m_StartFreq) * pxPerKhz + 0.5);
+      if (x < 0 || x > w) continue;
+      const bool isMajor = (f % major) == 0;
+      painter0.drawLine(x, isMajor ? 18 : 24, x, 30);
+      if (isMajor) {
+        const QString t = QString::number(f);
+        const int tw = metrics.horizontalAdvance(t);
+        const int tx = std::max(1, std::min(x - tw / 2, w - tw - 1));   // kept inside the scale
+        painter0.drawText(QRect(tx, 0, tw + 2, 20), Qt::AlignLeft | Qt::AlignVCenter, t);
+      }
+    }
+    drawModeSegments(painter0, w);
+    painter0.setFont(Font);
+    painter0.setPen(Qt::black);
+  } else {
   //draw tick marks on wideband (upper) scale
   pixperdiv = FreqPerDiv/df;
   for( int i=1; i<m_hdivs; i++) {     //major ticks
@@ -350,6 +379,7 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
                        m_HDivText[i]);
     }
   }
+  }
 
 
   if(m_2Dspec) {
@@ -364,14 +394,16 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
     painter0.setPen(pen3);
     if(x0>0 and x0<w) painter0.drawLine(x0,15,x0,30);
   } else {
+    // A marker outside a zoomed view is not drawn (XfromFreq would pin it to the edge).
+    auto inView = [this](double f) { return f >= m_StartFreq && f <= m_StartFreq + m_fSpan; };
     QPen pen0(Qt::green, 3);                 //Mark fQSO with green tick
     painter0.setPen(pen0);
     x = XfromFreq(float(fQSO()));
-    painter0.drawLine(x,15,x,30);
+    if (inView(fQSO())) painter0.drawLine(x,15,x,30);
     QPen pen3(Qt::red, 3);                  //Mark Tx freq (kHz) with red tick
     painter0.setPen(pen3);
     x = XfromFreq(float(m_TXkHz));
-    painter0.drawLine(x,0,x,15);
+    if (inView(m_TXkHz)) painter0.drawLine(x,0,x,15);
   }
 
   // Now make the zoomed scale, using m_ZoomScalePixmap and painter3
@@ -615,6 +647,12 @@ void CPlotter::mousePressEvent(QMouseEvent *event)       //mousePressEvent
   int x=event->x();
   int y=event->y();
   int button=event->button();
+  if (m_wideTune) setFocus(Qt::MouseFocusReason);     // the view keys follow a click into the waterfall
+  if (m_wideTune && button == 1 && y < 30) {         // wide frequency scale: start a pan
+    m_panning = true;
+    m_panX = x;
+    return;
+  }
   // Click-to-work: left-click on a callsign overlay rectangle takes
   // priority over the freq-select / fQSO move. Walk the per-paint
   // hit-test cache; on hit emit callsignClicked and return so the
@@ -637,7 +675,21 @@ void CPlotter::mousePressEvent(QMouseEvent *event)       //mousePressEvent
   if(y < h+30) {                                      // Wideband waterfall
     if(button==1) {
       setFQSO(x,false);
-      if(event->modifiers() & Qt::ControlModifier) emit freezeDecode1(3);
+      if(!m_wideTune && (event->modifiers() & Qt::ControlModifier)) emit freezeDecode1(3);
+      if(m_wideTune && (event->modifiers() & Qt::ControlModifier)) {
+        // FT8/FT4-wide: a plain click only moves the zoom panel (a pixel is
+        // 140 Hz at 256 kHz, so a click in a busy segment always lands near
+        // somebody). Ctrl+click also tunes WS: to a station within +-25 Hz,
+        // else to the bare frequency. Stations: click the label, or the
+        // zoomed waterfall below (Hz-exact).
+        const double khz = FreqfromX(x);
+        DecodeLabel l;
+        if (snapToDecode(khz, 0.025, l)) {
+          emit callsignClicked(l.callsign, l.freq_khz, l.grid, l.mode, l.even_period, l.fsked_khz, false);
+        } else {
+          emit tuneClicked(khz);
+        }
+      }
     }
     if(button==2 and !m_bLockTxRx) {
       if(x<0) x=0;      // x is pixel number
@@ -649,6 +701,15 @@ void CPlotter::mousePressEvent(QMouseEvent *event)       //mousePressEvent
     if(button==1) m_DF=int(m_ZoomStartFreq + x*m_fSample/static_cast<double>(qmap_runtime::activeNfft()));
     if(button==2 and !m_bLockTxRx) m_TxDF=int(m_ZoomStartFreq + x*m_fSample/static_cast<double>(qmap_runtime::activeNfft()));
     if(m_bLockTxRx) m_TxDF=m_DF;
+    if(button==1 and m_wideTune) {                    // Hz resolution here: exact offset
+      const double khz = m_fQSO + 0.001*m_DF;
+      DecodeLabel l;
+      if (snapToDecode(khz, 0.0, l)) {
+        emit callsignClicked(l.callsign, l.freq_khz, l.grid, l.mode, l.even_period, l.fsked_khz, false);
+      } else {
+        emit tuneClicked(khz);
+      }
+    }
   }
   DrawOverlay();
   update();
@@ -675,6 +736,21 @@ void CPlotter::mouseDoubleClickEvent(QMouseEvent *event)  //mouse2click
   int h = (m_Size.height()-60)/2;
   int x=event->x();
   int y=event->y();
+  if(m_wideTune && y < 30) {                          // the wide frequency scale
+    emit viewResetRequested();
+    return;
+  }
+  if(m_wideTune) {
+    // FT8/FT4-wide: a double click on a decode in the zoomed waterfall also
+    // starts the QSO (labels: above). In the wide waterfall a click only
+    // moves the zoom, so a double click there starts nothing. No Q65 decode.
+    if (y < h+30) return;
+    const double khz = m_fQSO + 0.001*(m_ZoomStartFreq + x*m_fSample/static_cast<double>(qmap_runtime::activeNfft()));
+    DecodeLabel l;
+    if (snapToDecode(khz, 0.0, l))
+      emit callsignClicked(l.callsign, l.freq_khz, l.grid, l.mode, l.even_period, l.fsked_khz, true);
+    return;
+  }
   if(y < h+30) {
     m_DF=0;
     setFQSO(x,false);
@@ -699,10 +775,16 @@ int CPlotter::autoZero()                                        //autoZero()
       break;
     }
   }
+  // The median bin of the last spectrum line. The line has activeNfft() bins,
+  // which scales with the IQ rate (48 kHz: 16384, 96 kHz: 32768, 192 kHz:
+  // 65536); the old fixed 16384 was the median only at 96 kHz - at 48 kHz it
+  // was never reached, m_z2 stayed 0 and every press made the waterfall
+  // brighter (DG2YCB 2026-10-20).
+  const int half=qmap_runtime::activeNfft()/2;
   int sum2=0;
   for(int i=0; i<256; i++) {
     sum2 += m_hist2[i];
-    if(sum2 > 16384) {
+    if(sum2 > half) {
       m_z2=i;
       break;
     }
@@ -712,6 +794,14 @@ int CPlotter::autoZero()                                        //autoZero()
   double dz2 = (m_z2-28)/(5.0*gain);
   if(m_z2 < 255) m_plotZero = int(m_plotZero + dz2 + 0.5);
   return m_plotZero;
+}
+
+// The Zero that puts a spectrum median of medianDb (10*log10 of the bin power)
+// on pixel value 28, the level autoZero() aims for: y1 = 5*gain*(y + 30 - zero).
+int CPlotter::zeroForMedianDb(double medianDb) const
+{
+  double gain = pow(10.0,0.05*(m_plotGain+7));
+  return int(std::floor(medianDb + 30.0 - 28.0/(5.0*gain) + 0.5));
 }
 
 void CPlotter::setNSpan(int n)                                  //setNSpan()
@@ -827,6 +917,14 @@ void CPlotter::mouseMoveEvent (QMouseEvent * event)
   int h = m_WaterfallPixmap.height();
   int x=event->x();
   int y=event->y();
+  if (m_panning) {                                    // drag the scale: the band follows the mouse
+    const int dx = x - m_panX;
+    if (std::abs(dx) >= 2) {
+      emit panRequested(-dx * m_fSpan / std::max(1, m_WaterfallPixmap.width()));
+      m_panX = x;
+    }
+    return;
+  }
   bool lower=(y > 30+h);
   float freq=FreqfromX(x);
   float df=m_fSample/static_cast<double>(qmap_runtime::activeNfft());
@@ -837,6 +935,46 @@ void CPlotter::mouseMoveEvent (QMouseEvent * event)
     QToolTip::showText(event->globalPos(),QString::number(freq,'f',3));
   }
   QWidget::mouseMoveEvent(event);
+}
+
+bool CPlotter::snapToDecode(double freq_khz, double tol_khz, DecodeLabel& out) const
+{
+  bool found = false;
+  double best = 1e9;
+  for (const DecodeLabel& l : m_decodeLabels) {
+    if (l.mode != "FT8" && l.mode != "FT4" && l.mode != "FT2" && l.mode != "JTTY") continue;
+    const double width = (l.mode == "FT4") ? 0.083 : (l.mode == "FT2") ? 0.167 : (l.mode == "JTTY") ? 0.127 : 0.050;   // kHz above the lowest tone
+    if (freq_khz < l.freq_khz - 0.010 - tol_khz || freq_khz > l.freq_khz + width + 0.010 + tol_khz) continue;
+    const double d = std::fabs(freq_khz - (l.freq_khz + 0.5*width));
+    if (!found || d < best - 1e-9 || (std::fabs(d - best) < 1e-9 && l.last_seen_ms > out.last_seen_ms)) {
+      out = l; best = d; found = true;
+    }
+  }
+  return found;
+}
+
+void CPlotter::mouseReleaseEvent(QMouseEvent * event)
+{
+  m_panning = false;
+  QWidget::mouseReleaseEvent(event);
+}
+
+void CPlotter::wheelEvent(QWheelEvent * event)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+  const QPoint pos = event->position().toPoint();
+#else
+  const QPoint pos = event->pos();
+#endif
+  const int h = (m_Size.height()-60)/2;
+  const int steps = event->angleDelta().y() / 120;
+  if (!m_wideTune || pos.y() >= h+30 || steps == 0) {
+    QWidget::wheelEvent(event);
+    return;
+  }
+  setFocus(Qt::MouseFocusReason);
+  emit zoomRequested(double(pos.x()) / std::max(1, m_WaterfallPixmap.width()), steps);
+  event->accept();
 }
 
 double CPlotter::rxFreq()
@@ -878,6 +1016,61 @@ void CPlotter::setDecodeLabelPosition(DecodeLabelPosition p)
   update();
 }
 
+void CPlotter::setModeSegments(const QList<ModeSegment>& segs)
+{
+  // Same range twice (60 m: FT8 and FT4 both on 5.357) = one bracket "FT8/FT4";
+  // one that overlaps another (80 m: FT4 starts inside FT8) goes on a second lane.
+  m_modeSegments.clear();
+  for (const auto& s : segs) {
+    bool merged = false;
+    for (auto& m : m_modeSegments)
+      if (m.loKhz == s.loKhz && m.hiKhz == s.hiKhz) { m.label += "/" + s.label; merged = true; }
+    if (!merged) m_modeSegments.append(s);
+  }
+  std::sort(m_modeSegments.begin(), m_modeSegments.end(),
+            [](const ModeSegment& a, const ModeSegment& b) { return a.loKhz < b.loKhz; });
+  QList<double> laneEnd;
+  for (auto& s : m_modeSegments) {
+    int lane = 0;
+    while (lane < laneEnd.size() && s.loKhz < laneEnd[lane]) ++lane;
+    if (lane == laneEnd.size()) laneEnd.append(s.hiKhz); else laneEnd[lane] = s.hiKhz;
+    s.lane = std::min(lane, 1);
+  }
+  DrawOverlay();
+  update();
+}
+
+void CPlotter::drawModeSegments(QPainter& painter, int w)
+{
+  // Like the bridges' WIDE bar, in the frequency scale so it never covers the
+  // waterfall: an amber bar half way up its end ticks (a second lane 5 px
+  // lower), the ticks taller than the kHz ticks, the name on the bar at the left end.
+  if (m_modeSegments.isEmpty() || m_fSpan <= 0) return;
+  QFont font("Arial");
+  font.setPointSize(7);
+  font.setBold(true);
+  painter.setFont(font);
+  const QFontMetrics fm(font);
+  const QColor amber(230, 160, 0), text(140, 90, 0);
+  for (const auto& s : m_modeSegments) {
+    const double lo = std::max(s.loKhz, double(m_StartFreq));
+    const double hi = std::min(s.hiKhz, double(m_StartFreq) + m_fSpan);
+    if (hi <= lo) continue;                       // outside the view
+    const int x1 = XfromFreq(float(lo)), x2 = std::min(w - 1, XfromFreq(float(hi)));
+    const int y = 22 + 5 * s.lane;
+    painter.setPen(QPen(amber, 3, Qt::SolidLine, Qt::FlatCap));
+    painter.drawLine(x1, y, x2, y);
+    if (s.loKhz >= m_StartFreq) painter.drawLine(x1 + 1, 15, x1 + 1, 30);
+    if (s.hiKhz <= m_StartFreq + m_fSpan) painter.drawLine(x2 - 1, 15, x2 - 1, 30);
+    const int tw = fm.horizontalAdvance(s.label) + 4;
+    if (x2 - x1 < tw + 8) continue;               // too narrow for the name
+    const QRect r(x1 + 4, y - 5, tw, 11);
+    painter.fillRect(r, Qt::white);
+    painter.setPen(text);
+    painter.drawText(r, Qt::AlignCenter, s.label);
+  }
+}
+
 void CPlotter::paintDecodeLabels(QPainter& painter)
 {
   // Click-to-work: rebuild the hit-test cache on every paint so labels
@@ -912,12 +1105,18 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
   const int waterfall_h         = (m_Size.height() - 60) / 2;
   const int waterfall_bottom_y  = waterfall_top_y + waterfall_h;
   const bool stack_from_bottom  = (m_decodeLabelPosition == DecodeLabelPosition::Bottom);
+  const int  stack_from_top_y   = (m_decodeLabelPosition == DecodeLabelPosition::BelowTop)
+      ? waterfall_top_y + kDecodeLabelBelowTopOffsetPx
+      : waterfall_top_y;
   // Track right edge of each stack row so we can detect collisions
   // independently per row instead of sharing one cursor across all.
   int row_right_edge[max_rows];
   for (int i = 0; i < max_rows; ++i) row_right_edge[i] = -1000;
 
   for (const auto& l : sorted) {
+    // Outside a zoomed view: no label (XfromFreq pins it to the edge, where
+    // the off-view stations piled up and looked like activity there).
+    if (l.freq_khz < m_StartFreq || l.freq_khz > m_StartFreq + m_fSpan) continue;
     const int x = XfromFreq(static_cast<float>(l.freq_khz));
     const int text_w = metrics.horizontalAdvance(l.callsign);
     // Build a rect of width text_w+4 centered on x. Using a centered
@@ -943,13 +1142,14 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     }
     row_right_edge[row] = rect_x + rect_w;
 
-    // Top-anchor: row 0 at the top of the upper waterfall, stacks down.
+    // Top-anchor: row 0 at the top anchor (y=30, or y=30+offset for
+    // BelowTop), stacks down.
     //   tick goes DOWN from label bottom toward the signal trace below.
     // Bottom-anchor: row 0 just above the divider, stacks up.
     //   tick goes UP from label top toward the signal trace above.
     const int y_top = stack_from_bottom
         ? (waterfall_bottom_y - row_height * (row + 1))
-        : (waterfall_top_y    + row_height * row);
+        : (stack_from_top_y   + row_height * row);
     const QRect rect(rect_x, y_top, rect_w, row_height);
     // Click-to-work hit-test cache: store this label's on-screen rect
     // so mousePressEvent can find which label was clicked without
@@ -971,16 +1171,24 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     // Two-tier highlight ([[project_wsjtxi_overlay_color_scheme]]):
     //   CQ     → black-on-green (CQ jumps out of the band view)
     //   other  → yellow-on-black (legacy palette)
+    //   Fox    → black-on-orange with a frame (FT8-wide Fox detection)
     const QColor bg_col   = l.is_active             ? QColor(255,   0,   0, a_bg)
+                          : l.is_fox                ? QColor(255, 150,  30, a_bg)
                           : l.is_cq && !l.is_active ? QColor(100, 255, 100, a_bg)
                                                     : QColor(  0,   0,   0, a_bg);
     const QColor tick_col = l.is_active             ? QColor(255,   0,   0, a_tick)
+                          : l.is_fox                ? QColor(255, 150,  30, a_tick)
                           : l.is_cq && !l.is_active ? QColor(100, 255, 100, a_tick)
                                                     : QColor(255, 255,   0, a_tick);
     const QColor text_col = l.is_active             ? QColor(255, 255, 255, a_text)
+                          : l.is_fox                ? QColor(  0,   0,   0, a_text)
                           : l.is_cq && !l.is_active ? QColor(  0,   0,   0, a_text)
                                                     : QColor(255, 255,   0, a_text);
     painter.fillRect(rect, bg_col);
+    if (l.is_fox) {                       // the frame keeps a selected (red) Fox recognisable
+      painter.setPen(QColor(255, 150, 30, a_tick));
+      painter.drawRect(rect.adjusted(0, 0, -1, -1));
+    }
     // Small vertical tick mark toward the signal — points down (toward
     // the divider) when stacking from top, up (toward the freq scale)
     // when stacking from bottom. Either way it anchors the eye to the

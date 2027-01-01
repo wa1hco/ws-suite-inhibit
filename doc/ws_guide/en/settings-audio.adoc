@@ -20,6 +20,8 @@ usually *Mono*, or *Left*, *Right* or *Both* in special setups.
 |*Use TCI Audio (restart required)* / *Rx 0 dB*
 |Only shown with a TCI rig (e.g. an SDR). The audio then comes over the
 TCI connection instead of a sound card, and the devices show *TCI audio*.
+With the rig *FlexRadio (direct)* the devices show *FlexRadio audio*: the
+audio comes from the radio, see <<FLEXRADIO>>.
 *Rx* lowers the received audio level (0 to -50 dB). Restart WS after
 changing it.
 

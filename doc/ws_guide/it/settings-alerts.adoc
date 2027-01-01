@@ -3,81 +3,81 @@
 
 image::settings-alerts.png["Impostazioni, scheda Notifiche",align="center"]
 
-WS può annunciare le decodifiche selezionate con brevi avvisi vocali ("New DXCC",
+WS può annunciare determinate decodifiche con brevi avvisi vocali ("New DXCC",
 "My Call" e così via). Le notifiche fanno parte di ogni installazione di WS e vengono
 sempre riprodotte sul dispositivo audio predefinito del computer, di solito il suo
 altoparlante.
 
-WARNING: Le notifiche sonore richiedono un secondo dispositivo audio. Il rig *non* deve essere
-collegato tramite il dispositivo audio predefinito, altrimenti le notifiche vengono trasmesse.
-Un rig con scheda audio USB integrata (IC-7300, FT-991 e simili) soddisfa
-questo requisito. Fai una prova prima di attivarle (vedi *Prova* più sotto).
+WARNING: Le notifiche sonore richiedono un secondo dispositivo audio. L'apparato *non*
+deve essere collegato tramite il dispositivo audio predefinito, altrimenti le notifiche vengono trasmesse.
+Un apparato con scheda audio USB integrata (IC-7300, FT-991 e simili) soddisfa
+questo requisito. Verificare prima di attivarle (vedere *Prova* più sotto).
 
 ==== Notifiche sonore
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Voci*
-|Seleziona la voce per le notifiche. Un'installazione standard ha una sola voce, *predefinita*.
+|Seleziona la voce delle notifiche. Un'installazione standard ha una sola voce, *predefinita*.
 
 |*Prova*
-|Riproduce un annuncio di prova sul dispositivo audio predefinito, così puoi verificare
+|Riproduce un annuncio di prova sul dispositivo audio predefinito, per verificare
 da dove escono le notifiche.
 
 |*Nuovo DXCC* / *Nuovo DXCC sulla Banda*
-|Un'entità DXCC non ancora lavorata / non ancora lavorata sulla banda corrente.
+|Un'entità DXCC non ancora collegata / non ancora collegata sulla banda attuale.
 
 |*Nuovo Continente* / *Nuovo Continente sulla Banda*
-|Un continente non ancora lavorato / non ancora lavorato su questa banda.
+|Un continente non ancora collegato / non ancora collegato su questa banda.
 
 |*Nuova Zona CQ* / *Nuova Zona CQ sulla Banda*
-|Una zona CQ non ancora lavorata / non ancora lavorata su questa banda.
+|Una zona CQ non ancora collegata / non ancora collegata su questa banda.
 
 |*Nuova Zona ITU* / *Nuovo Zona ITU sulla Banda*
-|Una zona ITU non ancora lavorata / non ancora lavorata su questa banda.
+|Una zona ITU non ancora collegata / non ancora collegata su questa banda.
 
 |*Nuovo Stato USA* / *Nuovo Stato USA sulla Banda*
-|Uno dei 50 Stati USA non ancora lavorato / non ancora lavorato su questa banda.
-Lo stato viene ricavato dal nominativo, oppure dalla griglia se questa indica un solo stato.
+|Uno dei 50 Stati USA non ancora collegato / non ancora collegato su questa banda.
+Lo Stato viene ricavato dal nominativo, oppure dal locatore se questo indica un solo Stato.
 
 |*Nuova Griglia* / *Nuova Griglia sulla Banda*
-|Un locatore non ancora lavorato / non ancora lavorato su questa banda. Contano solo i messaggi con una griglia.
+|Un locatore non ancora collegato / non ancora collegato su questa banda. Contano solo i messaggi con locatore.
 
 |*Il mio Nominativo*
-|Un messaggio indirizzato a te.
+|Un messaggio indirizzato al proprio nominativo.
 
 |*Chiamata DX o Griglia DX nel messaggio*
-|Il nominativo nel campo *Nominativo DX*, o la griglia nel campo *Griglia DX*, compare in una decodifica.
+|Il nominativo nel campo *Nominativo DX* o il locatore nel campo *Griglia DX* compare in una decodifica.
 
 |*CQ nel messaggio*
 |Qualsiasi chiamata CQ.
 
 |*Nominativi, griglie, prefissi e chiamate direzionali ricercati*
-|Una decodifica corrisponde alle tue voci *Evidenzia in arancione* o *Evidenzia in blu* nella
-scheda *Colori* (solo mentre quell'evidenziazione è attiva), oppure a una voce della lista Accetta
-mentre menu:Filtri[Evidenzia le voci della lista Accetta] è spuntato.
+|Una decodifica corrisponde alle voci di *Evidenzia in arancione* o *Evidenzia in blu*
+della scheda *Colori* (solo mentre quell'evidenziazione è attiva), oppure a una voce
+della lista Accetta mentre menu:Filtri[Evidenzia le voci della lista Accetta] è spuntato.
 
 |*Messaggio.ricevuto*
-|Arriva un messaggio di QSY per il tuo nominativo o per il Nominativo DX. Solo i messaggi di QSY
-attivano questa notifica, quindi resta rara.
+|Arriva un messaggio QSY per il proprio nominativo o per il Nominativo DX. Solo i messaggi QSY
+fanno scattare questa notifica, che resta quindi rara.
 
 |*Abilita Notifiche sonore*
-|Interruttore generale: nessun suono di notifica mentre è spento. Il pulsante diventa verde
+|Interruttore generale: quando è disattivato non suona alcuna notifica. Il pulsante diventa verde
 quando è attivo. Su Windows, WS riproduce allora anche un breve suono di prova all'avvio.
 |===
 
-Le categorie sopra la linea richiedono *Mostra DXCC, griglia e stato lavorato
-prima* spuntato nella scheda *Generale*.
+Le categorie sopra la linea di separazione richiedono che sulla scheda *Generale* sia
+spuntato *Mostra DXCC, griglia e stato lavorato prima*.
 
-Le notifiche funzionano indipendentemente dall'evidenziazione nella scheda *Colori*. Ma
-vedi quale decodifica ha attivato una notifica solo se l'evidenziazione corrispondente
-è attiva lì, quindi abilita le stesse categorie in entrambe le schede.
+Le notifiche funzionano indipendentemente dall'evidenziazione della scheda *Colori*. Però
+si vede quale decodifica ha fatto scattare una notifica solo se lì è attivata l'evidenziazione
+corrispondente, quindi conviene attivare le stesse categorie su entrambe le schede.
 
-NOTE: Le stazioni nella lista Ignora (aggiunte con il pulsante *Ignorare* sotto
-*Griglia DX*) non attivano notifiche tranne *Il mio Nominativo*, a meno che la casella *BP* (bypass)
-non sia spuntata. Svuota la lista con menu:File[Cancella elenco ignorati].
+NOTE: Le stazioni nell'elenco degli ignorati (aggiunte con il pulsante *Ignorare* sotto
+*Griglia DX*) non fanno scattare notifiche, tranne *Il mio Nominativo*, a meno che la casella
+*BP* (bypass) sia spuntata. L'elenco si svuota con menu:File[Cancella elenco ignorati].
 
-TIP: Con il band hopping spento, fai clic destro sul pulsante *Band Hopping* nella
-finestra principale per una prova più lunga del dispositivo audio predefinito.
+TIP: Con il band hopping disattivato, un clic destro sul pulsante *Band Hopping* della
+finestra principale avvia una prova più lunga del dispositivo audio predefinito.

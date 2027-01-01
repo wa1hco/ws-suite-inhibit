@@ -1,0 +1,116 @@
+[[WS_LINK]]
+== Working with WS
+
+EME65 finds the stations; WS (in JT65 or Q65 with *Enable VHF and submode
+features*) runs the QSO. The two programs talk through shared memory on
+the same computer.
+
+To connect them:
+
+. In EME65 check menu:WS[Send data to WS].
+. In WS check menu:Decode[Connect WS with WS-MAP/EME65] and choose the
+matching instance under menu:Decode[WS-MAP/EME65 source] (*1* for
+EME65 with *Instance ID* 1). See the WS User Guide.
+
+The status bar then shows *WS linked* in green. *WS not linked* in red means
+that no WS answers on this *Instance ID*; its tooltip says what to check. A
+WS older than 3.3.0 never shows as linked.
+
+With *Send data to WS* off, EME65 works on its own and exchanges nothing
+with WS.
+
+[[WS_CLICKS]]
+=== Clicks
+
+When a click on a station in EME65 (main window, *Messages*, *Band Map*,
+callsign label) reaches WS, it carries the callsign, grid, frequency, mode
+with submode and the station's period. WS then sets *DX Call*, *DX Grid*,
+the dial frequency, the Tx period and the submode. Every click also sends
+WS the station's last decode (see <<WS_FORWARD>>).
+
+menu:WS[Double-click keys WS (else EME65)] decides which program
+transmits:
+
+[cols="2,5",options="header"]
+|===
+|Setting |Result
+
+|On
+|Every click is sent to WS. A double-click (with
+menu:View[Double-clicking activates Enable Tx]) starts the QSO in WS; EME65
+does not transmit.
+
+|Off (default)
+|A single click changes only EME65. A double-click (with
+menu:View[Double-clicking activates Enable Tx]) is sent to WS without
+starting the QSO there, and switches on EME65's own *Enable Tx*.
+|===
+
+
+Your *DX Call* and *DX Grid* in WS come back to EME65, so both programs
+show the same station. With a new *DX Call*, EME65 also takes over the mode
+and the Tx period from WS and generates the messages.
+
+[[WS_TUNE]]
+=== Waterfall double-click tunes WS
+
+A double-click in the Wide Graph off any callsign decodes there as
+always, and also tunes WS to that frequency. It is meant for a signal
+EME65 does not decode but WS's own decoder might.
+
+* WS keeps its mode, *DX Call* and Tx state. It sets the dial so that the
+signal's sync tone lands on the nominal audio frequency of its mode
+(JT65 1270 Hz, Q65 1500 Hz), and sets Rx and Tx there.
+* WS ignores it while it transmits and outside JT65 and Q65.
+* Upper waterfall: the clicked frequency. Lower waterfall: the QSO
+frequency plus DF.
+* menu:WS[Waterfall double-click tunes WS] chooses where it works: *Off*,
+*Upper waterfall*, *Lower waterfall* or *Both waterfalls* (default).
+* It needs *Send data to WS*.
+
+[[WS_FORWARD]]
+=== Decodes forwarded to WS
+
+With *Send data to WS* on, EME65 forwards decodes to WS, where they appear
+in Band Activity and can drive Auto Seq:
+
+* every decode that contains your *DX Call*, each one once;
+* the last decode of a station when you click it.
+
+JT65 shorthand messages (RO, RRR, 73) carry no callsign. EME65 forwards
+them as follows:
+
+* With a *DX Call* set, only a shorthand at the DX station's frequency
+(within *Tol*) is forwarded, so that another station's RO or 73 cannot
+advance your QSO.
+* Without a *DX Call*, every shorthand is forwarded as it is.
+* With menu:View[Assign callsign to sh messages (RO/RRR/73)] (default off),
+the shorthand from the DX station is forwarded as a full message, for
+example `N6NU DL1ABC RO`. The callsign is inferred from the frequency, not
+received. EME65's main window shows the inferred call in parentheses after
+the line.
+
+[[WS_MUTE]]
+=== While WS transmits
+
+With *Send data to WS* on, EME65 knows when WS transmits:
+
+* It mutes its receiver: the samples are zeroed, the meters read nothing,
+the waterfall holds, and the status bar shows *WS Transmitting*.
+* A period in which WS transmitted for more than 5 s is not decoded
+automatically and not saved; *Decode* and a waterfall double-click still
+work.
+
+menu:WS[Continuous Waterfall (keep Rx on while WS transmits)] turns this
+off, for tests or receive-only stations (*WS Transmitting (Rx on)*).
+
+[[INSTANCES]]
+=== Instance ID
+
+menu:WS[Instance ID] (1 to 4, default 1) selects the shared memory EME65
+uses to talk to WS, so EME65 and WS-MAP can each serve a WS instance of
+their own. Choose the same number under menu:Decode[WS-MAP/EME65 source]
+in WS. The change takes effect after EME65 is restarted.
+
+Setups for H/V, two radios and two bands:
+link:ws-main_en.html#HV_INSTANCES[WS User Guide, H/V and several instances].

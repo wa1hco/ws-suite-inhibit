@@ -52,7 +52,7 @@ void Modulator::start (QString mode, unsigned symbolsLength, double framesPerSym
                        bool synchronize, bool fastMode, double dBSNR, double TRperiod)
 {
   // qDebug () << "mode:" << mode << "symbolsLength:" << symbolsLength << "framesPerSymbol:" << framesPerSymbol << "frequency:" << frequency << "toneSpacing:" << toneSpacing << "channel:" << channel << "synchronize:" << synchronize << "fastMode:" << fastMode << "dBSNR:" << dBSNR << "TRperiod:" << TRperiod;
-  Q_ASSERT (stream);
+  // stream may be null: the FlexRadio rig pulls the samples itself
 // Time according to this computer which becomes our base time
   qint64 ms0 = QDateTime::currentMSecsSinceEpoch() % 86400000;
   unsigned mstr = ms0 % int(1000.0*m_period); // ms into the nominal Tx start time
@@ -121,6 +121,17 @@ void Modulator::start (QString mode, unsigned symbolsLength, double framesPerSym
     {
       qDebug () << "Modulator::start: no audio output stream assigned";
     }
+}
+
+// Silence for ms in the middle of a transmission, without moving its end:
+// the sample clock runs on through the gap. FSK441 uses it when the message
+// changes, so a receiver sees the new message as a separate ping.
+void Modulator::gap (unsigned ms)
+{
+  if (m_state != Active || m_tuning) return;
+  m_silentFrames = ms * m_frameRate / 1000;
+  m_ic += m_silentFrames;
+  Q_EMIT stateChanged ((m_state = Synchronizing));
 }
 
 void Modulator::tune (bool newState)

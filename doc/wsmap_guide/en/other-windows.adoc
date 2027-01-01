@@ -1,0 +1,150 @@
+[[OTHER_WINDOWS]]
+== Band Map, chat and Astro windows
+
+These windows are opened from the *View* menu. A window that was open when
+WS-MAP closed opens again at the next start, at the same place. Closing
+the main window closes them all.
+
+[[BAND_MAP]]
+=== Band Map
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+The Band Map (menu:View[Band Map]) lists the decoded stations along a
+vertical frequency axis, lowest frequency at the top. It keeps them longer
+than the callsigns on the waterfall. Its title starts with the band, e.g.
+_40m - Band Map_.
+
+Each entry shows the frequency in kHz and the callsign. CQ callers are
+green, Fox stations orange, all others light gray (Settings, *Colors*
+tab: <<SETTINGS_COLORS>>); an entry fades towards gray as it gets older. *Click* an entry to transfer the station to WS,
+*double-click* to also start the QSO, as on the waterfall.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Retain:*
+|How long a station stays after its last decode: *10 min* (default),
+*15 min* or *30 min*.
+
+|*Clear*
+|Removes all stations now. A band change does the same.
+
+|Station count
+|How many stations are listed.
+|===
+
+menu:View[Band Map columns] splits the list into columns side by side,
+each with its own frequency axis:
+
+[cols="2,5",options="header"]
+|===
+|Layout |Columns
+
+|*Single column*
+|Everything in one list (default).
+
+|*FT8 \| FT4*
+|FT8 (and Q65 and other modes) left, FT4, FT2, RTTY and JTTY right. The
+header names the modes in the column, for example *FT4/FT2/RTTY*.
+
+|*FT8 \| FT4 \| DX/JTTY*
+|As before (RTTY stays with FT2), plus a third column for JTTY and for FT8
+stations from the band's DXpedition frequency upwards.
+
+|*One column per mode*
+|FT8, FT4, FT2, JTTY, RTTY, Q65 and any other mode each in its own column;
+no DX column.
+|===
+
+Empty columns are hidden. When the window is too narrow for the columns,
+the last ones fold back into the first. With more than one column, each
+has a header with its name and number of stations.
+
+[[CHAT_WINDOWS]]
+=== JTTY Chat and RTTY Chat
+
+// CHECK: no screenshot yet, see SCREENSHOTS-NEEDED.md
+
+menu:View[JTTY Chat] and menu:View[RTTY Chat] are reading windows for the
+two skimmers: the conversation on a channel in time order, the message
+being received growing in place. The list on the right shows the stations
+heard on the channel in the last 15 minutes, with their number of messages
+and when they were last heard. *Click a station* to work it: WS switches to
+JTTY, or for RTTY to RTTY mode (receive only), and tunes to it.
+
+The JTTY Chat shows complete JTTY messages that passed the checks in
+<<WIDE_MODES>>, and the growing text on confirmed channels. The RTTY Chat
+shows all RTTY text as received, even when garbled: it is a raw RTTY
+console.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Channel:*
+|*All channels, by time*: every message in time order. *All channels, by
+frequency (QSO flow)*: messages grouped by frequency, lowest first. Below
+these, one entry per confirmed channel with its frequency and the
+callsigns heard there. The all-channels choice is remembered.
+
+|*Follow clicks*
+|A click on a JTTY (RTTY) station anywhere (waterfall label, Band Map,
+station list) selects its channel here. On by default.
+
+|*Squelch:*
+|RTTY Chat only. How far both tones of a new signal must be above the
+noise before it is decoded (*Off* or 1-30 dB, default *Off*). Off is the
+decoder's lowest threshold (3 dB). Higher: less junk, but weak stations are
+lost. A signal that is already being decoded is not cut by the squelch. A
+change restarts the RTTY slices.
+
+|*Clear*
+|Clears the text and the station list. A band change does the same.
+
+|*Font:*
+|Text size, 10-20 points (default 12).
+|===
+
+The status line at the bottom shows how many messages are shown.
+
+[[ASTRO]]
+=== Astro Data
+
+menu:View[Astro Data] (kbd:[Shift+F10]) shows, for *My Grid* and the
+current frequency: Moon azimuth and elevation, self Doppler (_SelfDop_),
+Moon declination, Sun azimuth and elevation, the frequency in MHz, sky
+temperature (_Tsky_), polarization loss to the DX station (_MNR_, dB) and degradation
+(_Dgrd_). The font size is set on the *Station* tab of the Settings.
+
+Every second WS-MAP also writes the Moon and Sun positions, the Doppler
+values and the selected frequency to `azel.dat` in the *AzEl Directory*,
+for an antenna tracking program.
+
+*Pointing Tests* adds controls for antenna pointing tests on the Sun:
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*1* ... *6*
+|Offset positions: *1* / *3* left / right of the Sun in azimuth, *4* /
+*6* below / above in elevation, *2, 5* on the Sun. The Sun position written
+to `azel.dat` includes the offset.
+
+|*Offset*
+|Size of the offset (0.5-20 degrees, default 2.5).
+
+|*Dwell*
+|Time per position (15-300 s).
+
+|*Auto Cycle*
+|Steps through positions 1 to 6 automatically.
+
+|*On Off*
+|Alternates between position 1 (off) and on the Sun.
+|===
+
+With *Auto Cycle* or *On Off* each second's position, offsets and the
+received level are appended to `pointing.out` in the instance folder.

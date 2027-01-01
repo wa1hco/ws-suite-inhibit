@@ -41,6 +41,7 @@ public:
                      double dBSNR = 99., double TRperiod=60.0);
   Q_SLOT void stop (bool quick = false);
   Q_SLOT void tune (bool newState = true);
+  Q_SLOT void gap (unsigned ms);
   Q_SLOT void setFrequency (double newFrequency) {m_frequency = newFrequency;}
   Q_SIGNAL void stateChanged (ModulatorState) const;
 

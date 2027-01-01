@@ -6,9 +6,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>268</height>
+    <width>542</width>
+    <height>450</height>
    </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Minimum" vsizetype="Ignored">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
   </property>
   <property name="windowTitle">
    <string>Settings</string>
@@ -26,6 +32,22 @@
       <layout class="QHBoxLayout" name="horizontalLayout">
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_6">
+         <item>
+          <spacer name="verticalSpacer_4">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_2">
            <item>
@@ -83,7 +105,7 @@
                 </size>
                </property>
                <property name="text">
-                <string>K1JT</string>
+                <string>DG2YCB</string>
                </property>
               </widget>
              </item>
@@ -96,7 +118,7 @@
                 </size>
                </property>
                <property name="text">
-                <string>FN20qi</string>
+                <string>JO42gb</string>
                </property>
               </widget>
              </item>
@@ -109,7 +131,7 @@
                 <number>32</number>
                </property>
                <property name="value">
-                <number>20</number>
+                <number>18</number>
                </property>
               </widget>
              </item>
@@ -220,6 +242,22 @@
           </layout>
          </item>
          <item>
+          <spacer name="verticalSpacer_2">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
           <layout class="QHBoxLayout" name="horizontalLayout_3">
            <item>
             <widget class="QLabel" name="label_10">
@@ -267,7 +305,287 @@
            </item>
           </layout>
          </item>
+         <item>
+          <spacer name="verticalSpacer_5">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
         </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabColors">
+      <attribute name="title">
+       <string>Colors</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_colors">
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_preset">
+         <item>
+          <widget class="QLabel" name="label_colorPreset">
+           <property name="text">
+            <string>Preset:</string>
+           </property>
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Named color schemes, as in EME65. Any manual pick switches to Custom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="colorPresetComboBox"/>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_preset">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QFormLayout" name="formLayout_colors">
+         <item row="0" column="0">
+          <widget class="QLabel" name="label_colorDecodeBg">
+           <property name="text">
+            <string>Window background:</string>
+           </property>
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The decode window's base color, set by the scheme. Click the swatch to change it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QPushButton" name="btnColorDecodeBg">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="label_colorDecodeText">
+           <property name="text">
+            <string>Text color:</string>
+           </property>
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The decode window's default text color, set by the scheme. Highlighted rows auto-contrast against their background.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QPushButton" name="btnColorDecodeText">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="label_colorMyCall">
+           <property name="text">
+            <string>My Call highlight (custom):</string>
+           </property>
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Background of decode lines containing your call, when the Station tab Highlight My Call is set to custom. Click the swatch to pick a color.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QPushButton" name="btnColorMyCall">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="label_colorDxCall">
+           <property name="text">
+            <string>DX Call highlight:</string>
+           </property>
+           <property name="toolTip">
+            <string>Background of decode lines containing the selected DX Call.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QPushButton" name="btnColorDxCall">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QLabel" name="label_colorBandFox">
+           <property name="text">
+            <string>Band Map: FOX stations:</string>
+           </property>
+           <property name="toolTip">
+            <string>Band Map entries of FOX stations.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="1">
+          <widget class="QPushButton" name="btnColorBandFox">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="0">
+          <widget class="QLabel" name="label_colorBandCq">
+           <property name="text">
+            <string>Band Map: CQ callers:</string>
+           </property>
+           <property name="toolTip">
+            <string>Band Map entries calling CQ.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="1">
+          <widget class="QPushButton" name="btnColorBandCq">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="0">
+          <widget class="QLabel" name="label_colorBandOther">
+           <property name="text">
+            <string>Band Map: other stations:</string>
+           </property>
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Band Map entries of everyone else. Entries fade toward gray as they age.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="1">
+          <widget class="QPushButton" name="btnColorBandOther">
+           <property name="minimumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>60</width>
+             <height>22</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnColorsDefault">
+         <property name="text">
+          <string>Reset all colors to defaults</string>
+         </property>
+         <property name="toolTip">
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Restore the colors WS-MAP used before the Colors section existed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_colors">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
@@ -280,339 +598,35 @@
       </attribute>
       <layout class="QGridLayout" name="gridLayout_4">
        <item row="0" column="0">
-        <layout class="QVBoxLayout" name="verticalLayout_8">
-         <item>
-          <widget class="QGroupBox" name="groupBox_2">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="title">
-            <string>Input from Linrad or SDR Console</string>
-           </property>
-           <layout class="QGridLayout" name="gridLayout">
-            <item row="0" column="0">
-             <layout class="QVBoxLayout" name="verticalLayout_7">
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_8">
-                <item>
-                 <widget class="QSpinBox" name="sb_dB">
-                  <property name="enabled">
-                   <bool>true</bool>
-                  </property>
-                  <property name="toolTip">
-                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Adjust to scale digital I/Q data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                  </property>
-                  <property name="suffix">
-                   <string>  dB</string>
-                  </property>
-                  <property name="prefix">
-                   <string>Gain  </string>
-                  </property>
-                  <property name="minimum">
-                   <number>-50</number>
-                  </property>
-                  <property name="maximum">
-                   <number>50</number>
-                  </property>
-                  <property name="singleStep">
-                   <number>1</number>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="horizontalSpacer_11">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-                <item>
-                 <widget class="QSpinBox" name="sbPort">
-                  <property name="minimumSize">
-                   <size>
-                    <width>57</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="toolTip">
-                   <string>Linrad UDP data port. The bridge sends IQ packets here. Default 50004; change for multi-instance setups (each WS-MAP needs its own port matched by the bridge's --linrad-port). Restart WS-MAP to apply.</string>
-                  </property>
-                  <property name="minimum">
-                   <number>20000</number>
-                  </property>
-                  <property name="maximum">
-                   <number>51000</number>
-                  </property>
-                  <property name="value">
-                   <number>50004</number>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="label_Port">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>0</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>Port</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_iqRate">
-                <item>
-                 <widget class="QLabel" name="label_iqRate">
-                  <property name="text">
-                   <string>IQ sample rate</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QComboBox" name="cbSampleRateMode">
-                  <property name="toolTip">
-                   <string>Linrad IQ sample rate. 'Auto' detects from the bridge's TCP handshake at startup. Manual values override. Rates &gt;96 kHz need a wide-capable bridge build (--linrad-rate &lt;hz&gt;). Restart WS-MAP to apply.</string>
-                  </property>
-                  <item>
-                   <property name="text">
-                    <string>Auto (detect from bridge)</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>96 kHz</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>128 kHz</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>192 kHz</string>
-                   </property>
-                  </item>
-                  <item>
-                   <property name="text">
-                    <string>256 kHz</string>
-                   </property>
-                  </item>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="label_iqRateRestart">
-                  <property name="styleSheet">
-                   <string notr="true"/>
-                  </property>
-                  <property name="text">
-                   <string>(restart to apply)</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_linradEndpoint">
-                <item>
-                 <widget class="QLabel" name="label_linradHost">
-                  <property name="text">
-                   <string>Linrad host</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLineEdit" name="leLinradHost">
-                  <property name="toolTip">
-                   <string>Bridge hostname or IP for Linrad UDP data and TCP parameter handshake. Default 127.0.0.1 (loopback). Restart WS-MAP to apply.</string>
-                  </property>
-                  <property name="text">
-                   <string>127.0.0.1</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QLabel" name="label_linradTcpPort">
-                  <property name="text">
-                   <string>TCP port</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QSpinBox" name="sbLinradTcpPort">
-                  <property name="toolTip">
-                   <string>Linrad parameter-server TCP port. WS-MAP queries it at startup to auto-detect the bridge's IQ rate. Default 49812. Restart WS-MAP to apply.</string>
-                  </property>
-                  <property name="minimum">
-                   <number>1024</number>
-                  </property>
-                  <property name="maximum">
-                   <number>65535</number>
-                  </property>
-                  <property name="value">
-                   <number>49812</number>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-             </layout>
-            </item>
-           </layout>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item row="0" column="1">
-        <spacer name="horizontalSpacer">
+        <spacer name="verticalSpacer_7">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-           <width>40</width>
+           <width>20</width>
            <height>20</height>
           </size>
          </property>
         </spacer>
        </item>
-       <item row="1" column="0" colspan="2">
-        <widget class="QGroupBox" name="gbLiveCQ">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
+       <item row="9" column="0">
+        <spacer name="verticalSpacer_6">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
          </property>
-         <property name="title">
-          <string>Upload decodes to LiveCQ</string>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
          </property>
-         <property name="toolTip">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Master switch for LiveCQ spotting: each CQ decode is uploaded to every enabled destination.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="checked">
-          <bool>true</bool>
-         </property>
-         <layout class="QGridLayout" name="gridLayout_3">
-          <item row="0" column="0" colspan="2">
-           <layout class="QHBoxLayout" name="hlLiveCQW3SZ">
-            <item>
-             <widget class="QCheckBox" name="cbLiveCQOfficial">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to the W3SZ LiveCQ at w3sz.com.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>W3SZ (w3sz.com)</string>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
-            </property>
-           </widget>
-            </item>
-            <item>
-             <widget class="QComboBox" name="cbLiveCQW3SZAppId">
-              <property name="toolTip">
-               <string>Program name reported to w3sz.com: QMAP, as before the re-branding, or WSMAP. N6NU and custom destinations always receive WSMAP.</string>
-              </property>
-              <item>
-               <property name="text">
-                <string>QMAP</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>WSMAP</string>
-               </property>
-              </item>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item row="1" column="0" colspan="2">
-           <widget class="QCheckBox" name="cbLiveCQN6NU">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to LiveCQ at livecq.n6nu.org.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>N6NU (livecq.n6nu.org)</string>
-            </property>
-            <property name="checked">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="0">
-           <widget class="QCheckBox" name="cbLiveCQCustom">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to your own LiveCQ endpoint. Does nothing while the URL field is empty.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Custom:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="1">
-           <widget class="QLineEdit" name="otherUrlBox">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Full URL of your own LiveCQ endpoint, e.g. http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
+        </spacer>
        </item>
-       <item row="2" column="0" colspan="2">
-        <widget class="QCheckBox" name="cbSpotPSK">
-         <property name="toolTip">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send the stations WS-MAP decodes, with your callsign and grid, to PSK Reporter (pskreporter.info). Only live decodes that carry a locator or a CQ are sent, never decodes from recorded files. Needs My Call and My Grid.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-         <property name="text">
-          <string>Spot decodes to PSK Reporter</string>
-         </property>
-        </widget>
-       </item>
-       <item row="3" column="0" colspan="2">
-        <widget class="QCheckBox" name="cbSpotPSKTcpIp">
-         <property name="toolTip">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send the spots to PSK Reporter over a TCP/IP connection instead of UDP datagrams. Try this when spots do not reach PSK Reporter, for example behind a firewall that blocks UDP.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-         <property name="text">
-          <string>Use TCP/IP for PSK Reporter</string>
-         </property>
-        </widget>
-       </item>
-       <item row="4" column="0" colspan="2">
+       <item row="8" column="0" colspan="2">
         <widget class="QGroupBox" name="groupBox_instance">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
@@ -682,6 +696,1197 @@
           </item>
          </layout>
         </widget>
+       </item>
+       <item row="2" column="0">
+        <spacer name="verticalSpacer_8">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="6" column="0">
+        <spacer name="verticalSpacer_9">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="1" column="0">
+        <layout class="QVBoxLayout" name="verticalLayout_8">
+         <item>
+          <widget class="QGroupBox" name="groupBox_2">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="title">
+            <string>Input from Linrad or SDR Console</string>
+           </property>
+           <layout class="QGridLayout" name="gridLayout">
+            <item row="0" column="0">
+             <layout class="QVBoxLayout" name="verticalLayout_7">
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_8">
+                <item>
+                 <widget class="QSpinBox" name="sb_dB">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Adjust to scale digital I/Q data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="suffix">
+                   <string>  dB</string>
+                  </property>
+                  <property name="prefix">
+                   <string>Gain  </string>
+                  </property>
+                  <property name="minimum">
+                   <number>-50</number>
+                  </property>
+                  <property name="maximum">
+                   <number>50</number>
+                  </property>
+                  <property name="singleStep">
+                   <number>1</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer_11">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
+                 <widget class="QSpinBox" name="sbPort">
+                  <property name="minimumSize">
+                   <size>
+                    <width>57</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Linrad UDP data port. The bridge sends IQ packets here. Default 50004; change for multi-instance setups (each WS-MAP needs its own port matched by the bridge's --linrad-port). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="minimum">
+                   <number>20000</number>
+                  </property>
+                  <property name="maximum">
+                   <number>51000</number>
+                  </property>
+                  <property name="value">
+                   <number>50004</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_Port">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                    <horstretch>0</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>16777215</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="text">
+                   <string>Port</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_iqRate">
+                <item>
+                 <widget class="QLabel" name="label_iqRate">
+                  <property name="text">
+                   <string>IQ sample rate</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="cbSampleRateMode">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Linrad IQ sample rate. 'Auto' detects from the bridge's TCP handshake at startup. Manual values override. Rates &amp;gt;96 kHz need a wide-capable bridge build (--linrad-rate &amp;lt;hz&amp;gt;). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <item>
+                   <property name="text">
+                    <string>Auto (detect from bridge)</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>96 kHz</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>128 kHz</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>192 kHz</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>256 kHz</string>
+                   </property>
+                  </item>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_iqRateRestart">
+                  <property name="styleSheet">
+                   <string notr="true"/>
+                  </property>
+                  <property name="text">
+                   <string>(restart to apply)</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_linradEndpoint">
+                <item>
+                 <widget class="QLabel" name="label_linradHost">
+                  <property name="text">
+                   <string>Linrad host</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="leLinradHost">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Bridge hostname or IP for Linrad UDP data and TCP parameter handshake. Default 127.0.0.1 (loopback). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="text">
+                   <string>127.0.0.1</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="label_linradTcpPort">
+                  <property name="text">
+                   <string>TCP port</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QSpinBox" name="sbLinradTcpPort">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Linrad parameter-server TCP port. WS-MAP queries it at startup to auto-detect the bridge's IQ rate. Default 49812. Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="minimum">
+                   <number>1024</number>
+                  </property>
+                  <property name="maximum">
+                   <number>65535</number>
+                  </property>
+                  <property name="value">
+                   <number>49812</number>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="5" column="0">
+        <layout class="QHBoxLayout" name="horizontalLayout_5">
+         <item>
+          <widget class="QCheckBox" name="cbSpotPSK">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send the stations WS-MAP decodes, with your callsign and grid, to PSK Reporter (pskreporter.info). Only live decodes that carry a locator or a CQ are sent, never decodes from recorded files. Needs My Call and My Grid.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Spot decodes to PSK Reporter</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="cbSpotPSKTcpIp">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send the spots to PSK Reporter over a TCP/IP connection instead of UDP datagrams. Try this when spots do not reach PSK Reporter, for example behind a firewall that blocks UDP.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Use TCP/IP for PSK Reporter</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QGroupBox" name="gbLiveCQ">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Master switch for LiveCQ spotting: each CQ decode is uploaded to every enabled destination.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         </property>
+         <property name="title">
+          <string>Upload decodes to LiveCQ</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_3">
+          <item row="0" column="0" colspan="2">
+           <layout class="QHBoxLayout" name="hlLiveCQW3SZ" stretch="2,1,3">
+            <item>
+             <widget class="QCheckBox" name="cbLiveCQOfficial">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to the W3SZ LiveCQ at w3sz.com.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>W3SZ (w3sz.com)</string>
+              </property>
+              <property name="checked">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbLiveCQW3SZAppId">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Program name reported to w3sz.com: QMAP, as before the re-branding, or WSMAP. N6NU and custom destinations always receive WSMAP.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>QMAP</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>WSMAP</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_3">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item row="1" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbLiveCQN6NU">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to LiveCQ at livecq.n6nu.org.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>N6NU (livecq.n6nu.org)</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QCheckBox" name="cbLiveCQCustom">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Send CQ spots to your own LiveCQ endpoint. Does nothing while the URL field is empty.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Custom:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLineEdit" name="otherUrlBox">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Full URL of your own LiveCQ endpoint, e.g. http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="4" column="0">
+        <spacer name="verticalSpacer_10">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabSdr">
+      <attribute name="title">
+       <string>SDR setup</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_sdr">
+       <item>
+        <widget class="QGroupBox" name="gbSdrInput">
+         <property name="title">
+          <string>IQ source</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrInput">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrInput">
+            <item>
+             <widget class="QLabel" name="label_sdrInput">
+              <property name="text">
+               <string>Input</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrInput">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Where the IQ comes from. Network = an SDR bridge or Linrad over UDP (I/O Devices tab). A FlexRadio on the LAN appears here by itself; a grayed entry tells in its tooltip why it cannot be used yet. Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Network (SDR bridge or Linrad)</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_sdrRestart">
+              <property name="text">
+               <string>(restart to apply)</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbSdrFlex">
+         <property name="title">
+          <string>FlexRadio</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrFlex">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrFlexHost">
+            <item>
+             <widget class="QLabel" name="label_sdrFlexHost">
+              <property name="text">
+               <string>Radio address</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="leSdrFlexHost">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The FlexRadio's IP address. Picking a radio found on the LAN fills it in; type one (Input: FlexRadio at the address below) for a radio that discovery cannot see, e.g. on another subnet or behind a router: the UDP 4992 broadcast does not cross routers. Empty: the first radio found. Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="placeholderText">
+               <string>first one found, e.g. 192.168.0.155</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrFlexRate">
+            <item>
+             <widget class="QLabel" name="label_sdrFlexRate">
+              <property name="text">
+               <string>DAX IQ rate</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrFlexRate">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;192 kHz shows twice the spectrum; 96 kHz halves the decoding load on a slower PC. Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>192 kHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>96 kHz</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrFlexRate">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrFlexPan">
+            <item>
+             <widget class="QLabel" name="label_sdrFlexPan">
+              <property name="text">
+               <string>Panadapter</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrFlexPan">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Follow SmartSDR: stream the panadapter of SmartSDR (or a Maestro) as it is; it takes no client slot. Own panadapter: WS-MAP opens a panadapter of its own (one of the radio's client slots, no slice) and places it by the band table below on the band of the radio's TX slice. Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Follow SmartSDR / Maestro</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Own panadapter (band table)</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_sdrFlexSlice">
+              <property name="text">
+               <string>Slice</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrFlexSlice">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The slice WS-MAP follows: TX slice = the one designated to transmit. For a second WS + WS-MAP pair pick the slice WS #2 runs on (e.g. C): this WS-MAP then streams that slice's panadapter (Follow) or places its own on that slice's band (Own panadapter). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>TX slice</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>A</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>B</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>C</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>D</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>F</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>G</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>H</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrFlexPan">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrFlexAg">
+            <item>
+             <widget class="QLabel" name="label_sdrFlexAg">
+              <property name="text">
+               <string>Antenna Genius</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="leSdrFlexAg">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The 4O3A Antenna Genius (address, or address:port; port 9007 if none). The Radio panel shows the port this radio is on and its antenna. Empty: no Antenna Genius.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="placeholderText">
+               <string>none, e.g. 192.168.0.135</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_sdrFlexNote">
+            <property name="text">
+             <string>Follow SmartSDR / Maestro: WS-MAP streams the panadapter that holds the TX slice and follows it when the band changes; it takes no client slot. Own panadapter: WS-MAP opens one of its own (a client slot, no slice) on the band of the TX slice, placed by the table below. Either way WS-MAP creates no slice, never transmits and leaves SmartSDR's DAX and CAT to WS as before.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTableWidget" name="tblSdrFlexBands">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Own panadapter: where it sits on each band. Empty = Auto: band start + half the IQ rate (20 m at 192 kHz: 14.000-14.192 MHz), and the TX slice's frequency as the centre once it is tuned above that window. A centre typed here (MHz) always wins on its band.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="editTriggers">
+             <set>QAbstractItemView::AllEditTriggers</set>
+            </property>
+            <property name="selectionMode">
+             <enum>QAbstractItemView::SingleSelection</enum>
+            </property>
+            <property name="columnCount">
+             <number>3</number>
+            </property>
+            <attribute name="horizontalHeaderStretchLastSection">
+             <bool>true</bool>
+            </attribute>
+            <attribute name="verticalHeaderVisible">
+             <bool>false</bool>
+            </attribute>
+            <column>
+             <property name="text">
+              <string>Band</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Centre (MHz)</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Auto window</string>
+             </property>
+            </column>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbSdrRtl">
+         <property name="title">
+          <string>RTL-SDR</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrRtl">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrRtlGain">
+            <item>
+             <widget class="QLabel" name="label_sdrRtlGain">
+              <property name="text">
+               <string>Gain</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrRtlGain">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tuner gain: AGC, or a fixed step. Has no effect while HF direct sampling is on (the tuner is bypassed there). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrRtlGain">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sbSdrRtlPpmRow">
+            <item>
+             <widget class="QLabel" name="label_sdrRtlPpm">
+              <property name="text">
+               <string>Frequency correction (ppm)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="sbSdrRtlPpm">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;+ when this receiver shows stations too low: 20 Hz low at 14.080 MHz = 20 / 14.08 = +1.42 ppm. Compare a station's frequency with a receiver you trust (the WS dial + offset of a known station). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="decimals">
+               <number>2</number>
+              </property>
+              <property name="minimum">
+               <double>-200.000000000000000</double>
+              </property>
+              <property name="maximum">
+               <double>200.000000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>0.100000000000000</double>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrRtlPpm">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="cbSdrRtlDirect">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Switch the dongle to direct sampling (Q branch) by itself below 25 MHz and back above. Leave it off with an upconverter or a VHF-only dongle.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>HF direct sampling below 25 MHz (automatic)</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_sdrRtlNote">
+            <property name="text">
+             <string>The 192 kHz window follows WS's dial (or the Frequency below) on the band table's rule: band start + 96 kHz, or the dial above that. The dongle's LO sits 50 kHz below the window, so its DC spike stays out. Needs the WinUSB driver (Zadig) and the RTL-SDR library (rtlsdr.dll).</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbSdrPlay">
+         <property name="title">
+          <string>SDRplay</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrPlay">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrPlayGain">
+            <item>
+             <widget class="QLabel" name="label_sdrPlayLna">
+              <property name="text">
+               <string>LNA state</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="sbSdrPlayLna">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Front-end gain step, 0 = most gain. HF offers fewer steps than VHF: a step the band does not have is lowered by itself. Applies at once; also in View &gt; Radio panel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>27</number>
+              </property>
+              <property name="value">
+               <number>2</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="cbSdrPlayAgc">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The API's IF AGC (50 Hz). Off by default: every FT8 period starts with all stations keying up, the AGC backs off and the noise floor jumps each period. Off: the fixed IF gain reduction to the right (raise it if WS-MAP reports an overload). Applies at once; also in View &gt; Radio panel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>IF AGC</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_sdrPlayGr">
+              <property name="text">
+               <string>IF gain reduction (dB)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="sbSdrPlayGr">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;IF gain reduction in dB while the AGC is off: 20 = most gain, 59 = least. Applies at once; also in View &gt; Radio panel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="minimum">
+               <number>20</number>
+              </property>
+              <property name="maximum">
+               <number>59</number>
+              </property>
+              <property name="value">
+               <number>40</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrPlayGain">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sbSdrPlayPpmRow">
+            <item>
+             <widget class="QLabel" name="label_sdrPlayPpm">
+              <property name="text">
+               <string>Frequency correction (ppm)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="sbSdrPlayPpm">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;+ when this receiver shows stations too low: 20 Hz low at 14.080 MHz = 20 / 14.08 = +1.42 ppm. Compare a station's frequency with a receiver you trust (the WS dial + offset of a known station). Restart WS-MAP to apply.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="decimals">
+               <number>2</number>
+              </property>
+              <property name="minimum">
+               <double>-200.000000000000000</double>
+              </property>
+              <property name="maximum">
+               <double>200.000000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>0.100000000000000</double>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrPlayPpm">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_sdrPlayNote">
+            <property name="text">
+             <string>The 192 kHz window follows WS's dial (or the Frequency below) on the band table's rule: band start + 96 kHz, or the dial above that. The RSP runs zero-IF with its LO 146 kHz below the window, so the DC spike stays out. An RSPduo uses tuner 1. Needs the SDRplay API from sdrplay.com.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbSdrFreq">
+         <property name="title">
+          <string>Frequency (RTL-SDR, SDRplay)</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrFreq">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrFreqRow">
+            <item>
+             <widget class="QLabel" name="label_sdrFreq">
+              <property name="text">
+               <string>Frequency (MHz)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="leSdrFreq">
+              <property name="maximumSize">
+               <size>
+                <width>110</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Where the 192 kHz window goes, e.g. 14.074: band start + 96 kHz when this lies there, else centred on it. Applies when you press OK, no restart.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="placeholderText">
+               <string>14.074</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cbSdrBand">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Fill in a band's digital frequency&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Band ...</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>160m   1.840 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>80m   3.573 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>60m   5.357 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>40m   7.074 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>30m   10.136 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>20m   14.074 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>17m   18.100 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>15m   21.074 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>12m   24.915 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>10m   28.074 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>6m   50.313 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2m   144.174 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>222   222.100 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>432   432.100 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>902   903.100 MHz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1296   1296.100 MHz</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrFreq">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="cbSdrFollowWs">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;While WS runs, its dial moves the window. Off: the frequency above stays, whatever WS does. Entering a frequency turns this off.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Follow WS's dial</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbSdrXvtr">
+         <property name="title">
+          <string>Transverter (RTL-SDR, SDRplay)</string>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_sdrXvtr">
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_sdrXvtrIf">
+            <item>
+             <widget class="QLabel" name="label_sdrXvtrIf">
+              <property name="text">
+               <string>SDR IF (MHz)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="leSdrXvtrIf">
+              <property name="maximumSize">
+               <size>
+                <width>100</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Where the start of each band comes out of its transverter, e.g. 28 when 144.000 MHz is 28.000 MHz at the SDR. Ticking a band fills its Fadd from it: band start - IF.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="placeholderText">
+               <string>e.g. 28</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pbSdrXvtrFill">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Fadd = band start - IF on every ticked band (overwrites what is there).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>Fill ticked bands</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_sdrXvtr">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QTableWidget" name="tblSdrXvtr">
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>170</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tick the bands that go through a transverter. The band of WS's dial (or of the Frequency above) picks the row: the SDR is tuned to dial - Fadd, the spectrum shows the RF. A band not ticked uses the single Fadd on the Station tab. With an SDR bridge use the bridge's per-band offsets instead.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="editTriggers">
+             <set>QAbstractItemView::AllEditTriggers</set>
+            </property>
+            <property name="selectionMode">
+             <enum>QAbstractItemView::SingleSelection</enum>
+            </property>
+            <property name="columnCount">
+             <number>2</number>
+            </property>
+            <attribute name="horizontalHeaderStretchLastSection">
+             <bool>true</bool>
+            </attribute>
+            <attribute name="verticalHeaderVisible">
+             <bool>false</bool>
+            </attribute>
+            <column>
+             <property name="text">
+              <string>Band</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>Fadd (MHz)</string>
+             </property>
+            </column>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_sdr">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>

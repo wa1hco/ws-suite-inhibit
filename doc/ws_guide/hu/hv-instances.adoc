@@ -1,0 +1,231 @@
+[[HV_INSTANCES]]
+== H/V és több példány
+
+Így állítható be a WS, a WS-MAP és az EME65 vízszintes és függőleges
+polarizációhoz, két rádióhoz vagy két számítógéphez, valamint két sávhoz
+egyszerre.
+
+=== Melyik összeállítás az Öné?
+
+[cols="1,1",options="header"]
+|===
+|Eszközök |Futtassa
+
+|<<HV_ONE_FLEX>>
+|Két WS példány, slice-onként egy
+
+|<<HV_TWO_RADIOS>>
+|Két WS példány, rádiónként egy
+
+|<<HV_EME65>> (FlexRadio két SCU-val, RSPduo, Linrad, 4 csatornás
+hangkártya)
+|Egy EME65 *Xpol* beállítással, mellette egy vagy két WS példány
+
+|<<HV_BANDS>>
+|Sávonként egy programkészlet
+|===
+
+Az egyetlen SCU-val rendelkező FlexRadio (FLEX-6300, 6400, 6500, 8400) nem
+tudja egyszerre venni a H-t és a V-t.
+
+[[HV_ONE_FLEX]]
+=== Egy FlexRadio két SCU-val, H és V antennával
+
+A WS-t csak egyszer telepítse. Készítsen két parancsikont ugyanahhoz a
+programhoz, és írjon egy-egy nevet a cél végére. Minden névnek saját
+beállításai vannak; minden új név új beállításokkal indul.
+
+[cols="3,2,2",options="header"]
+|===
+|Beállítás |H példány |V példány
+
+|A parancsikon céljának vége
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Doppler követés* (<<MENU_VIEW>>)
+|Be, a szokásos módon (például *CFOM*)
+|Ki, a H példány végzi mindkettőnek
+
+|menu:Dekódolás[Skálafrekvenciám küldése más WS példányoknak]
+|Be
+|Ki
+
+|menu:Dekódolás[Másik WS példány skálafrekvenciájának követése]
+|Ki
+|Be, válassza: `WS - 432-H`
+
+|menu:Dekódolás[Egyszerre csak egy adás más WS példányokkal]
+|Be
+|Be
+
+|*Vételi polarizáció* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Napló megosztása* (<<SETTINGS_REPORTING>>)
+|Mindkettőben be, ugyanazzal a fájllal
+|Mindkettőben be, ugyanazzal a fájllal
+
+|*Rig* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, mindkettőben ugyanaz a rádió
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|a SmartSDR vagy a Maestro A slice-a
+|B slice
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|a H antenna, például `ANT1`
+|a V antenna, például `ANT2`
+|===
+
+* *FONTOS:* A két slice-ot két panadapterre tegye, hogy mindkettő saját
+SCU-t kapjon.
+* *Rig* `FlexRadio (direct)`: a(z) *Radio* mezőben a saját FlexRadióját
+válassza a listából, ne egy CAT-program címét, például `127.0.0.1:5002`. A
+rádiópanel a slice-szal és az antennával csak ezzel a beállítással működik.
+`FlexRadio 6xxx` és SmartSDR CAT esetén a V szintén követi a H-t; ekkor a
+slice-ot és az antennát a SmartSDR-ben válassza ki.
+* A slice-okat a betűjelük alapján válassza, ne az *its TX slice* sort: a TX
+jelölés ahhoz a WS-hez kerül, amelyik ad, és az *its TX slice* vele együtt
+vándorol.
+* Először a H-t indítsa el. A V listája csak azokat a példányokat mutatja,
+amelyek küldik a skálafrekvenciájukat, valamint a legutóbb választottat.
+* A V körülbelül egy másodpercen belül követi a H-t, csak ugyanazon a sávon,
+és soha nem, amíg maga ad.
+* A(z) *Tx enged* az egyik WS-ben kikapcsolja a másikban lévőt. A már futó
+adás befejeződik.
+* *Napló megosztása*: mindkét példány egyetlen ADIF-fájlba naplóz, és néhány
+másodpercen belül látják egymás QSO-it (már dolgozott állomások). A WS a
+`--rig-name` nélkül indított WS naplóját ajánlja fel; másik fájlt is
+választhat. Az egyik példány saját naplójában már meglévő QSO-k ott
+maradnak, nem másolódnak át.
+
+[[HV_TWO_RADIOS]]
+=== Két rádió, polarizációnként egy, egy vagy két számítógépen
+
+* A(z) <<HV_ONE_FLEX>> beállításai (az utolsó három sor kivételével); minden
+WS-nek saját rádiója van. A V ugyanarra a skálafrekvenciára áll, mint a H,
+ezért mindkét rádiónak pontos frekvencián kell lennie (GPSDO vagy
+kalibrálás).
+* Két számítógéppel: mindkettő ugyanazon a helyi hálózaton legyen, és a WS
+legyen engedélyezve mindkettő tűzfalában (Windows alatt a
+magánhálózatokhoz). A közös naplóhoz egy hálózati meghajtón lévő fájlt
+használjon.
+* A skálafrekvencia követése és a(z) *Egyszerre csak egy adás más WS
+példányokkal* számítógépek között is működik. A WS-MAP és az EME65
+kapcsolata csak egy számítógépen belül működik.
+
+[[HV_EME65]]
+=== H és V egyetlen vevőrendszerben
+
+Egyetlen EME65 együtt dekódolja a két polarizációt, megmutatja minden jel
+polarizációs szögét, és javaslatot tesz az adási polarizációra. A
+bemeneteket és az *Xpol* beállítást a következő szerint állítsa be:
+link:eme65-main_hu.html[EME65 felhasználói kézikönyv]. Az EME65 *WS*
+menüjében kapcsolja be a *Send data to WS* pontot (kezdetben ki van
+kapcsolva). A WS-ben kapcsolja be ezt: *WS összekapcsolása a
+WS-MAP/EME65-tel*.
+
+* Ha a H és a V példány is csatlakozik, az EME65-ben egy állomásra kattintva
+mindkettő megkapja a kattintást. Ha csak az egyiknek kell reagálnia, annak a
+főablakában nyomja meg a(z) *WS-MAP lefoglalása* gombot.
+* FlexRadio esetén a H-nak és a V-nek külön SCU-n kell lennie (FLEX-6600,
+6700, 8600). Ha fut a SmartSDR vagy egy Maestro, használja az *Attach to
+SmartSDR* módot a *V follows H* beállítással.
+* Az EME65 *V follows H* beállítása a két panadaptert igazítja össze az
+EME65 számára. Nincs köze ahhoz, hogy két WS példány követi egymás
+skálafrekvenciáját.
+* A WS-MAP nem dekódol együtt két polarizációt. Ezért 432 MHz-en is az
+EME65-tel lehet a H-t és a V-t együtt dekódolni: a JT65 mellett a 60
+másodperces periódusú Q65-öt is dekódolja. Egyetlen polarizációhoz használja
+a WS-MAP-ot.
+
+[[HV_BANDS]]
+=== Két sáv egyszerre
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Példa egy számítógépen |Indítás |*Instance ID* |UDP-port (bridge vagy Linrad) |*WS-MAP/EME65 forrás* a hozzá tartozó WS-ben
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* A WS-MAP és az EME65 közösen használja az 1-4 számokat: egy számítógépen
+minden *Instance ID* csak egyszer szerepeljen. Egy másik számítógép újra
+használhatja ugyanezeket a számokat.
+A WS-ben a
+menu:Dekódolás[WS-MAP/EME65 forrás] menü megmutatja, mi fut az
+egyes számokon, a rig name megadásával.
+* A bridge-nek vagy a Linradnak a beállított portra kell küldenie. A bridge
+nélküli bemenetekhez nem kell port.
+* A WS példányokat sáv és polarizáció szerint nevezze el: `144-H`, `144-V`,
+`432-H`, `432-V`.
+* A(z) *Egyszerre csak egy adás más WS példányokkal* a hálózat minden olyan
+WS-ét eléri, amelyben be van kapcsolva, sávtól függetlenül. Ha két sávon
+egyszerre kell adni, az egyiken hagyja kikapcsolva.
+* Abban a WS-ben, amelyik sávot vált vagy csak vesz, kapcsolja ki ezt: *WS
+összekapcsolása a WS-MAP/EME65-tel*, hogy ne állítsa el a WS-MAP-et.
+
+=== Ha nem működik
+
+[cols="2,3",options="header"]
+|===
+|Ezt látja |Ellenőrizze
+
+|Rádióhiba, nem lehet csatlakozni ehhez: `127.0.0.1`
+|A `FlexRadio (direct)` magát a rádiót igényli: a(z) *Radio* mezőben
+válassza ki a FlexRadióját a listából.
+
+|A H nincs a V listájában
+|Be van kapcsolva a H-ban: *Skálafrekvenciám küldése más WS példányoknak*?
+Két számítógépnél: tűzfal, azonos hálózat?
+
+|A V azt jelzi, hogy nem követ, mert a H másik sávon van
+|A V csak a saját sávján követ. Állítsa a V-t egyszer a H sávjára.
+
+|A V a Doppler-eltolódással mellé áll
+|A V-ben még be van kapcsolva: *Doppler követés*.
+
+|A(z) *Tx enged* magától kikapcsol
+|A(z) *Egyszerre csak egy adás más WS példányokkal* be van kapcsolva, és egy
+másik WS adni kezdett. Ha az másik sávon van, lásd: <<HV_BANDS>>.
+
+|A WS azt jelzi, hogy az 52738-as UDP-port nem érhető el
+|Egy másik program használja ezt a portot.
+
+|Nincs hang a FlexRadióból
+|Engedélyezze a WS-t a tűzfalban a magánhálózatokhoz, és ellenőrizze, hogy a
+Windowsban az otthoni hálózata magánhálózatként van-e beállítva, nem
+nyilvánosként.
+
+|A WS-MAP vagy az EME65 kattintásai nem hatnak a WS-ben
+|Egyezik a(z) *WS-MAP/EME65 forrás* az *Instance ID* értékével?
+A menü megmutatja, mi fut az
+egyes számokon.
+Be van
+kapcsolva a(z) *WS összekapcsolása a WS-MAP/EME65-tel*, és az EME65-ben a
+*Send data to WS*? Be van kapcsolva a másik WS-ben a(z) *WS-MAP
+lefoglalása*?
+|===
+
+A tűzfalhoz: a WS példányok a 239.255.27.37 multicast címen beszélnek
+egymással, az 52737 (adás) és az 52738 (skálafrekvencia) UDP-porton, csak a
+saját hálózaton belül.

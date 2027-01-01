@@ -92,7 +92,9 @@ Ikke markeret beholdes radioens aktuelle frekvens.
 |*Aktiver Tx* slås fra efter en 73- eller fritekstmeddelelse.
 
 |*CQ kald fremtvinger Besvar 1st*
-|Når du kalder CQ, markeres *Kald 1st*, så WS automatisk svarer den første station, der kalder.
+|Når du kalder CQ, markeres *Auto Sekv*, og vælgeren *CQ:* skifter
+fra *CQ: None* til *CQ: First*, så WS automatisk svarer den første station,
+der kalder (se <<CQ_SELECTOR>>).
 
 |*Alternative F1-F6 bindinger*
 |Skifter genvejene kbd:[F1]–kbd:[F6] for Tx-meddelelserne til
@@ -108,6 +110,8 @@ osv.). Slå det fra på HF: det deaktiverer bredbåndet JT65-multidekodning.
 |*Dekod efter EME forsinkelse*
 |Starter dekodningen senere i 1-minuts modes, så EME-signaler, der er forsinket
 omkring 2,5 s, kommer med.
+Fra 48 MHz og op forhindrer den også, at split flytter Tx-frekvensen i trin
+på 500 Hz, undtagen i FT2, FT4, FT8 og FST4 (se *Split Operation* på fanen *Radio*).
 
 |*Enkelt dekodning*
 |For JT4, JT65, Q65 og FST4: dekoder kun nær Rx-frekvensen
@@ -166,7 +170,7 @@ Se <<WAIT_FEATURES>>.
 |*Slet dekodet efter båndskift* / *Slet dekodninger efter mode-skift*
 |Rydder Bånd Aktivitet, når du skifter bånd / mode.
 
-|*Fuktion af alternativ sletteknap*
+|*Funktion af alternativ sletteknap*
 |*Slet* fungerer som i JTDX: venstreklik rydder Bånd Aktivitet,
 højreklik rydder Rx frekvens, dobbeltklik rydder begge.
 
@@ -175,7 +179,7 @@ højreklik rydder Rx frekvens, dobbeltklik rydder begge.
 
 |*Båndskift hvert minut*
 |Med båndskift (band hopping) slået til skifter WS normalt bånd hvert andet minut.
-Marker denne for at skifte bånd hvert minut.
+Marker denne for at skifte bånd hvert minut (se <<BAND_HOPPING>>).
 
 |*DXCC/afstand/azimut* og de to talfelter
 |Stiller land, afstand og azimut op i kolonner. Det første felt angiver

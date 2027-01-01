@@ -12,11 +12,14 @@ image::settings-radio.png["Indstillinger, fanen Radio",align="center"]
 |*Rig*
 |Din radiomodel eller et styreprogram, der har kontrol over radioen (DX Lab Suite
 Commander, Flrig, Ham Radio Deluxe, Hamlib NET rigctl, OmniRig Rig 1/2,
-TCI Client). *Ingen* betyder ingen CAT-styring.
+MultiRig Rig 1-4 (MultiRig.Net, efterfølgeren til OmniRig, kun Windows),
+TCI Client). *Ingen* betyder ingen CAT-styring. *FlexRadio (direct)*
+styrer en FlexRadio over netværket uden lydkort, DAX eller
+CAT-program, se <<FLEXRADIO>>.
 
 |*Poll Interval*
 |Hvor ofte WS læser frekvens og mode fra radioen. 1–3 s passer til de fleste
-radioer. Gråtonet for radioer, der selv melder ændringer.
+radioer. Nedtonet for radioer, der selv melder ændringer.
 |===
 
 ==== Cat Kontrol
@@ -28,7 +31,8 @@ radioer. Gråtonet for radioer, der selv melder ændringer.
 |*Port*
 |Den serielle port på dit CAT-interface (f.eks. COM3 eller /dev/ttyUSB0). For et
 styreprogram bliver det til *Netværk Server* eller *TCI Server*
-(`host:port`); lad feltet være tomt for standardværdien på denne computer. For
+(`host:port`); lad feltet være tomt for standardværdien på denne computer (for TCI
+`127.0.0.1:40001`, som listen tilbyder). For
 nogle få SDR-sæt bliver det til *USB Enhed*.
 
 |*Baud Rate* / *Data Bits* / *Stop Bit*
@@ -43,7 +47,26 @@ kender for din model.
 |Holder DTR eller RTS permanent *Høj* eller *Lav*, f.eks. for at forsyne et
 interface med strøm. Lad være tomt, medmindre du ved, at du har brug for det. Ikke tilgængeligt for en
 linje, der bruges til PTT på samme port.
+
+|*Share rig on port*
+|WS starter en radioserver (`rigctld-ws`) til din radio på denne port
+(1024 til 65535, standard 4532), så andre programmer kan bruge radioen
+samtidig: en anden WS eller en logger som Log4OM, N1MM Logger+ eller
+GridTracker. De forbinder med radiomodellen *Hamlib NET rigctl* til
+`127.0.0.1:<port>`. WS selv taler også med radioen gennem serveren. Hvis
+en radioserver allerede svarer på porten (for eksempel den fra en anden
+WS-instans), bruger WS den. Kun tilgængelig for radioer, som Hamlib styrer
+direkte via en seriel, USB- eller netværksport; nedtonet for *Ingen*,
+*Hamlib NET rigctl*, FLRig (som selv betjener flere programmer), OmniRig,
+DX Lab Suite Commander, Ham Radio Deluxe og TCI.
 |===
+
+Med *Share rig on port* håndteres PTT via *DTR* eller *RTS* af radioserveren,
+og WS nøgler radioen gennem den. *Aktivér TX-spærring* holder stadig WS' egne
+udsendelser tilbage; programmer, der selv nøgler den delte radio, bliver ikke
+stoppet af den.
+Serveren stopper, når du fjerner markeringen eller lukker WS; programmer, der
+bruger den, mister radioen i det øjeblik.
 
 ==== Opdater Hamlib
 
@@ -60,9 +83,10 @@ og viser blot den version, der er i brug.
 
 |*Opdater Hamlib*
 |Henter den nyeste Hamlib-DLL, som ofte tilføjer eller retter understøttelse af radioer.
+Hvis en server ikke svarer, prøver WS den næste.
 Den nuværende DLL gemmes som backup. Genstart WS for at bruge den nye.
 
-|*Revert Update*
+|*Fortryd opdatering*
 |Går tilbage til den gemte backup-DLL, igen efter en genstart.
 
 |*I brug* / *Backed up*
@@ -137,9 +161,16 @@ den bageste lydindgang og et bredere filter), ellers *USB*.
 
 Med split flytter WS Tx-frekvensen i trin på 500 Hz, så Tx-lyden
 holder sig mellem 1500 og 2000 Hz. Harmoniske af lyden falder så uden for
-radioens filter, og dit signal forbliver rent. Dette gælder i FT4, FT8 og
-FST4, og i alle modes, når *Aktiver VHF and submode funktioner* er slået fra.
-Doppler-korrektion kræver også split.
+radioens filter, og dit signal forbliver rent. Under 48 MHz gælder dette i
+alle modes. Fra 48 MHz og op gælder det også i alle modes, medmindre
+*Dekod efter EME forsinkelse* (fanen *Generel*) er slået til: så flytter kun
+FT2, FT4, FT8 og FST4 frekvensen, og i alle andre modes bliver den, hvor den er,
+som det er sædvane ved EME. Split forbliver alligevel slået til, fordi
+Doppler-korrektion kræver det.
+
+WS går ud fra den frekvens, den viser. Med en transverter skal du indtaste dens
+offset på fanen *Frekvenser* (*Stations Information*), så WS viser det rigtige
+bånd; ellers skal du slå *Fake It* fra.
 
 ==== Test CAT og Test PTT
 
@@ -168,7 +199,8 @@ Disse indstillinger stammer fra WSJT-X Improved og findes ikke i WSJT-X.
 |*Vis PWR, SWR og ALC*
 |Viser under udsendelse udgangseffekten (i watt, ved siden af skyderen *Pwr*)
 samt SWR og ALC i statuslinjen. SWR over 1,5 gør feltet
-gult, over 2,0 rødt. Kræver en radio, der rapporterer disse værdier; ikke
+gult, over 2,0 rødt. Virker også med *FlexRadio (direct)*. Kræver en radio,
+der rapporterer disse værdier; ikke
 tilgængeligt med *Ingen*, OmniRig, DX Lab Suite Commander, Ham Radio Deluxe
 eller Kenwood TS-480/850/870.
 

@@ -50,6 +50,8 @@ gearbeitete Stationen sie ausblenden würde.
 
 Jede Liste hat zwölf Felder, ein Eintrag pro Feld. Einträge werden
 in Großbuchstaben umgewandelt. Eine Liste wirkt nur, solange ihr Kontrollkästchen aktiviert ist.
+Nachrichten, die das Rufzeichen aus *DX-Rufzeichen* enthalten, passieren die Sperrliste und die
+Positivliste immer (siehe <<MAIN_FILTERS>>).
 
 ==== Optionen
 

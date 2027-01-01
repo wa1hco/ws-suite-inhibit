@@ -68,7 +68,7 @@ trigger this alert, so it stays rare.
 when on. On Windows, WS then also plays a short test sound at startup.
 |===
 
-The categories above the line need *Show DXCC, grid, and worked-before
+The categories above the separator line need *Show DXCC, grid, and worked-before
 status* checked on the *General* tab.
 
 Alerts work independently of the highlighting on the *Colors* tab. But

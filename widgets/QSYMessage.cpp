@@ -59,6 +59,7 @@ void QSYMessage::on_noButton_clicked()
 
 void QSYMessage::getBandModeFreq()
 {
+  if(receivedMessage.size() < 2) return;   // every branch below reads two characters or more
   if(receivedMessage.at(0) =='$' && receivedMessage.size() >= 5)
   {
 #if QT_VERSION >= QT_VERSION_CHECK (5, 15, 0)
@@ -66,11 +67,13 @@ void QSYMessage::getBandModeFreq()
 #else
     QStringList bhList = receivedMessage.split(" ",QString::SkipEmptyParts);
 #endif
-    ui->label->setText(bhList[1] + " replied " +bhList[2].mid(0,2));
+    // "$ <call> OKQSY|NOQSY". Without a call ("$  OKQSY", OH2GQC 2026-10-21)
+    // bhList[2] read past the end of the list and WS crashed.
+    if(bhList.size() >= 3) ui->label->setText(bhList[1] + " replied " +bhList[2].mid(0,2));
     ui->yesButton->hide();
     ui->noButton->hide();
   }
-  else if(receivedMessage.at(0) =='Z' && receivedMessage.at(1) =='A' && receivedMessage.size() >= 5) {
+  else if(receivedMessage.size() >= 5 && receivedMessage.at(0) =='Z' && receivedMessage.at(1) =='A') {
       QString messageContent = "";
       QString text1 = "";
       QString msgNum =receivedMessage.mid(2,3);

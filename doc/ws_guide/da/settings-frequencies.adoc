@@ -35,7 +35,7 @@ Dobbeltklik på en celle for at redigere den.
 overalt / i alle modes.
 
 |*Frekvens*
-|Skalafrekvensen i MHz.
+|Dial-frekvensen i MHz.
 
 |*Pref*
 |Den foretrukne post for sit bånd og sin mode. WS bruger den, når du klikker på en båndknap
@@ -72,8 +72,34 @@ Hvis der er valgt poster, spørger WS, om kun disse skal gemmes.
 |*Indflette ...*
 |Tilføjer posterne fra en `.qrg`- eller `.qrg.json`-fil til listen.
 
+|*Tilføj foreslåede frekvenser ...*
+|Åbner listen over indbyggede frekvenser (se nedenfor).
+
 |*Reset*
 |Gendanner standardlisten (WS spørger først).
+|===
+
+===== Foreslåede frekvenser
+
+Når en ny WS-version indeholder frekvenser, der mangler på din liste, vises
+en note over tabellen: _Nye foreslåede frekvenser er tilgængelige_. Du kan
+tilføje dem uden at nulstille din liste.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Gennemse forslag...*
+|Åbner *Tilføj foreslåede frekvenser*: en liste over de indbyggede frekvenser
+med *Bånd*, *Mode*, *Region*, *Dial-frekvens*, *Beskrivelse* og
+*Status* (*Ny*, eller allerede på din liste). Filtrér den efter *Bånd* og
+*Mode*, eller med *Kun nye forslag*, *Vis frekvenser, der allerede er på min
+liste* og *Vis kun valgte*. Markér dem, du vil have, og klik på *Tilføj valgte*.
+De gemmes, når du lukker *Indstillinger* med *OK*.
+
+|*Skjul*
+|Skjuler noten. Den kommer kun igen, når en senere version indeholder
+yderligere nye frekvenser.
 |===
 
 ==== Stations Information

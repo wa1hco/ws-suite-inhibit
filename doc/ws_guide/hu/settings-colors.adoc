@@ -68,8 +68,9 @@ ekkor *CQ/73*. Alapértelmezésben be van kapcsolva.
 
 |*Az összes üzenet kiemelése*
 |Nem csak a CQ-hívások (és a fenti opcióval a 73 üzenetek), hanem minden
-dekódolt üzenet a CQ-hoz hasonló kiemelést, valamint ország- és volt QSO
-jelölést kap. Alapértelmezésben ki van kapcsolva.
+dekódolt üzenet ország- és volt QSO jelölést kap. Ezekben a további
+sorokban csak az ország neve kap kiemelést; maga az üzenet megtartja a
+szokásos színeit. Alapértelmezésben ki van kapcsolva.
 
 |*Narancssárga kiemelés:* / *Kék kiemelés:*
 |Fehér szöveg narancssárga / kék háttéren az alatta lévő mezőbe beírt

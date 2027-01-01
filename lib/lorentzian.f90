@@ -64,9 +64,18 @@ subroutine lorentzian(y,npts,a)
         chisq1=fchisq0(y,npts,a)
         fn=0.
         delta=deltaa(j)
+        aj0=a(j)
+        nstep=0
 10      a(j)=a(j)+delta
         chisq2=fchisq0(y,npts,a)
-        if(chisq2.eq.chisq1) go to 10
+        if(chisq2.eq.chisq1) then
+! chisqr does not depend on a(j) (flat spectrum, e.g. near-silent DAX
+! audio while the radio transmits): leave a(j) as it was, no endless loop
+           nstep=nstep+1
+           if(nstep.lt.100) go to 10
+           a(j)=aj0
+           cycle
+        endif
         if(chisq2.gt.chisq1) then
            delta=-delta                      !Reverse direction
            a(j)=a(j)+delta
@@ -77,7 +86,7 @@ subroutine lorentzian(y,npts,a)
 20      fn=fn+1.0
         a(j)=a(j)+delta
         chisq3=fchisq0(y,npts,a)
-        if(chisq3.lt.chisq2) then
+        if(chisq3.lt.chisq2 .and. fn.lt.1000.0) then
            chisq1=chisq2
            chisq2=chisq3
            go to 20

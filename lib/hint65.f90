@@ -148,6 +148,10 @@ subroutine hint65(s3,mrs,mrs2,nadd,nflip,mycall,hiscall,hisgrid,qual,decoded)
   if(nadd.ge.8) bias=max(1.04*u2,0.60)
   qual=100.0*(u1-bias)
   qmin=1.0
+! '0123456789ABC' is the decoy at the head of the list, not a message: when
+! noise fits it best, there is no decode. With an empty DX Call and a short
+! CALL3.TXT it was nearly the only candidate and got reported (SM4GGC).
+  if(msg0(ipk).eq.'0123456789ABC') qual=0.
   if(qual.ge.qmin) decoded=msg0(ipk)
 
   return

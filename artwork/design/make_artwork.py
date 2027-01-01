@@ -17,7 +17,7 @@ BOOK = "DejaVuSans.ttf"
 BLUE = "#1f6fd1"
 SKY = "#5fb4ff"
 GREY = "#4a5160"
-TAGLINE = "Weak Signal Digital Modes Suite"
+TAGLINE = "Weak Signal Digital Mode Suite"
 NAMES = "WS  ·  WS-MAP  ·  EME65"
 HOMEPAGE = "sourceforge.net/projects/wsjt-x-improved"
 NOTE = "<!-- WS artwork, 2026. Authorship, fonts, colours and licences: artwork/ARTWORK-RECORD.md -->\n"
@@ -60,14 +60,14 @@ write("eme65_icon.svg", doc("EME65", defs() + icon_eme(), 1024, 1024))
 write("ws_globe.svg", doc("WS globe (utilities)", defs() + icon_globe(), 1024, 1024))
 
 # ---------------------------------------------------------------- NSIS header, 150 x 57, white
-tag_size = fit("Digital Modes Suite", 84, 8.6, BOOK)
+tag_size = fit("Digital Mode Suite", 84, 8.6, BOOK)
 write("installer_logo.svg", doc(
     "WS installer header",
     defs() + '<rect width="150" height="57" fill="#fff"/>'
     + icon_ws(3, 3, 51 / 1024)
     + text("WS", 60, 27, 25, BOLD, NAVY)
     + text("Weak Signal", 61, 40, tag_size, BOOK, GREY)
-    + text("Digital Modes Suite", 61, 50, tag_size, BOOK, GREY),
+    + text("Digital Mode Suite", 61, 50, tag_size, BOOK, GREY),
     150, 57))
 
 

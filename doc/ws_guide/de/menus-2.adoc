@@ -8,7 +8,9 @@ Positivliste, Gebiete), werden unter menu:Datei[Einstellungen > Filter] festgele
 siehe <<SETTINGS_FILTERS>>. Alle Filter lassen sich kombinieren. Das Kontrollkästchen *BP*
 im Hauptfenster umgeht sie mit einem Klick. Solange ein Ausblenden-Filter
 aktiv ist, wird die Statusanzeige cyanfarben und zeigt "Receiving, Filters On"
-(grün "Receiving, Filters bypassed" mit *BP*).
+(grün "Receiving, Filters bypassed" mit *BP*). Nachrichten mit dem Rufzeichen aus
+*DX-Rufzeichen* passieren die Ausblenden-Punkte für auf dem Band bereits gearbeitete
+Stationen, Gebiete und Kontinente (siehe <<MAIN_FILTERS>>).
 
 [cols="2,5",options="header"]
 |===
@@ -83,6 +85,8 @@ WS zeigt nur die Punkte, die für den aktuellen Modus gelten. Einige erfordern
 |Beste Empfindlichkeit, langsamer, mit etwas höherer Wahrscheinlichkeit für Fehldekodierungen.
 Ausgegraut in Echo, FreqCal und JT65 mit VHF-Funktionen.
 
+In JTTY, RTTY, PSK und CW hat die Tiefe keine Wirkung.
+
 |*Multithread-FT8-Decoder verwenden*
 |Nur FT8. Lässt mehrere Decoder-Threads parallel laufen. Auf einem vollen Band ergibt das
 meist mehr Dekodierungen. Für extreme Weak-Signal-Arbeit ist der
@@ -155,7 +159,9 @@ dem DX-Locator und `CALL3.TXT` gebildet werden.
 |*AP aktivieren*
 |Der erste der beiden Punkte. Nur FT8: A-priori-Dekodierung (AP), die
 Ihr Rufzeichen, das DX-Rufzeichen und den QSO-Stand nutzt, um schwächere Nachrichten zu finden.
-AP-Dekodierungen sind mit `a1` ... `a8` markiert.
+AP-Dekodierungen sind mit `a1` ... `a8` markiert. Rufzeichen mit `/P` oder `/R` erhalten
+die volle AP-Hilfe (auch in Q65). In FT8, FT4 und FST4 erkennt AP auch das RR73, das
+WSJT-X 3.3 in einer anderen internen Form sendet.
 
 |*AP aktivieren*
 |Der zweite Punkt. Nur JT65 mit VHF-Funktionen: AP-Dekodierung für JT65.
@@ -165,14 +171,19 @@ AP-Dekodierungen sind mit `a1` ... `a8` markiert.
 |Löscht nach einer erfolgreichen Dekodierung innerhalb von *F Tol* um die Rx-Frequenz
 die Mittelung, sodass die nächste Nachricht sauber beginnt.
 
-|*Klick-Ereignisse von WS-MAP/EME65 annehmen*
-|Q65 und JT65 mit VHF-Funktionen (standardmäßig an). Ein Klick auf eine Station in
-WS-MAP oder EME65 setzt in WS DX-Rufzeichen, Locator, Frequenz und Periode.
-Mit eingeschaltetem *Doppelklick auf Rufzeichen aktiviert Tx* startet ein Doppelklick auch das QSO. Außerdem
-werden die von EME65 weitergeleiteten Dekodierungen übernommen.
+|*WS mit WS-MAP/EME65 verbinden*
+|Jeder Modus (standardmäßig an). Die gesamte Verbindung zu der unter *WS-MAP/EME65-Quelle*
+gewählten WS-MAP- oder EME65-Instanz: Der Empfänger von WS-MAP folgt der Skalenfrequenz von WS,
+und ein Klick auf eine Station in WS-MAP oder EME65 setzt in WS DX-Rufzeichen, Locator, Frequenz
+und Periode (Q65 und JT65 mit VHF-Funktionen; Klicks aus den FT8/FT4-Breitbandmodi von WS-MAP
+in jedem Modus). Mit eingeschaltetem *Doppelklick auf Rufzeichen aktiviert Tx* startet ein
+Doppelklick auch das QSO. Außerdem werden die von WS-MAP und EME65 weitergeleiteten
+Dekodierungen übernommen. Ist der Punkt aus, tauscht diese WS-Instanz nichts mit WS-MAP oder
+EME65 aus. Schalten Sie ihn in einer zweiten Instanz aus, etwa einer, die die Bänder wechselt,
+damit sie den Empfänger des WS-MAP, mit dem Ihre erste Instanz arbeitet, nicht verstellen kann.
 
 |*WS-MAP beanspruchen*
-|Wird angezeigt, wenn Klick-Ereignisse angenommen werden. Beobachten mehrere WS-Instanzen
+|Wird bei bestehender Verbindung angezeigt (Q65 und JT65 mit VHF-Funktionen). Beobachten mehrere WS-Instanzen
 dieselbe WS-MAP/EME65-Quelle, reagiert nur die Instanz, die den Anspruch hält,
 auf Klicks. Ein Anspruch verfällt automatisch, wenn seine Instanz ihn 10 s lang
 nicht erneuert. Die Schaltfläche *WS-MAP beanspruchen* im Hauptfenster bewirkt dasselbe.
@@ -182,19 +193,55 @@ a|*WS-MAP/EME65-Quelle*
 image::menu-Decode-QMAP_source.png[Untermenü WS-MAP/EME65-Quelle]
 a|Welche WS-MAP- oder EME65-Instanz WS abhört.
 
-* *Auto* (Standard) und *1*: die Standardinstanz (Instance ID 1 oder
-nicht gesetzt in den WS-MAP-Einstellungen). Verwenden Sie dies bei einem einzigen WS-MAP.
+Das Menü zeigt, was auf jeder Instance ID gerade läuft, zum Beispiel
+_EME65 - 144_, und welches andere WS sie benutzt.
+
+* *1* (Standard): richtig für ein WS mit einem WS-MAP oder EME65.
 * *2*, *3*, *4*: nur die Instanz mit dieser Instance ID.
 
 Ein Wechsel der Quelle gibt einen bestehenden Anspruch frei. Die Änderung wirkt sofort;
 ein anschließender Neustart von WS wird empfohlen.
+
+|*Doppelklicks an andere WS-Instanzen senden*
+|Ein Doppelklick auf eine Dekodierung in diesem WS geht auch an die anderen
+WS-Instanzen auf diesem Computer, die Doppelklicks annehmen. Nützlich mit einer
+zweiten Instanz, die nur zuhört, zum Beispiel an einem SDR.
+
+|*Doppelklicks von anderen WS-Instanzen annehmen*
+|Ein Doppelklick in einer anderen WS-Instanz auf diesem Computer wirkt auch hier,
+als wäre er hier gemacht: Skalenfrequenz, *DX-Rufzeichen*, *DX-Locator*, Tx-Periode
+und Nachrichten (nur im gleichen Modus).
+
+|*Nur eine Sendung gleichzeitig mit anderen WS-Instanzen*
+|Für zwei oder mehr WS-Instanzen, die ein Funkgerät tasten, zum Beispiel H-
+und V-Polarisation bei EME. *Tx aktivieren* in einer von ihnen schaltet
+*Tx aktivieren* in jeder anderen WS-Instanz aus, in der dies angehakt ist,
+auf diesem Computer und im lokalen Netz. Eine laufende Sendung wird zu Ende
+gesendet. WS meldet seine eigene Sendung auch an die N6NU SDR-Bridges; eine
+Bridge mit *Pause RX when another bridge transmits* pausiert dann, während WS sendet.
+
+|*Meine Skalenfrequenz an andere WS-Instanzen senden*
+|Für H/V-Empfang mit zwei WS-Instanzen (V folgt H). Haken Sie dies in der
+H-Instanz an, die die Doppler-Nachführung macht. WS sendet dann die
+Rx-Skalenfrequenz, die das Funkgerät meldet, einschließlich Doppler-Korrektur,
+an die anderen WS-Instanzen auf diesem Computer und im lokalen Netz, bei jeder
+Änderung und alle 2 s.
+
+|*Der Skalenfrequenz einer anderen WS-Instanz folgen...*
+|Haken Sie dies in der V-Instanz an und wählen Sie die H-Instanz aus der Liste
+der Instanzen, die ihre Skalenfrequenz senden. Dieses WS stellt sein Funkgerät
+dann bei jeder Änderung auf die Skalenfrequenz der H-Instanz, einschließlich
+Doppler-Korrektur. Schalten Sie hier die Doppler-Nachführung aus; die H-Instanz
+macht sie für beide. Es folgt nur auf demselben Band und nicht, während dieses
+WS sendet. H und V können auf einem Computer oder auf zwei Computern im selben
+lokalen Netz laufen.
 
 |*Klicks im Wasserfall deaktivieren*
 |JT65 und Q65 mit VHF-Funktionen. Schützt Ihre Rx/Tx-Offsets vor versehentlichen
 Klicks in den Wasserfall. Halten Sie kbd:[Alt] gedrückt, um trotzdem zu klicken.
 
 |*AP-Informationen ausblenden*
-|Nur FT8. Entfernt die Markierungen `a1` ... `a9` und `?` aus den angezeigten Dekodierungen.
+|Nur FT8. Entfernt die Markierungen `a1` ... `a8` und `?` aus den angezeigten Dekodierungen.
 
 |*Fehldekodierungen reduzieren*
 |FT8, nicht in besonderen Betriebsarten. Verwirft schwache Dekodierungen, die
@@ -206,6 +253,9 @@ wenn die Rufzeichen nicht in `ALLCALL7.TXT` stehen und nicht wie gültige Rufzei
 |*Vollduplex-Modus*
 |Empfängt und dekodiert weiter, während Sie senden, z. B. mit Audio von einem
 zweiten Empfänger oder einem WebSDR. Funktioniert für FT8, FT4, Q65, MSK144 und die anderen Modi.
+WS nimmt dann mit einem größeren Soundkartenpuffer (etwa eine Sekunde) auf, damit das
+Empfangsaudio am Ende einer Aussendung nicht abreißt (zum Beispiel Ihr eigenes Signal, das von
+QO-100 zurückkommt).
 |===
 
 [[MENU_MODE]]
@@ -214,7 +264,8 @@ zweiten Empfänger oder einem WebSDR. Funktioniert für FT8, FT4, Q65, MSK144 un
 image::menu-Mode.png[Menü Modus]
 
 Wählt die Betriebsart. Während Sie senden, ist das Menü gesperrt. Einzelheiten
-zu den Modi finden Sie im WSJT-X User Guide.
+zu den WSJT-X-Modi finden Sie im WSJT-X User Guide; RTTY, PSK und CW sind in
+<<CONVERSATIONAL_MODES>> beschrieben.
 
 [cols="2,5",options="header"]
 |===
@@ -245,8 +296,31 @@ zu den Modi finden Sie im WSJT-X User Guide.
 |EME, Ionosphären- und Regenscatter von VHF bis zu den Mikrowellen. Submodi A-E,
 Perioden 15-300 s. Wird mit WS-MAP verwendet.
 
+|*FSK441*
+|Klassischer Meteorscatter-Modus (15- oder 30-s-Perioden), kompatibel mit MSHV.
+Ein Rechtsklick auf die Schaltfläche *MSK* schaltet darauf um. Mit *IARU-Region* 1 oder
+*Alle* verwendet WS die Standardnachrichten der Region 1 (`26 26`, `R26 R26`,
+`RRRR RRRR`). Die Bandaktivität zeigt die Dauer jedes Pings in ms und seinen Rapport in den
+Spalten *Width* und *Rpt*; wie in MSK144 zeigt die Azimutzeile unter *DX-Locator* außerdem
+den besseren Hot Spot (*A* oder *B*) und die Elevation (*El*).
+
+|*JTTY*
+|Tastaturbetriebsart wie RTTY, für Contests und Gespräche, ohne feste T/R-Perioden.
+Aus WSJT-X 3.2. Siehe <<JTTY>>.
+
 |*MSK144*
 |Meteorscatter auf 6 m und 2 m.
+
+|*PSK/QPSK*
+|PSK31 und die schnelleren PSK- und QPSK-Submodi, die klassische Tastaturbetriebsart für
+Gespräche. Siehe <<PSK_MODE,Tastaturbetriebsarten: PSK>>.
+
+|*RTTY*
+|Standard-RTTY mit 45,45 Bd, für Contests und Gespräche. Siehe <<RTTY_MODE,Tastaturbetriebsarten: RTTY>>.
+
+|*CW*
+|Morsetelegrafie, mit einem Decoder auf Basis eines neuronalen Netzes oder einem klassischen
+Decoder. Siehe <<CW_MODE,Tastaturbetriebsarten: CW>>.
 
 |*FST4W*
 |WSPR-ähnlicher Bakenmodus für LF/MF, Perioden 2-30 min.
@@ -259,6 +333,10 @@ Perioden 15-300 s. Wird mit WS-MAP verwendet.
 
 |*FreqCal*
 |Frequenzkalibrierung Ihres Funkgeräts. Siehe <<MENU_TOOLS>>.
+
+|*PI4*
+|Empfängt die von OZ2M entwickelten Next Generation Beacons, ab 10 m (nur
+Empfang). Siehe <<PI4_MODE>>.
 |===
 
 [[MENU_TOOLS]]

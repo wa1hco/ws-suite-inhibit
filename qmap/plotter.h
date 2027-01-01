@@ -61,6 +61,9 @@ public:
   void setBinsPerPixel(int n);
   int  binsPerPixel();
   void setFQSO(int n, bool bf);
+  // FT8/FT4-wide: a click on the waterfall also tunes WS (see mousePressEvent).
+  void setWideTune(bool on) { m_wideTune = on; }
+  double viewSpanKhz() const { return m_fSpan; }   // kHz actually shown
   void setFcal(int n);
   void setNkhz(int n);
   void DecodeFinished();
@@ -68,6 +71,7 @@ public:
   int  fQSO();
   int  DF();
   int  autoZero();
+  int  zeroForMedianDb(double medianDb) const;   // the Zero autoZero() would set for that noise median
   void setPalette(QString palette);
   // Wide-waterfall tick spacing in kHz (KB2SA suggestion 2026-05-10):
   // hardcoded 5 kHz cramped labels on smaller screens. Caller picks
@@ -103,6 +107,10 @@ public:
   // aren't obscured). Triggers an update().
   void setDecodeLabelPosition(DecodeLabelPosition p);
   DecodeLabelPosition decodeLabelPosition() const { return m_decodeLabelPosition; }
+  // FT8/FT4-wide: mode segments (FT8, FT4, DX) as brackets in the frequency
+  // scale, kHz in the plot's frame; empty = none.
+  struct ModeSegment { double loKhz, hiKhz; QString label; int lane; };
+  void setModeSegments(const QList<ModeSegment>& segs);
 
 signals:
   void freezeDecode0(int n);
@@ -120,12 +128,24 @@ signals:
   void callsignClicked(const QString& call, double freq_khz,
                        const QString& grid, const QString& mode, int even_period,
                        double fsked_khz, bool start_qso);
+  // FT8/FT4-wide: a click on the waterfall that is not near a decode. WS is
+  // tuned to freq_khz (same frame as DecodeLabel::freq_khz) without a call.
+  void tuneClicked(double freq_khz);
+  // FT8/FT4-wide view: the wheel over the wide waterfall zooms around the
+  // cursor at x_frac (0 = left edge, 1 = right edge; steps > 0 = in); a drag
+  // on its frequency scale pans by delta_khz; a double click on the scale
+  // resets the view.
+  void zoomRequested(double x_frac, int steps);
+  void panRequested(double delta_khz);
+  void viewResetRequested();
 
 protected:
   //re-implemented widget event handlers
   void paintEvent(QPaintEvent *event) override;
   void resizeEvent(QResizeEvent* event) override;
   void mouseMoveEvent(QMouseEvent * event) override;
+  void mouseReleaseEvent(QMouseEvent * event) override;
+  void wheelEvent(QWheelEvent * event) override;
 
 private:
 
@@ -138,6 +158,7 @@ private:
   // paintEvent after the waterfall pixmap is drawn. Stacks labels
   // vertically when their x-bounding-boxes collide, capped at 5 rows.
   void paintDecodeLabels(QPainter& painter);
+  void drawModeSegments(QPainter& painter, int w);   // into the scale, from DrawOverlay
 
   QPixmap m_WaterfallPixmap;
   QPixmap m_ZoomWaterfallPixmap;
@@ -167,7 +188,7 @@ private:
   double  m_TXfreq;
   qint64  m_StartFreq;
   qint64  m_ZoomStartFreq;
-  qint64  m_FreqOffset;
+  qint64  m_FreqOffset {0};
   qint32  m_dBStepSize;
   qint32  m_FreqUnits;
   qint32  m_hdivs;
@@ -190,6 +211,13 @@ private:
   // Decoded-callsign labels currently visible on the waterfall.
   // Populated from WideGraph::addDecodeLabel via setDecodeLabels.
   QList<DecodeLabel> m_decodeLabels;
+  QList<ModeSegment> m_modeSegments;
+  bool m_wideTune = false;
+  bool m_panning = false;               // dragging the wide frequency scale
+  int  m_panX = 0;
+  // The decode nearest freq_khz whose signal (lowest tone .. +50 Hz FT8,
+  // +83 Hz FT4, plus 10 Hz each side) lies within tol_khz of the click.
+  bool snapToDecode(double freq_khz, double tol_khz, DecodeLabel& out) const;
   // Click-to-work hit-test cache. Filled inside paintDecodeLabels on
   // every paint pass; each pair holds the on-screen rect plus the
   // DecodeLabel that painted it. mousePressEvent walks this list to

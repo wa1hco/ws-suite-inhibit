@@ -1,0 +1,255 @@
+[[IQ_INPUTS]]
+== Entrades IQ i equips
+
+WS-MAP descodifica un flux IQ. D'on ve es tria amb *Input* a la pestanya
+*SDR setup* de Settings (vegeu <<SETTINGS_SDR>>) i reiniciant WS-MAP. La
+llista d'entrades només mostra el que es pot fer servir ara: un FlexRadio
+que s'anuncia a la xarxa local, i dongles RTL-SDR i receptors SDRplay
+connectats. Una entrada en gris indica per què no es pot fer servir, per
+exemple _RTL-SDR (no dongle found)_ o _SDRplay (the SDRplay API is not
+installed (get it from sdrplay.com))_.
+
+[cols="2,2,4",options="header"]
+|===
+|Entrada |Velocitat IQ |Notes
+
+|*Network (SDR bridge or Linrad)*
+|96, 128, 192 o 256 kHz
+|Qualsevol SDR a través d'un pont SDR, o Linrad: datagrames UDP de Linrad
+al *Port* de la pestanya *I/O Devices*.
+
+|*FlexRadio*
+|96 o 192 kHz
+|Es llegeix directament per la xarxa (DAX IQ). WS-MAP no transmet mai i no
+crea cap slice.
+
+|*RTL-SDR*
+|192 kHz, o la *IQ sample rate* que hagis fixat
+|Un dongle RTL-SDR per USB.
+
+|*SDRplay*
+|192 kHz, o la *IQ sample rate* que hagis fixat
+|Un SDRplay RSP per USB.
+|===
+
+Amb un equip integrat (FlexRadio, RTL-SDR, SDRplay) WS-MAP no necessita cap
+altre programa; el nom de l'equip apareix als títols de les finestres.
+
+[[IQ_NETWORK]]
+=== Xarxa: pont SDR o Linrad
+
+Els ponts SDR de la suite WS (i Linrad) envien les dades IQ com a
+datagrames UDP de Linrad. A la pestanya *I/O Devices* posa el *Port* (per
+defecte 50004) al port de dades del pont, i el *Linrad host* i el *TCP
+port* (per defecte 127.0.0.1 i 49812) al servidor de paràmetres del pont.
+
+Amb *IQ sample rate* a *Auto (detect from bridge)* WS-MAP demana al pont la
+seva velocitat en iniciar-se, i es reinicia tot sol quan més endavant el
+pont transmet a una altra velocitat. Una velocitat fixa té prioritat sobre
+això; si no coincideix amb la del pont, l'etiqueta *IQ rate* del Wide Graph
+es posa groga.
+
+El pont segueix la banda de WS a través de la seva pròpia connexió CAT;
+WS-MAP segueix el pont. Per a un transvertidor fes servir els
+desplaçaments per banda del pont.
+
+[[IQ_FLEX]]
+=== FlexRadio
+
+WS-MAP llegeix l'IQ d'un panadaptador d'un FlexRadio per la xarxa local
+(DAX IQ). No transmet mai, no crea cap slice i deixa el DAX i el CAT de
+SmartSDR a WS. Tria l'equip a la pestanya *SDR setup*: els equips que
+s'anuncien a la xarxa local hi apareixen sols. Per a un equip que la
+detecció no veu (en una altra subxarxa, darrere d'un encaminador o per una
+VPN: la difusió de detecció no travessa encaminadors) tria *FlexRadio at
+the address below* i escriu-ne la *Radio address*. L'equip ha de poder
+enviar UDP a aquest ordinador: permet `wsmap.exe` al tallafoc per a
+xarxes privades; si no, el títol diu _no IQ from the radio_.
+
+Dues maneres d'obtenir l'IQ (*Panadapter*):
+
+[cols="2,5",options="header"]
+|===
+|Panadapter |Què fa WS-MAP
+
+|*Follow SmartSDR / Maestro*
+|Transmet el panadaptador que conté la slice que fa servir WS (WS amb
+l'equip *FlexRadio (direct)*); si no, el que conté la slice de TX de
+SmartSDR, o la slice triada a *Slice*, i el segueix quan canvia la banda
+o quan WS canvia de slice. Necessita una estació SmartSDR a l'equip, o
+la slice pròpia de WS; no ocupa cap plaça de client.
+
+|*Own panadapter (band table)*
+|Obre un panadaptador propi (una de les places de client de l'equip, sense
+slice) a la banda de la slice de TX (o de la *Slice* triada). La taula de
+bandes indica on se situa a cada banda: buit = Auto, l'inici de la banda
+més la meitat de la velocitat IQ (20 m a 192 kHz: 14,000-14,192 MHz), i la
+freqüència de la slice com a centre quan la slice se sintonitza per sobre
+d'aquesta finestra. Un centre escrit a la taula sempre té prioritat a la
+seva banda.
+|===
+
+Si l'equip rebutja 192 kHz i envia 96 kHz, WS-MAP es reinicia tot sol a
+96 kHz. Si un altre programa (SmartSDR DAX, CW Skimmer)
+ocupa el canal DAX IQ, WS-MAP ho indica i continua quan aquell programa es
+tanca.
+
+En un panadaptador propi, WS-MAP també hi manté una slice, de manera que
+un Antenna Genius (que commuta per slice) connecta l'antena de la banda fins
+i tot sense SmartSDR ni WS a l'equip. El menú *Frequency* sintonitza llavors
+aquell panadaptador, i menu:Frequency[Follow WS] el manté a la banda de WS.
+Quan se segueix el panadaptador de SmartSDR, el menú *Frequency* està
+desactivat: és SmartSDR qui tria la banda.
+
+[[IQ_RTL]]
+=== RTL-SDR
+
+La biblioteca RTL-SDR (`rtlsdr.dll`) s'instal·la amb WS a Windows. El
+dongle necessita el controlador WinUSB (instal·la'l amb Zadig). Ajustos de
+la pestanya *SDR setup*:
+
+* *Gain*: *AGC* o un pas fix de guany del sintonitzador. Sense efecte amb
+  mostreig directe.
+* *Frequency correction (ppm)*: vegeu <<PPM>>.
+* *HF direct sampling below 25 MHz (automatic)*: passa el dongle a mostreig
+  directe (branca Q) per sota de 25 MHz i el torna al mode normal per sobre.
+  Deixa-ho desactivat amb un upconverter o amb un dongle només de VHF.
+
+La finestra de 192 kHz se situa segons la regla de la taula de bandes:
+inici de la banda més 96 kHz mentre el dial és dins d'aquesta finestra;
+altrament, centrada en el dial. L'LO del dongle se situa 50 kHz per sota de
+la finestra, de manera que el pic de DC en queda fora.
+
+L'RTL-SDR no té Radio panel.
+
+[[IQ_SDRPLAY]]
+=== SDRplay
+
+L'entrada SDRplay necessita l'API de SDRplay de sdrplay.com (instal·la un
+servei). Sense aquesta API l'entrada surt en gris. Un RSP que un altre
+programa té obert no apareix a la llista. Un RSPduo fa servir el
+sintonitzador 1.
+
+Ajustos de guany, a la pestanya *SDR setup* i en directe al Radio panel:
+
+* *LNA state*: pas de guany de l'etapa d'entrada, 0 = màxim guany. HF
+  ofereix menys passos que VHF; un pas que la banda no té es rebaixa tot
+  sol.
+* *IF gain reduction (dB)*: 20 = màxim guany, 59 = mínim (per defecte 40).
+  Es fa servir mentre l'AGC està desactivat.
+* *IF AGC*: l'AGC d'FI de l'API. Desactivat per defecte: en FT8 cada
+  període comença amb totes les estacions transmetent alhora, l'AGC
+  retrocedeix i el nivell de soroll salta.
+
+En una sobrecàrrega WS-MAP mostra _SDRplay: overload - raise the IF gain
+reduction or the LNA state_ a la barra d'estat. L'RSP funciona en zero-IF
+amb l'LO 146 kHz per sota de la finestra de 192 kHz, de manera que el pic
+de DC en queda fora; la finestra se situa com amb l'RTL-SDR.
+
+[[PPM]]
+=== Correcció de freqüència
+
+RTL-SDR i SDRplay tenen un ajust *Frequency correction (ppm)* (-200 a
+200). Introdueix un valor positiu quan el receptor mostra les estacions
+massa baixes: 20 Hz per sota a 14,080 MHz són 20 / 14,08 = +1,42 ppm.
+Compara la freqüència d'una estació amb un receptor de confiança, p. ex. el
+dial de WS més el desplaçament d'àudio d'una estació coneguda.
+
+[[SDR_FREQUENCY]]
+=== Menú Frequency i Follow WS
+
+Per a l'RTL-SDR, l'SDRplay i un FlexRadio amb un panadaptador propi de
+WS-MAP, és WS-MAP qui situa la finestra:
+
+* Amb menu:Frequency[Follow WS] activat (per defecte), la mou el dial de WS
+  (vegeu <<FOLLOW_BAND>>).
+* Una banda del menú *Frequency* (*160m 1.840 MHz* ... *1296 1296.100 MHz*) o
+  menu:Frequency[Enter frequency ...] la hi situa i desactiva *Follow WS*.
+  *Enter frequency ...* obre Settings al camp de la freqüència.
+
+El menú *Frequency* surt en gris per a l'entrada de xarxa i per a un
+FlexRadio que segueix el panadaptador de SmartSDR.
+
+[[FADD]]
+=== Transvertidors: Fadd
+
+*Fadd* (MHz) se suma a la freqüència del flux IQ, de manera que un
+receptor a l'FI d'un transvertidor mostra la freqüència de RF:
+RF = SDR + Fadd. Per exemple, un receptor a 28 MHz darrere d'un
+transvertidor de 2 m necessita Fadd 116.
+
+* *Fadd* a la pestanya *Station* és el desplaçament únic per a totes les
+  bandes.
+* menu:View[Fadd controls] mostra una llista de desplaçaments a la finestra
+  principal, per canviar ràpidament (vegeu <<MAIN_CONTROLS>>).
+* Amb un RTL-SDR o SDRplay integrat, la taula *Transverter* de la pestanya
+  *SDR setup* dona a cada banda el seu propi Fadd (vegeu més avall).
+* Amb un pont SDR fes servir en canvi els desplaçaments per banda del pont.
+
+[[XVTR_TABLE]]
+==== Fadd per banda (RTL-SDR, SDRplay)
+
+Marca les bandes que passen per un transvertidor. Escriu la *SDR IF (MHz)*,
+on surt l'inici de cada banda del seu transvertidor (p. ex. 28); en marcar
+una banda se n'omple el Fadd: inici de la banda menys FI (2 m: 144 - 28 =
+116). *Fill ticked bands* omple (sobreescriu) totes les files marcades.
+Qualsevol Fadd es pot escriure a mà.
+
+La banda del dial de WS (o de la freqüència introduïda) tria la fila: l'SDR
+se sintonitza al dial menys Fadd, i l'espectre mostra la RF. Una banda no
+marcada fa servir el Fadd únic de la pestanya *Station*. La taula s'aplica
+en fer clic a *OK*, sense reiniciar. La freqüència introduïda pot ser una
+freqüència de RF molt per sobre del que rep l'SDR mateix.
+
+A cada resintonia la barra d'estat mostra quina fila es fa servir, p. ex.
+_Dial 1296.065 MHz: SDR 28.065 MHz + Fadd 1268 (23cm transverter)_ o
+_...no transverter row, Fadd 0_.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+menu:View[Radio panel] mostra l'equip integrat. Per a un FlexRadio, el quadre
+al final de la fila superior tria la vista, que WS-MAP recorda: *Full*,
+*Compact* (per defecte) o *Mini* (equip, slice, estat de transmissió i un
+mesurador de potència i ROE). Amb una altra entrada el
+panell diu _The IQ input is not a FlexRadio or an SDRplay_.
+
+// CHECK: no screenshots of the Radio panels yet, see SCREENSHOTS-NEEDED.md
+
+*FlexRadio*: l'equip i la seva connexió, la slice que segueix WS-MAP i la
+seva freqüència i mode, la slice de TX, l'antena, el port i l'antena de
+l'Antenna Genius (amb *Antenna Genius* configurat a la pestanya *SDR
+setup*), l'estat de transmissió (Ready, Transmitting, Tuning, Not ready amb
+el motiu de l'interlock), la potència i la potència de sintonia, la
+potència directa, la ROE, l'ALC, la temperatura del PA, la tensió i el corrent, i
+l'estat d'un Power Genius XL i d'un Tuner Genius XL. A WS-MAP aquest panell
+és només de lectura.
+
+*SDRplay*: l'RSP i el seu estat (*Not open*, *Streaming*, *Streaming ·
+AGC*, *Overload*), el dial de WS-MAP, la finestra i l'LO, i:
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*LNA state*
+|Com a la pestanya *SDR setup*; mostra l'interval que ofereix aquest RSP en
+aquesta banda.
+
+|*IF gain reduction*
+|Com a la pestanya *SDR setup*.
+
+|*IF AGC*
+|Com a la pestanya *SDR setup*.
+
+|*System gain*
+|El guany total que informa l'API per a aquests ajustos.
+
+|*Level*
+|El nivell RMS i de pic de tot el flux de l'RSP en dBFS. Puja el guany fins
+que el soroll de la banda aixequi uns quants dB el fons de la cascada; més
+guany només resta marge. En una sobrecàrrega, puja l'IF gain reduction o
+l'LNA state.
+|===
+
+Els canvis al panell s'apliquen immediatament i es desen.

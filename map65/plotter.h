@@ -13,6 +13,7 @@
 #include <QList>
 #include <QToolTip>
 #include <cstring>
+#include <vector>
 #include "commons.h"
 #include "decode_label.h"
 
@@ -29,16 +30,16 @@ public:
   QSize minimumSizeHint() const override;
   QSize sizeHint() const override;
   QColor  m_ColorTbl[256];
-  bool    m_bDecodeFinished;
-  int     m_plotZero;
-  int     m_plotGain;
-  float   m_fSpan;
-  qint32  m_nSpan;
-  qint32  m_binsPerPixel;
-  qint32  m_fQSO;
-  qint32  m_DF;
-  qint32  m_tol;
-  qint32  m_fCal;
+  bool    m_bDecodeFinished {};
+  int     m_plotZero {};
+  int     m_plotGain {};
+  float   m_fSpan {};
+  qint32  m_nSpan {};
+  qint32  m_binsPerPixel {1};
+  qint32  m_fQSO {};
+  qint32  m_DF {};
+  qint32  m_tol {};
+  qint32  m_fCal {};
 
   void draw(float sw[], int i0, float splot[]);		//Update the waterfalls
   void SetRunningState(bool running);
@@ -107,6 +108,11 @@ public:
 signals:
   void freezeDecode0(int n);
   void freezeDecode1(int n);
+  // A double-click in the waterfall that is not on a callsign: lower = the
+  // zoomed graph. freq_khz is the clicked frequency on EME65's own scale
+  // (kHz within the MHz, the station's sync tone at freq_khz + 1.27046) --
+  // QSO frequency + DF on the lower graph, the clicked pixel on the upper.
+  void waterfallDoubleClicked(bool lower, double freq_khz);
   // Past-period decode: emitted on a left click in the wideband waterfall
   // when past-period mode is on. tag = "yyMMdd_hhmm" of the clicked row's
   // period, or empty when the row has no tag (scale strip, pre-enable
@@ -118,14 +124,24 @@ signals:
   // unlike QMAP -- no shared memory involved). start_qso: false = single
   // click (transfer only), true = double click (transfer AND enable Tx).
   void callsignClicked(const QString& call, double freq_khz, bool is_jt65, const QString& grid, bool start_qso);
+  // Wide Graph view (as in WS-MAP): the wheel over the wideband waterfall
+  // zooms around the cursor at x_frac (0 = left edge, 1 = right edge;
+  // steps > 0 = in); a drag on its frequency scale pans by delta_khz.
+  void zoomRequested(double x_frac, int steps);
+  void panRequested(double delta_khz);
 
 protected:
   //re-implemented widget event handlers
   void paintEvent(QPaintEvent *event) override;
   void resizeEvent(QResizeEvent* event) override;
   void mouseMoveEvent(QMouseEvent * event) override;
+  void mouseReleaseEvent(QMouseEvent * event) override;
+  void wheelEvent(QWheelEvent * event) override;
 
 private:
+  bool    m_panning = false;            // dragging the wideband frequency scale
+  bool    m_panMoved = false;           // ...far enough to be a drag, not a click
+  int     m_panX = 0;
 
   void MakeFrequencyStrs();
   void UTCstr();
@@ -161,39 +177,43 @@ private:
   QPixmap m_WaterfallPixmap;
   QPixmap m_ZoomWaterfallPixmap;
   QPixmap m_2DPixmap;
-  unsigned char m_zwf[32768*400];
+  // Waterfall pixels, g_activeNfft per row and one row per pixel of height
+  // (resizeEvent). Was a fixed 32768 * 400: at 192 kHz (65536 bins) a tall
+  // Wide Graph scrolled past its end, and 256 kHz doubles the bins again.
+  std::vector<unsigned char> m_zwf;
+  unsigned char zwfAt(long i) const { return (i >= 0 && size_t(i) < m_zwf.size()) ? m_zwf[size_t(i)] : 0; }
   QPixmap m_ScalePixmap;
   QPixmap m_ZoomScalePixmap;
   QSize   m_Size;
   QString m_Str;
   QString m_HDivText[483];
-  bool    m_Running;
-  bool    m_paintEventBusy;
-  bool    m_2Dspec;
-  bool    m_paintAllZoom;
-  bool    m_bLockTxRx;
-  double  m_CenterFreq;
-  double  m_fGreen;
-  double  m_TXfreq;
-  qint64  m_StartFreq;
-  qint64  m_ZoomStartFreq;
-  qint64  m_FreqOffset;
-  qint32  m_dBStepSize;
-  qint32  m_FreqUnits;
-  qint32  m_hdivs;
-  bool    m_dataFromDisk;
+  bool    m_Running {};
+  bool    m_paintEventBusy {};
+  bool    m_2Dspec {};
+  bool    m_paintAllZoom {};
+  bool    m_bLockTxRx {};
+  double  m_CenterFreq {};
+  double  m_fGreen {};
+  double  m_TXfreq {};
+  qint64  m_StartFreq {};
+  qint64  m_ZoomStartFreq {};
+  qint64  m_FreqOffset {};
+  qint32  m_dBStepSize {};
+  qint32  m_FreqUnits {};
+  qint32  m_hdivs {};
+  bool    m_dataFromDisk {};
   QString m_sutc;
-  qint32  m_line;
-  qint32  m_hist1[256];
-  qint32  m_hist2[256];
-  qint32  m_z1;
-  qint32  m_z2;
-  qint32  m_nkhz;
-  qint32  m_mode65;
-  qint32  m_i0;
-  qint32  m_xClick;
-  qint32  m_TXkHz;
-  qint32  m_TxDF;
+  qint32  m_line {};
+  qint32  m_hist1[256] {};
+  qint32  m_hist2[256] {};
+  qint32  m_z1 {};
+  qint32  m_z2 {};
+  qint32  m_nkhz {};
+  qint32  m_mode65 {};
+  qint32  m_i0 {};
+  qint32  m_xClick {};
+  qint32  m_TXkHz {};
+  qint32  m_TxDF {};
 
 private slots:
   void mousePressEvent(QMouseEvent *event) override;

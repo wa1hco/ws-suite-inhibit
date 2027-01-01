@@ -9,8 +9,23 @@
 #include "SettingsGroup.hpp"
 #include "qt_helpers.hpp"
 #include "ui_activeStations.h"
+#include "DaysCalendar.hpp"
 
 #include "moc_activeStations.cpp"
+
+namespace
+{
+  QVector<QDate> sortedDays (QSet<QDate> const& days)
+  {
+    return DaysCalendar::sorted (days);
+  }
+
+  // "2026-10-31, 2026-11-01" (ISO, oldest first), or "none".
+  QString daysText (QSet<QDate> const& days)
+  {
+    return DaysCalendar::text (days, QObject::tr ("none"));
+  }
+}
 
 ActiveStations::ActiveStations(QSettings * settings, QFont const& font, QWidget *parent) :
   QWidget(parent),
@@ -25,6 +40,8 @@ ActiveStations::ActiveStations(QSettings * settings, QFont const& font, QWidget 
   ui->header_label2->setText("  N   Call    Grid   Az  S/N  Freq Tx Age Pts");
   connect(ui->cbReadyOnly, SIGNAL(toggled(bool)), this, SLOT(on_cbReadyOnly_toggled(bool)));
   connect(ui->cbWantedOnly, SIGNAL(toggled(bool)), this, SLOT(on_cbWantedOnly_toggled(bool)));
+  connect(ui->cbWantedDays, &QCheckBox::toggled, this, &ActiveStations::wantedDaysChanged);
+  connect(ui->pbWantedDays, &QToolButton::clicked, this, &ActiveStations::chooseWantedDays);
   connect(ui->RecentStationsPlainTextEdit, SIGNAL(cursorPositionChanged()), this, SLOT(on_textEdit_clicked()));
 }
 
@@ -67,7 +84,15 @@ void ActiveStations::read_settings ()
   ui->sbMaxRecent->setValue(settings_->value("MaxRecent",10).toInt());
   ui->sbMaxAge->setValue(settings_->value("MaxAge",10).toInt());
   ui->cbReadyOnly->setChecked(settings_->value("ReadyOnly",false).toBool());
-  ui->cbWantedOnly->setChecked(settings_->value("# WantedOnly",false).toBool());
+  ui->cbWantedOnly->setChecked(settings_->value("WantedOnly",false).toBool());
+  m_wantedDays.clear ();
+  for (auto const& text : settings_->value ("WantedDayList").toStringList ())
+    {
+      auto const day = QDate::fromString (text, Qt::ISODate);
+      if (day.isValid ()) m_wantedDays.insert (day);
+    }
+  ui->cbWantedDays->setChecked (settings_->value ("WantedDays", false).toBool ());
+  showWantedDays ();
 }
 
 void ActiveStations::write_settings ()
@@ -78,6 +103,10 @@ void ActiveStations::write_settings ()
   settings_->setValue("MaxAge",ui->sbMaxAge->value());
   settings_->setValue("ReadyOnly",ui->cbReadyOnly->isChecked());
   settings_->setValue("WantedOnly",ui->cbWantedOnly->isChecked());
+  settings_->setValue ("WantedDays", ui->cbWantedDays->isChecked ());
+  QStringList days;
+  for (auto const& day : sortedDays (m_wantedDays)) days << day.toString (Qt::ISODate);
+  settings_->setValue ("WantedDayList", days);
 }
 
 void ActiveStations::setupUi(QString mode) {
@@ -85,7 +114,22 @@ void ActiveStations::setupUi(QString mode) {
     m_mode=mode;
     ui->cbReadyOnly->setText(" Ready only");
     if(m_mode=="Q65") {
-      ui->header_label2->setText("  N    Frx   Fsked  S/N  Q65  Call     Grid  Tx  Age");
+      // Age counts T/R sequences; UTC is the decode's own time to the second.
+      // In Q65-30 the seconds are what separate the two halves of the minute,
+      // and Tx (1 = first sequence) says the same thing. DL1SUZ, 2026-11-01.
+      ui->header_label2->setText("  N    Frx   Fsked  S/N  Q65  Call     Grid  Tx  Age   UTC");
+      ui->label->setText("QSOs:");
+      ui->cbReadyOnly->setText("* CQ only");
+    } else if(m_mode=="FT-wide") {
+      // QMAP's FT8/FT4-wide decodes (same columns as the Q65 list, the
+      // sub-mode column carries FT8 / FT4); Tx = 1 for the first slot.
+      ui->header_label2->setText("  N    Frx   Fsked  S/N  Mode Call     Grid  Tx  Age   UTC");
+      ui->label->setText("QSOs:");
+      ui->cbReadyOnly->setText("* CQ only");
+    } else if(m_mode=="EME65") {
+      // EME65's decodes while WS is in JT65: JT65 and Q65 rows, the mode
+      // column carries "JT65B" / "60A"; Tx = 1 for the even minute.
+      ui->header_label2->setText("  N    Frx   Fsked  S/N  Mode  Call     Grid  Tx  Age   UTC");
       ui->label->setText("QSOs:");
       ui->cbReadyOnly->setText("* CQ only");
     } else if(m_mode=="Q65-pileup") {
@@ -100,11 +144,14 @@ void ActiveStations::setupUi(QString mode) {
       ui->label->setText("Rate:");
       ui->cbWantedOnly->setText(QCoreApplication::translate("ActiveStations", "Wanted only", nullptr));
     }
-    bool b=(m_mode.left(3)=="Q65");
+    bool b=(m_mode.left(3)=="Q65" || m_mode=="FT-wide" || m_mode=="EME65");
     bool is_fox_mode =(m_mode=="Fox Mode");
     ui->bandChanges->setVisible(!b && !is_fox_mode);
     ui->cbReadyOnly->setVisible(m_mode != "Q65-pileup" && !is_fox_mode);
     ui->cbWantedOnly->setVisible(m_mode != "Q65-pileup"); // this is used for "My call only" in Fox mode
+    // The chosen days only apply to the Q65, FT-wide (WS-MAP) and EME65 lists
+    ui->cbWantedDays->setVisible(m_mode == "Q65" || m_mode == "FT-wide" || m_mode == "EME65");
+    ui->pbWantedDays->setVisible(m_mode == "Q65" || m_mode == "FT-wide" || m_mode == "EME65");
     ui->label_2->setVisible(!b && !is_fox_mode);
     ui->label_3->setVisible(!b && !is_fox_mode);
     ui->score->setVisible(!b && !is_fox_mode);
@@ -256,6 +303,42 @@ void ActiveStations::on_cbWantedOnly_toggled(bool b)
 {
   m_bWantedOnly=b;
   emit activeStationsDisplay();
+}
+
+QSet<QDate> ActiveStations::wantedDays() const
+{
+  return ui->cbWantedDays->isChecked () ? m_wantedDays : QSet<QDate> {};
+}
+
+void ActiveStations::wantedDaysChanged()
+{
+  showWantedDays ();
+  emit activeStationsDisplay();
+}
+
+// The day button's text and tooltip: how many days are chosen, and which.
+void ActiveStations::showWantedDays()
+{
+  auto const n = m_wantedDays.size ();
+  ui->pbWantedDays->setText (n == 0 ? tr ("Choose days...") : n == 1 ? tr ("1 day") : tr ("%1 days").arg (n));
+  ui->pbWantedDays->setToolTip (tr ("<html><head/><body><p>Days (UTC) whose QSOs count as worked: %1. Click to change.</p></body></html>")
+                                .arg (daysText (m_wantedDays)));
+  ui->pbWantedDays->setEnabled (ui->cbWantedDays->isChecked ());
+}
+
+// A month calendar under the day button: clicking a day adds it to or
+// removes it from the chosen days, at once.
+void ActiveStations::chooseWantedDays()
+{
+  DaysCalendar::show (ui->pbWantedDays, &m_wantedDays, [this] {
+      showWantedDays ();
+      emit activeStationsDisplay ();
+    }, tr ("No days chosen: every QSO counts."));
+}
+
+QSet<QDate> ActiveStations::chosenDays() const
+{
+  return m_wantedDays;
 }
 
 void ActiveStations::setRate(int n)

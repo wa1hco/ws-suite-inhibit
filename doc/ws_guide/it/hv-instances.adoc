@@ -1,0 +1,223 @@
+[[HV_INSTANCES]]
+== H/V e più istanze
+
+Come configurare WS, WS-MAP ed EME65 per la polarizzazione orizzontale e
+verticale, per due radio o due computer e per due bande contemporaneamente.
+
+=== Qual è la propria configurazione?
+
+[cols="1,1",options="header"]
+|===
+|Si dispone di |Avviare
+
+|<<HV_ONE_FLEX>>
+|Due istanze di WS, una per slice
+
+|<<HV_TWO_RADIOS>>
+|Due istanze di WS, una per radio
+
+|<<HV_EME65>> (FlexRadio con due SCU, RSPduo, Linrad, scheda audio a 4
+canali)
+|Un EME65 con *Xpol*, più una o due istanze di WS
+
+|<<HV_BANDS>>
+|Una serie di programmi per banda
+|===
+
+Un FlexRadio con una sola SCU (FLEX-6300, 6400, 6500, 8400) non può ricevere
+H e V contemporaneamente.
+
+[[HV_ONE_FLEX]]
+=== Un FlexRadio con due SCU, antenne H e V
+
+Installare WS una sola volta. Creare due collegamenti allo stesso programma
+e aggiungere un nome alla fine di ogni destinazione. Ogni nome conserva le
+proprie impostazioni; ogni nome nuovo parte con impostazioni nuove.
+
+[cols="3,2,2",options="header"]
+|===
+|Impostazione |Istanza H |Istanza V
+
+|Fine della destinazione del collegamento
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Tracciamento Doppler* (<<MENU_VIEW>>)
+|Attivo, come al solito (per esempio *CFOM*)
+|Disattivato, l'istanza H lo fa per entrambe
+
+|menu:Decodificare[Invia la mia frequenza alle altre istanze di WS]
+|Attivo
+|Disattivato
+
+|menu:Decodificare[Segui la frequenza di un'altra istanza di WS]
+|Disattivato
+|Attivo, scegliere `WS - 432-H`
+
+|menu:Decodificare[Una sola trasmissione alla volta con le altre istanze di WS]
+|Attivo
+|Attivo
+
+|*Polarizzazione Rx* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Condividi logbook* (<<SETTINGS_REPORTING>>)
+|Attivo in entrambe, con lo stesso file
+|Attivo in entrambe, con lo stesso file
+
+|*Rig* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, la stessa radio in entrambe
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|slice A di SmartSDR o del Maestro
+|slice B
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|l'antenna H, per esempio `ANT1`
+|l'antenna V, per esempio `ANT2`
+|===
+
+* *IMPORTANTE:* Mettere le due slice su due panadapter, così che ognuna
+abbia la propria SCU.
+* *Rig* `FlexRadio (direct)`: in *Radio* scegliere il proprio FlexRadio
+dall'elenco, non l'indirizzo di un programma CAT come `127.0.0.1:5002`. Il
+pannello radio con slice e antenna funziona solo con questa scelta. Con
+`FlexRadio 6xxx` e SmartSDR CAT, V segue comunque H; in tal caso scegliere
+slice e antenna in SmartSDR.
+* Scegliere le slice per lettera, non *its TX slice*: il contrassegno TX
+passa al WS che trasmette, e *its TX slice* si sposta con esso.
+* Avviare prima H. L'elenco in V mostra solo le istanze che inviano la
+propria frequenza e l'ultima scelta.
+* V segue entro circa un secondo, solo sulla stessa banda e mai mentre
+trasmette essa stessa.
+* *Abilita Tx* in un WS lo disattiva nell'altro. Una trasmissione già in
+corso viene completata.
+* *Condividi logbook*: le due istanze registrano in un solo file ADIF e
+vedono i QSO dell'altra entro pochi secondi (già lavorati). WS propone il
+log del WS avviato senza `--rig-name`; si può scegliere un altro file. I QSO
+già presenti nel log proprio di un'istanza restano lì, non vengono copiati.
+
+[[HV_TWO_RADIOS]]
+=== Due radio, una per polarizzazione, su uno o due computer
+
+* Le impostazioni di <<HV_ONE_FLEX>> (tranne le ultime tre righe); ogni WS
+ha la propria radio. V viene impostata sulla stessa frequenza di H, quindi
+entrambe le radio devono essere precise in frequenza (GPSDO o calibrate).
+* Con due computer: entrambi sulla stessa rete locale e WS consentito nel
+firewall di tutti e due (in Windows per le reti private). Per il log
+condiviso usare un file su un'unità di rete.
+* Il seguire la frequenza e *Una sola trasmissione alla volta con le altre
+istanze di WS* funzionano tra computer diversi. Il collegamento con WS-MAP
+ed EME65 funziona solo all'interno di un computer.
+
+[[HV_EME65]]
+=== H e V in un unico sistema di ricezione
+
+Un solo EME65 decodifica insieme le due polarizzazioni, mostra l'angolo di
+polarizzazione di ogni segnale e suggerisce la polarizzazione per
+trasmettere. Configurare gli ingressi e *Xpol* come descritto nella
+link:eme65-main_it.html[Guida utente EME65], e attivare *Send data to WS*
+nel suo menu *WS* (inizialmente disattivato). In WS attivare *Collega WS con
+WS-MAP/EME65*.
+
+* Se le istanze H e V sono entrambe collegate, un clic su una stazione in
+EME65 arriva a tutte e due. Perché reagisca una sola, premere il pulsante
+*Rivendica WS-MAP* nella finestra principale di quella.
+* Su un FlexRadio, H e V devono stare su SCU diverse (FLEX-6600, 6700,
+8600). Quando SmartSDR o un Maestro è in funzione, usare *Attach to
+SmartSDR* con *V follows H*.
+* *V follows H* in EME65 allinea i due panadapter per EME65. Non ha a che
+fare con due istanze di WS che seguono la stessa frequenza.
+* WS-MAP non decodifica due polarizzazioni insieme. EME65 è quindi il modo
+per decodificare H e V insieme anche sui 432 MHz: oltre a JT65 decodifica
+Q65 con periodi di 60 secondi. Per una sola polarizzazione usare WS-MAP.
+
+[[HV_BANDS]]
+=== Due bande contemporaneamente
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Esempio su un computer |Avviare con |*Instance ID* |Porta UDP (bridge o Linrad) |*Sorgente WS-MAP/EME65* nel relativo WS
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* WS-MAP ed EME65 condividono i numeri da 1 a 4: usare ogni *Instance ID*
+una sola volta per computer. Un altro computer può usare di nuovo gli stessi
+numeri.
+In WS,
+menu:Decodifica[Sorgente WS-MAP/EME65] mostra che cosa è in
+esecuzione su ogni numero, con il suo rig name.
+* Il bridge o Linrad deve inviare alla porta impostata. Gli ingressi senza
+bridge non hanno bisogno di una porta.
+* Dare alle istanze di WS nomi con banda e polarizzazione: `144-H`, `144-V`,
+`432-H`, `432-V`.
+* *Una sola trasmissione alla volta con le altre istanze di WS* raggiunge
+ogni WS della rete in cui è attivo, qualunque sia la banda. Se due bande
+devono trasmettere contemporaneamente, lasciarlo disattivato su una delle
+due.
+* In un WS che cambia banda da solo o che ascolta soltanto, disattivare
+*Collega WS con WS-MAP/EME65*, perché non sposti WS-MAP.
+
+=== Quando non funziona
+
+[cols="2,3",options="header"]
+|===
+|Si vede |Controllare
+
+|Errore della radio, impossibile connettersi a `127.0.0.1`
+|`FlexRadio (direct)` richiede la radio stessa: in *Radio* scegliere il
+proprio FlexRadio dall'elenco.
+
+|H non è nell'elenco di V
+|*Invia la mia frequenza alle altre istanze di WS* è attivo in H? Con due
+computer: firewall, stessa rete?
+
+|V segnala che non segue perché H è su un'altra banda
+|V segue solo sulla propria banda. Portare V una volta sulla banda di H.
+
+|V è spostata del valore del Doppler
+|*Tracciamento Doppler* è ancora attivo in V.
+
+|*Abilita Tx* si disattiva da solo
+|*Una sola trasmissione alla volta con le altre istanze di WS* è attivo e un
+altro WS ha iniziato a trasmettere. Se si trova su un'altra banda, vedere
+<<HV_BANDS>>.
+
+|WS segnala che la porta UDP 52738 non è disponibile
+|Un altro programma usa questa porta.
+
+|Nessun audio dal FlexRadio
+|Consentire WS nel firewall per le reti private e controllare che in Windows
+la rete domestica sia impostata come privata, non pubblica.
+
+|I clic in WS-MAP o EME65 non hanno effetto in WS
+|*Sorgente WS-MAP/EME65* corrisponde all'*Instance ID*?
+Il menu mostra che cosa è in
+esecuzione su ogni numero.
+*Collega WS con
+WS-MAP/EME65* è attivo, e *Send data to WS* in EME65? *Rivendica WS-MAP* è
+attivo nell'altro WS?
+|===
+
+Per il firewall: le istanze di WS comunicano in multicast 239.255.27.37,
+porte UDP 52737 (trasmissione) e 52738 (frequenza), solo all'interno della
+propria rete.

@@ -23,7 +23,7 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
     "WS was derived from WSJT-X. <br/>"
     "WSJT-X implements a number of digital modes designed for <br/>"
     "weak-signal Amateur Radio communication.  <br/>"
-    "&copy; 2001-2026 by Joe Taylor, K1JT, Bill Somerville, G4WJS, <br/>"
+    "&copy; 2001-2027 by Joe Taylor, K1JT, Bill Somerville, G4WJS, <br/>"
     "Steve Franke, K9AN, Nico Palermo, IV3NWV, <br/>"
     "Uwe Risse, DG2YCB, Brian Moran, N9ADG, <br/>"
     "and Roger Rehr, W3SZ.<br /><br/>"

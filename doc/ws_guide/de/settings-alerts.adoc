@@ -68,7 +68,7 @@ lösen diesen Alarm aus, er bleibt also selten.
 wenn er an ist. Unter Windows spielt WS dann beim Start außerdem einen kurzen Testton.
 |===
 
-Die Kategorien oberhalb der Linie erfordern *DXCC, Locator und Gearbeitet-Status
+Die Kategorien oberhalb der Trennlinie erfordern *DXCC, Locator und Gearbeitet-Status
 anzeigen* auf der Registerkarte *Allgemein*.
 
 Die Alarme arbeiten unabhängig von der Hervorhebung auf der Registerkarte *Farben*. Welche

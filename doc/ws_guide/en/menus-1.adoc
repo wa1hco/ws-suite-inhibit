@@ -53,6 +53,14 @@ to Cabrillo. The serial number goes back to 1 and the score in
 |*Export Cabrillo log ...*
 |Saves the contest log as a Cabrillo file for submission.
 
+|*Export ARRL EME Cabrillo log ...*
+|Makes the Cabrillo file for the ARRL EME contest from your ADIF log; the
+contest log is not needed. Choose the *Contest days* first. *Add file…*
+merges another ADIF log, e.g. CW or SSB QSOs from another logging program,
+and *Missing grids* lists QSOs that need a grid square. *Save…* writes the
+file. On ARRL's upload page choose the mode category *All* if you made any
+digital QSOs.
+
 |*Open log directory*
 |Opens the WS data folder (logs, `ALL.TXT` and so on) in your file manager.
 
@@ -126,7 +134,14 @@ image::menu-View.png[View menu]
 
 |*Astronomical data*
 |Opens (checked) or closes the Astronomical Data window: Moon and Sun
-data, EME Doppler shift, Doppler tracking and sked frequency.
+data, EME Doppler shift, Doppler tracking and sked frequency. With the
+Doppler tracking choice *Own Echo (CW with radio)* the radio switches to CW
+(split) and you key it with a real Morse key; WS keeps the Tx VFO on the
+Doppler-corrected frequency, so your own echo comes back on your Rx
+frequency. Tune the Rx dial to the DX station at any pitch you like.
+*Offset* is your radio's CW offset (-5000 to +5000 Hz): set it so the
+frequency does not jump when the radio switches between USB (or Data) and
+CW. Like all Doppler tracking it needs *Split Operation* (<<SETTINGS_RADIO>>).
 
 |*Message averaging* kbd:[F7]
 |Opens the Message Averaging window, which shows the periods used for
@@ -144,9 +159,13 @@ averaged decodes (JT4, JT65, Q65).
 |*Fox log*
 |Shows the QSOs made as Fox in FT8 DXpedition mode.
 
+|*Logbook*
+|Your ADIF log in a table: browse, find, edit, delete, import and export
+QSOs, see <<LOG_BOOK>>.
+
 |*Color highlighting scheme*
-|A small legend of the current decode highlighting colours (CQ, My Call,
-New DXCC, LotW user and so on). The colours are set on the *Colors*
+|A small legend of the current decode highlighting colors (CQ, My Call,
+New DXCC, LoTW user and so on). The colors are set on the *Colors*
 settings tab.
 
 |*Active Stations*
@@ -175,7 +194,7 @@ it also turns on *Enable Message Popups*.
 buttons to reply.
 
 |*Band Buttons*
-|Shows a row of HF band buttons (160 m to 70 cm); the current band is
+|Shows a row of band buttons (160 m to 70 cm); the current band is
 green. Click a button to go to your preferred frequency for that band
 and mode (set with *Pref* on the *Frequencies* settings tab).
 Right-click on 80 m to 10 m (FT8, FT4, FT2) goes to the usual DXpedition
@@ -186,14 +205,30 @@ menu:Help[Special mouse commands].
 |Replaces the HF buttons with a VHF/UHF/microwave set (8 m to 24 GHz).
 Only visible while *Band Buttons* is checked.
 
+|*Show PSK Button*
+|Shows a *PSK* button next to the other mode buttons in the standard and
+widescreen layouts (off by default). Click it for PSK, right-click it for
+CW (see <<CONVERSATIONAL_MODES>>). The AL layout always has eight mode
+buttons; its two at the right are *JTTY* (right-click: RTTY) and *PSK*
+(right-click: CW), so this item changes nothing there.
+
 |*Use Dark Style*
 |Switches all windows to a dark theme. It does more than a plain dark
 stylesheet: WS also adjusts some internal settings and uses a stylesheet
-optimized for it. Afterwards, change the highlight colours on the
+optimized for it. Afterwards, change the highlight colors on the
 *Colors* settings tab to softer, pastel tones.
+
+|*Radio panel*
+|Opens the control window of a FlexRadio with the rig *FlexRadio
+(direct)*: slice, antenna, transmit power, amplifier and tuner, see
+<<RADIO_PANEL_WS>>. With another rig it says so.
 
 |*Callsigns on waterfall*
 |Submenu, see below.
+
+|*Heard by*
+|A window with the stations that report hearing you on PSK Reporter, live,
+see <<HEARD_BY>>.
 |===
 
 ==== Callsigns on waterfall
@@ -209,11 +244,18 @@ frequency where each station was heard.
 
 |*Show decoded callsigns*
 |Turns the callsign labels on or off. Turning them off removes all labels.
-Opening a `.wav` file also clears them.
+Opening a `.wav` file also clears them. On by default.
+
+|*Max 10 decodes*
+|Hides the labels as soon as a period brings more than 10 decodes, so they
+do not cover the waterfall on a busy FT8 band. They come back by
+themselves when you change the mode or the band; *Show decoded callsigns*
+stays checked meanwhile. Off by default.
 
 |*Persist 1 period* ... *Persist 5 periods*
 |How long a label stays after the station was last decoded, in
-Tx/Rx periods (default 2). The same value can be set in the Wide Graph window.
+Tx/Rx periods (default 2). In the keyboard modes, which have no periods,
+each step is 30 s. The same value can be set in the Wide Graph window.
 
 |*Font size*
 |image:menu-View-Callsign_overlay-Callsign_font.png[Font size submenu] +
@@ -225,8 +267,160 @@ How much the waterfall shows through the labels: *None*, *Low*, *Medium* or *Hig
 
 |*Position*
 |image:menu-View-Callsign_overlay-Callsign_position.png[Position submenu] +
-*Top of waterfall*, or *Bottom of waterfall (above divider)* so the
-newest signals at the top stay uncovered.
+*Top of waterfall*; *A little lower* (default), which leaves the newest signals at
+the top visible; or *Bottom of waterfall (above divider)*.
+|===
+
+[[LOG_BOOK]]
+==== Logbook
+
+menu:View[Logbook] shows the QSOs of your ADIF log in a table: the file
+WS logs to (`wsjtx_log.adi`, or the shared log with *Share logbook*, see
+<<SETTINGS_REPORTING>>). Its path is at the top; *Open folder* opens the
+folder that holds it. The *Contest log* and *Fox log* windows show other
+lists; this window is the ADIF log, all QSOs of all modes. If the window
+is open when WS closes, it opens again at the next start.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Find*
+|Shows the QSOs that contain every word typed, in any field. Example:
+`DL 2m` finds QSOs with DL stations on 2 m.
+
+|*All bands*, *All modes*
+|Show the QSOs of one band or one mode (the submode, e.g. FT4 or Q65, when
+the QSO has one).
+
+|QSO count
+|The QSOs shown, of all QSOs in the log, and how many QSOs of the log are
+from today, by the UTC date as in the log: `56 of 1234 QSOs, 12 today`.
+
+|*Stats ...*
+|Counts of the QSOs shown: today, this month and this year (UTC), first
+and last QSO, the best day, the days with QSOs, and the different calls,
+grids (4 characters) and DXCC entities worked; below, the QSOs per band and
+mode, with the calls, grids and DXCC entities per band. Choose a band or a
+mode, or type in *Find*, to count only those QSOs.
+
+|Column titles
+|Click to sort; the newest QSO is at the top at first. Right-click to show
+or hide columns (time off, power, your station call and grid, operator are
+hidden at first).
+
+|Double-click a cell, or kbd:[F2]
+|Changes the value. Dates are written `2026-12-20`, times (UTC) `10:15` or
+`10:15:30`, the frequency in MHz. A wrong value is refused, with a note
+below the table.
+
+|*All fields ...*
+|Every ADIF field of the selected QSO, also those without a column (state,
+satellite, LoTW and QSL fields and so on): change, add or remove them.
+
+|*Delete* (or kbd:[Del])
+|Deletes the selected QSOs, after a question.
+
+|*Import ...*
+|Adds the QSOs of ADIF files, e.g. from another logging program. With
+*Skip duplicates* (on at first), QSOs that are already in the log (same
+call, date, time to the minute, band and mode) are left out; turned off,
+every QSO of the file is imported. The note below the table counts both.
+
+|*Export ...*
+|Writes the selected QSOs, or when no more than one is selected all QSOs
+shown, to an ADIF file or to a CSV file for spreadsheets (the columns shown,
+in the order shown).
+
+|*Reload*
+|Reads the log file again; changes not saved are lost.
+
+|*Save*
+|Writes the changes to the log file.
+|===
+
+Changes stay in the window until you click *Save*; the window title has a
+`+*+` meanwhile, and closing the window asks. *Save*:
+
+* keeps the QSOs logged meanwhile, by WS or by another WS instance with
+  *Share logbook*; they appear in the table as they are logged;
+* the first time, writes a backup copy of the log next to it, e.g.
+  `wsjtx_log.adi.20261221-153012.bak`;
+* writes only the QSOs you changed anew: everything else in the file stays
+  exactly as it was, also fields WS does not know and the format of QSOs
+  that came from other programs;
+* asks what to do if another program rewrote the log meanwhile: overwrite
+  it with what the window shows, or read it again and drop your changes.
+
+After saving, WS reads the log again, so the "worked before" colors and
+the other WS instances sharing the log follow your edits. QSOs already
+uploaded to LoTW, QRZ.com or other services do not change there.
+
+[[HEARD_BY]]
+==== Heard by
+
+menu:View[Heard by] opens a window with the stations that decoded you and
+reported it to PSK Reporter. The reports come in live, a short time after
+each transmission. WS listens only while the window is open, and it needs
+an internet connection.
+
+The list has one line per receiver, band and mode: time, callsign, locator,
+country, distance, azimuth, SNR and the number of reports. Click a column
+title to sort. The line above the list counts the receivers, reports and
+countries and names the farthest station and the best SNR.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Band*, *Mode*
+|Show the reports of one band or mode, or of all.
+
+|*Last*
+|Shows the receivers that reported you within this time (15 minutes to 6
+hours).
+
+|*Min dist*
+|Shows only receivers at least this far away. 0 = all.
+
+|*Map*
+|Opens the PSK Reporter map of the stations that heard you in the last hour
+in your web browser.
+
+|*Mini*
+|A small window: the counts only, no list.
+
+|*Clear*
+|Forgets the reports received so far.
+|===
+
+With a call in *DX Call*, a status bar shows how things stand with that
+station. A field lights up when its condition is met:
+
+[cols="2,5",options="header"]
+|===
+|Field |Meaning
+
+|*Calling* / *Working*
+|The station in *DX Call*. While you call CQ, your CQ message is shown
+instead and the other fields are hidden.
+
+|*reporting*
+|The station sends its decodes to PSK Reporter: it reported someone in the
+last 10 minutes. If it does not, *heard me* can never light up, and that
+says nothing about whether it hears you.
+
+|*heard me*
+|The station reported decoding you in the last 10 minutes, with the SNR.
+
+|*responding*
+|WS decoded a message from the station to you in the last 2 minutes.
+
+|*observed*
+|Others reported the station on the air in the last 5 minutes, but WS has
+not decoded it answering you. Be patient and keep calling: it may be
+answering you and you do not copy it yet. PSK Reporter does not say whom
+it is calling.
 |===
 
 [[MENU_SAVE]]
@@ -247,6 +441,9 @@ the save directory.
 
 |*Save all*
 |Saves the audio of every period.
+
+In JTTY, RTTY, PSK and CW a period is 3 minutes long; see
+<<CONVERSATIONAL_MODES>>.
 
 |*Remove saved files after 30 days*
 |At each program start, WS deletes all files in the save directory that
@@ -332,6 +529,9 @@ internet connection.
 |Opens the download folder on SourceForge with all WS versions and
 installers. Check there for a newer version.
 
+|*H/V and several instances*
+|Opens the WS User Guide at the chapter <<HV_INSTANCES>>.
+
 |*WSJT-X User Guide*
 |The WSJT-X User Guide (online), the reference for modes and operating procedures.
 
@@ -378,7 +578,7 @@ waterfall, decodes, dial frequency and buttons (also kbd:[F5]).
 signal stays clean (no ALC action, no harmonics).
 
 |*Copyright notice* kbd:[Shift+F1]
-|The licence and the copyright notice required when you reuse WS or WSJT-X code.
+|The license and the copyright notice required when you reuse WS or WSJT-X code.
 
 |*About WS*
 |Version and credits.

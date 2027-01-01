@@ -25,7 +25,7 @@ la lista de permitidos siguen activas para los Hounds.
 |===
 |Ajuste |Qué hace
 
-|*Territories 1-4*
+|*Territorios 1-4*
 |Hasta cuatro nombres de país, o partes de nombres, para los elementos *Ocultar estaciones del
 Territorio 1-4* y *Destacar estaciones del Territorio 1-4* del menú
 *Filtros*; los elementos del menú muestran entonces su texto. Escriba el nombre tal como
@@ -50,6 +50,8 @@ trabajadas anteriormente los ocultaran.
 
 Cada lista tiene doce campos, una entrada por campo. Las entradas se convierten
 a mayúsculas. Una lista solo funciona mientras su casilla está marcada.
+Los mensajes que contienen el indicativo de *Indicativo DX* pasan siempre la lista negra
+y la lista de permitidos (vea <<MAIN_FILTERS>>).
 
 ==== Opciones
 

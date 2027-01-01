@@ -17,6 +17,10 @@ subroutine read_qm(fname,iret)
   open(28,file=trim(fname),status='old',access='stream',err=900)
   read(28,end=910) prog_id,mycall,mygrid,fcenter,nutc,ntx30a,           &
        ntx30b,ndop00,ndop58,ia,ib,fac0,nxtra
+  if(nxtra(2).gt.0) then
+     iret=-3                   !A wide-mode period (rate nxtra(1), nxtra(2) s): not replayed yet
+     go to 999
+  endif
   iret=3
   if(ib.eq.NMAX/2) iret=1
   if(ia.eq.NMAX/2+1) iret=2

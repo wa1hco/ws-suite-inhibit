@@ -14,6 +14,13 @@ image::settings-reporting.png["Ajustes, pestaña Reportes",align="center"]
 directorio de datos de WS. *Seleccionar* elige un archivo `.adi` existente o da nombre a uno nuevo.
 Tras *OK*, WS cambia a ese archivo y lo vuelve a leer para el estado de trabajado anteriormente.
 
+|*Compartir log*
+|Varias instancias de WS, o PCs en una unidad de red, registran en un mismo archivo ADIF y
+ven los QSO de las demás en pocos segundos (trabajado anteriormente, Estaciones
+activas). Marcado, *Ubicación del log* muestra el log compartido, por defecto el
+log del WS iniciado sin `--rig-name`; ponga el mismo archivo en todas las
+instancias. Desmarcado, esta instancia vuelve a usar su propio log.
+
 |*Preguntarme para guardar el QSO*
 |Abre la ventana *Guardar QSO* parcialmente rellenada cuando envía 73 o un mensaje de
 texto libre. Desactiva *Guardar automáticamente*.
@@ -68,7 +75,8 @@ TIP: Las subidas a Cloudlog o Wavelog se configuran en la pestaña *Avanzado*.
 |Envía los datos de su estación y las estaciones que decodifica a
 https://pskreporter.info[PSK Reporter]. El texto de la antena procede de
 *Información de la estación* en la pestaña *Frecuencias* para la banda actual.
-Las decodificaciones de archivos grabados no se envían.
+Las decodificaciones de archivos grabados no se envían. En RTTY, PSK y CW, WS envía como spots
+los indicativos que lee en el texto recibido (vea <<CONVERSATIONAL_MODES>>).
 
 |*Usar conexión TCP/IP*
 |Usa TCP en lugar de UDP. Solo es necesario si sus reportes UDP se pierden por el camino.
@@ -101,6 +109,12 @@ de las marcas verdes y es necesario para operar en *Q65 Pileup* (pestaña *Avanz
 |Envía solo mensajes de tipo CQ a su propio servidor LiveCQ, p. ej.
 `\http://localhost:3000/api/livecq_update`. No hace nada mientras la URL esté vacía.
 Con *N6NU* desactivado, las marcas verdes se obtienen de este servidor.
+
+|*Polarización de RX:*
+|Para EME H/V con una instancia de WS por polarización: la polarización
+que recibe esta instancia de WS, `H` o `V` (`--` = sin definir). El LiveCQ de
+N6NU la muestra con sus decodificaciones, de modo que se pueden distinguir sus
+informes H y V de la misma estación. Ajústela una vez en cada instancia.
 |===
 
 NOTE: Las decodificaciones de archivos grabados solo van al servidor N6NU, marcadas para que el

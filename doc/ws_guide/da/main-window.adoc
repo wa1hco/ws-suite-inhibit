@@ -4,7 +4,7 @@
 Hovedvinduet i WS ser ud og fungerer som hovedvinduet i WSJT-X, med
 ekstra knapper og flere musehandlinger. WSJT-X User Guide beskriver
 standardbetjeningen. Dette kapitel omhandler kun det, der er nyt eller
-anderledes i WS: alt det, du betjener uden for menuerne og vinduet
+anderledes i WS: alt det, du betjener uden for menuerne og dialogen
 *Indstillinger*. menu:Hjælp[Specielle muse kommandoer] giver et kort overblik.
 
 image::WS.png[WS hovedvindue,align="center"]
@@ -18,7 +18,7 @@ er markeret, og at *Enable wait funktion* er slået til på fanen *Generel*
 (slået til som standard, se <<SETTINGS_GENERAL>>).
 
 WARNING: Når en Wait-funktion er aktiveret, kan en modtaget meddelelse
-skifte din station til sending, uden at du rører noget. Hold forstærker, ATU
+skifte din radio til sending, uden at du rører noget. Hold forstærker, ATU
 og antenne klar, eller deaktivér funktionen.
 
 [cols="2,5",options="header"]
@@ -49,9 +49,9 @@ perioden. Højreklik på *Aktiver Tx* igen, eller klik på *Stop Tx* eller *Stop
 deaktivere. Ikke tilgængelig som Fox.
 |===
 
-Wait and Pounce respekterer filtrene. WS kan for eksempel kun vente på CQ-opkald
-med et bestemt præfiks, locator, kaldesignal eller nøgleord. Med *Filters for
-Wait & Pounce only* forbliver alle dekodninger synlige, men Wait and Pounce svarer
+Wait and Pounce respekterer filtrene. WS kan for eksempel nøjes med at vente på CQ-opkald
+med et bestemt præfiks, locator, kaldesignal eller nøgleord. Med *Brug kun filtre til
+Wait og Pounced, CQ: Først osv.* forbliver alle dekodninger synlige, men Wait and Pounce svarer
 kun stationer, der passerer filtrene (se <<SETTINGS_FILTERS>>).
 
 *Aktiver Tx* og *DX kaldesignal* bliver gule, når en modtaget meddelelse kan
@@ -74,7 +74,7 @@ Feltet *CQ:* ved siden af *Auto Sekv* er synligt, når *Auto Sekv* er markeret.
 
 |*CQ: First*
 |Når du kalder CQ, svarer WS den første station, der kalder dig. Med Wait
-and Pounce svarer den på det første CQ.
+and Pounce svarer WS på det første CQ.
 
 |*CQ: Max Dist*
 |Vælger den fjerneste station (en locator er nødvendig for at beregne afstanden).
@@ -118,15 +118,22 @@ Aktivitet. Ryd listen med menu:Fil[Slet Ignore liste]. Se
 |Viser UTC på vandfaldet til *Venstre* eller *Højre*, eller *Off*.
 |===
 
+Når vinduet Wide Graf ændrer størrelse, bevares det vandfald, der allerede er tegnet.
+Om dobbeltklik i tastaturmodes, se <<CONVERSATIONAL_MODES>>.
+
 ==== Kaldesignaler på vandfaldet
 
 Med menu:Vis/Se[Kaldesignaler på vandfald > Vis dekodede kaldesignaler] (eller *Vis
 kaldesignaler* i Wide Graf) vises dekodede kaldesignaler som etiketter på
-vandfaldet ved deres frekvens: rød for kaldesignalet i *DX kaldesignal*, grøn for
-CQ, sort for resten. Feltet *× TR* angiver, hvor mange perioder en etiket
+vandfaldet ved deres frekvens: rød for kaldesignalet i *DX kaldesignal*, orange for
+en station, der kalder dig, grøn for CQ (grå for en station, der er kørt før på
+båndet, med menu:Filtre[Fremhævede kaldesignaler kørt før på båndet]),
+sort for resten. Feltet *× TR* angiver, hvor mange perioder en etiket
 bliver stående; *Clear* fjerner alle etiketter. Venstreklik på en etiket for at sætte kaldesignal og
 locator i *DX kaldesignal* / *DX Grid*, sætte Rx til det signal, sætte *Tx Lige/1st*
-for svaret og generere standardmeddelelserne. Skrifttype, gennemsigtighed og
+for svaret og generere standardmeddelelserne. I JTTY, RTTY, PSK31 og
+CW sætter klikket også Tx til det signal, så du svarer på stationens
+frekvens; et klik andre steder i vandfaldet flytter kun Rx. Skrifttype, gennemsigtighed og
 placering findes i menuen *Vis/Se* (se <<MENU_VIEW>>). I Q65 slår
 menu:Dekod[Disable klik på Vandfaldet] klik på etiketter fra.
 
@@ -137,7 +144,7 @@ menu:Dekod[Disable klik på Vandfaldet] klik på etiketter fra.
 |Handling |Resultat
 
 |Højreklik på *Tune*
-|Starter stationens ATU via CAT. Knappen viser *Tuning* i 6 s;
+|Starter radioens ATU via CAT. Knappen viser *Tuning* i 6 s;
 højreklik igen for at stoppe. Kræver en Hamlib-radiomodel, der understøtter tuning.
 
 |Højreklik på *Aktiver Tx*
@@ -150,12 +157,12 @@ højreklik igen for at stoppe. Kræver en Hamlib-radiomodel, der understøtter t
 |Slår kaldesignalet i *DX kaldesignal* op på qrz.com / hamqth.com / qrzcq.com i din browser.
 
 |*Slet*
-|Med *Fuktion af alternativ sletteknap* (<<SETTINGS_GENERAL>>): klik
+|Med *Funktion af alternativ sletteknap* (<<SETTINGS_GENERAL>>): klik
 rydder Bånd Aktivitet, højreklik rydder Rx frekvens, dobbeltklik rydder
 begge.
 
 |Højreklik på *Dekode*
-|Rydder en dekoder, der hænger.
+|Nulstiller en dekoder, der hænger.
 
 |Højreklik på *Kun CQ*
 |Viser kun meddelelser, der indeholder kaldesignalet i *DX kaldesignal*. Feltet bliver rødt
@@ -177,6 +184,18 @@ og viser *DX Call*; højreklik igen for at vende tilbage.
 |Højreklik på *Q65* / *JT65*
 |Skifter til Q65 Pileup-tilstand / JT9.
 
+|Højreklik på *JTTY*
+|Skifter til RTTY. Knappen viser så *RTTY* og bliver gul.
+
+|Højreklik på *PSK*
+|Skifter til CW. Knappen viser så *CW* og bliver gul. Knappen *PSK*
+vises altid i AL-layoutet; i standard- og widescreen-layoutet
+vises den med menu:Vis/Se[Show PSK Button].
+
+|*Log QSO*
+|Lyser cyan i et halvt sekund, hver gang en QSO logges, også når WS
+logger den automatisk.
+
 |Musehjul over dial-frekvensen, eller venstreklik / højreklik
 |Ændrer dial-frekvensen med -1 kHz / +1 kHz.
 |===
@@ -189,10 +208,438 @@ Klik på en knap for at gå til frekvensen for den aktuelle mode i
 din frekvensliste. I FT8, FT4 og FT2 går et højreklik på 80 m til 10 m
 til FT8 DXpedition-frekvensen på det bånd (6 m: kun FT8).
 menu:Vis/Se[VHF /UHF knapper] skifter rækken til båndene fra 8 m til
-13 cm.
+24 GHz.
 
 På 2 m går et højreklik til 4 m (Region 1 og 3) eller 1,25 m (Region 2);
 på 70 cm går et højreklik til 23 cm.
+
+[[BAND_HOPPING]]
+=== Båndhopping med dine egne frekvenser
+
+Fane *3* til højre i hovedvinduet indeholder kontrollerne til båndhopping:
+et afkrydsningsfelt pr. bånd (160 m til 70 cm), knappen *Bånd hopping* og otte
+rækker *QRG1* til *QRG8*, hver med et afkrydsningsfelt og en frekvens i kHz.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|Afkrydsningsfelter for bånd
+|Bånd, der skal hoppes til. WS går til den foretrukne FT8-frekvens på båndet
+(se <<SETTINGS_FREQUENCIES>>) og bruger FT8.
+
+|*QRG1* ... *QRG8*
+|Dine egne frekvenser. Skriv frekvensen i kHz i feltet, og markér
+afkrydsningsfeltet foran det for at medtage den i båndhoppingen.
+
+|Højreklik på en *QRG*-frekvens
+|Vælger mode for denne frekvens: FT8 (standard), FT4, FT2, FSK441,
+JTTY, MSK144, PSK31 (PSK/QPSK), RTTY, CW, Q65, JT65, JT9, FST4 eller PI4. Feltet
+får modens farve; FT8 forbliver ufarvet. Når WS hopper til denne frekvens, skifter den også
+til den mode.
+
+|*Bånd hopping*
+|Slår båndhopping til (rød knap, rødt *Band Hopping On* i statuslinjen)
+eller fra. WS skifter til det næste markerede bånd eller den næste markerede
+frekvens hvert andet hele minut, eller hvert minut med *Båndskift hvert minut*
+(<<SETTINGS_GENERAL>>). Ændringer i afkrydsningsfelterne træder i kraft med
+det samme. Båndhopping kan ikke slås til, mens *Aktiver Tx* er slået til, og
+der sker intet hop, mens WS sender eller tuner.
+
+|Højreklik på *Bånd hopping*
+|Under båndhopping: går straks til det næste markerede bånd eller den næste
+markerede frekvens. Når båndhopping er slået fra: afspiller en testlyd på
+standardlydenheden.
+|===
+
+[[CONVERSATIONAL_MODES]]
+=== Tastaturmodes: JTTY, RTTY, PSK og CW
+
+JTTY, RTTY, PSK (PSK31 og dens slægtninge) og CW er tastaturmodes til
+contests og chat. De deler ét vindueslayout. I modsætning til de andre modes
+har de ingen faste T/R-perioder: en udsendelse starter, når du sender
+noget, og teksten dekodes, efterhånden som den modtages. Vælg dem i menuen
+*Mode* eller med knapperne:
+
+* Knappen *JTTY*: JTTY. Højreklik: RTTY (knappen viser så *RTTY*).
+* Knappen *PSK*: PSK. Højreklik: CW (knappen viser så *CW*). AL-layoutet
+  har altid denne knap; standard- og widescreen-layoutet viser den
+  med menu:Vis/Se[Show PSK Button].
+
+image::WS-JTTY.png[WS i JTTY-mode,align="center"]
+
+Den venstre rude, *Alle dekodninger*, viser alle signaler i den aktuelle mode i
+passbåndet; den højre rude, *QSO-frekvens*, viser signalerne inden for
+*F Tol* omkring *Rx* samt dine egne udsendelser. En linje har formen
+`[UTC] Freq dB message`; i JTTY, RTTY og CW vokser den, efterhånden som teksten
+kommer ind.
+
+Hver station får sin egen pastelfarvede baggrund (op til otte ad
+gangen), så du kan følge en samtale i *Alle dekodninger*. En station beholder
+sin farve, så længe den bliver på sin frekvens. Linjer med CQ, CQDX eller QRZ vises
+med fed skrift. Dine egne udsendelser vises på gul baggrund i *QSO-frekvens*,
+markeret `Tx`. Med menu:Vis/Se[Brug Dark Style] er farverne
+mørkere, med hvid tekst.
+
+Når WS kan læse afsenderens kaldesignal i en komplet meddelelse, vises det
+også som en etiket på vandfaldet, ligesom i de andre modes (se
+menu:Vis/Se[Kaldesignaler på vandfald]). Tekst uden en tydelig afsender får
+ingen etiket.
+
+*Aktiver Tx* er skjult i disse modes: *F1* til *F8* og *Send
+MSG* starter en udsendelse, kbd:[Esc] eller *Stop Tx* stopper den.
+
+==== Betjeningselementer
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|Dobbeltklik på et ord i en dekodningsrude
+|Sætter ordet (kaldesignalet) i *DX kaldesignal*, eller meddelelsens afsender,
+hvis ordet ikke er et kaldesignal. Slår lokatoren op og sætter *Rx* og *Tx* til
+frekvensen for den linje, så *QSO-frekvens* følger stationen, og du svarer
+på dens frekvens. SNR'en for den
+stations seneste linje bliver rapporten for `%R`. I CW sætter det også *TX
+WPM* til den stations hastighed (til nærmeste trin).
+
+|kbd:[Shift]+dobbeltklik på et ord i en dekodningsrude
+|Sætter i stedet kaldesignalet i *Kald næste*. *DX kaldesignal* og *Rx* forbliver
+uændret, så du kan gøre den næste station klar under en QSO.
+
+|*Små bogstaver*
+|JTTY, RTTY og PSK. JTTY og RTTY kender kun store bogstaver: feltet skifter
+deres tekst mellem udelukkende store og udelukkende små bogstaver. PSK sender store og
+små bogstaver, som du skriver dem; feltet gør alt til små bogstaver. Skjult i CW.
+
+|*Medtag tid*
+|Tilføjer UTC-starttiden til hver dekodet linje.
+
+|*Submode:* / *TX WPM*
+|PSK: submoden (se <<PSK_MODE>> nedenfor). CW: sendehastigheden (se
+<<CW_MODE>> nedenfor). Vises ikke i JTTY og RTTY.
+
+|*Decoder:*
+|Kun CW: *DeepCW* eller *GT* (se <<CW_MODE>> nedenfor).
+
+|*Squelch:*
+|RTTY, PSK og CW: dekodninger under dette niveau vises ikke. Hver mode
+har sin egen værdi (se afsnittene om de enkelte modes nedenfor).
+
+|*Meddelelsesstil*
+|Vælger sættet af otte meddelelser på *F1* til *F8*: *Contest*
+(udvekslingsorienteret), *FT8* (QSO-orienteret, med locator og rapport), *RTTY*
+(en almindelig RTTY- eller PSK-QSO, ikke contest) eller *Brugerdefineret* (en kort
+QSO på *F1* til *F4*; *F5* til *F8* er tomme til dine egne tekster). Hvert sæt
+beholder sine egne ændringer. Sættene er de samme i alle fire modes.
+
+|*F1* ... *F8* og felterne under dem
+|Hvert felt indeholder én meddelelse; knappen eller funktionstasten sender den
+(tasterne virker også, mens Wide Graf har fokus).
+Meddelelser, der sendes, mens en udsendelse er i gang, føjes til den.
+kbd:[Esc] stopper en udsendelse.
+
+|Tekstfelt og *Send MSG*
+|Sender den tekst, du skriver (også med kbd:[Enter]). Makroer virker også her.
+
+|*Kald næste*
+|Den station, der skal kaldes som den næste: skriv den, eller brug
+kbd:[Shift]+dobbeltklik på den i en dekodningsrude. `%Q` i meddelelserne sender dette kaldesignal (for
+eksempel *F6* `TU NOW %Q %E`); når den meddelelse er sendt, bliver kaldesignalet
+til *DX kaldesignal* (WS slår også dens locator op), og feltet er tomt igen. Når feltet er tomt,
+sender `%Q` *DX kaldesignal*.
+
+|*Serienummer*
+|Serienummeret til contest-udvekslingen. Det tælles én op, hver gang
+WS sender en meddelelse, der starter med `TU` (for eksempel *F6* i Contest-sættet);
+WS logger så også QSO'en, som *Log QSO* gør.
+
+|*Tx* / *Rx* / *F Tol*
+|Audio-Tx- og Rx-frekvens og bredden af ruden *QSO-frekvens*, som i
+de andre modes. Pileknapperne kopierer Rx til Tx og Tx til Rx. JTTY og CW
+deler én *F Tol*, RTTY og PSK har hver sin (standard: JTTY og CW
+20 Hz, RTTY 50 Hz, PSK 20 Hz).
+|===
+
+Makroer i meddelelserne:
+
+[cols="1,5",options="header"]
+|===
+|Makro |Erstattes af
+
+|`%M` |Dit kaldesignal.
+|`%H` |Kaldesignalet i *DX kaldesignal*. Når en station kalder dig, mens både *DX kaldesignal*
+og *Kald næste* er tomme, indsætter WS selv dens kaldesignal i *DX kaldesignal*, ud fra
+dens første opkald (ikke en station, du har kørt i dag eller i går på samme bånd og mode);
+ellers dobbeltklikker du på kaldesignalet. Så længe *DX kaldesignal* er tomt,
+sendes der intet på dets plads.
+|`%Q` |Den næste kalder: kaldesignalet i *Kald næste*, eller *DX kaldesignal*, når det felt er tomt.
+|`%N` |Serienummeret, tre cifre (f.eks. `007`).
+|`%E` |Udvekslingen: serienummeret, eller din Field Day- eller RTTY Roundup-udveksling,
+når den Special Operating Activity er aktiv (<<SETTINGS_ADVANCED>>).
+|`%G` |Din locator: seks tegn i FT8-, RTTY- og Brugerdefineret-sættet (hvis indstillingerne har seks), fire i Contest-sættet.
+|`%R` |Rapporten, f.eks. `-07`.
+|===
+
+Standardsættene:
+
+[cols="1,2,2,5",options="header"]
+|===
+|Tast |Contest |FT8 |Brugerdefineret
+|F1 |`CQ %M CQ` |`%H %M %G` |`CQ CQ de %M %M CQ`
+|F2 |`%H %E` |`%H %M %R` |`%H de %M %M k`
+|F3 |`%H TU CQ %M CQ` |`%H %M R%R` |`%H de %M tnx ur 599 599 %G %G k`
+|F4 |`%M` |`%H %M RRR` |`%H RRR tnx fr QSO 73 de %M sk`
+|F5 |`%H` |`%H %M 73` |(tom)
+|F6 |`TU NOW %Q %E` |`CQ %M %G` |(tom)
+|F7 |`%H AGN?` |(tom) |(tom)
+|F8 |`%E` |(tom) |(tom)
+|===
+
+*RTTY*-sættet, til en almindelig QSO (*F5* er tom til dit navn og QTH):
+
+[cols="1,7",options="header"]
+|===
+|Tast |RTTY
+|F1 |`CQ CQ CQ de %M %M %M pse k`
+|F2 |`%H %H de %M %M %M k`
+|F3 |`%H de %M tnx call ur 599 599 loc %G %G %H de %M k`
+|F4 |`%H de %M r r tnx ur 599 599 loc %G %G %H de %M k`
+|F5 |(tom)
+|F6 |`%H de %M sri no copy pse agn agn %H de %M k`
+|F7 |`QRZ? QRZ? de %M %M k`
+|F8 |`%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk`
+|===
+
+I RTTY, PSK og CW bliver makroerne til almindelig tekst. RTTY og CW sender med
+store bogstaver; PSK sender din tekst, som du har skrevet den, med store og små bogstaver.
+
+==== Ny dekodning, optagelser og logning
+
+[cols="2,5",options="header"]
+|===
+|Handling |Resultat
+
+|*Dekode*
+|Dekoder lyden fra den aktuelle periode (op til 3 minutter) igen. I CW
+tager det et stykke tid; WS tager ikke imod input imens.
+
+|Dobbeltklik på vandfaldet
+|Dekoder igen fra ca. 5 s før det tidspunkt, du klikkede på, indtil den første
+komplette meddelelse (højst 40 s), så du kan læse enhver QSO på vandfaldet
+i den højre rude. kbd:[Ctrl]+dobbeltklik dekoder hele perioden igen,
+som *Dekode* gør.
+
+|menu:Fil[Åbne]
+|Dekoder en optaget `.wav`-fil. I CW dekodes hele filen på én gang,
+efter at den er læst ind.
+
+|menu:Gem[Gem dekodet] / menu:Gem[Gem alt]
+|WS skriver lyden til en `.wav`-fil ved slutningen af hver 3-minutters periode
+og når du begynder at sende. *Gem dekodet* beholder kun en fil, hvis
+noget blev dekodet.
+
+|Menuen *Dekod*
+|*Hurtig*, *Normal* og *Dybt* har ingen virkning i disse modes. WS beholder dit
+valg til de andre modes.
+|===
+
+Lyden opsamles i perioder på 3 minutter. Dekoderne kører videre hen over
+periodegrænsen, så der går ingen tekst tabt dér; en linje, der er i gang, fortsætter
+blot som en ny linje.
+
+Modtagne linjer skrives til `ALL.TXT`, når de er komplette, og sendt tekst,
+når den sendes. *Log QSO* logger QSO'en med mode JTTY (som MFSK med
+submode JTTY i ADIF-loggen), RTTY, CW eller PSK-submoden (f.eks. PSK63,
+som PSK med den submode). Når du sender en meddelelse med `73` som et ord,
+åbner WS vinduet *Log QSO* med *Prompt mig for at logge QSO*, eller logger
+QSO'en med det samme med *Log automatisk* (<<SETTINGS_REPORTING>>).
+
+I RTTY, PSK og CW plukker WS også kaldesignalerne for de sendende
+stationer ud af den modtagne tekst, så snart de er læst pålideligt (for
+eksempel efter CQ eller DE, eller flere gange). Med *Aktiver PSK Reporter
+Spotting* på fanen *Rapportering* spotter WS dem til PSK Reporter og
+sender dem som dekodninger til UDP-hjælpeprogrammer som JTAlert eller
+GridTracker (<<SETTINGS_REPORTING>>). Optagede filer spottes ikke til
+PSK Reporter, og *Dekode* rapporterer intet en gang til.
+
+Listen over arbejdsfrekvenser har dial-frekvenser til RTTY (160 m til 10 m),
+PSK31 (160 m til 23 cm) og CW (2200 m til 70 cm). Hvis du har din egen
+liste, så tilføj dem med *Tilføj foreslåede frekvenser* (<<SETTINGS_FREQUENCIES>>).
+
+[[JTTY]]
+==== JTTY
+
+JTTY betjenes ligesom RTTY, men er langt mere robust. Den kommer fra
+WSJT-X 3.2.
+
+TIP: JTTY pakker contest-meddelelser i samme form som Contest-sættet ind i meget
+få frames. Hold dig til disse former i contests for at få de korteste udsendelser.
+
+Under Windows arbejder WS sammen med N1MM Logger+ i JTTY og RTTY som en RTTY-motor
+(MMTTY-interface). I RTTY går N1MM's meddelelser ud som RTTY-tekst. N1MM starter WS med kommandolinjeparameteren
+`--n1mm-tcp-port <port>`; WS skifter så selv til JTTY. Opsætningen
+i N1MM er beskrevet i JTTY-kapitlet i WSJT-X 3.2 User Guide.
+
+[[RTTY_MODE]]
+==== RTTY
+
+image::WS-RTTY.png[WS i RTTY på 20 m med Wide Graf,align="center"]
+
+Almindelig amatør-RTTY: 45,45 Bd, 170 Hz shift, Baudot (kun store
+bogstaver). *Rx* og *Tx* er den nederste tone; mark-tonen er den øverste,
+170 Hz højere (normal RTTY-polaritet med radioen i USB). De grønne og røde målstolper og
+Rx/Tx-bjælkerne på vandfaldet står på begge toner, og det gør de hvide bjælker,
+der følger musen, også.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Squelch:*
+|*Off* (0) eller 1 til 30 dB over støjen, standard *Off*. Off er dekoderens
+laveste tærskel (3 dB), så 1 til 3 virker som Off. Kun et nyt signal skal passere
+squelchen; en station, der allerede dekodes, afbrydes ikke af den, så QSB ikke
+afbryder dens tekst. Hold værdien lav: med højere værdier mister du svage stationer, især med
+tale-QRM i passbåndet.
+|===
+
+Hver udsendelse starter med en kort idle-sekvens, så modtagerne kan
+låse på signalet, og hver meddelelse starter på en ny linje.
+
+[[PSK_MODE]]
+==== PSK
+
+menu:Mode[PSK/QPSK] (eller knappen *PSK*) vælger PSK. *Rx* og *Tx* er
+signalets nederste kant; målstolperne spænder over dets båndbredde. Mode-feltet
+i statuslinjen viser submoden.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Submode:*
+|*PSK31* (standard), *PSK63*, *PSK125*, *PSK250*, *QPSK31*, *QPSK63*,
+*QPSK125* eller *QPSK250*.
+
+|*Squelch:*
+|0 til 30 dB, standard 10 dB; 0 = fra.
+|===
+
+En PSK-linje vises, når meddelelsen er komplet (mindst tre
+tegn), med UTC-tid, når *Medtag tid* er markeret.
+
+[[CW_MODE]]
+==== CW
+
+Tonen sendes på *Tx*-frekvensen, og *Rx* er frekvensen for den
+station, du har QSO med. Målstolperne spænder over 2 Hz pr. WPM hastighed (mindst
+50 Hz). *QSO-frekvens* viser linjerne inden for *F Tol* omkring *Rx*, dog
+mindst inden for 25 Hz.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Decoder:*
+|*DeepCW* (standard): en dekoder baseret på et neuralt netværk. Den dekoder *Rx*-frekvensen
+og op til fem andre signaler ad gangen. Den kræver ONNX Runtime
+1.23 eller nyere, som ikke understøtter Windows 7 eller nogen 32-bit-build;
+dér er valget nedtonet, dets værktøjstip forklarer hvorfor, og
+GT dekoder. +
+*GT*: GridTracker-dekoderen. Den følger hver afsenders hastighed og kører på
+alle systemer.
+
+|*TX WPM*
+|Sendehastighed, 5 til 40 WPM i trin på 5, standard 20.
+
+|*Squelch:*
+|*Off* (standard) eller -19 til 20 dB. Niveauet er i dB i 2500 Hz, samme
+skala som dB-kolonnen. Linjer vises kun for signaler over
+det, både på *Rx*-frekvensen og andre steder.
+
+|*Noise filter*
+|Fra som standard. Skjuler linjer med færre end tre tegn (mellemrum
+tælles ikke med), medmindre de indeholder CQ, DE, TU eller 73 som et ord, så de
+enkelte bogstaver, som støj frembringer (`E`, `T`, `EE` ...), holdes væk. En linje
+vises, så snart den har tre tegn. Virker med begge dekodere.
+|===
+
+Afsendelse: bogstaverne A-Z (også Ä, Ö, Å, Ü og ß), cifre og
+`. , ? ' ! / ( ) & : ; = + - _ " $ @`. Skriv prosigns i vinkelparenteser:
+`<SK>`, `<AR>`, `<AS>`, `<KN>`, `<BK>`, `<BT>`, `<CL>`, `<HH>`, `<SN>`,
+`<VE>` og `<KA>`.
+
+Modtagelse:
+
+* *DeepCW* kender kun bogstaverne A-Z, cifrene, komma, punktum, skråstreg,
+  spørgsmålstegn og mellemrum. Tegn, den ikke kender, kommer ud som de
+  nærmeste bogstaver: `=` (`+-...-+`) vises som `BT`, `+` (`+.-.-.+`) som `AR`,
+  og `-` (`+-....-+`) som regel også som `BT`. Den kan ikke læse Ä, Ö, Å, Ü eller
+  ß. Vælg *GT* til tekst med disse tegn.
+* *GT* skriver også `= + - : ' ( ) " @ !` og Ä, Ö, Å, Ü og ß.
+
+[[PI4_MODE]]
+=== PI4-fyr
+
+PI4 er moden for de Next Generation Beacons, som OZ2M har udviklet, fra 10 m
+og op til mikrobølgerne. Et fyr gentager hvert minut det samme forløb:
+PI4-rammen fra 0 til 24,3 s efter det hele minut, derefter sit kaldesignal i CW fra 25 s og en ren bærebølge indtil
+59,5 s. WS modtager kun PI4; dekoderen følger MSHV's.
+
+* Vælg menu:Mode[PI4]. *Aktiver Tx* forbliver slået fra. Betjeningselementerne
+er *Rx*, *F Tol*, *T/R* og *Slet AVG*. PI4 er ikke tilgængelig, mens en
+Special Operating Activity (Fox, Hound, Field Day, RU, WW Digi, ARRL Digi)
+er valgt.
+* Perioden er 30 s. Én gang i minuttet, ca. 30 s over, dekoder WS den
+periode, der startede på det hele minut; det andet halve minut (CW-ID og
+bærebølge) dekodes ikke. Som i FT8 skal computerens ur gå rigtigt.
+* Fast Graf viser hele passbåndet i stedet for Wide Graf.
+* *Rx* (500 til 1500 Hz, standard 1008 som i MSHV) og *F Tol* (100 til
+400 Hz, standard 400) bestemmer, hvor dekoderen leder efter fyret.
+* Dekodede linjer vises uden farver og uden alarmer.
+* Et svagt fyr kan undertiden kun dekodes ud fra gennemsnittet af flere minutter.
+*Slet AVG* starter det gennemsnit forfra.
+
+[cols="2,5",options="header"]
+|===
+|Kolonne |Betydning
+
+|*UTC*
+|Rammens minut.
+
+|*dB*
+|Signal-støj-forhold.
+
+|*DT*
+|Rammens start efter det hele minut, i sekunder (MSHV viser samme
+værdi).
+
+|*Freq*
+|Fyrets lydfrekvens i Hz.
+
+|*Message*
+|Fyrets kaldesignal eller tekst (op til 8 tegn).
+
+|*Width*
+|Signalets målte bredde i Hz.
+
+|*Sync*
+|Sync-markøren og dens styrke: `+*+` normal, `#` med inverteret sync-mønster,
+`+**+` dekodet ud fra gennemsnittet af flere minutter.
+|===
+
+Frekvenslisten (<<SETTINGS_FREQUENCIES>>) har PI4-poster fra 10 m til
+1,25 cm: 28,2702, 40,0702, 50,4702, 70,0702 (Region 1), 144,4702,
+432,4702, 1296,9292, 2400,9292, 3400,9292, 5760,9292, 10368,9292 og
+24048,9292 MHz. En *QRG* i båndhopping kan også bruge PI4 (<<BAND_HOPPING>>).
+
+menu:Fil[Åbne] læser i PI4 hele optagelsen, ikke kun de første 30 s:
+monofiler med 12 kHz, eller med 6 kHz, som OZ2M's optageprogram PI-RX skriver dem,
+op til 10 minutter lange. WS dekoder hver komplet ramme i den. UTC kommer
+fra klokkeslættet i filnavnet (`yymmdd_hhmmss.wav`, som WS gemmer det,
+`band_yymmdd_hhmmss_mmm.wav` fra PI-RX). Uden klokkeslæt i navnet
+gennemsøger WS hele filen efter rammer og viser UTC 000000.
 
 [[MAIN_FILTERS]]
 === Filtre i hovedvinduet
@@ -203,6 +650,12 @@ skifter fra grøn *Modtager* til cyan *Receiving, Filters On*. Markér *BP*
 indstillinger; feltet viser så *Receiving, Filters bypassed*. Filterlisterne
 opsættes på fanen *Filtre* (<<SETTINGS_FILTERS>>); hurtigfiltre
 findes i menuen *Filtre* (<<MENU_FILTERS>>).
+
+Meddelelser, der indeholder kaldesignalet i *DX kaldesignal*, kommer altid igennem:
+Blacklist, Whitelist, område- og kontinentfiltrene, *Skjul
+stationer kørt på båndet*, *Skjul stationer kørt i dag eller
+igår*, *Skjul stationer på Ignore listen* og *Kun CQ* skjuler aldrig din
+QSO-partner.
 
 [[BAND_ACTIVITY_INFO]]
 === Afstand, azimut og US-stater
@@ -245,16 +698,42 @@ Med *Aktivér TX-spærring* på fanen *Radio* (<<SETTINGS_RADIO>>) kan et andet
 program holde WS fra at sende, mens en prioriteret radio på samme bånd
 sender. Statusfeltet viser så *Spærring*.
 
+[[RIG_RECONNECT]]
+=== Genforbindelse til radioen og dekodnings-watchdog
+
+Med en TCI-radio (SDR-software som ExpertSDR eller SmartSDR via en TCI-bridge)
+genopretter WS selv forbindelsen, når den afbrydes: WS prøver igen hvert 5. s
+og viser *Radio: <årsag> - genforbinder (<forsøg>)* i
+statuslinjen. Dialogen *Radio kontrol fejl* vises først efter omkring to
+minutter uden held. Så snart radioen svarer igen, viser statuslinjen
+*Radio: online igen*, og en åben fejldialog lukker af sig selv. Med
+Hamlib-radioer prøver WS én gang igen og viser derefter dialogen, som før.
+
+I FT8, FT4 og FT2 kontrollerer en watchdog, at dekodningen fortsætter, mens du
+modtager. Hvis intet er blevet dekodet i tre perioder (mindst 30 s;
+45 s i FT8), sætter WS
+modtageperioden op igen og viser *Dekodningen var gået i stå; FT8-perioden
+blev genanvendt*. Dine indstillinger forbliver uændrede.
+
 [[WSMAP_CLICKS]]
 === Click-to-work fra WS-MAP og EME65
 
-Når menu:Dekod[Accepter klikhændelser fra WS-MAP/EME65] er markeret, sætter et klik på et
+Når menu:Dekod[Forbind WS med WS-MAP/EME65] er markeret, sætter et klik på et
 kaldesignal i WS-MAP eller EME65 *DX kaldesignal*, *DX Grid*, frekvensen,
 Tx-perioden og submoden i WS. Et dobbeltklik dér kan også slå
 *Aktiver Tx* til. Dette virker i JT65 og Q65 med *Aktiver VHF and submode
 funktioner*. WS behandler også de dekodninger, som EME65 videresender.
 Dit *DX kaldesignal* og *DX Grid* sendes tilbage, så WS-MAP eller EME65 kan følge
 dem.
+
+Et klik på en JTTY- eller RTTY-station, som WS-MAP dekoder i sine bredbånds-modes,
+skifter WS til JTTY eller RTTY, tuner radioen, så stationen ligger nær
+1500 Hz, sætter *Rx* og *Tx* til den og sætter kaldesignalet i *DX kaldesignal*.
+
+Et dobbeltklik på EME65-vandfaldet tuner WS til det signal, også et, som
+EME65 ikke har dekodet: i Q65 og JT65, og ikke mens WS sender, flyttes
+dial-frekvensen, så sync-tonen lander på 1500 Hz (Q65) eller 1270 Hz (JT65).
+Mode, *DX kaldesignal* og Tx forbliver uændrede.
 
 Hvis flere WS-instanser lytter på samme kilde, så klik på *Reservér WS-MAP* i den
 instans, der skal reagere på klik. Vælg kilden med

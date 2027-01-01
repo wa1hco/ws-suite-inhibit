@@ -1,0 +1,133 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[EME65 Wide Graph,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+由 menu:View[Wide Waterfall] 開啟；EME65 啟動時一律會開啟它。
+
+* **上方瀑布圖**顯示接收視窗：其頻率刻度為
+整數 MHz 以上的 kHz。QSO 頻率以綠色刻度標記。
+* **下方瀑布圖**是 QSO 頻率周圍的放大檢視，其刻度
+為以 Hz 表示的偏移（DF）。
+* 右下角的標籤顯示 Rx 與 Tx 頻率。
+
+[[WIDE_GRAPH_CONTROLS]]
+=== 控制項
+
+[cols="2,5",options="header"]
+|===
+|控制項 |功能
+
+|**SR**
+|以 kHz 表示的取樣率（96、128、192 或 256）。
+
+|**Offset**
+|移動顯示的視窗，距中心 -24 至 +24 kHz。
+
+|**Span**
+|視窗寬度，最小 50 kHz；最大值在取樣率為 96 kHz 時為 90 kHz，128 kHz 時為 125 kHz，
+192 kHz 時為 190 kHz，256 kHz 時為 250 kHz（預設 60）。**Span** 與 **Offset** 也決定 EME65
+解碼的視窗：視窗外的訊號不會被解碼。
+
+|**N Avg**
+|每條瀑布圖線平均的頻譜數（1 至 20，預設 10）。
+
+|**Gain**、**Zero**
+|瀑布圖的對比與亮度。
+
+|**Auto Zero**
+|根據目前的雜訊電平設定 **Zero**。
+
+|**2D Spectrum**
+|在下方窗格以曲線顯示寬頻頻譜，取代
+放大瀑布圖。
+
+|**Lock Tx=Rx Freq**
+|讓 Tx 頻率保持在 QSO 頻率上。
+
+|**Force Center Freq (MHz)** 與欄位
+|以欄位中輸入的頻率作為視窗中心，而不使用
+輸入來源回報的頻率。使用 FlexRadio（自有全景頻譜）、
+RTL-SDR 與 SDRplay 輸入時，此欄位一律可編輯：它就是
+接收機的頻率；輸入新頻率並按 kbd:[Enter] 即可重新調諧。
+
+|**Set Rx Freq**
+|僅適用於 Si570 接收機（請參閱 <<SETTINGS_SI570>>）：將 Si570 調諧到
+強制指定的中心頻率。
+
+|**Show callsigns**
+|在上方瀑布圖的對應頻率處顯示已解碼的呼號
+（預設開啟，亦可用 menu:View[Show callsigns on Waterfall]）。Q65 標籤為
+黃色，JT65 標籤為青色；**DX Call** 為紅色，呼叫 CQ 的電臺為綠色
+背景。按一下標籤即可選取該電臺（請參閱 <<CLICK_ACTIONS>>）。
+
+|**x TR**
+|標籤在該電臺最後一次解碼後保留的週期數（1 至 5，
+預設 5）。
+
+|**Clear**
+|移除所有標籤。下次解碼時標籤會重新出現。
+|===
+
+標籤的外觀（透明度、字型大小、位置）在
+**View** 選單中設定（<<MENU_VIEW>>）。
+
+[[WIDE_GRAPH_MOUSE]]
+=== 滑鼠與按鍵操作
+
+[cols="2,5",options="header"]
+|===
+|操作 |結果
+
+|在上方瀑布圖或其刻度上按一下
+|設定 QSO 頻率（整數 kHz）。勾選
+menu:Decode[Allow re-decoding of past 3 periods] 時，按一下
+過去週期的某一列，會選取該週期供 **Decode** 使用。
+
+|在上方瀑布圖中按右鍵
+|設定 Tx 頻率（除非勾選了 **Lock Tx=Rx Freq**）。
+
+|在上方瀑布圖中按兩下
+|設定 QSO 頻率，將 DF 設為 0、**Tol** 設為 500 Hz，並立即在該處
+解碼。同時也會將 WS 調諧到該處（請參閱 <<WS_TUNE>>）。
+
+|在下方瀑布圖中按一下
+|設定偏移 DF。按右鍵：設定 Tx 偏移。
+
+|在下方瀑布圖中按兩下
+|設定 DF，並在 QSO 頻率 + DF 處解碼，**Tol** 最多 100 Hz。
+勾選 menu:Decode[Keep last period in RAM] 時，會以您的 **Tol** 再次解碼
+上一個已解碼的週期。同時也會將 WS 調諧到該處（請參閱 <<WS_TUNE>>）。
+
+|在呼號標籤上按一下／按兩下
+|選取該電臺／並同時開啟 **Enable Tx**（請參閱 <<CLICK_ACTIONS>>）。
+
+|在上方瀑布圖上轉動滑鼠滾輪
+|以滑鼠指標為中心放大與縮小（級距為 5、10、20、30、48、96、
+192 kHz）。
+
+|在上方刻度上拖曳
+|平移檢視範圍。
+
+|kbd:[+] / kbd:[-]
+|以中間為中心放大／縮小。
+
+|kbd:[Left] / kbd:[Right]
+|平移檢視範圍的十分之一（搭配 kbd:[Shift]：一半）。
+
+|kbd:[PgUp] / kbd:[PgDn]
+|平移一整個檢視範圍。
+
+|kbd:[Home]
+|回到完整視窗。
+
+|kbd:[F11] / kbd:[F12]
+|將 DF 向下／向上移到下一個 5 Hz 的倍數。
+|===
+
+將滑鼠停在上面時，會顯示指標所在位置的頻率。
+
+NOTE: 縮放只會改變畫面。EME65 仍持續解碼由
+**Span** 與 **Offset** 選定的視窗；縮放期間標題列會顯示這一點，
+例如「Wide Graph - view 20 kHz (decoding 60 kHz, Home = back)」。縮放
+按鍵要先在瀑布圖中按一下或轉動一格滾輪後才能使用。

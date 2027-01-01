@@ -1365,6 +1365,49 @@ a few, particularly some Kenwood rigs, require it).</string>
                 </layout>
                </widget>
               </item>
+              <item>
+               <layout class="QHBoxLayout" name="share_rig_layout">
+                <item>
+                 <widget class="QCheckBox" name="share_rig_check_box">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start a rig server (rigctld-ws) for this rig, so other programs can use the rig at the same time: a second WS, or a logger such as Log4OM, N1MM+ or GridTracker. They connect with &amp;quot;Hamlib NET rigctl&amp;quot; to 127.0.0.1 on this port. If a rig server already runs on this port, WS uses that one.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="text">
+                   <string>Share rig on port</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QSpinBox" name="share_rig_port_spin_box">
+                  <property name="toolTip">
+                   <string>Start a rig server (rigctld-ws) for this rig, so other programs can use the rig at the same time: a second WS, or a logger such as Log4OM, N1MM+ or GridTracker. They connect with &quot;Hamlib NET rigctl&quot; to 127.0.0.1 on this port. If a rig server already runs on this port, WS uses that one.</string>
+                  </property>
+                  <property name="minimum">
+                   <number>1024</number>
+                  </property>
+                  <property name="maximum">
+                   <number>65535</number>
+                  </property>
+                  <property name="value">
+                   <number>4532</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="share_rig_spacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
              </layout>
             </widget>
            </item>
@@ -2397,6 +2440,16 @@ QListView::item:hover {
                   </property>
                  </widget>
                 </item>
+                <item>
+                 <widget class="QCheckBox" name="cbShareLog">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Several instances (or PCs on a network drive) log into one ADIF log and see each other's QSOs within a few seconds (worked before, Active Stations). Checked, the path shows the shared log, by default the log of the instance started without --rig-name; unchecked, this instance's own log again.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="text">
+                   <string>Share logbook</string>
+                  </property>
+                 </widget>
+                </item>
                </layout>
               </item>
               <item row="3" column="1">
@@ -2592,6 +2645,58 @@ comments field.</string>
                    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Full URL of your own LiveCQ endpoint, e.g. http://localhost:3000/api/livecq_update&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                   </property>
                  </widget>
+                </item>
+               </layout>
+              </item>
+              <item row="2" column="0" colspan="3">
+               <layout class="QHBoxLayout" name="livecq_rx_pol_layout">
+                <item>
+                 <widget class="QLabel" name="livecq_rx_pol_label">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;For H/V EME with one WS instance per polarization: the polarization this WS instance receives. LiveCQ (N6NU) shows it with your decodes, so your H and V reports of the same station can be told apart. -- = not set.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="text">
+                   <string>Rx polarization:</string>
+                  </property>
+                  <property name="buddy">
+                   <cstring>livecq_rx_pol_combo_box</cstring>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="livecq_rx_pol_combo_box">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;For H/V EME with one WS instance per polarization: the polarization this WS instance receives. LiveCQ (N6NU) shows it with your decodes, so your H and V reports of the same station can be told apart. -- = not set.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <item>
+                   <property name="text">
+                    <string notr="true">--</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string notr="true">H</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string notr="true">V</string>
+                   </property>
+                  </item>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="livecq_rx_pol_spacer">
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
                 </item>
                </layout>
               </item>

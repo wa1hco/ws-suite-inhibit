@@ -2,6 +2,7 @@ subroutine msk144signalquality(cframe,snr,freq,t0,softbits,msg,dxcall,       &
    btrain,datadir,nbiterrors,eyeopening,pcoeffs)
 
   character*37 msg,msgsent
+  integer ios
   character*12 dxcall
   character*12 training_dxcall
   character*12 trained_dxcall
@@ -193,15 +194,21 @@ subroutine msk144signalquality(cframe,snr,freq,t0,softbits,msg,dxcall,       &
         pcoeff_filename=trim(trained_dxcall)//"_"//trim(pcoeff_filename)//".pcoeff"
         pcoeff_filename=datadir//'/'//trim(pcoeff_filename)
 !write(*,*) 'trained - writing coefficients to: ',pcoeff_filename
-        open(17,file=pcoeff_filename,status='new')
-        write(17,'(i4,2f10.2,3i5,5e25.16)') navg,sqrt(chisqr),rmsdiff,NFREQLOW,NFREQHIGH,nterms,a
-        do i=1, 145
-          write(17,*) x(i),pp(i),y(i),sigmay(i)
-        enddo
-        do i=1,864
-          write(17,*) i,real(cframe(i)),imag(cframe(i)),real(cross_avg(i)),imag(cross_avg(i))
-        enddo
-        close(17)
+! A file that cannot be created (a call with '/', an unwritable data
+! directory, one already written this second) is skipped, not fatal: the
+! Fortran runtime would otherwise abort, and MSK144 decodes in WS's own
+! process (WSJT-X 3.3.0-beta5).
+        open(17,file=pcoeff_filename,status='new',iostat=ios)
+        if(ios.eq.0) then
+          write(17,'(i4,2f10.2,3i5,5e25.16)') navg,sqrt(chisqr),rmsdiff,NFREQLOW,NFREQHIGH,nterms,a
+          do i=1, 145
+            write(17,*) x(i),pp(i),y(i),sigmay(i)
+          enddo
+          do i=1,864
+            write(17,*) i,real(cframe(i)),imag(cframe(i)),real(cross_avg(i)),imag(cross_avg(i))
+          enddo
+          close(17)
+        endif
         training_dxcall(1:12)=' '
         currently_training=.false.
         btrain=.false.

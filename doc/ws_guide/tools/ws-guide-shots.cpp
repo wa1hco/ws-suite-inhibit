@@ -107,13 +107,23 @@ static void render_menus (QString const& source, QString const& outdir)
     settle (top);
   }
   bar->grab ().save (outdir + "/menubar.png");
-  // Help > WS Download Page is added in code too (widgets/mainwindow.cpp)
+  // Help > WS Download Page and WS User Guide are added in code too (widgets/mainwindow.cpp)
   if (auto * help = top->findChild<QMenu *> ("menuHelp"))
     if (auto * home = top->findChild<QAction *> ("actionWS_Home_Page")) {
       auto const& actions = help->actions ();
       auto const next = actions.indexOf (home) + 1;
       help->insertAction (next > 0 && next < actions.size () ? actions.at (next) : nullptr, new QAction {"WS Download Page", help});
+      help->insertAction (next > 0 && next < actions.size () ? actions.at (next) : nullptr, new QAction {"WS User Guide", help});
     }
+  // File > Export ARRL EME Cabrillo log too, after Export Cabrillo log
+  if (auto * file = top->findChild<QMenu *> ("menuFile")) {
+    auto const& actions = file->actions ();
+    auto const next = actions.indexOf (top->findChild<QAction *> ("actionExport_Cabrillo_log")) + 1;
+    file->insertAction (next > 0 && next < actions.size () ? actions.at (next) : nullptr, new QAction {"Export ARRL EME Cabrillo log ...", file});
+  }
+  // defaults of readSettings(): callsigns on waterfall
+  for (auto const * name : {"actionCallsign_overlay_max", "actionCallsign_position_below_top"})
+    if (auto * action = top->findChild<QAction *> (name)) action->setChecked (true);
   // the Configurations menu is built at run time (MultiSettings.cpp); show two sample configurations
   if (auto * config = top->findChild<QMenu *> ("menuConfig")) {
     auto * group = new QActionGroup {config};

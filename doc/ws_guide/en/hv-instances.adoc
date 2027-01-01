@@ -1,0 +1,217 @@
+[[HV_INSTANCES]]
+== H/V and several instances
+
+How to set up WS, WS-MAP and EME65 for horizontal and vertical polarization,
+for two radios or two computers, and for two bands at once.
+
+=== Which setup is yours?
+
+[cols="1,1",options="header"]
+|===
+|You have |Run
+
+|<<HV_ONE_FLEX>>
+|Two WS instances, one per slice
+
+|<<HV_TWO_RADIOS>>
+|Two WS instances, one per radio
+
+|<<HV_EME65>> (FlexRadio with two SCUs, RSPduo, Linrad, 4-channel sound
+card)
+|One EME65 with *Xpol*, plus one or two WS instances
+
+|<<HV_BANDS>>
+|One set of programs per band
+|===
+
+A FlexRadio with one SCU (FLEX-6300, 6400, 6500, 8400) cannot receive H and
+V at the same time.
+
+[[HV_ONE_FLEX]]
+=== One FlexRadio with two SCUs, H and V antennas
+
+Install WS once. Make two shortcuts to the same program and add a name at
+the end of each target. Every name keeps its own settings; each new name
+starts with new settings.
+
+[cols="3,2,2",options="header"]
+|===
+|Setting |H instance |V instance
+
+|End of the shortcut's target
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Doppler tracking* (<<MENU_VIEW>>)
+|On, as usual (for example *CFOM*)
+|Off, the H instance does it for both
+
+|menu:Decode[Send my dial to other WS instances]
+|On
+|Off
+
+|menu:Decode[Follow the dial of another WS instance]
+|Off
+|On, pick `WS - 432-H`
+
+|menu:Decode[One Tx at a time with other WS instances]
+|On
+|On
+
+|*Rx polarization* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Share logbook* (<<SETTINGS_REPORTING>>)
+|On in both, with the same file
+|On in both, with the same file
+
+|*Rig* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, the same radio in both
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|slice A of SmartSDR or the Maestro
+|slice B
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|the H antenna, for example `ANT1`
+|the V antenna, for example `ANT2`
+|===
+
+* *IMPORTANT:* Put the two slices on two panadapters, so that each gets an
+SCU of its own.
+* *Rig* `FlexRadio (direct)`: under *Radio* pick your FlexRadio from the
+list, not the address of a CAT program such as `127.0.0.1:5002`. The Radio
+panel with slice and antenna works only with this rig. With the rig
+`FlexRadio 6xxx` and SmartSDR CAT, V follows H too; choose slice and antenna
+in SmartSDR then.
+* Pick the slices by their letter, not *its TX slice*: the TX flag moves to
+the WS that transmits, and *its TX slice* moves with it.
+* Start H first. The list in V shows only the instances that are sending
+their dial, and the one you picked last.
+* V follows within about a second, only on the same band and never while it
+transmits itself.
+* *Enable Tx* in one WS turns it off in the other. A transmission that is
+already running finishes.
+* *Share logbook*: both instances log into one ADIF file and see each
+other's QSOs within a few seconds (worked before). WS suggests the log of
+the WS started without `--rig-name`; you can select another file. QSOs that
+are already in an instance's own log stay there, they are not copied.
+
+[[HV_TWO_RADIOS]]
+=== Two radios, one per polarization, on one or two computers
+
+* The settings of <<HV_ONE_FLEX>> (except the last three rows); each WS has
+its own radio. V is set to the same dial as H, so both radios must be on
+frequency (GPSDO, or calibrated).
+* With two computers: both on the same local network, and WS allowed in the
+firewall of both (in Windows for private networks). For the shared log use
+one file on a network drive.
+* Following the dial and *One Tx at a time with other WS instances* work
+between computers. The link to WS-MAP and EME65 works only within one
+computer.
+
+[[HV_EME65]]
+=== H and V in one receiver system
+
+One EME65 decodes both polarizations together, shows the polarization angle
+of each signal and suggests the polarization to transmit. Set up its inputs
+and *Xpol* as described in the link:eme65-main_en.html[EME65 User Guide],
+and turn on *Send data to WS* in its *WS* menu (off at first). In WS turn on
+*Connect WS with WS-MAP/EME65*.
+
+* If the H and V instances are both connected, a click on a station in EME65
+goes to both of them. To let only one react, press the *Claim WS-MAP* button
+in the main window of that one.
+* On a FlexRadio, H and V must be on different SCUs (FLEX-6600, 6700, 8600).
+While SmartSDR or a Maestro is running, use *Attach to SmartSDR* with *V
+follows H*.
+* *V follows H* in EME65 lines up the two panadapters for EME65. It is
+separate from two WS instances following each other's dial.
+* WS-MAP does not decode two polarizations together. EME65 is therefore the
+way to decode H and V together on 432 MHz too: besides JT65 it decodes Q65
+with 60-second periods. For a single polarization use WS-MAP.
+
+[[HV_BANDS]]
+=== Two bands at once
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Example on one computer |Start with |*Instance ID* |UDP port (bridge or Linrad) |*WS-MAP/EME65 source* in its WS
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* WS-MAP and EME65 share the numbers 1 to 4: use each *Instance ID* only
+once per computer. Another computer can use the same numbers again.
+In WS, menu:Decode[WS-MAP/EME65 source]
+shows what is running on each number, with its rig name.
+* The bridge or Linrad must send to the port you set. Inputs without a
+bridge need no port.
+* Name the WS instances by band and polarization: `144-H`, `144-V`, `432-H`,
+`432-V`.
+* *One Tx at a time with other WS instances* reaches every WS on your
+network that has it on, whatever the band. If two bands are to transmit at
+the same time, leave it off on one of them.
+* In a WS that hops bands or only listens, turn off *Connect WS with
+WS-MAP/EME65*, so that it does not move your WS-MAP.
+
+=== When it does not work
+
+[cols="2,3",options="header"]
+|===
+|You see |Check
+
+|Rig failure, cannot connect to `127.0.0.1`
+|`FlexRadio (direct)` needs the radio itself: under *Radio* pick your
+FlexRadio from the list.
+
+|H is not in the list of V
+|Is *Send my dial to other WS instances* on in H? With two computers:
+firewall, same network?
+
+|V reports that it is not following because H is on another band
+|V follows only on its own band. Set V to the band of H once.
+
+|V is off by the Doppler shift
+|*Doppler tracking* is still on in V.
+
+|*Enable Tx* goes off by itself
+|*One Tx at a time with other WS instances* is on and another WS has started
+to transmit. If that one is on another band, see <<HV_BANDS>>.
+
+|WS reports that UDP port 52738 is not available
+|Another program is using this port.
+
+|No audio from the FlexRadio
+|Allow WS in the firewall for private networks, and check that Windows has
+your home network set to private, not public.
+
+|Clicks in WS-MAP or EME65 do nothing in WS
+|Does *WS-MAP/EME65 source* match the *Instance ID*?
+The menu shows what is running on
+each number.
+Is *Connect WS with
+WS-MAP/EME65* on, and *Send data to WS* in EME65? Is *Claim WS-MAP* on in
+the other WS?
+|===
+
+For the firewall: the WS instances talk over multicast 239.255.27.37, UDP
+ports 52737 (transmitting) and 52738 (dial), only within your own network.

@@ -19,7 +19,12 @@ subroutine ftninit(appd)
   open(13,file=appd//'/map65.log',status='unknown')
 !  open(19,file=appd//'/livecq.txt',status='unknown')  ! not written with new livecq code
   open(21, file=appd//'/map65_rx.log', status='unknown', position='append', err=950)
-  open(26,file=appd//'/tmp26.txt',status='unknown')
+! Unit 26 is the Messages history the decoder reads back every pass
+! (display.f90). As a named file in the data directory it was shared by
+! every EME65 instance, and a second instance rewrote it under the first
+! one's feet (SM4GGC, two receivers, 2026-10-12). A scratch file belongs to
+! this process alone and goes away with it.
+  open(26,status='scratch')
 
 ! Import FFTW wisdom, if available:
   iret=fftwf_init_threads()            !Initialize FFTW threading 

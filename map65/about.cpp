@@ -17,7 +17,7 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
     "&copy; by Uwe Risse, DG2YCB, and Andreas Junge, N6NU<br/>"
     "<br />"
     "EME65 was derived from MAP65.<br/>"
-    "Copyright 2001-2026 by Joe Taylor, K1JT.<br/>");
+    "Copyright 2001-2027 by Joe Taylor, K1JT.<br/>");
 }
 
 CAboutDlg::~CAboutDlg()

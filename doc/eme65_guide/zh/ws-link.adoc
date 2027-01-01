@@ -1,0 +1,115 @@
+[[WS_LINK]]
+== 与 WS 配合使用
+
+EME65 负责找到电台；WS（处于 JT65 或 Q65，并开启 **启用甚高频和子模式功能**）
+负责进行 QSO。两个程序通过同一台计算机上的
+共享内存通信。
+
+连接方法：
+
+. 在 EME65 中勾选 menu:WS[Send data to WS]。
+. 在 WS 中勾选 menu:解码[连接 WS 与 WS-MAP/EME65]，并在
+menu:解码[WS-MAP/EME65 源] 中选择对应的实例（对于 **Instance ID** 为 1 的
+EME65，选择 **1**）。见 WS 用户指南。
+
+状态栏随后以绿色显示 **WS linked**。红色的 **WS not linked** 表示
+没有 WS 在此 **Instance ID** 上应答；其提示信息会说明应检查什么。早于
+3.3.0 的 WS 从不显示为已连接。
+
+**Send data to WS** 关闭时，EME65 独立工作，不与
+WS 交换任何数据。
+
+[[WS_CLICKS]]
+=== 单击
+
+在 EME65 中（主窗口、**Messages**、**Band Map**、
+呼号标签）单击某个电台时，传给 WS 的内容包括呼号、网格、频率、带子模式的
+模式以及该电台的周期。WS 随即设置 **DX 呼号**、**DX 网格**、
+拨盘频率、发射周期和子模式。每次单击还会把该电台的
+最后一条解码结果发送给 WS（见 <<WS_FORWARD>>）。
+
+menu:WS[Double-click keys WS (else EME65)] 决定由哪个程序
+发射：
+
+[cols="2,5",options="header"]
+|===
+|设置 |结果
+
+|开启
+|每次单击都发送给 WS。双击（开启
+menu:View[Double-clicking activates Enable Tx] 时）在 WS 中开始 QSO；EME65
+不发射。
+
+|关闭（默认）
+|单击只改变 EME65。双击（开启
+menu:View[Double-clicking activates Enable Tx] 时）会发送给 WS，但不在 WS 中
+开始 QSO，同时开启 EME65 自身的 **Enable Tx**。
+|===
+
+
+WS 中的 **DX 呼号** 和 **DX 网格** 会回传给 EME65，因此两个程序
+显示的是同一个电台。**DX 呼号** 变为新的呼号时，EME65 还会采用 WS 的模式
+和发射周期，并生成信息。
+
+[[WS_TUNE]]
+=== 双击瀑布图调谐 WS
+
+在 Wide Graph 中远离任何呼号的位置双击，会照常在该处解码，
+同时把 WS 调谐到该频率。这适用于
+EME65 解不出、但 WS 自身的解码器也许能解出的信号。
+
+* WS 保持其模式、**DX 呼号** 和发射状态。它设置拨盘频率，使
+信号的同步音落在该模式的标称音频频率上
+（JT65 1270 Hz，Q65 1500 Hz），并把接收和发射频率设在该处。
+* WS 在发射期间以及处于 JT65 和 Q65 以外的模式时会忽略它。
+* 上部瀑布图：单击处的频率。下部瀑布图：QSO
+频率加 DF。
+* menu:WS[Waterfall double-click tunes WS] 选择在何处起作用：**Off**、
+**Upper waterfall**、**Lower waterfall** 或 **Both waterfalls**（默认）。
+* 需要开启 **Send data to WS**。
+
+[[WS_FORWARD]]
+=== 转发给 WS 的解码结果
+
+**Send data to WS** 开启时，EME65 会把解码结果转发给 WS，它们显示在
+波段活动中，并可驱动自动完成：
+
+* 每条含有您的 **DX Call** 的解码结果，每条只转发一次；
+* 单击某个电台时，该电台的最后一条解码结果。
+
+JT65 简短信息（RO、RRR、73）不带呼号。EME65 按以下方式
+转发它们：
+
+* 设置了 **DX Call** 时，只转发 DX 电台频率上
+（**Tol** 范围内）的简短信息，以免其他电台的 RO 或 73
+推进您的 QSO。
+* 没有 **DX Call** 时，每条简短信息都按原样转发。
+* 开启 menu:View[Assign callsign to sh messages (RO/RRR/73)]（默认关闭）时，
+来自 DX 电台的简短信息会作为完整信息转发，例如
+`N6NU DL1ABC RO`。该呼号是根据频率推断的，而不是
+接收到的。EME65 主窗口会在该行之后的括号中显示推断出的呼号。
+
+[[WS_MUTE]]
+=== WS 发射期间
+
+**Send data to WS** 开启时，EME65 知道 WS 何时发射：
+
+* 它会静音自己的接收机：采样被置零，电平表无读数，
+瀑布图暂停，状态栏显示 **WS Transmitting**。
+* WS 发射超过 5 s 的周期不会自动解码，
+也不会保存；**Decode** 和在瀑布图中双击仍然
+有效。
+
+menu:WS[Continuous Waterfall (keep Rx on while WS transmits)] 可关闭这一功能，
+用于测试或仅接收的电台（**WS Transmitting (Rx on)**）。
+
+[[INSTANCES]]
+=== Instance ID
+
+menu:WS[Instance ID]（1 到 4，默认 1）选择 EME65 与 WS 通信所用的
+共享内存，使 EME65 和 WS-MAP 可以各自服务于
+自己的 WS 实例。请在 WS 中的 menu:解码[WS-MAP/EME65 源] 下选择相同的编号。
+更改在重新启动 EME65 后生效。
+
+H/V、两台电台和两个波段的配置：
+link:ws-main_zh.html#HV_INSTANCES[WS 用户指南, H/V 与多个实例]。

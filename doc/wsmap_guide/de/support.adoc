@@ -1,0 +1,13 @@
+[[SUPPORT]]
+== Hilfe und Unterstützung
+
+Am besten bekommen Sie Hilfe auf der Mailingliste
+https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community/[wsjt-x-improved-community]
+oder in der https://groups.io/g/wsjtgroup[WSJT Group]. Jemand mit
+ähnlichen Interessen und ähnlicher Ausrüstung hat dasselbe Problem sehr
+wahrscheinlich schon gelöst. Sie müssen einer Liste beitreten, bevor Sie
+dort schreiben können.
+
+Fehlerberichte und Wünsche senden Sie bitte vorzugsweise an die Liste
+wsjt-x-improved-community. Bei einem Problem mit einem Funkgerät oder dem
+IQ-Eingang hängen Sie `wsmap.log` an (siehe <<FILES>>).

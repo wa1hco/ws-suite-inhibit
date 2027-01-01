@@ -1,0 +1,205 @@
+[[MAIN_WINDOW]]
+== Hauptfenster
+
+image::EME65.png["EME65 bei der Wiedergabe einer Aufnahme: Wide Graph, Astronomical Data, Messages und Hauptfenster",align="center"]
+
+EME65 bei der Wiedergabe einer Aufnahme mit zwanzig JT65B-Stationen: oben
+der Wide Graph mit Rufzeichen, darunter *Astronomical Data*, das Fenster
+*Messages* und das Hauptfenster.
+
+Der obere Bereich zeigt die Schmalband-Dekodierungen auf der QSO-Frequenz
+(innerhalb *Tol*). Die Spaltenüberschrift lautet `Freq DF Pol UTC DT dB
+Message RC DS TxPol`: kHz über dem ganzen MHz, Ablage in Hz,
+Polarisationswinkel, UTC, Zeitversatz, Rapport, Nachricht und die
+Qualitätswerte von MAP65. Mit *Xpol* und einem Locator in der Nachricht
+ist *TxPol* die Polarisation, mit der Sie senden sollten. JT65-Zeilen
+tragen ein `#`, Q65-Zeilen ein `:`.
+
+Ein Klick auf eine Dekodierzeile übernimmt die Station in *DX Call* und
+*DX Grid* (siehe <<CLICK_ACTIONS>>).
+
+[[MAIN_CONTROLS]]
+=== Knöpfe und Bedienelemente
+
+[cols="2,5",options="header"]
+|===
+|Bedienelement |Funktion
+
+|*Log QSO*
+|Hängt nach einer Rückfrage das QSO (Datum, Uhrzeit, DX Call, DX Grid und
+Band in MHz) an `wsjt.log` an. Geloggte Stationen gelten als
+gearbeitet (siehe <<BAND_MAP>>).
+
+|*Stop*
+|Beendet den Empfang.
+
+|*Monitor*
+|Schaltet den Empfang ein und aus (grün, solange er läuft). EME65 startet
+mit eingeschaltetem Empfang.
+
+|*Decode*
+|Dekodiert die letzte Periode noch einmal auf der QSO-Frequenz. Ist im Wide
+Graph eine vergangene Periode gewählt, zeigt der Knopf deren Uhrzeit
+(*Decode 12:03*) und dekodiert stattdessen die gespeicherte Periode (siehe
+<<MENU_DECODE>>).
+
+|*Erase*
+|Leert das Hauptfenster. Zwei Klicks innerhalb einer halben Sekunde leeren
+auch *Messages* und *Band Map*. Ein Rechtsklick löscht *DX Call*, *DX Grid*
+und die Tx-Nachrichten.
+
+|*Enable Tx*
+|Der eigene Sender von EME65: sendet die gewählte Tx-Nachricht in Ihrer
+Sendeminute (rot, solange eingeschaltet). Nicht nötig, wenn WS sendet.
+
+|*Halt Tx*
+|Bricht das Senden sofort ab.
+
+|*DX Call*, *DX Grid*
+|Die Station, die Sie arbeiten. Eingetippt oder per Klick gesetzt.
+
+|*Lookup*
+|Sucht *DX Call* in `CALL3.TXT` und trägt *DX Grid* ein.
+
+|*Add*
+|Fügt *DX Call* mit *DX Grid* in `CALL3.TXT` ein oder ersetzt den Eintrag.
+Fragt, ob die Station bekanntermaßen auf EME aktiv ist (diese Einträge
+nutzt menu:Decode[Only EME calls]). Die alte Datei bleibt als `CALL3.OLD`
+erhalten.
+
+|*GenStdMsgs*
+|Erzeugt die Standardnachrichten Tx1 bis Tx6 für *DX Call*.
+
+|*Tx first*
+|Senden in der ersten (geraden) Minute. Wird automatisch gesetzt, wenn Sie
+eine Station anklicken, die in der zweiten Minute sendet.
+
+|*Tx JT65 #* / *Tx Q65 :*
+|Die Betriebsart, in der EME65 sendet. Klick schaltet um. Ein Klick auf eine
+Dekodierung stellt die Betriebsart der Dekodierung ein.
+
+|*Set Tx Freq*
+|Setzt die Sendefrequenz auf die QSO-Frequenz.
+
+|*Max Drift*
+|Q65: die größte Frequenzdrift, nach der der Dekoder sucht, in Einheiten der
+Symbolrate pro Aussendung (0 bis 50, Standard 0).
+
+|*NB* und Schieberegler
+|Störaustaster für Impulsstörungen. Ausgetastete Abtastwerte werden in
+beiden Polarisationen auf null gesetzt. Der Schieberegler (0 bis 100,
+Standard 40) setzt die Schwelle: je weiter rechts, desto stärker müssen
+Impulse sein, um ausgetastet zu werden.
+
+|*Tol*
+|Frequenztoleranz um die QSO-Frequenz für die Schmalband-Dekodierung: 20,
+50, 100, 200, 500 (Standard) oder 1000 Hz.
+
+|*Tx1* ... *Tx6*
+|Die Tx-Nachrichten, jeweils mit Auswahlknopf und Sendeknopf.
+JT65-Kurznachrichten (RO, RRR, 73) haben einen cyanfarbenen Hintergrund,
+freier Text einen rosa.
+
+|X- und Y-Anzeige
+|Empfangspegel des X-Kanals (H) und, mit *Xpol*, des Y-Kanals (V).
+|===
+
+[[STATUS_BAR]]
+=== Statusleiste
+
+[cols="2,5",options="header"]
+|===
+|Feld |Bedeutung
+
+|Empfangszustand
+|*Receiving* mit einem Kürzel für die ankommenden Daten: *I1* / *I2* = eine
+oder zwei Polarisationen als 16-Bit-Netzwerkdaten (SDR-Bridges, Linrad und
+die eingebauten Eingänge), *F1* / *F2* = dasselbe als Gleitkommadaten,
+*S1* / *S2* = Soundkarte, *Flex H* / *Flex H+V* = der eingebaute
+FlexRadio-Eingang mit einem oder zwei Empfängern. Rosa: Die Zahl der Polarisationen passt nicht zu
+*Xpol*, oder *Nil* = es kommen keine Daten an. Gelb *WS Transmitting*: Der
+Empfang ist stummgeschaltet, während WS sendet (siehe <<WS_MUTE>>). Während
+EME65 selbst sendet, die gesendete Nachricht.
+
+|*QSO Freq*, *QSO DF*
+|Die im Wide Graph eingestellte QSO-Frequenz (kHz) und Ablage (Hz).
+
+|*Rx noise*
+|Rauschpegel von X (und Y) in dB und der Anteil der Abtastwerte, die der
+Störaustaster entfernt hat. Rot über 30 %. Ziel ohne Signale: etwa 20 dB.
+
+|JT65-Feld
+|Der gewählte JT65-Submodus.
+
+|*Decodes:*
+|Die Zahl der Dekodierungen der letzten Periode.
+
+|*WS linked* / *WS not linked*
+|Nur mit eingeschaltetem *Send data to WS*: grün, wenn WS antwortet, rot,
+wenn nicht. Der Tooltip sagt, was zu prüfen ist, siehe <<WS_LINK>>.
+
+|Q65-Feld
+|Der gewählte Q65-Submodus.
+
+|*Avg*
+|Zahl der gemittelten JT65-Perioden.
+
+|Abtastrate
+|Zum Beispiel *96 kHz* oder *192 kHz*, angezeigt nach einer Änderung in den
+Einstellungen.
+|===
+
+Statusmeldungen der eingebauten Eingänge (Funkgerät gefunden, abgestimmt,
+kalibriert) erscheinen rechts für 30 s.
+
+[[KEYBOARD]]
+=== Tastenkürzel
+
+[cols="1,4",options="header"]
+|===
+|Taste |Aktion
+
+|kbd:[F1] |Öffnet diese Anleitung (menu:Help[EME65 User Guide]).
+|kbd:[F2] |Öffnet *Setup / Options*.
+|kbd:[F3] |Schaltet den Sender von EME65 stumm und wieder frei.
+|kbd:[F4] |Löscht *DX Call* und *DX Grid* (und wählt Tx6 mit menu:Setup[F4 sets Tx6]).
+|kbd:[F6] / kbd:[Shift+F6] |Öffnet die nächste Datei / dekodiert alle restlichen Dateien im Ordner.
+|kbd:[F11] / kbd:[F12] |Verschiebt die QSO-Ablage (DF) abwärts / aufwärts zum nächsten Vielfachen von 5 Hz.
+|kbd:[Alt+G] |Erzeugt die Standardnachrichten.
+|kbd:[Ctrl+L] |Sucht *DX Call* und erzeugt die Standardnachrichten.
+|kbd:[Alt+T] |Öffnet *Tx Tune*.
+|kbd:[Alt+Shift+E] |Öffnet `wsjt.log` im Editor.
+|kbd:[Shift+F10] |Öffnet *Astronomical Data*.
+|kbd:[Ctrl+F1] |Öffnet *About EME65*.
+|===
+
+Der Wide Graph hat eigene Tasten zum Zoomen (siehe <<WIDE_GRAPH_MOUSE>>).
+
+[[CLICK_ACTIONS]]
+=== Eine Station anklicken
+
+Sie können eine Station im Hauptfenster, in *Messages*, in *Band Map* und
+auf einem Rufzeichen-Etikett im Wide Graph anklicken. Ein Klick irgendwo
+auf eine Dekodierzeile übernimmt die Station, die die Nachricht gesendet
+hat.
+
+[cols="2,5",options="header"]
+|===
+|Aktion |Ergebnis
+
+|Klick
+|Übernimmt die Station in *DX Call* und ihren Locator in *DX Grid* (aus der
+Nachricht, sonst aus `CALL3.TXT`), stellt die Sendebetriebsart der
+Dekodierung ein und erzeugt die Tx-Nachrichten. Warnt mit "Possible dupe",
+wenn die Station in Ihrem Log steht. Im Hauptfenster und in *Messages*
+setzt er außerdem *Tx first* entgegengesetzt zur Minute der Station und
+wählt Tx2, wenn die Nachricht Ihr Rufzeichen enthält.
+
+|kbd:[Ctrl]+Klick
+|Hauptfenster und *Messages*: wie ein Klick, mit dem Rapport der
+Dekodierung in den JT65-Nachrichten (Q65-Nachrichten enthalten ihn immer).
+
+|Doppelklick
+|Nur mit menu:View[Double-clicking activates Enable Tx]: wie ein Klick und
+schaltet *Enable Tx* ein, in EME65 oder in WS (siehe <<WS_CLICKS>>).
+|===

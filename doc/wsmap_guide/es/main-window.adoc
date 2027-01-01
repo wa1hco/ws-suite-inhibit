@@ -1,0 +1,186 @@
+[[MAIN_WINDOW]]
+== Ventana principal
+
+image::WS-MAP.png["WS-MAP en 20 m: Wide Graph, RTTY Chat y JTTY Chat, Band Map y ventana principal",align="center"]
+
+WS-MAP en 20 m con FT8, FT4, FT2 y RTTY wide: el Wide Graph en
+la parte superior, el RTTY Chat y el JTTY Chat a la izquierda, el Band Map con una
+columna por modo, y la ventana principal a la derecha.
+
+La ventana principal contiene la lista de decodificaciones, algunos controles del decodificador y la
+barra de estado. La barra de título muestra el ID y el nombre de la instancia (véase
+<<MULTI_INSTANCE>>) y, con una radio integrada, la radio, por ejemplo
+_FlexRadio FLEX-6400_.
+
+[[DECODE_LIST]]
+=== Lista de decodificaciones
+
+Cada decodificación ocupa una línea. La cabecera muestra las columnas:
+
+[cols="1,5",options="header"]
+|===
+|Columna |Significado
+
+|*UTC*
+|Inicio del período (Q65: hhmm o hhmmss, modos wide: hhmmss).
+
+|*Frx*
+|Frecuencia de la señal en kHz dentro del MHz del flujo, p. ej.
+`177.771` en 1296 MHz es 1296.177771 MHz.
+
+|*Fsked*
+|Q65: la frecuencia de sked en kHz, el dial en el que se oye la estación en
+el *Offset* de audio (Frx menos la mitad del Doppler propio y menos el
+*Offset*). Modos wide: el dial que sitúa la estación en 1500 Hz de audio.
+
+|*DT*
+|Desplazamiento de tiempo en segundos.
+
+|*dB*
+|Relación señal/ruido.
+
+|*Q65-* / *Mode*
+|Q65: el submodo, p. ej. `60C` o `30B`. En los modos wide la cabecera dice
+*Mode* y la columna muestra FT8, FT4, FT2 o JTTY.
+
+|*Message*
+|El mensaje decodificado.
+|===
+
+* En Q65 una línea discontinua separa los minutos. En los modos wide una línea gris
+  inicia cada período: hora, banda, modo, número de decodificaciones, tiempo del decodificador
+  y tiempo de CPU.
+* Las decodificaciones Q65-30 tienen fondo amarillo. Las líneas que contienen su indicativo
+  reciben el color elegido en *Highlight My Call* (véase <<SETTINGS_STATION>>).
+  Las líneas con la estación seleccionada (el indicativo DX) son de color rojo claro. Los
+  colores se pueden cambiar en la pestaña *Colors* (véase <<SETTINGS_COLORS>>).
+* El texto RTTY no aparece aquí; va a la ventana RTTY Chat
+  (véase <<CHAT_WINDOWS>>).
+* La lista conserva las últimas 5000 líneas; todas las decodificaciones se escriben además en
+  `all_qmap.txt` (véase <<FILES>>).
+
+Un *clic* en una línea transfiere esa estación a WS; un *doble clic* además inicia
+el QSO, exactamente igual que un clic en su indicativo en el Wide Graph (véase
+<<CLICK_TO_WORK>>).
+
+[[MAIN_CONTROLS]]
+=== Controles
+
+[cols="2,5",options="header"]
+|===
+|Control |Qué hace
+
+|*Monitor*
+|Inicia y detiene la recepción. Verde mientras recibe, amarillo mientras
+se guardan grabaciones (menú *Save*), cian mientras se reproduce una grabación.
+Pulsarlo durante la reproducción detiene la reproducción y vuelve a la entrada
+en directo. WS-MAP arranca con *Monitor* activado.
+
+|*Decode*
+|Q65: vuelve a decodificar el período más reciente, con profundidad completa. Con *Also
+Q65-30x* decodifica por turno ambos medios minutos. En los modos wide (FT8, FT4, FT2, JTTY, RTTY) los
+decodificadores se ejecutan solos en cada período; el botón solo muestra
+_decoding runs automatically every period_ en la barra de estado.
+
+|*Erase*
+|Borra la lista de decodificaciones. Con clic derecho borra el indicativo seleccionado (DX):
+la etiqueta roja en la cascada y las líneas en rojo claro vuelven a la normalidad.
+
+|*NB* y deslizador
+|Supresor de ruido para ruido impulsivo, aplicado a los datos IQ antes del
+espectro y de los decodificadores. El deslizador (0-100, por defecto 40) fija el
+umbral: más a la derecha solo suprime impulsos más fuertes. El deslizador funciona
+solo mientras *NB* está marcado. La barra de estado muestra cuánto se suprime.
+
+|*Tol* y el campo Hz
+|Tolerancia de frecuencia (20-1000 Hz, por defecto 500) de una decodificación que se inicia
+con doble clic en la cascada o con *Decode*.
+
+|*Max Drift*
+|Deriva máxima que busca el decodificador Q65, en unidades de la velocidad de símbolo
+por transmisión (0-50, por defecto 0). El campo se vuelve amarillo a partir de 5.
+
+|*Offset*
+|El desplazamiento de audio (500-2000 Hz, por defecto 1500) que se usa para la columna
+*Fsked*. Use el desplazamiento anunciado por la estación que llama o el valor
+habitual de la banda, y ajuste el desplazamiento de Rx y Tx en WS al mismo valor.
+
+|*Fadd*, *Set*, *Add*
+|Visibles con menu:View[Fadd controls]. *Fadd* es una lista de desplazamientos de
+frecuencia en MHz, tomada del archivo `fadd.txt`. Elegir una entrada la aplica
+al instante; *Set* aplica un valor escrito; *Add* además lo añade a
+`fadd.txt`. Véase <<FADD>>.
+
+|Indicación de frecuencia
+|La frecuencia central del flujo IQ en MHz (incluido *Fadd*).
+
+|Indicación UTC
+|Fecha y hora (UTC).
+
+|Medidor de nivel
+|El nivel de recepción del flujo IQ.
+|===
+
+Las teclas de función funcionan en la ventana principal y en el Wide Graph:
+
+[cols="1,5",options="header"]
+|===
+|Tecla |Acción
+
+|kbd:[F11] / kbd:[F12]
+|Q65: mueve la frecuencia de decodificación en la cascada ampliada (DF) hacia abajo / arriba hasta
+el siguiente múltiplo de 5 Hz.
+
+|kbd:[F6] / kbd:[Shift+F6]
+|Abrir la siguiente grabación / reproducir o decodificar todas las grabaciones restantes de la
+carpeta (véase <<RECORDINGS>>).
+
+|kbd:[F2]
+|Settings.
+
+|kbd:[Shift+F10]
+|Ventana Astro Data.
+
+|kbd:[Ctrl+F1]
+|About WS-MAP.
+|===
+
+[[STATUS_BAR]]
+=== Barra de estado
+
+De izquierda a derecha:
+
+[cols="2,5",options="header"]
+|===
+|Campo |Significado
+
+|Estado de recepción
+|*Receiving* (verde) mientras se monitoriza, con un código para los datos que
+llegan: *I1* = datos de red de 16 bits (SDR bridges, Linrad y las entradas
+integradas), *F1* = lo mismo en coma flotante, *S1* = tarjeta de sonido. *I2*, *F2*
+y *S2* son dos polarizaciones, que WS-MAP no decodifica. Sobre fondo rosa,
+*Receiving Nil* cuando no llegan datos IQ. *WS Transmitting* (amarillo) mientras WS transmite (véase
+<<TX_MUTE>>). Durante la reproducción, el archivo que se reproduce (verde) o
+*Waiting* (amarillo).
+
+|*Rx:*
+|El nivel de recepción en dB y la proporción de muestras suprimidas por *NB* en
+porcentaje. Rojo cuando se suprime más del 30 %.
+
+|Modo
+|El submodo Q65, o los modos wide y su ventana, p. ej.
+_FT8+FT4 wide 48 kHz_.
+
+|Decodificador
+|Q65: cuándo se ejecutó la última decodificación (segundos dentro del minuto) y el número de
+decodificaciones y candidatos.
+
+|Guardar
+|*Save all* o *Save decoded* (amarillo) cuando se guardan grabaciones.
+
+|Velocidad IQ
+|La frecuencia de muestreo IQ con la que trabaja WS-MAP: 96, 128, 192 o 256 kHz.
+|===
+
+Los mensajes de WS-MAP (conexión con la radio, cambios de banda, períodos omitidos,
+reproducción) aparecen en el resto de la barra de estado.

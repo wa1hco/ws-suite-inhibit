@@ -3,6 +3,7 @@
 #include <QtAlgorithms>
 #include <QDebug>
 #include <math.h>
+#include <string.h>
 #include "commons.h"
 
 #include "moc_Detector.cpp"
@@ -12,6 +13,8 @@ extern "C" {
 }
 
 extern dec_data_t dec_data;
+
+std::atomic<bool> Detector::continuousPeriods_ {false};
 
 Detector::Detector (unsigned frameRate, double periodLengthInSeconds,
                     unsigned downSampleFactor, QObject * parent)
@@ -64,8 +67,20 @@ qint64 Detector::writeData (char const * data, qint64 maxSize)
   qint64 ms0 = QDateTime::currentMSecsSinceEpoch() % 86400000;
   unsigned mstr = ms0 % int(1000.0*m_period); // ms into the nominal Tx start time
   if(mstr < mstr0) {              //When mstr has wrapped around to 0, restart the buffer
-    dec_data.params.kin = 0;
-    m_bufferPos = 0;
+    if (continuousPeriods_ && m_bufferPos) {
+      // N6NU: chat modes, the begun block goes into the new period. Without
+      // down sampling its samples are in d2 already: moved to the start.
+      if (m_downSampleFactor <= 1) {
+        memmove (&dec_data.d2[0], &dec_data.d2[dec_data.params.kin - m_bufferPos],
+                 m_bufferPos * sizeof (dec_data.d2[0]));
+        dec_data.params.kin = m_bufferPos;
+      } else {
+        dec_data.params.kin = 0;
+      }
+    } else {
+      dec_data.params.kin = 0;
+      m_bufferPos = 0;
+    }
   }
   mstr0=mstr;
 

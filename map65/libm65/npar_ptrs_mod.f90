@@ -318,6 +318,8 @@ contains
     use iso_c_binding
     integer(c_int), value :: val
     map65RxLog = val
+    nrxlog = ior(nrxlog, val)    !m65c/decode0 test nrxlog; was never set, Erase etc. were dead.
+                                 !OR: a request stays pending until the decoder consumes it
   end subroutine
   
   subroutine set_nutc(val) bind(C, name="set_nutc")

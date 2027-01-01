@@ -5,6 +5,8 @@
 #include "ui_devsetup.h"
 #include "commons.h"
 
+class QUdpSocket;
+
 
 class MainWindow;
 
@@ -29,7 +31,11 @@ public slots:
 
 private slots:
   void on_soundCardRadioButton_toggled(bool checked);
+  void on_flexRadioButton_toggled(bool checked);
+  void on_rtlRadioButton_toggled(bool checked);
+  void on_sdrplayRadioButton_toggled(bool checked);
   void on_cbXpol_stateChanged(int arg1);
+  void updateFlexScuWarn();
   void on_cal570SpinBox_valueChanged(double ppm);
   void on_mult570SpinBox_valueChanged(int mult);
   void on_sbBackgroundRed_valueChanged(int arg1);
@@ -61,14 +67,28 @@ private:
   int r,g,b,r0,g0,b0,r1,g1,b1,r2,g2,b2,r3,g3,b3;
   Ui::DialogSndCard ui;
   int oldSampleRate;
+  int selectedRateCode() const;
+  void showRateCode(int code);
+  void updateRateButtons();
+  void fillXvtr(bool onlyEmpty);   // Fadd = band start - IF on the ticked transverter bands
 
   // Color preset dropdown (Classic / Black on white / White on Blue /
   // Custom). Applying a named preset sets all 15 spinboxes at once;
   // m_applyingPreset suppresses the individual valueChanged handlers'
   // own "switch to Custom" reaction while that bulk update is in flight.
+  // FlexRadio: the radios heard on the network (UDP 4992), plus "first one
+  // found" and "at this address" (the IP field). Keyed by address.
+  void addFlexRadio(const QString& ip, const QString& label, const QString& tip);
+  QUdpSocket* m_discovery {nullptr};
+
   void applyColorPreset(const QString& name);
   void markCustomColors();
   bool m_applyingPreset = false;
+
+  // Color Selector: the row (0 Background, 1 Newest ... 4 Oldest) whose R, G
+  // or B box was used last; the picked color goes into that row.
+  int m_colorRow = -1;
+  QSpinBox* colorBox(int row, int rgb) const;
 };
 
 #endif // DEVSETUP_H

@@ -1,0 +1,74 @@
+[[FILES]]
+== Fitxers i enregistraments
+
+=== Carpeta de dades
+
+EME65 guarda la seva configuració i els seus fitxers en una carpeta de
+dades pròpia, a Windows `%LOCALAPPDATA%\EME65`. menu:File[Open EME65 data directory]
+l'obre. A la primera execució EME65 incorpora la configuració
+(`map65.ini`) i el `CALL3.TXT` d'una instal·lació anterior de MAP65.
+
+Per fer servir un segon EME65 amb la seva pròpia configuració, inicia'l amb
+un nom, per exemple `eme65 --rig-name=432` (o `-r 432`) a les propietats d'una
+drecera pròpia. Llavors fa servir el directori de dades
+`%LOCALAPPDATA%\EME65 - 432` i mostra el nom a la barra de títol. En el primer
+inici copia la configuració i el `CALL3.TXT` de l'EME65 sense nom; després
+canvia el que sigui diferent, com a mínim el *Port* UDP d'una entrada de xarxa
+i menu:WS[Instance ID].
+
+[cols="2,5",options="header"]
+|===
+|Fitxer |Contingut
+
+|`eme65.ini`
+|Tota la configuració.
+
+|`CALL3.TXT`
+|Base de dades d'indicatius: indicatiu, locator, marca EME. La fan servir
+*Lookup*, *Add* i la cerca profunda JT65. A la pestanya *Station* es pot
+triar un altre fitxer.
+
+|`wsjt.log`
+|El teu log de QSO, escrit per *Log QSO*. Les estacions que hi són compten
+com a treballades.
+
+|`map65_rx.log`
+|Totes les descodificacions, amb data i hora.
+
+|`map65_tx.log`
+|Les transmissions pròpies d'EME65.
+
+|`azel.dat`
+|Dades de la Lluna, el Sol i el Doppler per als programes de seguiment,
+cada segon (a l'*AzEl Directory*).
+
+|`pointing.out`
+|Resultats de les proves d'apuntament amb el Sol.
+
+|`flexradio.log`
+|Estat de l'entrada FlexRadio integrada.
+
+|`save\`
+|Enregistraments (*Save Directory*); `save\ring\` conté els tres últims
+períodes per tornar-los a descodificar.
+|===
+
+[[RECORDINGS]]
+=== Enregistraments
+
+Amb menu:Save[Save all] EME65 escriu cada període rebut al *Save
+Directory*, amb el nom de l'inici del període en UTC:
+`yyMMdd_hhmm.iq` per a una polarització, `yyMMdd_hhmm.tf2` amb *Xpol*.
+El fitxer conté la freqüència central i 56 s de dades I/Q.
+
+menu:File[Open] reprodueix un enregistrament i el descodifica com les
+dades en directe; *Open next in directory* (kbd:[F6]) i *Decode remaining
+files in directory* (kbd:[Shift+F6]) recorren una carpeta. Conserva els
+noms dels fitxers: EME65 en treu l'hora UTC i calcula el Doppler d'aquell
+moment a partir de *My Grid*, que per a la reproducció ha de tenir 6
+caràcters. Amb *Xpol* marcat EME65 obre fitxers `.tf2`; altrament, fitxers
+`.iq`.
+
+Les descodificacions d'un enregistrament també apareixen a *Messages* i
+*Band Map* i, marcades com a tals, a livecq.n6nu.org (vegeu
+<<SETTINGS_LIVECQ>>).

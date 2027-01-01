@@ -6,6 +6,7 @@
 #include <QFontMetrics>
 #include <QPainter>
 #include <QTimer>
+#include <QWheelEvent>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -73,7 +74,7 @@ void CPlotter::resizeEvent(QResizeEvent* )                    //resizeEvent()
     m_WaterfallPixmap.fill(Qt::black);
     m_ZoomWaterfallPixmap.fill(Qt::black);
     m_2DPixmap.fill(Qt::black);
-    memset(m_zwf, 0, g_activeNfft * h);
+    m_zwf.assign(size_t(g_activeNfft) * size_t(std::max(h, 1)), 0);
     m_ScalePixmap = QPixmap(w,30);
     m_ZoomScalePixmap = QPixmap(w,30);    //(no change on resize...)
     m_ScalePixmap.fill(Qt::white);
@@ -115,7 +116,7 @@ void CPlotter::paintEvent(QPaintEvent *)                    // paintEvent()
   QPainter painter1(&m_WaterfallPixmap);
   QPainter painter2(&m_ZoomWaterfallPixmap);
   for(int i=0; i<w; i++) {                      //Paint the top row
-    painter2.setPen(m_ColorTbl[m_zwf[x0+i]]);
+    painter2.setPen(m_ColorTbl[zwfAt(long(x0)+i)]);
     painter2.drawPoint(i,0);
   }
   if(m_paintAllZoom or (x0 != x00 and x00 != -99)) {
@@ -125,7 +126,7 @@ void CPlotter::paintEvent(QPaintEvent *)                    // paintEvent()
       k += g_activeNfft;
       if(x0 != x00 and x00 != -99) {
         for(int i=0; i<w; i++) {
-          painter2.setPen(m_ColorTbl[m_zwf[i+k]]);
+          painter2.setPen(m_ColorTbl[zwfAt(long(i)+k)]);
           painter2.drawPoint(i,j);
         }
       }
@@ -208,7 +209,8 @@ void CPlotter::draw(float s[], int i0, float splot[])                 //draw()
   //(must do this before attaching a QPainter object)
   m_WaterfallPixmap.scroll(0,1,0,0,w,h);
   m_ZoomWaterfallPixmap.scroll(0,1,0,0, w, h);
-  memmove(&m_zwf[g_activeNfft], m_zwf, g_activeNfft * (h-1));
+  if (h > 1 && m_zwf.size() >= size_t(g_activeNfft) * size_t(h))
+    memmove(&m_zwf[size_t(g_activeNfft)], m_zwf.data(), size_t(g_activeNfft) * size_t(h-1));
 
   // Past-period decode: tag the new top row with its period so a later
   // click can map row -> saved ring file. Live rows get the current UTC
@@ -278,7 +280,7 @@ void CPlotter::draw(float s[], int i0, float splot[])                 //draw()
     if (y1>254) y1=254;
     if (splot[i]>1.e29) y1=255;
     m_hist2[y1]++;
-    m_zwf[i]=y1;
+    if (size_t(i) < m_zwf.size()) m_zwf[size_t(i)]=y1;
   }
 
   if(s[0]>1.0e29) m_line=0;
@@ -320,7 +322,6 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
   int x,y;
   float pixperdiv;
 
-  QRect rect0;
   QPainter painter0(&m_ScalePixmap);
 
   //create Font to use for scales
@@ -359,27 +360,38 @@ void CPlotter::DrawOverlay()                                 //DrawOverlay()
 
   //draw frequency values
   MakeFrequencyStrs();
-  for( int i=0; i<=m_hdivs; i++) {
-    if(0==i) {
-      //left justify the leftmost text
-      x = (int)( (float)i*pixperdiv);
-      rect0.setRect(x,0, (int)pixperdiv, 20);
-      painter0.drawText(rect0, Qt::AlignLeft|Qt::AlignVCenter,
-                       m_HDivText[i]);
-    }
-    else if(m_hdivs == i) {
-      //right justify the rightmost text
-      x = (int)( (float)i*pixperdiv - pixperdiv);
-      rect0.setRect(x,0, (int)pixperdiv, 20);
-      painter0.drawText(rect0, Qt::AlignRight|Qt::AlignVCenter,
-                       m_HDivText[i]);
+  // Cell and alignment for the label of division i: the first and last
+  // labels are justified to the plot edges, the rest are centered.
+  auto labelCell = [&](int i, int* flags) {
+    int xl;
+    if (0 == i) {
+      xl = 0;
+      *flags = Qt::AlignLeft | Qt::AlignVCenter;
+    } else if (m_hdivs == i) {
+      xl = int(float(i)*pixperdiv - pixperdiv);
+      *flags = Qt::AlignRight | Qt::AlignVCenter;
     } else {
-      //center justify the rest of the text
-      x = (int)( (float)i*pixperdiv - pixperdiv/2);
-      rect0.setRect(x,0, (int)pixperdiv, 20);
-      painter0.drawText(rect0, Qt::AlignHCenter|Qt::AlignVCenter,
-                       m_HDivText[i]);
+      xl = int(float(i)*pixperdiv - pixperdiv/2);
+      *flags = Qt::AlignHCenter | Qt::AlignVCenter;
     }
+    return QRect(xl, 0, int(pixperdiv), 20);
+  };
+  auto labelText = [&](int i) {
+    int flags;
+    QRect cell = labelCell(i, &flags);
+    return painter0.boundingRect(cell, flags, m_HDivText[i]);
+  };
+  for( int i=0; i<=m_hdivs; i++) {
+    int flags;
+    QRect cell = labelCell(i, &flags);
+    // At high sample rates the divisions are narrow enough that an edge
+    // label would print on top of its neighbor: drop it in that case
+    // (WSJT-X 3.3.0-beta6 MAP65).
+    if (m_hdivs > 1 && (0 == i || m_hdivs == i)) {
+      QRect neighbor = labelText(0 == i ? 1 : m_hdivs - 1);
+      if (labelText(i).adjusted(-2, 0, 2, 0).intersects(neighbor)) continue;
+    }
+    painter0.drawText(cell, flags, m_HDivText[i]);
   }
 
 
@@ -677,6 +689,12 @@ void CPlotter::mousePressEvent(QMouseEvent *event)       //mousePressEvent
       }
     }
   }
+  if(y < 30 && button == 1) {                         // Wideband frequency scale:
+    m_panning = true;                                 // a drag pans the view, a plain
+    m_panMoved = false;                               // click moves fQSO on release
+    m_panX = x;
+    return;
+  }
   if(y < h+30) {                                      // Wideband waterfall
     if(button==1) {
       setFQSO(x,false);
@@ -738,11 +756,14 @@ void CPlotter::mouseDoubleClickEvent(QMouseEvent *event)  //mouse2click
   if(y < h+30) {
     m_DF=0;
     setFQSO(x,false);
+    // The pixel itself, not the whole kHz setFQSO rounds the QSO frequency to.
+    emit waterfallDoubleClicked(false, double(FreqfromX(qBound(0, x, m_Size.width()))));
     emit freezeDecode1(2);                  //### ???
   } else {
     float df = float(g_sampleRate) / float(g_activeNfft);
     float f  = m_ZoomStartFreq + x * df;
     m_DF=int(f);
+    emit waterfallDoubleClicked(true, m_fQSO + 0.001*m_DF);
     emit freezeDecode1(1);
     DrawOverlay();
   }
@@ -897,6 +918,16 @@ void CPlotter::mouseMoveEvent (QMouseEvent * event)
     x = event->pos().x();
     y = event->pos().y();
 #endif   
+  if (m_panning && (event->buttons() & Qt::LeftButton)) {
+    const int dx = x - m_panX;
+    if (m_panMoved || std::abs(dx) >= 3) {            // the band follows the mouse
+      m_panMoved = true;
+      m_panX = x;
+      emit panRequested(-dx * m_fSpan / std::max(1, m_WaterfallPixmap.width()));
+    }
+    QWidget::mouseMoveEvent(event);
+    return;
+  }
   bool lower=(y > 30+h);
   float freq=FreqfromX(x);
   float df = float(g_sampleRate) / float(g_activeNfft);
@@ -919,6 +950,43 @@ void CPlotter::mouseMoveEvent (QMouseEvent * event)
         , QString::number(freq, 'f', 3));   
   }
   QWidget::mouseMoveEvent(event);
+}
+
+void CPlotter::mouseReleaseEvent(QMouseEvent * event)
+{
+  if (m_panning) {
+    m_panning = false;
+    if (!m_panMoved) {                                // a click on the scale: as before
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+      const int x = event->position().x();
+#else
+      const int x = event->pos().x();
+#endif
+      setFQSO(x,false);
+      if (m_pastEnabled) emit pastPeriodClicked(QString());   // the scale strip has no period
+      DrawOverlay();
+      update();
+    }
+  }
+  QWidget::mouseReleaseEvent(event);
+}
+
+void CPlotter::wheelEvent(QWheelEvent * event)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+  const QPoint pos = event->position().toPoint();
+#else
+  const QPoint pos = event->pos();
+#endif
+  const int h = (m_Size.height()-60)/2;
+  const int steps = event->angleDelta().y() / 120;
+  if (pos.y() >= h+30 || steps == 0) {                // the zoomed waterfall keeps its own scale
+    QWidget::wheelEvent(event);
+    return;
+  }
+  setFocus(Qt::MouseFocusReason);                     // the view keys work from here on
+  emit zoomRequested(double(pos.x()) / std::max(1, m_WaterfallPixmap.width()), steps);
+  event->accept();
 }
 
 double CPlotter::rxFreq()
@@ -985,10 +1053,14 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
   const int waterfall_h         = (m_Size.height() - 60) / 2;
   const int waterfall_bottom_y  = waterfall_top_y + waterfall_h;
   const bool stack_from_bottom  = (m_decodeLabelPosition == DecodeLabelPosition::Bottom);
+  const int  stack_from_top_y   = (m_decodeLabelPosition == DecodeLabelPosition::BelowTop)
+      ? waterfall_top_y + kDecodeLabelBelowTopOffsetPx
+      : waterfall_top_y;
   int row_right_edge[max_rows];
   for (int i = 0; i < max_rows; ++i) row_right_edge[i] = -1000;
 
   for (const auto& l : sorted) {
+    if (l.freq_khz < m_StartFreq || l.freq_khz > m_StartFreq + m_fSpan) continue;   // outside the view
     const int x = XfromFreq(static_cast<float>(l.freq_khz));
     const int text_w = metrics.horizontalAdvance(l.callsign);
     const int rect_w = text_w + 4;
@@ -1001,11 +1073,12 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     if (row >= max_rows) continue;
     row_right_edge[row] = rect_x + rect_w;
 
-    // Top-anchor: row 0 at the top of the upper waterfall, stacks down.
-    // Bottom-anchor: row 0 just above the divider, stacks up.
+    // Top-anchor: row 0 at the top anchor (y=30, or y=30+offset for
+    // BelowTop), stacks down. Bottom-anchor: row 0 just above the
+    // divider, stacks up.
     const int y_top = stack_from_bottom
         ? (waterfall_bottom_y - row_height * (row + 1))
-        : (waterfall_top_y    + row_height * row);
+        : (stack_from_top_y   + row_height * row);
     const QRect rect(rect_x, y_top, rect_w, row_height);
     // Click-to-work hit-test cache: store this label's on-screen rect so
     // mousePressEvent/mouseDoubleClickEvent can find which label was

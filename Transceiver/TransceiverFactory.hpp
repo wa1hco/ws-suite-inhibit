@@ -8,6 +8,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QStringList>
 
 #include "Transceiver.hpp"
 
@@ -20,6 +21,8 @@ class QDir;
 //
 // Transceiver Factory
 //
+class QProcess;
+
 class TransceiverFactory
   : public QObject
 {
@@ -104,6 +107,10 @@ public:
   bool has_CAT_indirect_serial_PTT (QString const& name) const; // Can PTT via CAT port use DTR or RTS (OmniRig for example)
   bool has_asynchronous_CAT (QString const& name) const; // CAT asynchronous rather than polled
 
+  // true if the rig is driven by Hamlib directly, so it can be shared
+  // through a rig server (rigctld-ws)
+  bool can_share_rig (QString const& name) const;
+
   struct ParameterPack
   {
     QString rig_name;           // from supported_transceivers () key
@@ -130,6 +137,10 @@ public:
     // True when ptt_type is RTS or DTR. HamlibTransceiver then installs
     // the TX Inhibit pin filter. CAT and VOX leave it false.
     bool enable_tx_inhibit {false};
+    // N6NU: share this rig -- rigctld-ws owns the rig, WS and other
+    // programs (a second WS, loggers) connect to it on share_rig_port
+    bool share_rig {false};
+    int share_rig_port {4532};
 
     bool operator == (ParameterPack const& rhs) const
     {
@@ -152,6 +163,8 @@ public:
         && rhs.ptt_port == ptt_port
         && rhs.poll_interval == poll_interval
         && rhs.enable_tx_inhibit == enable_tx_inhibit
+        && rhs.share_rig == share_rig
+        && rhs.share_rig_port == share_rig_port
         ;
     }
   };
@@ -170,8 +183,14 @@ public:
   //w3sz using logger_type = boost::log::sources::severity_channel_logger_mt<boost::log::trivial::severity_level>;
   
 private:
+  void start_rig_server (unsigned model, ParameterPack const&);
+  void stop_rig_server ();
+
   Transceiver::logger_type mutable logger_;
   Transceivers transceivers_;
+  std::unique_ptr<QProcess> rig_server_;
+  QStringList rig_server_args_;
+  QByteArray rig_server_output_;
 };
 
 inline

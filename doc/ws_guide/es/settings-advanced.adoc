@@ -99,8 +99,8 @@ una sensibilidad de nivel q3. Especialmente útil para DXpediciones EME en 6 m.
 "DX" (también para Alaska y Hawái).
 
 |*Fox* / *Hound*
-|Modo FT8 DXpedition: *Fox* para la DXpedition, *Hound* para llamarla. Lea la
-FT8 DXpedition Mode User Guide antes de usarlo.
+|Modo FT8 DXpedition: *Fox* para la DXpedición, *Hound* para llamarla. Lea la
+Guía de usuario del modo FT8 DXpedition antes de usarlo.
 
 |*Modo SuperFox*
 |Con *Fox* o *Hound*: transmitir o recibir la forma de onda SuperFox.

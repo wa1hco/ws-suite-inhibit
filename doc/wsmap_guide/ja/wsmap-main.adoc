@@ -1,0 +1,83 @@
+= WS-MAPユーザーガイド
+:doctype: book
+:lang: ja
+:toc: left
+:toc-title: 目次
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: 注記
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== WS-MAPユーザーガイド
+
+[preface]
+== このガイドについて
+
+WS - Weak Signal Digital Mode Suite は3つのプログラムで構成されます。
+**WS**（メインプログラム）、**WS-MAP**（本書で説明する広帯域モニター）、
+**EME65**（EME向けの広帯域JT65/Q65）です。WS-MAPはK1JTの __QMAP__ から
+生まれたもので、現在もQMAPのファイルを読み込めます。
+
+WS-MAPは最大256 kHz幅のIQストリームを受信し、その中のすべてを同時に
+デコードします。
+
+* ストリーム全体での **Q65**（Q65-60A～E、オプションでQ65-30）。EMEや
+  VHF/UHF/マイクロ波の微弱信号運用での従来からの使い方です。
+* バンドの一定範囲での **ワイドモード** FT8、FT4、FT2、JTTY、RTTY。
+  HFと6 mでの地上波運用向けです。
+
+WS-MAPは送信を一切行いません。WSと連携して動作します。WS-MAPで局を
+クリックするとWSがその局を呼び出す準備を整え、またバンドを変更すると
+WSがWS-MAPの受信機を追従させることができます。
+
+このガイドは意図的に簡潔にしています。WS-MAPのすべてのウィンドウ、メニュー、
+設定を説明します。モードと運用手順については
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-Xユーザーガイド]
+を、メインプログラムについてはWSユーザーガイド（WSの menu:ヘルプ[WSユーザーガイド]）を
+参照してください。WS-MAPの各コントロールにマウスを重ねるとツールチップが
+表示されます。
+
+NOTE: WS-MAPは（まだ）翻訳されていません。そのため本書では、メニュー、
+ボタン、設定をWS-MAPの表示どおり英語の名前で記載しています。
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== メニュー
+
+image::menubar.png[WS-MAPのメニューバー]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== 設定
+
+**Settings** ウィンドウは menu:File[Settings ...] または kbd:[F2] で開きます。
+4つのタブがあります。**OK** をクリックすると適用されます。一部の変更
+（__restart to apply__ と表示されるもの）はWS-MAPを再起動して初めて有効に
+なります。その場合はWS-MAPがステータスバーで知らせます。
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

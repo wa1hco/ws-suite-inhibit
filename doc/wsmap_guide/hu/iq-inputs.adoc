@@ -1,0 +1,262 @@
+[[IQ_INPUTS]]
+== IQ-bemenetek és rádiók
+
+A WS-MAP egy IQ-adatfolyamot dekódol. Hogy honnan érkezzen, azt a
+Settings *SDR setup* fülén az *Input* választja ki (lásd <<SETTINGS_SDR>>),
+utána indítsa újra a WS-MAP-et. A bemenetlista csak azt mutatja, ami
+éppen használható: a helyi hálózaton magát bejelentő FlexRadiót, a
+csatlakoztatott RTL-SDR dongle-okat és SDRplay vevőket. Egy szürkén
+megjelenő bejegyzés azt is megmondja, miért nem használható, például
+_RTL-SDR (no dongle found)_ vagy _SDRplay (the SDRplay API is not installed
+(get it from sdrplay.com))_.
+
+[cols="2,2,4",options="header"]
+|===
+|Bemenet |IQ-sebesség |Megjegyzések
+
+|*Network (SDR bridge or Linrad)*
+|96, 128, 192 vagy 256 kHz
+|Bármely SDR egy SDR bridge-en át, vagy a Linrad: Linrad UDP-datagramok
+az *I/O Devices* fülön megadott *Port* portra.
+
+|*FlexRadio*
+|96 vagy 192 kHz
+|Közvetlenül a hálózaton át olvasva (DAX IQ). A WS-MAP soha nem ad, és nem
+hoz létre slice-ot.
+
+|*RTL-SDR*
+|192 kHz, vagy a beállított *IQ sample rate*
+|Egy USB-s RTL-SDR dongle.
+
+|*SDRplay*
+|192 kHz, vagy a beállított *IQ sample rate*
+|Egy USB-s SDRplay RSP.
+|===
+
+Beépített rádióbemenettel (FlexRadio, RTL-SDR, SDRplay) a WS-MAP-nek nincs
+szüksége más programra; a rádió neve megjelenik az ablakcímekben.
+
+[[IQ_NETWORK]]
+=== Hálózat: SDR bridge vagy Linrad
+
+A WS programcsomag SDR bridge-ei (és a Linrad) Linrad UDP-datagramokként
+küldik az IQ-adatokat. Az *I/O Devices* fülön állítsa a *Port* értékét
+(alapértelmezés 50004) a bridge adatportjára, a *Linrad host* és a *TCP
+port* értékét (alapértelmezés 127.0.0.1 és 49812) pedig a bridge
+paraméterszerverére.
+
+Ha az *IQ sample rate* értéke *Auto (detect from bridge)*, a WS-MAP
+induláskor lekérdezi a bridge sebességét, és magától újraindul, ha a
+bridge később más sebességgel küld. Rögzített sebesség ezt felülbírálja;
+ha nem egyezik a bridge sebességével, a Wide Graph *IQ rate* címkéje
+sárgára vált.
+
+A bridge saját CAT-kapcsolatán át követi a WS sávját, a WS-MAP pedig a
+bridge-et. Transverterhez használja a bridge sávonkénti eltolásait.
+
+[[IQ_FLEX]]
+=== FlexRadio
+
+A WS-MAP egy FlexRadio panadapterének IQ-adatait olvassa a helyi
+hálózaton át (DAX IQ). Soha nem ad, nem hoz létre slice-ot, és a
+SmartSDR DAX-ot és CAT-ot a WS-re hagyja. A rádiót az *SDR setup* fülön
+választhatja ki: a hálózaton magukat bejelentő rádiók maguktól
+megjelennek. Olyan rádióhoz, amelyet a felderítés nem lát (másik
+alhálózaton, router mögött vagy VPN-en át: a felderítő broadcast nem jut
+át routereken), válassza a *FlexRadio at the address below* bejegyzést, és
+írja be a *Radio address* címét. A rádiónak tudnia kell UDP-csomagokat
+küldeni erre a számítógépre: engedélyezze a `wsmap.exe` programot a
+tűzfalban a magánhálózatokra, különben a címsorban _no IQ from the radio_
+olvasható.
+
+Két módon kaphatja meg az IQ-adatokat (*Panadapter*):
+
+[cols="2,5",options="header"]
+|===
+|Panadapter |Mit csinál a WS-MAP
+
+|*Follow SmartSDR / Maestro*
+|Annak a panadapternek az adatait továbbítja, amelyen a WS által használt
+slice van (ha a WS rig beállítása *FlexRadio (direct)*), különben azét,
+amelyen a SmartSDR TX slice-a, illetve a *Slice* alatt választott slice
+van, és követi, ha a sáv változik, vagy a WS slice-ot vált. A rádión
+futó SmartSDR állomás vagy a WS saját slice-a kell hozzá; nem foglal
+kliens-helyet.
+
+|*Own panadapter (band table)*
+|Saját panadaptert nyit (a rádió egyik kliens-helyét foglalja, slice
+nélkül) a TX slice (vagy a választott *Slice*) sávján. A sávtáblázat
+mondja meg, hol helyezkedik el az egyes sávokon: üres = Auto, a sáv
+kezdete plusz az IQ-sebesség fele (20 m-en 192 kHz-nél:
+14,000-14,192 MHz), illetve a slice frekvenciája mint középfrekvencia,
+amint a slice ennél az ablaknál feljebb van hangolva. A táblázatba beírt
+középfrekvencia a saját sávján mindig elsőbbséget élvez.
+|===
+
+Ha a rádió elutasítja a 192 kHz-et, és 96 kHz-et küld, a WS-MAP magától
+újraindul 96 kHz-en. Ha egy másik program (SmartSDR DAX, CW Skimmer)
+foglalja a DAX IQ csatornát, a WS-MAP ezt jelzi, és folytatja, amint az a
+program bezárul.
+
+Saját panadapter esetén a WS-MAP ott egy slice-ot is tart, így egy
+(slice szerint kapcsoló) Antenna Genius akkor is a sáv antennáját
+kapcsolja, ha a rádión sem SmartSDR, sem WS nem fut. A *Frequency* menü
+ilyenkor ezt a panadaptert hangolja, a menu:Frequency[Follow WS] pedig a WS
+sávján tartja. A SmartSDR panadapterének követésekor a *Frequency* menü ki
+van kapcsolva: a sávot a SmartSDR választja.
+
+[[IQ_RTL]]
+=== RTL-SDR
+
+Az RTL-SDR könyvtárat (`rtlsdr.dll`) Windowson a WS telepíti. A dongle-hoz
+WinUSB-meghajtó kell (a Zadig programmal telepíthető). Beállítások az
+*SDR setup* fülön:
+
+* *Gain*: *AGC* vagy egy rögzített tuner-erősítési fokozat. Közvetlen
+  mintavételezésnél nincs hatása.
+* *Frequency correction (ppm)*: lásd <<PPM>>.
+* *HF direct sampling below 25 MHz (automatic)*: 25 MHz alatt közvetlen
+  mintavételezésre (Q ág) kapcsolja a dongle-t, fölötte vissza. Upconverter
+  vagy csak VHF-es dongle esetén hagyja kikapcsolva.
+
+A 192 kHz-es ablakot a sávtáblázat szabálya helyezi el: a sáv kezdete
+plusz 96 kHz, amíg a tárcsafrekvencia ebbe az ablakba esik, egyébként a
+tárcsafrekvenciára középre igazítva. A dongle LO-ja 50 kHz-cel az ablak
+alatt van, így a DC-tüske kívül marad rajta.
+
+Az RTL-SDR-hez nincs Radio panel.
+
+[[IQ_SDRPLAY]]
+=== SDRplay
+
+Az SDRplay bemenethez az sdrplay.com oldalról letölthető SDRplay API kell
+(ez egy szolgáltatást telepít). Nélküle a bejegyzés szürke. Egy másik
+program által megnyitott RSP nem jelenik meg a listában. Az RSPduo az 1.
+tunert használja.
+
+Erősítésbeállítások, az *SDR setup* fülön és élőben a Radio panelen:
+
+* *LNA state*: a bemeneti fokozat erősítési lépcsője, 0 = legnagyobb
+  erősítés. Rövidhullámon kevesebb lépcső van, mint VHF-en; a sávon nem
+  létező lépcsőt a program magától lejjebb veszi.
+* *IF gain reduction (dB)*: 20 = legnagyobb erősítés, 59 = legkisebb
+  (alapértelmezés 40). Kikapcsolt AGC mellett érvényes.
+* *IF AGC*: az API KF-AGC-je. Alapértelmezésben kikapcsolva: FT8-ban minden
+  periódus azzal kezdődik, hogy minden állomás adásba kapcsol, az AGC
+  visszaszabályoz, és a zajszint megugrik.
+
+Túlvezérléskor a WS-MAP az állapotsorban az _SDRplay: overload - raise the
+IF gain reduction or the LNA state_ üzenetet mutatja. Az RSP zero-IF
+üzemmódban fut, LO-ja 146 kHz-cel a 192 kHz-es ablak alatt van, így a
+DC-tüske kívül marad; az ablak ugyanúgy helyezkedik el, mint az
+RTL-SDR-nél.
+
+[[PPM]]
+=== Frekvenciakorrekció
+
+Az RTL-SDR-nek és az SDRplay-nek van *Frequency correction (ppm)*
+beállítása (-200 és 200 között). Adjon meg pozitív értéket, ha a vevő
+túl alacsonyan mutatja az állomásokat: 14,080 MHz-en 20 Hz-cel alacsonyabb
+érték 20 / 14,08 = +1,42 ppm. Hasonlítsa össze egy állomás frekvenciáját
+egy megbízható vevővel, pl. a WS tárcsafrekvenciája plusz egy ismert
+állomás audio-eltolása.
+
+[[SDR_FREQUENCY]]
+=== Frequency menü és Follow WS
+
+Az RTL-SDR, az SDRplay és a saját WS-MAP-panadapteren futó FlexRadio
+esetén az ablakot a WS-MAP helyezi el:
+
+* Bekapcsolt menu:Frequency[Follow WS] mellett (alapértelmezés) a WS
+  tárcsafrekvenciája mozgatja (lásd <<FOLLOW_BAND>>).
+* Egy sáv a *Frequency* menüben (*160m 1.840 MHz* ... *1296 1296.100 MHz*) vagy a
+  menu:Frequency[Enter frequency ...] oda helyezi, és kikapcsolja a *Follow
+  WS* opciót. Az *Enter frequency ...* a frekvenciamezőnél nyitja meg a
+  Settings ablakot.
+
+A *Frequency* menü szürke a hálózati bemenetnél és a SmartSDR
+panadapterét követő FlexRadiónál.
+
+[[FADD]]
+=== Transverterek: Fadd
+
+Az *Fadd* (MHz) hozzáadódik az IQ-adatfolyam frekvenciájához, így egy
+transverter-KF-en dolgozó vevő az RF-frekvenciát mutatja: RF = SDR + Fadd.
+Például egy 2 m-es transverter mögötti, 28 MHz-es vevőhöz Fadd 116 kell.
+
+* A *Station* fülön lévő *Fadd* az egyetlen, minden sávra érvényes
+  eltolás.
+* A menu:View[Fadd controls] eltolások listáját jeleníti meg a
+  főablakban a gyors váltáshoz (lásd <<MAIN_CONTROLS>>).
+* Beépített RTL-SDR vagy SDRplay esetén az *SDR setup* fül *Transverter*
+  táblázata minden sávnak saját Fadd értéket ad (lásd lent).
+* SDR bridge esetén ehelyett a bridge sávonkénti eltolásait használja.
+
+[[XVTR_TABLE]]
+==== Fadd sávonként (RTL-SDR, SDRplay)
+
+Pipálja ki azokat a sávokat, amelyek transverteren mennek át. Írja be az
+*SDR IF (MHz)* értéket, vagyis azt, ahol az egyes sávok kezdete kijön a
+transverterből (pl. 28); egy sáv kipipálása kitölti annak Fadd értékét: a
+sáv kezdete mínusz a KF (2 m: 144 - 28 = 116). A *Fill ticked bands*
+minden kipipált sort kitölt (felülír). Bármely Fadd kézzel is beírható.
+
+A WS tárcsafrekvenciájának (vagy a beírt frekvenciának) a sávja választja
+ki a sort: az SDR a tárcsafrekvencia mínusz Fadd értékre hangolódik, a
+spektrum pedig az RF-et mutatja. A ki nem pipált sáv a *Station* fül
+egyetlen Fadd értékét használja. A táblázat az *OK* gombra kattintáskor
+lép életbe, újraindítás nélkül. A beírt frekvencia lehet olyan
+RF-frekvencia is, amely jóval az SDR által vehető tartomány fölött van.
+
+Minden áthangoláskor az állapotsor mutatja, melyik sor van használatban,
+pl. _Dial 1296.065 MHz: SDR 28.065 MHz + Fadd 1268 (23cm transverter)_
+vagy _...no transverter row, Fadd 0_.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+A menu:View[Radio panel] a beépített rádiót mutatja. FlexRadio esetén a felső
+sor végén lévő legördülő mezőben választható ki a nézet, amelyet a WS-MAP
+megjegyez: *Full*, *Compact* (alapértelmezés) vagy *Mini* (rádió, slice, adási
+állapot, valamint egy teljesítmény- és SWR-mérő). Más bemenet esetén a panelen a
+_The IQ input is not a FlexRadio or an SDRplay_ felirat látható.
+
+// CHECK: no screenshots of the Radio panels yet, see SCREENSHOTS-NEEDED.md
+
+*FlexRadio*: a rádió és kapcsolata, a WS-MAP által követett slice, annak
+frekvenciája és üzemmódja, a TX slice, az antenna, az Antenna Genius portja
+és antennája (ha az *SDR setup* fülön be van állítva az *Antenna Genius*),
+az adási állapot (Ready, Transmitting, Tuning, Not ready a reteszelés
+okával), a teljesítmény és a hangolási teljesítmény, az előremenő
+teljesítmény, az SWR, az ALC, a PA hőmérséklete, feszültsége és árama, valamint
+egy Power Genius XL és egy Tuner Genius XL állapota. A WS-MAP-ben ez a
+panel csak olvasható.
+
+*SDRplay*: az RSP és állapota (*Not open*, *Streaming*, *Streaming ·
+AGC*, *Overload*), a WS-MAP tárcsafrekvenciája, az ablak és az LO, továbbá:
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*LNA state*
+|Mint az *SDR setup* fülön; azt a tartományt mutatja, amelyet ez az RSP
+ezen a sávon kínál.
+
+|*IF gain reduction*
+|Mint az *SDR setup* fülön.
+
+|*IF AGC*
+|Mint az *SDR setup* fülön.
+
+|*System gain*
+|Az API által ezekre a beállításokra jelentett teljes erősítés.
+
+|*Level*
+|Az RSP teljes adatfolyamának RMS- és csúcsszintje dBFS-ben. Növelje az
+erősítést, amíg a sáv zaja néhány dB-lel meg nem emeli a vízesés
+alapszintjét; ennél több csak a tartalékot csökkenti. Túlvezérléskor
+növelje az IF gain reduction vagy az LNA state értékét.
+|===
+
+A panelen végzett változtatások azonnal érvényesek, és mentésre kerülnek.

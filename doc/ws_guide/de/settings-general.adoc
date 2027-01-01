@@ -92,7 +92,9 @@ Ohne Häkchen bleibt die aktuelle Frequenz des Funkgeräts erhalten.
 |*Tx aktivieren* schaltet sich nach einer 73- oder Freitextnachricht ab.
 
 |*CQ-Ruf erzwingt Call 1st*
-|Wenn Sie CQ rufen, wird *Call 1st* aktiviert, sodass WS dem ersten Anrufer automatisch antwortet.
+|Wenn Sie CQ rufen, wird *Auto-Seq* aktiviert und die Auswahl *CQ:* wechselt
+von *CQ: None* auf *CQ: First*, sodass WS dem ersten Anrufer automatisch antwortet
+(siehe <<CQ_SELECTOR>>).
 
 |*Alternative F1-F6-Belegung*
 |Stellt die Tastenkürzel kbd:[F1]–kbd:[F6] für die Tx-Nachrichten auf die Contest-Belegung
@@ -108,6 +110,9 @@ und so weiter). Auf KW ausschalten: Es deaktiviert die Breitband-Mehrfachdekodie
 |*Dekodieren nach EME-Verzögerung*
 |Beginnt in 1-Minuten-Modi später mit dem Dekodieren, sodass um etwa 2,5 s
 verzögerte EME-Signale erfasst werden.
+Ab 48 MHz verhindert die Option außerdem, dass Split die Tx-Skalenfrequenz
+in 500-Hz-Schritten verschiebt, außer in FT2, FT4, FT8 und FST4 (siehe
+*Split-Betrieb* auf der Registerkarte *Funkgerät*).
 
 |*Einzeldekodierung*
 |Für JT4, JT65, Q65 und FST4: dekodiert nur in der Nähe der Rx-Frequenz
@@ -175,7 +180,7 @@ Rechtsklick leert Rx-Frequenz, Doppelklick leert beide.
 
 |*Band-Hopping jede Minute*
 |Bei eingeschaltetem Band-Hopping wechselt WS normalerweise jede zweite Minute das Band.
-Aktivieren Sie dies, um jede Minute das Band zu wechseln.
+Aktivieren Sie dies, um jede Minute das Band zu wechseln (siehe <<BAND_HOPPING>>).
 
 |*DXCC/Entfernung/Azimut ausrichten* und die beiden Zahlenfelder
 |Richtet Land, Entfernung und Azimut in Spalten aus. Das erste Feld legt

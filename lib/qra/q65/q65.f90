@@ -2,6 +2,9 @@ module q65
 
   parameter (NSTEP=8)          !Number of time bins per symbol in s1, s1a, s1b
   parameter (PLOG_MIN=-242.0)        !List decoding threshold
+! Guard bins on each side of the 64-tone s3 symbol spectrum (WSJT-X 3.3.0-beta13;
+! must match Q65_GUARD_BINS in q65.h)
+  integer, parameter :: Q65_GUARD_BINS=128
   integer iz0,jz0
 !  integer listutc(10)
   integer apsym0(58),aph10(10)
@@ -19,6 +22,7 @@ module q65
   real candidates(20,3)                  !snr, xdt, and f0 of top candidates
   real, allocatable :: s1(:,:)           !Symbol spectra w/suppressed peaks
   real, allocatable :: s1w(:,:)       !Symbol spectra w/suppressed peaks (W3SZ)
+  real, allocatable :: raw_prepared(:,:) !Unsmoothed symbol spectra (nsmo>=8)
   real, allocatable,save :: s1a(:,:,:)   !Cumulative symbol spectra
   real, allocatable,save :: ccf2(:)      !Max CCF(freq) at any lag (orange curve)
   real, allocatable,save :: ccf2_avg(:)  !Like ccf2, but for avg (red curve)
@@ -58,7 +62,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   use packjt77
   use timer_module, only: timer
 
-  parameter (LN=2176*63)           !LN=LL*NN; LL=64*(mode_q65+2), NN=63
+! LL = 64*mode_q65 + 2*Q65_GUARD_BINS, NN = 63
   integer*2 iwave(0:12000*ntrperiod-1)   !Raw data
   integer dat4(13)
   character*37 decoded
@@ -81,7 +85,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   idec=-1
   snr1=0.
   dat4=0
-  LL=64*(2+mode_q65)
+  LL=64*mode_q65 + 2*Q65_GUARD_BINS
   nfft=nsps
   df=12000.0/nfft                        !Freq resolution = baud
   istep=nsps/NSTEP
@@ -102,7 +106,7 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
      enddo
   endif
 
-  allocate(s3(-64:LL-65,63))
+  allocate(s3(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1,63))
   allocate(ccf1(-ia2:ia2))
   if(LL.ne.LL0 .or. iz.ne.iz0 .or. jz.ne.jz0 .or. lclearave) then
      if(allocated(s1)) deallocate(s1)
@@ -155,7 +159,17 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
 
      if(better.ge.1.10 .or. mode_q65.ge.8) then
         call timer('list_dec',0)
-        call q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
+        if(iavg.eq.0 .and. nsmo.ge.8 .and. allocated(raw_prepared)) then
+           ! Try unsmoothed spectra first so narrow/wide templates avoid double-smoothing,
+           ! then fall back to smoothed s1 for mid-spread signals where q3's low-SNR
+           ! plog threshold benefits from nsmo variance reduction.
+           call q65_dec_q3(raw_prepared,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
+           if(idec.lt.0) then
+              call q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
+           endif
+        else
+           call q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
+        endif
         call timer('list_dec',1)
      endif
 ! If idec=3 we have a q3 decode.  Continue to compute sync curve for plotting.
@@ -188,7 +202,11 @@ subroutine q65_dec0(iavg,iwave,ntrperiod,nfqso,ntol,lclearave,  &
   if(idec.le.0) then
 ! The q3 decode attempt failed. Copy synchronized symbol energies from s1
 ! into s3 and prepare to try a more general decode.
-     call q65_s1_to_s3(s1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
+     if(iavg.eq.0 .and. nsmo.ge.8 .and. allocated(raw_prepared)) then
+        call q65_s1_to_s3(raw_prepared,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
+     else
+        call q65_s1_to_s3(s1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
+     endif
   endif
 
   smax=maxval(ccf1)
@@ -267,11 +285,19 @@ subroutine q65_symspec(iwave,nmax,iz,jz,s1)
 ! Compute symbol spectra with NSTEP time-steps per symbol.
   
   integer*2 iwave(0:nmax-1)              !Raw data
-  real s1(iz,jz)
+  real s1(iz,jz),smoothed(iz)
   complex c0(0:41472)                    !Largest requirement, Q65-300x
   save c0
 
   nfft=nsps
+  if(nsmo.ge.8) then
+     if(allocated(raw_prepared)) then
+        if(any(shape(raw_prepared)/=[iz,jz])) deallocate(raw_prepared)
+     endif
+     if(.not.allocated(raw_prepared)) allocate(raw_prepared(iz,jz))
+  else if(allocated(raw_prepared)) then
+     deallocate(raw_prepared)
+  endif
   fac=1/32767.0
   do j=1,jz,2                     !Compute symbol spectra at 2*step size
      i1=(j-1)*istep
@@ -288,11 +314,24 @@ subroutine q65_symspec(iwave,nmax,iz,jz,s1)
      do i=1,iz
         s1(i,j)=real(c0(i))**2 + aimag(c0(i))**2
      enddo
-! For large Doppler spreads, should we smooth the spectra here?
-     if(nsmo.le.1) nsmo=0
-     do i=1,nsmo
-        call smo121(s1(1:iz,j),iz)
-     enddo
+     if(nsmo.ge.8) then
+        raw_prepared(1:iz,j)=s1(1:iz,j)
+        if(j.ge.3) raw_prepared(1:iz,j-1)=0.5*(raw_prepared(1:iz,j-2)+raw_prepared(1:iz,j))
+     endif
+     if(nsmo.ge.32) then
+        ! Each pass reads the previous spectrum, with the end bins held fixed.
+        smoothed(1)=s1(1,j)
+        smoothed(iz)=s1(iz,j)
+        do i=1,nsmo/2
+           smoothed(2:iz-1)=0.5*s1(2:iz-1,j) + 0.25*(s1(1:iz-2,j)+s1(3:iz,j))
+           s1(2:iz-1,j)=0.5*smoothed(2:iz-1) + 0.25*(smoothed(1:iz-2)+smoothed(3:iz))
+        enddo
+     else
+        if(nsmo.le.1) nsmo=0
+        do i=1,nsmo
+           call smo121(s1(1:iz,j),iz)
+        enddo
+     endif
 ! Interpolate to fill in the skipped-over spectra.
      if(j.ge.3) s1(1:iz,j-1)=0.5*(s1(1:iz,j-2)+s1(1:iz,j))
   enddo
@@ -306,6 +345,18 @@ subroutine q65_symspec(iwave,nmax,iz,jz,s1)
   return
 end subroutine q65_symspec
 
+real function q65_likelihood_width(trial) result(width)
+  integer, intent(in) :: trial
+  integer, parameter :: wide_indices(9)=[1,3,5,6,7,8,10,11,12]
+
+  ! Cover lightly and heavily spread D/E/F signals within the bandwidth trial budget.
+  if(mode_q65.eq.8.or.mode_q65.eq.16.or.mode_q65.eq.32) then
+     width=1.72**wide_indices(trial)
+  else
+     width=1.72**trial
+  endif
+end function q65_likelihood_width
+
 subroutine q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
 
 ! Copy synchronized symbol energies from s1 into s3, then attempt a q3 decode.
@@ -313,7 +364,7 @@ subroutine q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
   character*37 decoded
   integer dat4(13)
   real s1(iz,jz)
-  real s3(-64:LL-65,63)
+  real s3(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1,63)
 
   call q65_s1_to_s3(s1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
 
@@ -326,7 +377,7 @@ subroutine q65_dec_q3(s1,iz,jz,s3,LL,ipk,jpk,snr2,dat4,idec,decoded)
   baud=12000.0/nsps
 
   do ibw=ibwa,ibwb
-     b90=1.72**ibw
+     b90=q65_likelihood_width(ibw)
      b90ts=b90/baud
      call q65_dec1(s3,nsubmode,b90ts,esnodb,irc,dat4,decoded)
      nrc=irc
@@ -347,7 +398,7 @@ subroutine q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
   character*37 decoded
   character*78 c78
   integer dat4(13)
-  real s3(-64:LL-65,63)
+  real s3(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1,63)
   logical lapcqonly
 
   nsubmode=0
@@ -355,6 +406,7 @@ subroutine q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
   if(mode_q65.eq.4) nsubmode=2
   if(mode_q65.eq.8) nsubmode=3
   if(mode_q65.eq.16) nsubmode=4
+  if(mode_q65.eq.32) nsubmode=5
   
   baud=12000.0/nsps
   iaptype=0
@@ -378,7 +430,7 @@ subroutine q65_dec_q012(s3,LL,snr2,dat4,idec,decoded)
      endif
 
      do ibw=ibwa,ibwb
-        b90=1.72**ibw
+        b90=q65_likelihood_width(ibw)
         b90ts=b90/baud
         call q65_dec2(s3,nsubmode,b90ts,esnodb,irc,dat4,decoded)
         nrc=irc
@@ -550,6 +602,15 @@ subroutine q65_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2)
   call pctile(ccf2(ia:ib),jzz,50,ave)
   call pctile(ccf2(ia:ib),jzz,84,base)
   rms=base-ave
+
+! For wide submodes (E/F) on long periods without drift search, check a ~90 Hz
+! FWHM smoothed 22-symbol sync correlation alongside the default nsmo curve so
+! widely spread (200-500+ Hz) signals do not lose sync acquisition.
+  if(mode_q65.ge.16 .and. nsps.ge.7200 .and. max_drift.eq.0 .and. jzz.gt.16) then
+     call q65_ccf_22_wide(s1,s1avg,iz,jz,ia,ib,nfqso,ave,rms,ccfbest, &
+          ipk,jpk,f0,xdt)
+  endif
+
   ncand=0
   maxcand=20
   do j=1,20
@@ -580,6 +641,95 @@ subroutine q65_ccf_22(s1,iz,jz,nfqso,ntol,ipk,jpk,f0,xdt,ccf2)
 
   return
 end subroutine q65_ccf_22
+
+subroutine q65_ccf_22_wide(s1,s1avg,iz,jz,ia,ib,nfqso,ave1,rms1,ccfbest1, &
+     ipk,jpk,f0,xdt)
+
+! Evaluate a wider (~90 Hz FWHM) 2-pass boxcar-smoothed 22-symbol sync curve
+! and adopt its peak inside nfqso +/- ftol when its normalized SNR clearly
+! exceeds the default sync peak.
+
+  integer, intent(in) :: iz,jz,ia,ib,nfqso
+  real, intent(in) :: s1(iz,jz),s1avg(iz),ave1,rms1,ccfbest1
+  integer, intent(inout) :: ipk,jpk
+  real, intent(inout) :: f0,xdt
+
+  real, allocatable :: row(:),pref(:),tmp(:),ccfw(:)
+  integer, allocatable :: lagw(:)
+  integer :: nlen,hw,lag,kk,k,n,j,i,ilo,ihi,ibest_w,lagbest_w,pass
+  real :: invw,ccfbest_w,ave_w,base_w,rms_w,z1,z2
+
+  nlen=ib-ia+1
+  hw=nint(45.0/df)
+  if(hw.lt.2 .or. 2*hw+1.ge.nlen) return
+
+  allocate(row(nlen),pref(0:nlen),tmp(nlen),ccfw(nlen),lagw(nlen))
+  ccfw=-1.0e30
+  lagw=0
+
+  do lag=lag1,lag2
+     row=-(22.0/real(jz))*s1avg(ia:ib)
+     do kk=1,22
+        k=isync(kk)
+        n=NSTEP*(k-1) + 1
+        j=n+lag+j0
+        if(j.ge.1 .and. j.le.jz) row=row + s1(ia:ib,j)
+     enddo
+
+     ! Two boxcar passes give a triangular (~90 Hz FWHM) frequency filter in O(nlen).
+     do pass=1,2
+        pref(0)=0.0
+        do i=1,nlen
+           pref(i)=pref(i-1)+row(i)
+        enddo
+        do i=1,nlen
+           ilo=max(1,i-hw)
+           ihi=min(nlen,i+hw)
+           invw=1.0/real(ihi-ilo+1)
+           tmp(i)=(pref(ihi)-pref(ilo-1))*invw
+        enddo
+        row=tmp
+     enddo
+
+     do i=1,nlen
+        if(row(i).gt.ccfw(i)) then
+           ccfw(i)=row(i)
+           lagw(i)=lag
+        endif
+     enddo
+  enddo
+
+  call pctile(ccfw,nlen,50,ave_w)
+  call pctile(ccfw,nlen,84,base_w)
+  rms_w=base_w-ave_w
+  if(rms_w.gt.0.0) then
+     ccfbest_w=-1.0e30
+     ibest_w=0
+     lagbest_w=0
+     do i=1,nlen
+        if(abs((ia+i-1)*df-nfqso).le.ftol) then
+           if(ccfw(i).gt.ccfbest_w) then
+              ccfbest_w=ccfw(i)
+              ibest_w=ia+i-1
+              lagbest_w=lagw(i)
+           endif
+        endif
+     enddo
+     if(ibest_w.gt.0) then
+        z1=0.0
+        if(rms1.gt.0.0) z1=(ccfbest1-ave1)/rms1
+        z2=(ccfbest_w-ave_w)/rms_w
+        if(z2.gt.z1+0.5) then
+           ipk=ibest_w - i0
+           jpk=lagbest_w
+           f0=nfqso + ipk*df
+           xdt=jpk*dtstep
+        endif
+     endif
+  endif
+
+  deallocate(row,pref,tmp,ccfw,lagw)
+end subroutine q65_ccf_22_wide
 
 subroutine q65_dec1(s3,nsubmode,b90ts,esnodb,irc,dat4,decoded)
 
@@ -640,12 +790,16 @@ subroutine q65_s1_to_s3(s1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
 ! Copy synchronized symbol energies from s1 (or s1a) into s3.
 
   real s1(iz,jz)
-  real s3(-64:LL-65,63)
+  real s3(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1,63)
   real sync(85)                          !sync vector
   
-  i1=i0+ipk-64 + mode_q65
+  i1=i0+ipk-Q65_GUARD_BINS + mode_q65
   i2=i1+LL-1
-  if(i1.ge.1 .and. i2.le.iz) then
+  ia_s1=max(1,i1)
+  ib_s1=min(iz,i2)
+  if(ia_s1.le.ib_s1) then
+     ka=ia_s1 - i1 - Q65_GUARD_BINS
+     kb=ib_s1 - i1 - Q65_GUARD_BINS
      j=j0+jpk-7
      n=0
      do k=1,85
@@ -654,7 +808,14 @@ subroutine q65_s1_to_s3(s1,iz,jz,ipk,jpk,LL,mode_q65,sync,s3)
            cycle
         endif
         n=n+1
-        if(j.ge.1 .and. j.le.jz) s3(-64:LL-65,n)=s1(i1:i2,j)
+        if(j.ge.1 .and. j.le.jz) then
+           s3(ka:kb,n)=s1(ia_s1:ib_s1,j)
+           if(ia_s1.gt.i1 .or. ib_s1.lt.i2) then
+              sbase=sum(s1(ia_s1:ib_s1,j))/real(ib_s1-ia_s1+1)
+              if(ka.gt.-Q65_GUARD_BINS) s3(-Q65_GUARD_BINS:ka-1,n)=sbase
+              if(kb.lt.LL-Q65_GUARD_BINS-1) s3(kb+1:LL-Q65_GUARD_BINS-1,n)=sbase
+           endif
+        endif
      enddo
   endif
   call q65_bzap(s3,LL)                   !Zap birdies
@@ -718,19 +879,19 @@ end subroutine q65_sync_curve
 subroutine q65_bzap(s3,LL)
 
   parameter (NBZAP=15)
-  real s3(-64:LL-65,63)
+  real s3(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1,63)
   integer ipk1(1)
   integer, allocatable :: hist(:)
 
-  allocate(hist(-64:LL-65))
+  allocate(hist(-Q65_GUARD_BINS:LL-Q65_GUARD_BINS-1))
   hist=0
   do j=1,63
      ipk1=maxloc(s3(:,j))
-     i=ipk1(1) - 65
+     i=ipk1(1) - Q65_GUARD_BINS - 1
      hist(i)=hist(i)+1
   enddo
   if(maxval(hist).gt.NBZAP) then
-     do i=-64,LL-65
+     do i=-Q65_GUARD_BINS,LL-Q65_GUARD_BINS-1
         if(hist(i).gt.NBZAP) s3(i,1:63)=1.0
      enddo
   endif

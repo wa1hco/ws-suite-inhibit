@@ -1,0 +1,312 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Réglages, onglet Station",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*My Call*
+|Votre indicatif. Nécessaire pour PSK Reporter et LiveCQ.
+
+|*My Grid*
+|Votre locator Maidenhead (au moins 4 caractères). Utilisé pour les données
+Astro, PSK Reporter et LiveCQ.
+
+|*Astro Font Size*
+|Taille de police de la fenêtre Astro Data (12-32, 18 par défaut).
+
+|*Highlight My Call*
+|Couleur de fond des lignes de décodage contenant votre indicatif : aucune, *red*
+(par défaut), *green*, *cyan* ou *custom* (la couleur réglée dans l'onglet *Colors* ;
+choisir un schéma de couleurs dans cet onglet passe à *custom*).
+
+|*Fcal (Hz)*
+|Étalonnage en fréquence du récepteur en Hz, appliqué à la cascade et
+aux fréquences décodées.
+
+|*Fadd (MHz)*
+|Ajouté à la fréquence du flux IQ, pour un récepteur derrière un
+transverter ou un convertisseur (RF = récepteur + Fadd). Voir <<FADD>>.
+
+|*Save Directory*
+|Emplacement des enregistrements (par défaut : le dossier `save` de l'instance).
+
+|*AzEl Directory*
+|Emplacement où `azel.dat` est écrit (par défaut : le dossier de l'instance), voir <<ASTRO>>.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Réglages, onglet Colors",align="center"]
+
+Couleurs de la liste des décodages et de la Band Map.
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Preset*
+|Un schéma de couleurs : *Classic* (par défaut, les couleurs que WS-MAP a toujours eues),
+*Black on white*, *White on Blue* ou *Custom* (vos propres choix). Choisir un
+schéma remplit les couleurs ci-dessous.
+
+|*Window background* / *Text color*
+|Fond et texte de la liste des décodages.
+
+|*My Call highlight (custom)*
+|Lignes contenant votre indicatif, lorsque *Highlight My Call* (onglet *Station*) est sur
+*custom*.
+
+|*DX Call highlight*
+|Lignes de la station que vous avez sélectionnée (l'indicatif DX).
+
+|*Band Map: FOX stations* / *CQ callers* / *other stations*
+|Les couleurs des indicatifs dans la Band Map.
+
+|*Reset all colors to defaults*
+|Retour à *Classic*.
+|===
+
+Cliquez sur une couleur pour en choisir une nouvelle ; le preset indique alors *Custom*.
+Les lignes mises en évidence reçoivent un texte noir ou blanc, selon ce qui se lit le
+mieux. Les couleurs s'appliquent quand vous cliquez sur *OK*, y compris aux lignes déjà
+affichées.
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io.png["Réglages, onglet I/O Devices",align="center"]
+
+==== Input from Linrad or SDR Console
+
+Utilisé avec l'entrée *Network* (voir <<IQ_NETWORK>>).
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Gain*
+|Met à l'échelle les données IQ numériques (-50 à 50 dB, 0 par défaut).
+
+|*Port*
+|Port UDP sur lequel arrivent les datagrammes IQ du bridge (50004 par défaut). Chaque
+instance de WS-MAP a besoin de son propre port, configuré à l'identique dans son bridge. Nécessite un
+redémarrage.
+
+|*IQ sample rate*
+|*Auto (detect from bridge)* (par défaut) interroge le bridge au démarrage ; *96
+kHz*, *128 kHz*, *192 kHz* ou *256 kHz* imposent un débit. Nécessite un redémarrage.
+
+|*Linrad host*
+|Nom d'hôte ou adresse IP du bridge (127.0.0.1 par défaut, cet
+ordinateur). Nécessite un redémarrage.
+
+|*TCP port*
+|Le serveur de paramètres du bridge, interrogé au démarrage pour connaître le débit IQ (49812 par
+défaut). Nécessite un redémarrage.
+|===
+
+==== Upload decodes to LiveCQ
+
+LiveCQ est une page web qui montre qui lance CQ et qui entend qui.
+WS-MAP envoie ses décodages Q65 ; les décodages des modes larges ne sont jamais envoyés.
+Nécessite *My Call* et *My Grid*.
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Upload decodes to LiveCQ*
+|Commutateur général (activé par défaut) pour les destinations ci-dessous.
+
+|*W3SZ (w3sz.com)* et nom du programme
+|Envoie les messages de type CQ au LiveCQ de W3SZ. La liste déroulante choisit le
+nom de programme transmis : *QMAP* (comme avant le changement de nom) ou *WSMAP*.
+Désactivé par défaut.
+
+|*N6NU (livecq.n6nu.org)*
+|Messages CQ et messages dirigés (activé par défaut).
+
+|*Custom:* et URL
+|Envoie les messages de type CQ à votre propre serveur LiveCQ, par exemple
+`\http://localhost:3000/api/livecq_update`. Sans effet tant que l'URL est
+vide.
+|===
+
+NOTE: Les décodages issus d'enregistrements ne vont qu'au serveur N6NU, marqués de sorte que le
+site les masque par défaut.
+
+==== PSK Reporter
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Spot decodes to PSK Reporter*
+|Envoie à pskreporter.info les stations décodées par WS-MAP, avec votre indicatif et votre locator.
+Seulement les décodages en direct qui contiennent un locator ou un CQ, jamais les
+décodages d'enregistrements. Les stations Q65 sont signalées sur leur fréquence de
+sked, celles des modes larges sur leur propre fréquence. Nécessite *My Call* et
+*My Grid*.
+
+|*Use TCP/IP for PSK Reporter*
+|Envoie les spots par une connexion TCP/IP au lieu d'UDP. Essayez ceci lorsque
+les spots n'arrivent pas, par exemple derrière un pare-feu qui bloque l'UDP.
+|===
+
+==== Multi-Instance Identity
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Instance ID*
+|1-4. Identifie ce WS-MAP pour WS (menu:Décodage[Source WS-MAP/EME65]).
+Laissez 1 sauf si vous faites tourner plusieurs WS-MAP, voir <<MULTI_INSTANCE>>.
+
+|*Name*
+|Un libellé libre pour cette instance, affiché dans les titres des fenêtres.
+|===
+
+[[SETTINGS_SDR]]
+=== SDR setup
+
+L'onglet n'affiche que les cadres de l'entrée sélectionnée. Avec *Network*, le
+cadre FlexRadio est affiché grisé.
+
+==== IQ source
+
+image::settings-sdr-network.png["Réglages, onglet SDR setup, entrée Network",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Input*
+|*Network (SDR bridge or Linrad)*, un FlexRadio trouvé sur le réseau local,
+*FlexRadio at the address below*, une clé RTL-SDR ou un RSP SDRplay.
+Les entrées grisées indiquent dans leur info-bulle pourquoi elles ne sont pas utilisables. Voir
+<<IQ_INPUTS>>. Nécessite un redémarrage.
+|===
+
+==== FlexRadio
+
+image::settings-sdr-flex.png["Réglages, onglet SDR setup, FlexRadio",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Radio address*
+|L'adresse IP de la radio. Choisir une radio trouvée sur le réseau local la remplit.
+En saisir une sélectionne *FlexRadio at the address below*, pour une radio que la
+découverte ne voit pas. Vide : la première radio trouvée. Nécessite un redémarrage.
+
+|*DAX IQ rate*
+|*192 kHz* (par défaut) affiche deux fois plus de spectre ; *96 kHz* divise par deux la
+charge de décodage sur un ordinateur plus lent. Nécessite un redémarrage.
+
+|*Panadapter*
+|*Follow SmartSDR / Maestro* (par défaut) ou *Own panadapter (band table)*,
+voir <<IQ_FLEX>>. Une radio sans station SmartSDR (Follow) ou sans
+emplacement client libre (Own) est grisée dans la liste *Input*. Nécessite un redémarrage.
+
+|*Slice*
+|La slice que suit WS-MAP : *TX slice* (par défaut) ou *A* à *H*. Pour une seconde
+paire WS et WS-MAP, choisissez la slice sur laquelle tourne le second WS. Nécessite un
+redémarrage.
+
+|*Antenna Genius*
+|Adresse (ou adresse:port, port 9007 à défaut) d'un Antenna Genius 4O3A.
+Le Radio panel affiche alors le port sur lequel se trouve cette radio et son antenne.
+Vide : aucun. S'applique immédiatement.
+
+|Table des bandes
+|Pour *Own panadapter* : une ligne par bande avec le *Centre (MHz)* que vous pouvez
+saisir (vide = Auto) et l'*Auto window* pour le débit DAX IQ choisi.
+|===
+
+==== RTL-SDR
+
+image::settings-sdr-rtl.png["Réglages, onglet SDR setup, RTL-SDR",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Gain*
+|*AGC* (par défaut) ou un gain fixe du tuner. Sans effet en échantillonnage direct.
+Nécessite un redémarrage.
+
+|*Frequency correction (ppm)*
+|Voir <<PPM>>. Nécessite un redémarrage.
+
+|*HF direct sampling below 25 MHz (automatic)*
+|Activé par défaut. Voir <<IQ_RTL>>. Nécessite un redémarrage.
+|===
+
+==== SDRplay
+
+image::settings-sdr-sdrplay.png["Réglages, onglet SDR setup, SDRplay",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*LNA state*
+|Pas de gain de l'étage d'entrée (0-27, 2 par défaut ; 0 = gain maximal). S'applique immédiatement ;
+également dans le Radio panel.
+
+|*IF AGC*
+|Désactivé par défaut. Voir <<IQ_SDRPLAY>>. S'applique immédiatement.
+
+|*IF gain reduction (dB)*
+|20-59 dB (40 par défaut), utilisé tant que l'AGC est désactivé. Augmentez-le si WS-MAP
+signale une surcharge. S'applique immédiatement.
+
+|*Frequency correction (ppm)*
+|Voir <<PPM>>. Nécessite un redémarrage.
+|===
+
+==== Frequency (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*Frequency (MHz)*
+|L'emplacement de la fenêtre de 192 kHz, par exemple 14.074 : début de bande plus 96 kHz lorsque
+la fréquence s'y trouve, sinon centrée sur celle-ci. Derrière un transverter,
+saisissez la fréquence RF. Une saisie ici désactive *Follow WS's dial*.
+
+|*Band ...*
+|Remplit la fréquence des modes numériques d'une bande.
+
+|*Follow WS's dial*
+|Tant que WS tourne, sa fréquence dial déplace la fenêtre (identique à menu:Frequency[Follow
+WS]). Désactivé : la fréquence ci-dessus reste, quoi que fasse WS.
+|===
+
+Ces réglages s'appliquent lorsque vous cliquez sur *OK*, sans redémarrage.
+
+==== Transverter (RTL-SDR, SDRplay)
+
+[cols="2,5",options="header"]
+|===
+|Réglage |Effet
+
+|*SDR IF (MHz)*
+|La fréquence à laquelle le début de chaque bande sort de son transverter, par exemple 28.
+
+|*Fill ticked bands*
+|Règle Fadd = début de bande moins FI sur chaque bande cochée (en écrasant).
+
+|Table des bandes
+|Cochez les bandes qui passent par un transverter ; *Fadd (MHz)* est rempli
+à partir de la FI lorsque vous cochez une bande et reste modifiable. Voir <<XVTR_TABLE>>.
+|===
+
+S'applique lorsque vous cliquez sur *OK*, sans redémarrage.

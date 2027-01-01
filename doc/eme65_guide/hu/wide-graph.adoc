@@ -1,0 +1,142 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[EME65 Wide Graph,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+A menu:View[Wide Waterfall] nyitja meg; az EME65 induláskor mindig
+megnyitja.
+
+* A *felső vízesés* a vételi ablakot mutatja: frekvenciaskálája kHz az
+egész MHz fölött. A QSO-frekvenciát egy zöld osztásjel jelöli.
+* Az *alsó vízesés* nagyított nézet a QSO-frekvencia körül, skálája az
+eltolás (DF) Hz-ben.
+* A jobb alsó címke az Rx és a Tx frekvenciát mutatja.
+
+[[WIDE_GRAPH_CONTROLS]]
+=== Kezelőszervek
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*SR*
+|A mintavételi sebesség kHz-ben (96, 128, 192 vagy 256).
+
+|*Offset*
+|Eltolja a megjelenített ablakot, -24 és +24 kHz között a középhez képest.
+
+|*Span*
+|Az ablak szélessége, legalább 50 kHz; a felső határ 96 kHz-es mintavételnél 90,
+128 kHz-nél 125, 192 kHz-nél 190, 256 kHz-nél 250 kHz (alapértelmezés 60). A *Span* és az *Offset* azt az ablakot is
+kijelöli, amelyet az EME65 dekódol: az azon kívüli jelek nem kerülnek
+dekódolásra.
+
+|*N Avg*
+|Vízesés-soronként átlagolt spektrumok száma (1-20, alapértelmezés 10).
+
+|*Gain*, *Zero*
+|A vízesés kontrasztja és fényereje.
+
+|*Auto Zero*
+|A *Zero* értéket az aktuális zajszintből állítja be.
+
+|*2D Spectrum*
+|Az alsó panelen a nagyított vízesés helyett vonalként mutatja a
+szélessávú spektrumot.
+
+|*Lock Tx=Rx Freq*
+|A Tx frekvenciát a QSO-frekvencián tartja.
+
+|*Force Center Freq (MHz)* és a mező
+|A bemenet által jelentett frekvencia helyett a mezőbe írt frekvenciát
+használja az ablak közepeként. FlexRadio (saját panadapterek), RTL-SDR és
+SDRplay bemenetnél a mező mindig szerkeszthető: ez a vevő frekvenciája;
+írjon be újat, és az áthangoláshoz nyomja meg a kbd:[Enter] billentyűt.
+
+|*Set Rx Freq*
+|Csak Si570 vevőknél (lásd <<SETTINGS_SI570>>): az Si570-et a rögzített
+középfrekvenciára hangolja.
+
+|*Show callsigns*
+|Megjeleníti a dekódolt hívójeleket a felső vízesésen a frekvenciájukon
+(alapértelmezésben bekapcsolva, a menu:View[Show callsigns on Waterfall]
+menüpont is ezt teszi). A Q65 címkék sárgák, a JT65 címkék ciánkékek; a
+*DX Call* piros, a CQ-hívások zöld hátteret kapnak. Egy címkére kattintva
+kiválasztja az állomást (lásd <<CLICK_ACTIONS>>).
+
+|*x TR*
+|Hány periódusig marad meg egy címke az állomás utolsó dekódolása után
+(1-5, alapértelmezés 5).
+
+|*Clear*
+|Eltávolít minden címkét. A következő dekódolásokkal visszatérnek.
+|===
+
+A címkék megjelenését (átlátszóság, betűméret, helyzet) a *View* menüben
+lehet beállítani (<<MENU_VIEW>>).
+
+[[WIDE_GRAPH_MOUSE]]
+=== Egér és billentyűk
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Kattintás a felső vízesésen vagy a skáláján
+|Beállítja a QSO-frekvenciát (egész kHz). Bekapcsolt
+menu:Decode[Allow re-decoding of past 3 periods] mellett egy korábbi
+periódus sorára kattintva azt a periódust választja ki a *Decode*
+számára.
+
+|Jobb kattintás a felső vízesésen
+|Beállítja a Tx frekvenciát (hacsak nincs bekapcsolva a *Lock Tx=Rx
+Freq*).
+
+|Dupla kattintás a felső vízesésen
+|Beállítja a QSO-frekvenciát, a DF-et 0-ra, a *Tol* értéket 500 Hz-re, és
+azonnal ott dekódol. A WS-t is oda hangolja (lásd <<WS_TUNE>>).
+
+|Kattintás az alsó vízesésen
+|Beállítja a DF eltolást. Jobb kattintás: a Tx eltolást.
+
+|Dupla kattintás az alsó vízesésen
+|Beállítja a DF-et, és a QSO-frekvencia + DF értéken dekódol, legfeljebb
+100 Hz-es *Tol* értékkel. Bekapcsolt menu:Decode[Keep last period in RAM]
+mellett az utoljára dekódolt periódust dekódolja újra, az Ön *Tol*
+értékével. A WS-t is oda hangolja (lásd <<WS_TUNE>>).
+
+|Kattintás / dupla kattintás egy hívójel-címkén
+|Kiválasztja az állomást / az *Enable Tx* gombot is bekapcsolja (lásd
+<<CLICK_ACTIONS>>).
+
+|Egérgörgő a felső vízesés fölött
+|Nagyít és kicsinyít az egérmutató körül (lépések: 5, 10, 20, 30, 48, 96,
+192 kHz).
+
+|Húzás a felső skálán
+|Elmozdítja a nézetet.
+
+|kbd:[+] / kbd:[-]
+|Nagyítás / kicsinyítés a közép körül.
+
+|kbd:[Left] / kbd:[Right]
+|Mozgatás a nézet tizedével (kbd:[Shift] billentyűvel: felével).
+
+|kbd:[PgUp] / kbd:[PgDn]
+|Mozgatás egy teljes nézettel.
+
+|kbd:[Home]
+|Vissza a teljes ablakhoz.
+
+|kbd:[F11] / kbd:[F12]
+|A DF-et lefelé / felfelé mozgatja az 5 Hz következő többszörösére.
+|===
+
+Ha az egérmutatót a vízesés fölött tartja, megjelenik az alatta lévő
+frekvencia.
+
+NOTE: A nagyítás csak a képet változtatja meg. Az EME65 továbbra is azt
+az ablakot dekódolja, amelyet a *Span* és az *Offset* kijelöl; nagyított
+állapotban ezt a címsor jelzi, például "Wide Graph - view 20 kHz (decoding
+60 kHz, Home = back)". A nagyítóbillentyűk a vízesésre kattintás vagy egy
+görgőlépés után működnek.

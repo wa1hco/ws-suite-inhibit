@@ -8,7 +8,9 @@ List, Whitelist, Territories) are set on menu:File[Settings > Filters],
 see <<SETTINGS_FILTERS>>. All filters can be combined. The *BP* checkbox
 on the main window bypasses them with one click. While a *Hide* filter
 is on, the status label turns cyan and reads "Receiving, Filters On"
-(green "Receiving, Filters bypassed" with *BP*).
+(green "Receiving, Filters bypassed" with *BP*). Messages with the
+callsign in *DX Call* pass the *Hide* items for stations worked before on
+band, territories and continents (see <<MAIN_FILTERS>>).
 
 [cols="2,5",options="header"]
 |===
@@ -45,10 +47,10 @@ territory. Once you enter a territory, the item shows its name
 |Hides all stations from that continent. Handy for showing only DX.
 
 |*Highlight callsigns worked before on band*
-|Grey background for calls already worked on this band.
+|Gray background for calls already worked on this band.
 
 |*Highlight callsigns worked today or yesterday*
-|Yellow on dark grey for calls logged today (or yesterday).
+|Yellow on dark gray for calls logged today (or yesterday).
 
 |*Highlight callsigns from Ignore List*
 |Yellow on dark red for calls on the Ignore List.
@@ -81,7 +83,9 @@ WS shows only the items that apply to the current mode. Some need
 
 |*Deep*
 |Best sensitivity, slower, with a slightly higher chance of false decodes.
-Greyed out in Echo, FreqCal and JT65 with VHF features.
+Grayed out in Echo, FreqCal and JT65 with VHF features.
+
+In JTTY, RTTY, PSK and CW the depth has no effect.
 
 |*Use multithreaded FT8 decoder*
 |FT8 only. Runs several decoder threads in parallel. On a busy band this
@@ -155,7 +159,9 @@ Call, the DX Grid and `CALL3.TXT`.
 |*Enable AP*
 |The first of the two items. FT8 only: a priori (AP) decoding, which
 uses your call, the DX Call and the QSO state to find weaker messages.
-AP decodes are marked `a1` ... `a8`.
+AP decodes are marked `a1` ... `a8`. Calls with `/P` or `/R` get the full
+AP help (also in Q65). In FT8, FT4 and FST4, AP also recognizes the RR73
+that WSJT-X 3.3 sends in a different internal form.
 
 |*Enable AP*
 |The second item. JT65 with VHF features only: AP decoding for JT65.
@@ -165,14 +171,19 @@ AP decodes are marked `a1` ... `a8`.
 |After a successful decode within *F Tol* of the Rx frequency, clears
 the average so the next message starts clean.
 
-|*Accept WS-MAP/EME65 click events*
-|Q65 and JT65 with VHF features (default on). Clicking a station in
-WS-MAP or EME65 sets the DX Call, grid, frequency and period in WS.
-With *Double-click on call sets Tx enable* on, a double-click also starts the QSO. It also
-brings in the decodes that EME65 forwards.
+|*Connect WS with WS-MAP/EME65*
+|Every mode (default on). The whole link to the WS-MAP or EME65 instance
+chosen under *WS-MAP/EME65 source*: WS-MAP's receiver follows the WS dial,
+and clicking a station in WS-MAP or EME65 sets the DX Call, grid, frequency
+and period in WS (Q65 and JT65 with VHF features; WS-MAP's FT8/FT4-wide
+clicks in any mode). With *Double-click on call sets Tx enable* on, a
+double-click also starts the QSO. It also brings in the decodes that WS-MAP
+and EME65 forward. Off, this WS instance exchanges nothing with WS-MAP or
+EME65. Switch it off in a second instance, one that hops bands for example,
+so it cannot move the receiver of the WS-MAP your first instance works with.
 
 |*Claim WS-MAP*
-|Shown when click events are accepted. If several WS instances watch
+|Shown when connected (Q65 and JT65 with VHF features). If several WS instances watch
 the same WS-MAP/EME65 source, only the instance holding the claim acts
 on clicks. A claim is dropped automatically if its instance stops
 refreshing it for 10 s. The *Claim WS-MAP* button on the main window does the same.
@@ -182,19 +193,53 @@ a|*WS-MAP/EME65 source*
 image::menu-Decode-QMAP_source.png[WS-MAP/EME65 source submenu]
 a|Which WS-MAP or EME65 instance WS listens to.
 
-* *Auto* (default) and *1*: the default instance (Instance ID 1 or
-unset in the WS-MAP settings). Use this with a single WS-MAP.
+The menu shows what is running on each Instance ID right now, for example
+_EME65 - 144_, and which other WS is using it.
+
+* *1* (default): right for one WS with one WS-MAP or EME65.
 * *2*, *3*, *4*: only the instance with that Instance ID.
 
 Changing the source releases any claim. The change takes effect at once;
 restarting WS afterwards is recommended.
+
+|*Send double-clicks to other WS instances*
+|A double-click on a decode in this WS is also handed to the other WS
+instances on this computer that accept double-clicks. Useful with a second
+instance that only listens, for example on an SDR.
+
+|*Accept double-clicks from other WS instances*
+|A double-click made in another WS instance on this computer works here
+too, as if made here: dial, *DX Call*, *DX Grid*, Tx period and messages
+(same mode only).
+
+|*One Tx at a time with other WS instances*
+|For two or more WS instances that key one radio, for example H and V pol
+in EME. *Enable Tx* in one of them turns *Enable Tx* off in every other WS
+instance that has this ticked, on this computer and on the local network.
+A transmission that is already running finishes. WS also reports its own Tx
+to the N6NU SDR bridges, so a bridge with *Pause RX when another bridge transmits*
+pauses while WS transmits.
+
+|*Send my dial to other WS instances*
+|For H/V receiving with two WS instances (V follows H). Tick this in the H
+instance, the one that runs Doppler tracking. WS then sends the Rx dial its rig
+reports, Doppler correction included, to the other WS instances on this computer
+and on the local network, at every change and every 2 s.
+
+|*Follow the dial of another WS instance...*
+|Tick this in the V instance and pick the H instance from the list of instances
+that send their dial. This WS then sets its rig to the dial of the H instance
+whenever it changes, Doppler correction included. Turn Doppler tracking off
+here; the H instance does it for both. It follows only on the same band and not
+while this WS transmits. H and V can run on one computer or on two computers on
+the same local network.
 
 |*Disable clicks on waterfall*
 |JT65 and Q65 with VHF features. Protects your Rx/Tx offsets from accidental
 clicks on the waterfall. Hold kbd:[Alt] to click anyway.
 
 |*Hide AP information*
-|FT8 only. Removes the `a1` ... `a9` and `?` marks from displayed decodes.
+|FT8 only. Removes the `a1` ... `a8` and `?` marks from displayed decodes.
 
 |*Reduce false decodes*
 |FT8, not in special operating modes. Drops weak decodes that look
@@ -206,6 +251,9 @@ if the calls are not in `ALLCALL7.TXT` and do not look like valid callsigns.
 |*Full Duplex Mode*
 |Keeps receiving and decoding while you transmit, e.g. with audio from a
 second receiver or a WebSDR. Works for FT8, FT4, Q65, MSK144 and the other modes.
+WS then records with a larger sound card buffer (about one second), so the
+received audio is not interrupted when a transmission ends (for example
+your own signal coming back from QO-100).
 |===
 
 [[MENU_MODE]]
@@ -214,7 +262,8 @@ second receiver or a WebSDR. Works for FT8, FT4, Q65, MSK144 and the other modes
 image::menu-Mode.png[Mode menu]
 
 Selects the operating mode. The menu is locked while you transmit. For
-details of each mode, see the WSJT-X User Guide.
+details of the WSJT-X modes, see the WSJT-X User Guide; RTTY, PSK and CW
+are described in <<CONVERSATIONAL_MODES>>.
 
 [cols="2,5",options="header"]
 |===
@@ -245,8 +294,31 @@ details of each mode, see the WSJT-X User Guide.
 |EME, ionospheric and rain scatter on VHF to microwaves. Submodes A-E,
 periods 15-300 s. Used with WS-MAP.
 
+|*FSK441*
+|Classic meteor scatter mode (15 or 30 s periods), compatible with MSHV.
+Right-click the *MSK* button to switch to it. With *IARU Region* 1 or
+*All*, WS uses the Region 1 standard messages (`26 26`, `R26 R26`,
+`RRRR RRRR`). Band Activity shows the width of each ping in ms and its
+report in the columns *Width* and *Rpt*; as in MSK144, the azimuth line
+under *DX Grid* also shows the better hot spot (*A* or *B*) and the
+elevation (*El*).
+
+|*JTTY*
+|Keyboard mode like RTTY, for contests and chats, without fixed T/R
+periods. From WSJT-X 3.2. See <<JTTY>>.
+
 |*MSK144*
 |Meteor scatter on 6 m and 2 m.
+
+|*PSK/QPSK*
+|PSK31 and the faster PSK and QPSK submodes, the classic keyboard mode for
+chats. See <<PSK_MODE,Keyboard modes: PSK>>.
+
+|*RTTY*
+|Standard 45.45 Bd RTTY, for contests and chats. See <<RTTY_MODE,Keyboard modes: RTTY>>.
+
+|*CW*
+|Morse, with a neural-network or a classic decoder. See <<CW_MODE,Keyboard modes: CW>>.
 
 |*FST4W*
 |WSPR-like beacon mode for LF/MF, periods 2-30 min.
@@ -259,6 +331,10 @@ periods 15-300 s. Used with WS-MAP.
 
 |*FreqCal*
 |Frequency calibration of your rig. See <<MENU_TOOLS>>.
+
+|*PI4*
+|Receives the Next Generation Beacons designed by OZ2M, 10 m and up
+(receive only). See <<PI4_MODE>>.
 |===
 
 [[MENU_TOOLS]]

@@ -49,10 +49,10 @@ if (POLICY CMP0075)
 endif ()
 
 project (wsjtx
-  VERSION 3.2.1.0
+  VERSION 3.3.0.0
   LANGUAGES C CXX Fortran
   )
-set (PROJECT_DESCRIPTION "WS: Weak Signal Digital Modes Suite")
+set (PROJECT_DESCRIPTION "WS - Weak Signal Digital Mode Suite")
 set (CMAKE_PROJECT_DESCRIPTION ${PROJECT_DESCRIPTION})
 set (CMAKE_AUTOUIC ON)
 
@@ -252,6 +252,7 @@ set (wsjt_qt_CXXSRCS
   Transceiver/PollingTransceiver.cpp
   Transceiver/HamlibTransceiver.cpp
   Transceiver/TCITransceiver.cpp
+  Transceiver/FlexRadioTransceiver.cpp
   Transceiver/HRDTransceiver.cpp
   Transceiver/DXLabSuiteCommanderTransceiver.cpp
   TxInhibit/TxInhibitGate.cpp
@@ -341,6 +342,15 @@ set (wsjtx_CXXSRCS
   widgets/astro.cpp
   widgets/messageaveraging.cpp
   widgets/activeStations.cpp
+  widgets/HeardByWindow.cpp
+  Network/PskrMqtt.cpp
+  Network/WsDialLink.cpp
+  Network/WsTxLink.cpp
+  logbook/EmeCabrillo.cpp
+  logbook/AdifLog.cpp
+  widgets/DaysCalendar.cpp
+  widgets/EmeCabrilloDialog.cpp
+  widgets/LogBookWindow.cpp
   widgets/colorhighlighting.cpp
   widgets/SuggestedFrequenciesDialog.cpp
   WSPR/WsprTxScheduler.cpp
@@ -356,8 +366,23 @@ set (wsjtx_CXXSRCS
   widgets/qsymonitor.cpp
   widgets/LanguageMenu.cpp
   widgets/mainwindow_jtty.cpp
+  lib/conv/ConversationalCallsignReporter.cpp
   Modulator/JttyTxStream.cpp
   widgets/MMTTYIF.cpp
+  widgets/RttyDecoder.cpp
+  lib/rtty/rtty_baudot.cpp
+  lib/rtty/rtty_fftfilt.cpp
+  lib/rtty/rtty_filters.cpp
+  lib/rtty/rtty_modem.cpp
+  lib/rtty/rtty_multi_demod.cpp
+  lib/rtty/rtty_shaper.cpp
+  PskDecoder.cpp
+  CwDecoder.cpp
+  lib/psk/psk_varicode.cpp
+  lib/psk/psk_viterbi.cpp
+  lib/psk/psk_modem.cpp
+  lib/psk/psk_carrier_detector.cpp
+  lib/psk/psk_browser.cpp
   )
 
 if (${CMAKE_CXX_COMPILER_ID} MATCHES "Clang")
@@ -387,10 +412,26 @@ if (WIN32)
     killbyname.cpp
     )
 
+  # optional OmniRig 2.x / MultiRig.Net support (up to four rigs): the
+  # type library ships with the source tree (Transceiver/OmniRig2.tlb,
+  # taken from MultiRig.Net, MPL-2.0); -DOMNIRIG2_TYPE_LIB=<path> overrides
+  # it. Without a type library the MultiRig transceivers are not built.
+  if (NOT OMNIRIG2_TYPE_LIB)
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Transceiver/OmniRig2.tlb)
+      set (OMNIRIG2_TYPE_LIB ${CMAKE_CURRENT_SOURCE_DIR}/Transceiver/OmniRig2.tlb)
+    endif ()
+  endif ()
+
   set (wsjt_qt_CXXSRCS
     ${wsjt_qt_CXXSRCS}
     Transceiver/OmniRigTransceiver.cpp
     )
+  if (OMNIRIG2_TYPE_LIB)
+    set (wsjt_qt_CXXSRCS
+      ${wsjt_qt_CXXSRCS}
+      Transceiver/OmniRig2Transceiver.cpp
+      )
+  endif ()
 endif (WIN32)
 
 set (wsjt_FSRCS
@@ -602,6 +643,7 @@ set (wsjt_FSRCS
   lib/decode_msk144.f90
   lib/ft4/ft4sim.f90
   lib/ft4/ft4sim_mult.f90
+  lib/ft4/ft2sim.f90
   lib/ft4/ft4_downsample.f90
   lib/77bit/my_hash.f90
   lib/wsprd/osdwspr.f90
@@ -777,7 +819,11 @@ set_source_files_properties (lib/slasubs.f PROPERTIES COMPILE_FLAGS -O2)
 # the program includes is C++11-clean, so nothing else changes.
 set_source_files_properties (Modulator/JttyPcmFifo.cpp Audio/TxAudioQueue.cpp
   DecDataMutex.cpp Modulator/JttyTxStream.cpp widgets/MMTTYIF.cpp
-  widgets/mainwindow_jtty.cpp PROPERTIES COMPILE_FLAGS -std=gnu++17)
+  widgets/mainwindow_jtty.cpp widgets/RttyDecoder.cpp PskDecoder.cpp CwDecoder.cpp lib/rtty/rtty_baudot.cpp
+  lib/rtty/rtty_fftfilt.cpp lib/rtty/rtty_filters.cpp lib/rtty/rtty_modem.cpp
+  lib/rtty/rtty_multi_demod.cpp lib/rtty/rtty_shaper.cpp PROPERTIES COMPILE_FLAGS -std=gnu++17)
+# WS's FlexRadio rig uses the shared Flex driver (flexradio/, C++17)
+set_source_files_properties (Transceiver/FlexRadioTransceiver.cpp PROPERTIES COMPILE_FLAGS -std=gnu++17)
 
 set (ka9q_CSRCS
   lib/ftrsd/decode_rs.c
@@ -863,6 +909,10 @@ set (wsjtx_UISRCS
   widgets/fastgraph.ui
   widgets/messageaveraging.ui
   widgets/activeStations.ui
+  widgets/HeardByWindow.ui
+  widgets/LogBookWindow.ui
+  widgets/LogBookFields.ui
+  widgets/LogBookStats.ui
   widgets/widegraph.ui
   widgets/logqso.ui
   Configuration.ui
@@ -1018,6 +1068,15 @@ if (WIN32)
   endif (NOT AXSERVER)
   string (REPLACE "\"" "" AXSERVER ${AXSERVER})
   file (TO_CMAKE_PATH ${AXSERVER} AXSERVERSRCS)
+
+  # optional: OmniRig 2.x / MultiRig (four rigs) COM interface, generated in namespace OmniRig2
+  if (OMNIRIG2_TYPE_LIB)
+    file (TO_CMAKE_PATH "${OMNIRIG2_TYPE_LIB}" OMNIRIG2_TLB_SRC)
+    message (STATUS "Using OmniRig 2.x type library: ${OMNIRIG2_TLB_SRC}")
+    # copy under a fixed name so that dumpcpp output is OmniRig2.h/.cpp
+    configure_file ("${OMNIRIG2_TLB_SRC}" "${CMAKE_CURRENT_BINARY_DIR}/OmniRig2.tlb" COPYONLY)
+    set (OMNIRIG2_TLB "${CMAKE_CURRENT_BINARY_DIR}/OmniRig2.tlb")
+  endif ()
 endif ()
 
 
@@ -1328,6 +1387,8 @@ if (EXISTS ${CMAKE_SOURCE_DIR}/tests AND IS_DIRECTORY ${CMAKE_SOURCE_DIR}/tests)
   enable_testing ()
   add_subdirectory (tests)
 endif ()
+add_subdirectory (lib/fsk441)
+add_subdirectory (lib/pi4)
 
 # build a library of package functionality (without and optionally with OpenMP support)
 add_library (wsjt_cxx STATIC ${wsjt_CSRCS} ${wsjt_CXXSRCS})
@@ -1453,6 +1514,17 @@ target_link_libraries (sjtty_qrm wsjt_fort wsjt_cxx)
 add_executable (rjtty lib/jtty/rjtty.f90)
 target_link_libraries (rjtty wsjt_fort wsjt_cxx)
 
+# WS-MAP JTTY-wide: streaming decoder, one process per slice (lib/jtty/jttyskim.cpp)
+add_executable (jttyskim lib/jtty/jttyskim.cpp)
+target_link_libraries (jttyskim wsjt_fort wsjt_cxx)
+
+# WS-MAP RTTY-wide: jttyskim's twin on lib/rtty (lib/rtty/rttyskim.cpp)
+add_executable (rttyskim lib/rtty/rttyskim.cpp lib/rtty/rtty_baudot.cpp lib/rtty/rtty_fftfilt.cpp
+  lib/rtty/rtty_filters.cpp lib/rtty/rtty_modem.cpp lib/rtty/rtty_multi_demod.cpp lib/rtty/rtty_shaper.cpp)
+set_target_properties (rttyskim PROPERTIES CXX_STANDARD 17)
+target_include_directories (rttyskim PRIVATE ${FFTW3_INCLUDE_DIRS})   # JTSDK keeps fftw3.h outside the compiler's paths
+target_link_libraries (rttyskim ${FFTW3_LIBRARIES})
+
 add_executable (sfoxsim lib/superfox/sfoxsim.f90)
 target_link_libraries (sfoxsim wsjt_fort wsjt_cxx)
 
@@ -1470,6 +1542,9 @@ target_link_libraries (ft4sim wsjt_fort wsjt_cxx)
 
 add_executable (ft4sim_mult lib/ft4/ft4sim_mult.f90)
 target_link_libraries (ft4sim_mult wsjt_fort wsjt_cxx)
+
+add_executable (ft2sim lib/ft4/ft2sim.f90)
+target_link_libraries (ft2sim wsjt_fort wsjt_cxx)
 
 add_executable (fst4sim lib/fst4/fst4sim.f90)
 target_link_libraries (fst4sim wsjt_fort wsjt_cxx)
@@ -1627,6 +1702,9 @@ qt5_add_resources (wsjtx_RESOURCES_RCC
 if (WIN32)
   include (QtAxMacros)
   wrap_ax_server (GENAXSRCS ${AXSERVERSRCS})
+  if (OMNIRIG2_TLB)
+    wrap_ax_server (GENAXSRCS ${OMNIRIG2_TLB} OPTIONS -n OmniRig2)
+  endif ()
 endif (WIN32)
 
 #
@@ -1643,8 +1721,12 @@ add_library (wsjt_qt STATIC ${wsjt_qt_CXXSRCS} ${wsjt_qt_GENUISRCS} ${GENAXSRCS}
 # set wsjtx_udp exports to static variants
 target_compile_definitions (wsjt_qt PUBLIC UDP_STATIC_DEFINE)
 target_link_libraries (wsjt_qt Hamlib::Hamlib Boost::log qcp Qt5::Widgets Qt5::Network Qt5::Sql Qt5::WebSockets Qt5::SerialPort)
+target_link_libraries (wsjt_qt flexradio Qt5::Multimedia)   # the FlexRadio rig (Transceiver/FlexRadioTransceiver: driver, Modulator)
 if (WIN32)
   target_link_libraries (wsjt_qt Qt5::AxContainer Qt5::AxBase)
+  if (OMNIRIG2_TLB)
+    target_compile_definitions (wsjt_qt PRIVATE WSJT_OMNIRIG2)
+  endif ()
 endif (WIN32)
 
 # build a library of package Qt functionality used in Fortran utilities
@@ -1707,8 +1789,10 @@ endif (${OPENMP_FOUND} OR APPLE)
 # if (NOT APPLE)
   find_package (Portaudio REQUIRED)
 # endif (NOT APPLE)
+  add_subdirectory (flexradio)
   add_subdirectory (map65)
   add_subdirectory (qmap)
+  add_subdirectory (lib/cw)
 
 # Windows KEY-agent GUI stand-in (native .exe; no Python). bin/inhibit-test-gui.exe
 if (WIN32)
@@ -1752,6 +1836,9 @@ set_target_properties (wsjtx PROPERTIES
 # Binary is ws.exe; the CMake target keeps its old name so the many
 # target_link_libraries (wsjtx ...) references below need no churn.
 set_target_properties (wsjtx PROPERTIES OUTPUT_NAME ws)
+
+# ws needs jt9 at run time; building wsjtx must always produce jt9 too.
+add_dependencies (wsjtx jt9)
 target_include_directories (wsjtx PRIVATE ${FFTW3_INCLUDE_DIRS})
 if ((NOT ${OPENMP_FOUND}) OR APPLE)
   target_link_libraries (wsjtx wsjt_fort)
@@ -1772,7 +1859,7 @@ else ()
       )
   endif ()
 endif ()
-target_link_libraries (wsjtx Qt5::SerialPort wsjt_cxx wsjt_qt wsjt_qtmm ${FFTW3_LIBRARIES} ${LIBM_LIBRARIES})
+target_link_libraries (wsjtx Qt5::SerialPort wsjt_cxx wsjt_qt wsjt_qtmm fsk441 pi4 ${FFTW3_LIBRARIES} ${LIBM_LIBRARIES} cw_modem)
 
 # make a library for WSJT-X UDP servers
 # add_library (wsjtx_udp SHARED ${UDP_library_CXXSRCS})
@@ -1890,7 +1977,7 @@ install (TARGETS udp_daemon message_aggregator wsjtx_app_version
   BUNDLE DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
   )
 
-install (TARGETS jt9 wsprd fmtave fcal fmeasure
+install (TARGETS jt9 wsprd fmtave fcal fmeasure jttyskim rttyskim
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
   BUNDLE DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
   )
@@ -1989,9 +2076,53 @@ if (WIN32)
     contrib/tls/libcrypto-1_1.dll
     contrib/tls/libssl-1_1-x64.dll
     contrib/tls/libcrypto-1_1-x64.dll
+    contrib/onnx/onnxruntime.dll
+    contrib/rtlsdr/rtlsdr.dll
     DESTINATION ${CMAKE_INSTALL_BINDIR}
     #COMPONENT runtime
   )
+
+  # The Visual C++ runtime of onnxruntime.dll, from the redistributable of
+  # the toolset it was built with (14.44, see contrib/onnx/README.txt).
+  # Without them it takes the one in System32, and an older one there (a new
+  # notebook as it came from the maker) ended the program as CW started:
+  # DJ7YP via DL1SUZ, 2026-11-24. Loaded first from the folder of
+  # onnxruntime.dll. x64 only, like onnxruntime.dll: in a 32-bit program's
+  # folder they would be taken instead of its own.
+  if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+    install (FILES
+      contrib/onnx/msvcp140.dll
+      contrib/onnx/msvcp140_1.dll
+      contrib/onnx/vcruntime140.dll
+      contrib/onnx/vcruntime140_1.dll
+      DESTINATION ${CMAKE_INSTALL_BINDIR}
+      #COMPONENT runtime
+    )
+  endif ()
+
+  # The OpenSSL 3 runtime, when the build host's Qt uses it. Qt5Network loads
+  # OpenSSL through QLibrary at run time, so it appears in no import table and
+  # the runtime-dependency scan that collects the Qt DLLs cannot see it; the
+  # 1_1 pair above is the copy upstream ships for its own Qt build. Without
+  # it QSslSocket::supportsSsl() is false and every https request fails with
+  # "TLS initialization failed" -- LiveCQ and PSK Reporter uploads included,
+  # while the program itself looks healthy. It was being copied into the
+  # installer by hand, which is one step too easy to forget. Guarded by
+  # EXISTS, so a Qt built for OpenSSL 1.1 (JTSDK's Qt 5.12) is unaffected:
+  # nothing is added, and it loads the 1_1 pair above. N6NU, 2026-11-01.
+  get_target_property (_qt_core_dll Qt5::Core IMPORTED_LOCATION_RELEASE)
+  if (NOT _qt_core_dll)
+    get_target_property (_qt_core_dll Qt5::Core LOCATION)
+  endif ()
+  get_filename_component (_qt_bin_dir "${_qt_core_dll}" DIRECTORY)
+  foreach (_tls_dll libssl-3-x64.dll libcrypto-3-x64.dll)
+    if (EXISTS "${_qt_bin_dir}/${_tls_dll}")
+      install (FILES "${_qt_bin_dir}/${_tls_dll}"
+        DESTINATION ${CMAKE_INSTALL_BINDIR}
+        #COMPONENT runtime
+      )
+    endif ()
+  endforeach ()
 endif (WIN32)
 
 #

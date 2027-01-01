@@ -8,6 +8,7 @@
 #include <QIcon>
 #include <QCoreApplication>
 #include <QSettings>
+#include <QProcess>
 #include <QTcpSocket>
 #include <QHostAddress>
 #include <QByteArray>
@@ -21,6 +22,7 @@
 #include "mainwindow.h"
 #include "qmap_runtime_config.h"
 #include "runtime_paths.h"
+#include "logfile.h"
 #include "wsjtx_config.h"   // fortran_charlen_t
 
 extern "C" {
@@ -29,7 +31,7 @@ extern "C" {
 
   void _gfortran_set_args(int argc, char *argv[]);
   void _gfortran_set_convert(int conv);
-  void ftninit_(void);
+  void ftninit_(char const* alld, fortran_charlen_t len);
   void fftbig_(float dd[], int* nfft);
   void jpl_setup_(char* fname, fortran_charlen_t len);
 }
@@ -220,6 +222,8 @@ namespace qmap_runtime {
 // main() entry, read by widegraph's auto-relaunch so the new instance
 // lands in the same INI as the dying parent.
 QString g_config_path;
+QString g_rig_name;
+bool g_relaunch = false;
 
 // Active --decode-log path (empty = no logging). When set, each
 // decode that lands in the WideGraph's decoded-text browser also
@@ -257,7 +261,12 @@ int main(int argc, char *argv[])
   // extracted (and stripped from argv) here; resolved into an actual path
   // further below, once QApplication exists — QCoreApplication::applicationDirPath()
   // returns empty before the app object is constructed.
-  const QString rig_name_arg = extractFlagFromArgv(argc, argv, "--rig-name", "-rig-name");
+  QString rig_name_arg = extractFlagFromArgv(argc, argv, "--rig-name", "-rig-name");
+  // WS's short form too (`ws -r FT991`), so the same arguments work for both
+  {
+    const QString r = extractFlagFromArgv(argc, argv, "-r", "-r");
+    if (rig_name_arg.isEmpty()) rig_name_arg = r;
+  }
   qmap_runtime::g_decode_log_path = extractFlagFromArgv(argc, argv,
                                                        "--decode-log",
                                                        "-decode-log");
@@ -300,7 +309,7 @@ int main(int argc, char *argv[])
   // Override programs executable basename as application name. Must happen
   // BEFORE qmapDataDir(): AppLocalDataLocation is derived from this name.
   a.setApplicationName ("WSMAP");
-  a.setApplicationVersion ("1.0");
+  a.setApplicationVersion ("2.0");
 
   // Window, task bar and alt-tab icon. Set here rather than left to the
   // platform finding the executable's icon resource, which only Windows has.
@@ -318,6 +327,10 @@ int main(int argc, char *argv[])
   // Resolve --rig-name into an actual --config path now that
   // QCoreApplication::applicationDirPath() is valid. --config wins if
   // both were given (it's the more specific, explicit form).
+  if (!rig_name_arg.isEmpty()
+      && !rig_name_arg.contains(QRegularExpression{R"([\\/,])"})) {
+    qmap_runtime::g_rig_name = rig_name_arg;
+  }
   if (!rig_name_arg.isEmpty()) {
     if (!qmap_runtime::g_config_path.isEmpty()) {
       std::fprintf(stderr, "[qmap] both --config and --rig-name given; --config wins (%s)\n",
@@ -339,8 +352,8 @@ int main(int argc, char *argv[])
 
   // Resolve the settings file BEFORE the Fortran init: the instance ID stored
   // inside it selects the instance-<ID>/ work dir that must be the cwd by the
-  // time ftninit_() opens its relative work files (timer.out / all_qmap.txt /
-  // red.dat). An explicit --config path is used verbatim (no migration).
+  // time ftninit_() opens its relative work files (timer.out, red.dat; and
+  // all_qmap.txt for instances 2-4). An explicit --config path is used verbatim (no migration).
   const QString settings_filename = !qmap_runtime::g_config_path.isEmpty()
       ? qmap_runtime::g_config_path
       : qmapSettingsFile(QCoreApplication::applicationDirPath(), dataDir);
@@ -361,11 +374,27 @@ int main(int argc, char *argv[])
     }
   }
 
+  // wsmap.log beside all_qmap.txt: the data directory for instance 1,
+  // instance-N/ for 2-4. File > Write log file, on unless switched off.
+  {
+    const int id = qmapInstanceId(settings_filename);
+    wsmaplog::setPath(QDir {id == 1 ? dataDir : instanceDir}.absoluteFilePath("wsmap.log"));
+    QSettings peek {settings_filename, QSettings::IniFormat};
+    if (peek.value("Common/LogFile", true).toBool()) wsmaplog::start();
+  }
+
 // Initialize libgfortran (cwd is the instance work dir now, so ftninit's
 // relative opens land there):
   _gfortran_set_args(argc, argv);
   _gfortran_set_convert(0);
-  ftninit_();
+  {
+    // Instance 1 writes all_qmap.txt in the data folder, like its wide-mode
+    // decodes; instances 2-4 in their own work folder (Uwe, 2026-11-15).
+    const QByteArray alld = qmapInstanceId(settings_filename) == 1
+        ? QDir::toNativeSeparators(QDir {dataDir}.absolutePath() + "/").toLocal8Bit()
+        : QByteArray {};
+    ftninit_(alld.constData(), alld.size());
+  }
 
   // Register the JPL ephemeris file for the astro Doppler chain: astro.f90
   // prefers MoonDopJPL over the legacy analytic MoonDop whenever this file
@@ -432,7 +461,14 @@ int main(int argc, char *argv[])
   // if a CLI/INI override is going to win. The advertised rate gets
   // captured in g_bridge_advertised_rate_hz so the WideGraph indicator
   // can warn about override-vs-bridge mismatches.
-  const int detected = detectBridgeRateViaLinradTcp(linrad_host, linrad_tcp_port);
+  // Built-in FlexRadio input ([Radio] input=flex): the DAX IQ rate is ours to
+  // choose and known before anything starts, and there is no bridge to ask.
+  const bool flex_input = settings.value("Radio/input", "network").toString() == "flex";
+  // Built-in RTL-SDR / SDRplay input ([Radio] input=rtl / sdrplay): a 96, 128, 192 or 256 kHz
+  // window, the Sample rate setting ([Linrad] sample_rate_mode; Auto = 192 kHz).
+  const bool rtl_input = settings.value("Radio/input", "network").toString() == "rtl"
+                      || settings.value("Radio/input", "network").toString() == "sdrplay";
+  const int detected = (flex_input || rtl_input) ? 0 : detectBridgeRateViaLinradTcp(linrad_host, linrad_tcp_port);
   qmap_runtime::setBridgeAdvertisedRateHz(detected);
 
   if (requested_rate > 0) {
@@ -446,6 +482,16 @@ int main(int argc, char *argv[])
     // Disagreement still surfaces as "cli" + the yellow mismatch
     // warning, so explicit-but-wrong overrides are loud.
     rate_source = (detected > 0 && detected == requested_rate) ? 3 : 1;
+  } else if (flex_input) {
+    active_rate = settings.value("Radio/flex_rate", 192000).toInt() == 96000 ? 96000 : 192000;
+    rate_source = 2;
+    std::fprintf(stderr, "[qmap] input: built-in FlexRadio, DAX IQ %d Hz\n", active_rate);
+  } else if (rtl_input) {
+    const int r = mode_str.toInt();
+    active_rate = (r == 96000 || r == 128000 || r == 192000 || r == 256000) ? r : 192000;
+    rate_source = 2;
+    std::fprintf(stderr, "[qmap] input: built-in %s, %d Hz window\n",
+                 settings.value("Radio/input").toString() == "rtl" ? "RTL-SDR" : "SDRplay", active_rate);
   } else if (mode_str != "auto") {
     int ini_rate = mode_str.toInt();
     if (ini_rate > 0 && ini_rate <= qmap_runtime::MAX_IQ_RATE_HZ) {
@@ -499,22 +545,30 @@ int main(int argc, char *argv[])
 
   // switch off as we share an Info.plist file with WSJT-X
   a.setAttribute (Qt::AA_DontUseNativeMenuBar);
-  MainWindow w {qmap_runtime::g_config_path};
-  w.show ();
-  QObject::connect (&a, &QApplication::lastWindowClosed, &a, &QApplication::quit);
-  auto result = a.exec ();
-
-  // clean up lazily initialized FFTW3 resources
+  int result;
   {
-    int nfft {-1};
-    int ndim {1};
-    int isign {1};
-    int iform {1};
-    // free FFT plan resources
-    four2a_ (nullptr, &nfft, &ndim, &isign, &iform, 0);
-    fftbig_(nullptr, &nfft);
+    MainWindow w {qmap_runtime::g_config_path};
+    w.show ();
+    QObject::connect (&a, &QApplication::lastWindowClosed, &a, &QApplication::quit);
+    result = a.exec ();
+  }   // the window, and with it the radio input, is gone here
+
+  if (qmap_runtime::g_relaunch) {
+    QStringList args;
+    if (!qmap_runtime::g_config_path.isEmpty()) args << "--config" << qmap_runtime::g_config_path;
+    if (!qmap_runtime::g_rig_name.isEmpty()) args << "--rig-name" << qmap_runtime::g_rig_name;
+    QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
   }
-  fftwf_forget_wisdom ();
-  fftwf_cleanup ();
+
+  // Mark a clean exit. Without this a crash and an orderly quit both end the
+  // log mid-stream and look the same; ~90 of the close-time FFTW crashes below
+  // were reported that way. A log whose last line is not this one means the
+  // process did not get here. DL1SUZ, 2026-10-31.
+  std::fprintf(stderr, "[wsmap] exiting cleanly, code %d\n", result);
+
+  // No FFTW teardown at exit. Destroying the plans and calling fftwf_cleanup()
+  // here bought nothing (the process ends and Windows frees it all) and was
+  // the only place WS-MAP ever crashed: about 90 reports since 2026-10-03, all
+  // on close, inside libfftw3f's plan destroy and its wisdom hash table.
   return result;
 }

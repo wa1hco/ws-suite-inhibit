@@ -18,7 +18,23 @@
 #include <QUrlQuery>
 #include <QEventLoop>
 #include <QDateTime>
+#include <QHash>
+#include <QSet>
+#include <QTime>
+#include <QSignalBlocker>
+#include <algorithm>
 #include <QString>
+
+namespace {
+// Base call: "<VK2CMP/P>" -> "VK2CMP" (longest '/' part, brackets dropped).
+QString baseCallOf(QString c)
+{
+  c = c.remove('<').remove('>').trimmed().toUpper();
+  QString best;
+  for (const QString &p : c.split('/')) if (p.size() > best.size()) best = p;
+  return best;
+}
+}
 #include <QThread>
 #include <QDebug>
 
@@ -44,6 +60,11 @@ Messages::Messages (QString const& settings_filename, QWidget * parent) :
   // since font-metric estimates have undershot the real render width twice
   // now -- prefer a bit of unused space over wrapped text.
   setGeometry (settings.value ("MessagesGeom", QRect {800, 400, 640, 400}).toRect ());
+  m_last3CQ = settings.value ("MessagesLast3CQ", true).toBool ();
+  {
+    QSignalBlocker block {ui->cbLast3CQ};
+    ui->cbLast3CQ->setChecked (m_last3CQ);
+  }
   ui->messagesTextBrowser->setStyleSheet( \
           "QTextBrowser { background-color : #000066; color : red; }");
   ui->messagesTextBrowser->clear();  
@@ -96,6 +117,7 @@ void Messages::closeEvent(QCloseEvent *event)
   QSettings settings {m_settings_filename, QSettings::IniFormat};
   SettingsGroup g {&settings, "MainWindow"};
   settings.setValue ("MessagesGeom", geometry ());
+  settings.setValue ("MessagesLast3CQ", m_last3CQ);
   settings.sync(); // Ensure data is written to disk 
   event->accept(); // Allow destruction 
 }   
@@ -286,8 +308,11 @@ void Messages::sendLiveCQData(QStringList decodeList) {
             } 
         }
         else {
-          continue; 
+          continue;
         }
+        // Never spot ourselves: with high power the own transmit leaks into
+        // the receiver and decodes (VK2CMP 11-28). WS has the same guard.
+        if (baseCallOf(callsign) == baseCallOf(m_myCall)) continue;
         if(mode.contains("JT65") || mode.contains("Q65")) {
           // One-character flags: '0' + 6 bits (slot 1-6, disk 8, 73 16,
           // RR73 32) -- the QSO-sequence position inferred by the RX decoder
@@ -418,6 +443,36 @@ void Messages::setText(QString t, QString t2)
 
   ui->messagesTextBrowser->clear();
   QStringList lines = t.split( "\n", SkipEmptyParts );
+
+  // "Last 3 CQs": a station calling CQ for many minutes fills the window with
+  // the same line (OK1DIX). Key = the message ("CQ OK1DIX JO60"), age = minutes
+  // since its UTC (raw columns 18-21); per key the 3 newest lines are shown,
+  // and the first of them shown gets "(+N)" for the N older ones left out. LiveCQ
+  // and PSK Reporter still get every line.
+  auto const cqKey = [](QString const& line) -> QString {
+    static QRegularExpression const ws {"\\s+"};
+    static QRegularExpression const mark {"^[#:][HV]?$"};      // ":" Q65, "#" JT65
+    QStringList const tk = line.split (ws, SkipEmptyParts);
+    if (tk.size () < 7 || tk.at (5) != "CQ") return {};
+    QStringList msg;
+    for (int i = 5; i < tk.size () && !mark.match (tk.at (i)).hasMatch (); ++i) msg << tk.at (i);
+    return msg.join (" ");
+  };
+  QTime const nowUtc = QDateTime::currentDateTimeUtc ().time ();
+  int const nowMin = nowUtc.hour () * 60 + nowUtc.minute ();
+  auto const ageMin = [nowMin](QString const& line) {
+    int const hhmm = line.mid (18, 4).toInt ();
+    return ((nowMin - (hhmm / 100 * 60 + hhmm % 100)) % 1440 + 1440) % 1440;
+  };
+  QHash<QString, QList<int>> cqAges;               // key -> ages of its lines
+  if (m_last3CQ) {
+    for (QString const& line : lines) {
+      QString const k = cqKey (line.mid (0, 81));
+      if (!k.isEmpty ()) cqAges[k].append (ageMin (line));
+    }
+    for (auto it = cqAges.begin (); it != cqAges.end (); ++it) std::sort (it->begin (), it->end ());
+  }
+  QSet<QString> cqMarked;                         // keys whose "(+N)" is out
   foreach( QString line, lines ) {
     QString t1=line.mid(0,81); //was 0,75
     int ncq=t1.indexOf(" CQ ");
@@ -429,7 +484,10 @@ void Messages::setText(QString t, QString t2)
       int i=t2.indexOf(caller);
       if(t2.mid(i-1,1)==" ") continue;
     }
-    int n=line.mid(61,2).toInt();  //was 55,2
+    // The age (0-3, in Timeout/4 steps) is display.f90's livecq2(79:80): after
+    // out(1:61), a blank, the DT (5) and a blank, so at 68. At 61 it read the
+    // blanks before the DT, always 0, so every line had the first color (OK1DIX).
+    int n=line.mid(68,2).toInt();  //was 61,2 (55,2)
 //    if(line.indexOf(":")>0) n=-1;
 //    if(n==-1) ui->messagesTextBrowser->setTextColor("#ffffff");  // white
     ui->messagesTextBrowser->setFontWeight(m_boldText ? QFont::Bold : QFont::Normal);
@@ -439,18 +497,33 @@ void Messages::setText(QString t, QString t2)
     if(n>=3) ui->messagesTextBrowser->setTextColor(m_color3);
     QString livecqStr = t1.mid(0,59) + t1.mid(62,t1.length()-62) + " " + t1.mid(60,2); // was 53,56,56,54
     if(cqliveText.filter(livecqStr.mid(0,59)).length()==0) cqliveText.append(livecqStr); // was 0,53
+    QString more;
+    QString const k = m_last3CQ ? cqKey (line.mid (0, 81)) : QString {};
+    if (!k.isEmpty () && cqAges.value (k).size () > 3) {
+      QList<int> const& ages = cqAges[k];
+      int const age = ageMin (line);
+      if (age > ages.at (2)) continue;            // an older copy: left out
+      if (!cqMarked.contains (k)) {
+        int older = 0;
+        for (int a : ages) if (a > ages.at (2)) ++older;
+        more = QString {"  (+%1)"}.arg (older);
+        cqMarked.insert (k);
+      }
+    }
     cfreq=t1.mid(5,3);
     if(cfreq == cfreq0) {
       t1="        " + t1.mid(8,-1);
     }
     cfreq0=cfreq;
-    ui->messagesTextBrowser->append(t1.mid(5,67)); //was 5,61
+    ui->messagesTextBrowser->append(t1.mid(5,67) + more); //was 5,61
   }
   if(doLiveCQ && cqliveText.size() > 0) {       //liveCQ
       sendLiveCQData(cqliveText);     //liveCQ
       doLiveCQ = false;               //liveCQ
     }                                 //liveCQ
-  if (m_spot_to_psk_reporter && cqliveText.size() > 0) {
+  // Live signals only: a recording played back must never be spotted to PSK
+  // Reporter as if it were on the air now (Uwe, 2026-11-15).
+  if (m_spot_to_psk_reporter && !m_diskMode && cqliveText.size() > 0) {
       sendPSKReporterData(cqliveText); //PSKReporter
   }
 }
@@ -490,11 +563,11 @@ void Messages::sendPSKReporterData(QStringList decodeList) {
         QString dF = thePostLine.at(1).trimmed();
         QString dB = thePostLine.at(4).trimmed();
         sNR = dB.toInt(&ok);
+        if (!ok) sNR = -10;        // default only when the dB field is not a number
         QString msgType = thePostLine.at(5).trimmed().toUpper();
         senderCallsign = "";
         senderLocator = "--";
         mode="";
-        sNR=-10;
         QString modeChar = "";     
 
         int m_TRperiod = 60;
@@ -629,5 +702,11 @@ void Messages::on_cbCQ_toggled(bool checked)
 void Messages::on_cbCQstar_toggled(bool checked)
 {
   m_cqStarOnly = checked;
+  setText(m_t,m_t2);
+}
+
+void Messages::on_cbLast3CQ_toggled(bool checked)
+{
+  m_last3CQ = checked;
   setText(m_t,m_t2);
 }

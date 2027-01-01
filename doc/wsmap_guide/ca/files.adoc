@@ -1,0 +1,61 @@
+[[FILES]]
+== Fitxers i carpetes
+
+WS-MAP guarda els seus fitxers en una carpeta de dades pròpia:
+`%LOCALAPPDATA%\WSMAP` a Windows (menu:File[Open WS-MAP data directory]
+l'obre). La configuració d'una instal·lació anterior de QMAP s'hi incorpora
+una sola vegada, a la primera execució.
+
+[cols="2,5",options="header"]
+|===
+|Fitxer o carpeta |Contingut
+
+|`wsmap.ini`
+|La configuració (carpeta de dades). Un WS-MAP iniciat amb
+`--rig-name <name>` fa servir `wsmap-<name>.ini`.
+
+|`instance-1` ... `instance-4`
+|La carpeta de treball de cada instància (segons l'*Instance ID*). Hi van
+els enregistraments, els fitxers `.wav` exportats, `fadd.txt`, `azel.dat` i
+`pointing.out`.
+
+|`instance-N\save`
+|*Save Directory* per defecte per als enregistraments.
+
+|`all_qmap.txt`
+|Totes les descodificacions, una línia cadascuna: Q65 i els modes amples
+(FT8, FT4, FT2, JTTY, RTTY). A la carpeta de dades per a la instància 1, a
+la carpeta de la instància per a les instàncies 2-4.
+
+|`wsmap.log`
+|Diagnòstics, amb menu:File[Write log file] activat: carpeta de dades per
+a la instància 1, carpeta de la instància per a les instàncies 2-4. La
+sessió anterior es conserva com a `wsmap.log.1`.
+
+|`fadd.txt`
+|La llista dels controls *Fadd*, un valor (MHz) per línia.
+
+|`azel.dat`
+|Posicions de la Lluna i del Sol, Doppler i la freqüència seleccionada, per
+al seguiment d'antena (a l'*AzEl Directory*).
+|===
+
+=== Línia d'ordres
+
+[cols="2,5",options="header"]
+|===
+|Opció |Què fa
+
+|`--rig-name <name>`
+|Fa servir el fitxer de configuració `wsmap-<name>.ini`, per a una segona
+instància.
+
+|`--config <file>`
+|Fa servir el fitxer de configuració indicat.
+
+|`--samplerate <Hz>`
+|Funciona a aquesta velocitat IQ, per sobre de l'ajust.
+
+|`--open <file>`
+|Obre un enregistrament en iniciar-se, com ho faria menu:File[Open].
+|===

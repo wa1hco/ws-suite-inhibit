@@ -92,7 +92,9 @@ Desmarcado, se mantiene la frecuencia actual del equipo.
 |*Activar TX* se desactiva tras un 73 o un mensaje de texto libre.
 
 |*Llamar CQ habilita 1er decodificado*
-|Cuando llama CQ, se marca *Call 1st* para que WS responda automáticamente a la primera estación que llame.
+|Cuando llama CQ, se marca *Secuencia Auto.* y el selector *CQ:* pasa
+de *CQ: None* a *CQ: First*, para que WS responda automáticamente a la
+primera estación que llame (vea <<CQ_SELECTOR>>).
 
 |*Enlaces alternativos F1-F6*
 |Cambia los atajos kbd:[F1]–kbd:[F6] de los mensajes de TX a la asignación
@@ -108,6 +110,8 @@ etc.). Desactívelo en HF: deshabilita la multidecodificación JT65 de banda anc
 |*Decodificar después de retardo EME*
 |Empieza a decodificar más tarde en los modos de 1 minuto, para incluir las
 señales EME retrasadas unos 2,5 s.
+A partir de 48 MHz también evita que el split mueva el dial de TX en pasos
+de 500 Hz, salvo en FT2, FT4, FT8 y FST4 (vea *Operación en "Split"* en la pestaña *Radio*).
 
 |*Una sola decodificación*
 |Para JT4, JT65, Q65 y FST4: decodifica solo cerca de la frecuencia de RX
@@ -175,7 +179,7 @@ un clic derecho borra Frecuencia de RX y un doble clic borra ambos.
 
 |*Salto de banda cada minuto*
 |Con el salto de banda activado, WS cambia normalmente de banda cada dos minutos.
-Márquelo para cambiar de banda cada minuto.
+Márquelo para cambiar de banda cada minuto (vea <<BAND_HOPPING>>).
 
 |*Alinear DXCC/distancia/acimut* y los dos cuadros numéricos
 |Alinea en columnas el país, la distancia y el azimut. El primer cuadro fija

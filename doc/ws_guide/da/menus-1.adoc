@@ -9,7 +9,7 @@ image::menu-File.png[Menuen Fil]
 
 |*Åbne* kbd:[Ctrl+O]
 |Stopper *Monitor* og åbner en optaget `.wav`-fil, som derefter dekodes
-som live-audio.
+som live-lyd.
 
 |*Åben den næste i mappe*
 |Åbner og dekoder den næste `.wav`-fil i samme mappe.
@@ -52,6 +52,13 @@ til Cabrillo. Løbenummeret starter forfra ved 1, og scoren i
 
 |*Eksporter Cabrillo log ...*
 |Gemmer contest-loggen som en Cabrillo-fil til indsendelse.
+
+|*Eksporter ARRL EME Cabrillo log ...*
+|Laver Cabrillo-filen til ARRL EME-contesten ud fra din ADIF-log; contest-loggen
+er ikke nødvendig. Vælg først *Contest days* (contestdage). *Add file…* fletter
+endnu en ADIF-log ind, f.eks. CW- eller SSB-QSO'er fra et andet logprogram, og
+*Missing grids* viser QSO'er, der mangler en lokator. *Save…* gemmer filen.
+Vælg mode-kategorien *All* på ARRL's upload-side, hvis du har lavet digitale QSO'er.
 
 |*Åben Logfil mappe*
 |Åbner WS-datamappen (logfiler, `ALL.TXT` osv.) i din filhåndtering.
@@ -126,7 +133,14 @@ image::menu-View.png[Menuen Vis/Se]
 
 |*Astronomi data*
 |Åbner (markeret) eller lukker vinduet Astronomiske Data: Måne- og soldata,
-EME-Dopplerforskydning, Doppler-tracking og sked-frekvens.
+EME-Dopplerforskydning, Doppler-tracking og sked-frekvens. Med
+Doppler-tracking-valget *Eget Ekko (CW med radio)* skifter radioen til CW
+(split), og du nøgler den med en rigtig morsenøgle; WS holder Tx-VFO'en på den
+Doppler-korrigerede frekvens, så dit eget ekko kommer tilbage på din Rx-frekvens.
+Indstil Rx-skalaen på DX-stationen med den tonehøjde, du foretrækker.
+*Offset* er din radios CW-offset (-5000 til +5000 Hz): indstil den, så
+frekvensen ikke springer, når radioen skifter mellem USB (eller Data) og
+CW. Som al Doppler-tracking kræver den *Split Operation* (<<SETTINGS_RADIO>>).
 
 |*Meddelse gennemsnit* kbd:[F7]
 |Åbner vinduet Gennemsnitlig Meddelse, som viser de perioder, der bruges til
@@ -144,9 +158,13 @@ gennemsnitsdekodninger (JT4, JT65, Q65).
 |*Fox Log*
 |Viser de QSO'er, der er kørt som Fox i FT8 DXpedition-mode.
 
+|*Logbog*
+|Din ADIF-log i en tabel: gennemse, søg, ret, slet, importer og eksporter
+QSO'er, se <<LOG_BOOK>>.
+
 |*Farve skema*
 |En lille oversigt over de aktuelle farver til fremhævning af dekodninger (CQ, My Call,
-New DXCC, LotW-bruger osv.). Farverne indstilles på fanen *Farver*
+New DXCC, LoTW-bruger osv.). Farverne indstilles på fanen *Farver*
 i indstillingerne.
 
 |*Aktive Stationer*
@@ -175,7 +193,7 @@ den åbnes, slås *Enable _Msg Popup* også til.
 knapper til at svare.
 
 |*Bånd Knapper*
-|Viser en række HF-båndknapper (160 m til 70 cm); det aktuelle bånd er
+|Viser en række båndknapper (160 m til 70 cm); det aktuelle bånd er
 grønt. Klik på en knap for at gå til din foretrukne frekvens for det bånd
 og den mode (indstilles med *Pref* på fanen *Frekvenser* i indstillingerne).
 Højreklik på 80 m til 10 m (FT8, FT4, FT2) går til den sædvanlige DXpedition-frekvens,
@@ -186,14 +204,30 @@ menu:Hjælp[Specielle muse kommandoer].
 |Erstatter HF-knapperne med et VHF/UHF/mikrobølge-sæt (8 m til 24 GHz).
 Kun synlig, mens *Bånd Knapper* er markeret.
 
+|*Show PSK Button*
+|Viser en *PSK*-knap ved siden af de andre mode-knapper i standard- og
+widescreen-layoutet (fra som standard). Klik på den for PSK, højreklik på den for
+CW (se <<CONVERSATIONAL_MODES>>). AL-layoutet har altid otte mode-knapper;
+de to yderst til højre er *JTTY* (højreklik: RTTY) og *PSK*
+(højreklik: CW), så dette punkt ændrer intet dér.
+
 |*Brug Dark Style*
 |Skifter alle vinduer til et mørkt tema. Det gør mere end et almindeligt mørkt
 stylesheet: WS justerer også nogle interne indstillinger og bruger et stylesheet,
 der er optimeret til det. Skift bagefter fremhævningsfarverne på
 fanen *Farver* i indstillingerne til blødere pastelfarver.
 
+|*Radio panel*
+|Åbner kontrolvinduet for en FlexRadio med radiomodellen *FlexRadio
+(direct)*: slice, antenne, sendeeffekt, forstærker og tuner, se
+<<RADIO_PANEL_WS>>. Med en anden radiomodel får du besked om det.
+
 |*Kaldesignaler på vandfald*
 |Undermenu, se nedenfor.
+
+|*Hørt af*
+|Et vindue med de stationer, der ifølge PSK Reporter hører dig, live,
+se <<HEARD_BY>>.
 |===
 
 ==== Kaldesignaler på vandfald
@@ -209,11 +243,18 @@ frekvens, hvor hver station blev hørt.
 
 |*Vis dekodede kaldesignaler*
 |Slår kaldesignal-etiketterne til eller fra. Når de slås fra, fjernes alle etiketter.
-Åbning af en `.wav`-fil rydder dem også.
+Åbning af en `.wav`-fil rydder dem også. Slået til som standard.
+
+|*Maks. 10 dekodninger*
+|Skjuler etiketterne, så snart en periode giver mere end 10 dekodninger, så de
+ikke dækker vandfaldet på et travlt FT8-bånd. De kommer tilbage af sig selv, når
+du skifter mode eller bånd; *Vis dekodede kaldesignaler* beholder imens sit
+flueben. Slået fra som standard.
 
 |*Behold 1 periode* ... *Behold 5 perioder*
 |Hvor længe en etiket bliver stående, efter at stationen sidst blev dekodet, i
-Tx/Rx-perioder (standard 2). Samme værdi kan indstilles i vinduet Wide Graf.
+Tx/Rx-perioder (standard 2). I tastaturmodes, som ikke har perioder, er hvert trin
+30 s. Samme værdi kan indstilles i vinduet Wide Graf.
 
 |*Skriftstørrelse*
 |image:menu-View-Callsign_overlay-Callsign_font.png[Undermenuen Skriftstørrelse] +
@@ -225,8 +266,161 @@ Hvor meget vandfaldet skinner igennem etiketterne: *Ingen*, *Lav*, *Medium* elle
 
 |*Position*
 |image:menu-View-Callsign_overlay-Callsign_position.png[Undermenuen Position] +
-*Øverst på vandfald*, eller *Nederst på vandfald (over skillelinje)*, så de
-nyeste signaler øverst forbliver utildækkede.
+*Øverst på vandfald*; *Lidt lavere* (standard), så de nyeste signaler øverst forbliver
+synlige; eller *Nederst på vandfald (over skillelinje)*.
+|===
+
+[[LOG_BOOK]]
+==== Logbog
+
+menu:Vis/Se[Logbog] viser QSO'erne i din ADIF-log i en tabel: den fil,
+WS logger til (`wsjtx_log.adi`, eller den delte log med *Del logbog*, se
+<<SETTINGS_REPORTING>>). Stien står øverst; *Åbn mappe* åbner den
+mappe, der indeholder filen. Vinduerne *Contest log* og *Fox Log* viser andre
+lister; dette vindue er ADIF-loggen, alle QSO'er i alle modes. Hvis vinduet
+er åbent, når WS lukkes, åbnes det igen ved næste start.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Søg*
+|Viser de QSO'er, der indeholder alle de skrevne ord, i et hvilket som helst felt.
+Eksempel: `DL 2m` finder QSO'er med DL-stationer på 2 m.
+
+|*Alle bånd*, *Alle modes*
+|Viser QSO'erne på ét bånd eller i én mode (submode, f.eks. FT4 eller Q65, når
+QSO'en har en).
+
+|Antal QSO'er
+|De viste QSO'er ud af alle QSO'er i loggen, og hvor mange af loggens QSO'er der
+er fra i dag, efter UTC-datoen som i loggen: `56 af 1234 QSO'er, 12 i dag`.
+
+|*Statistik ...*
+|Optælling af de viste QSO'er: i dag, denne måned og dette år (UTC), første
+og sidste QSO, den bedste dag, dagene med QSO'er og de forskellige kaldesignaler,
+grids (4 tegn) og DXCC-lande, der er kørt; nedenunder QSO'erne pr. bånd og
+mode, med kaldesignaler, grids og DXCC-lande pr. bånd. Vælg et bånd eller en
+mode, eller skriv i *Søg*, for kun at tælle de QSO'er.
+
+|Kolonnetitler
+|Klik for at sortere; den nyeste QSO står først øverst. Højreklik for at vise
+eller skjule kolonner (sluttid, effekt, dit stationskaldesignal og grid samt operatør
+er skjult fra start).
+
+|Dobbeltklik på en celle, eller kbd:[F2]
+|Ændrer værdien. Datoer skrives `2026-12-20`, tider (UTC) `10:15` eller
+`10:15:30`, frekvensen i MHz. En forkert værdi afvises med en bemærkning
+under tabellen.
+
+|*Alle felter ...*
+|Alle ADIF-felter i den valgte QSO, også dem uden kolonne (stat,
+satellit, LoTW- og QSL-felter osv.): ret, tilføj eller fjern dem.
+
+|*Slet* (eller kbd:[Del])
+|Sletter de valgte QSO'er efter et spørgsmål.
+
+|*Importer ...*
+|Tilføjer QSO'erne fra ADIF-filer, f.eks. fra et andet logprogram. Med
+*Spring dubletter over* (slået til fra start) udelades QSO'er, der allerede er i loggen (samme
+kaldesignal, dato, tid til minuttet, bånd og mode); slået fra importeres
+alle QSO'er i filen. Bemærkningen under tabellen tæller begge dele.
+
+|*Eksporter ...*
+|Skriver de valgte QSO'er, eller hvis højst én er valgt, alle viste QSO'er,
+til en ADIF-fil eller til en CSV-fil til regneark (de viste kolonner,
+i den viste rækkefølge).
+
+|*Genindlæs*
+|Læser logfilen igen; ændringer, der ikke er gemt, går tabt.
+
+|*Gem*
+|Skriver ændringerne til logfilen.
+|===
+
+Ændringer bliver i vinduet, indtil du klikker på *Gem*; vinduets titel har
+imens en `+*+`, og når du lukker vinduet, bliver du spurgt. *Gem*:
+
+* beholder de QSO'er, der er logget imens, af WS eller af en anden WS-instans med
+  *Del logbog*; de dukker op i tabellen, efterhånden som de logges;
+* skriver første gang en sikkerhedskopi af loggen ved siden af den, f.eks.
+  `wsjtx_log.adi.20261221-153012.bak`;
+* skriver kun de QSO'er, du har ændret, på ny: alt andet i filen forbliver
+  præcis som det var, også felter WS ikke kender, og formatet af QSO'er,
+  der kom fra andre programmer;
+* spørger, hvad der skal ske, hvis et andet program har skrevet loggen om imens:
+  overskrive den med det, vinduet viser, eller læse den igen og droppe dine ændringer.
+
+Efter at have gemt læser WS loggen igen, så farverne for "kørt før" og
+de andre WS-instanser, der deler loggen, følger dine ændringer. QSO'er, der
+allerede er uploadet til LoTW, QRZ.com eller andre tjenester, ændres ikke dér.
+
+[[HEARD_BY]]
+==== Hørt af
+
+menu:Vis/Se[Hørt af] åbner et vindue med de stationer, der har dekodet dig og
+rapporteret det til PSK Reporter. Rapporterne kommer ind live, kort tid efter
+hver udsendelse. WS lytter kun, mens vinduet er åbent, og det kræver en
+internetforbindelse.
+
+Listen har én linje pr. modtager, bånd og mode: tid, kaldesignal, lokator,
+land, afstand, azimut, SNR og antallet af rapporter. Klik på en kolonnetitel for
+at sortere. Linjen over listen tæller modtagere, rapporter og lande og nævner
+den fjerneste station og den bedste SNR.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*Bånd*, *Mode*
+|Viser rapporterne for ét bånd eller én mode, eller for alle.
+
+|*Seneste*
+|Viser de modtagere, der har rapporteret dig inden for dette tidsrum
+(15 minutter til 6 timer).
+
+|*Min. afst.*
+|Viser kun modtagere, der er mindst så langt væk. 0 = alle.
+
+|*Kort*
+|Åbner PSK Reporter-kortet over de stationer, der har hørt dig inden for den
+seneste time, i din webbrowser.
+
+|*Mini*
+|Et lille vindue: kun tallene, ingen liste.
+
+|*Clear*
+|Glemmer de rapporter, der er modtaget indtil nu.
+|===
+
+Med et kaldesignal i *DX kaldesignal* viser en statuslinje, hvordan det står til
+med den station. Et felt lyser op, når dets betingelse er opfyldt:
+
+[cols="2,5",options="header"]
+|===
+|Felt |Betydning
+
+|*Kalder* / *QSO med*
+|Stationen i *DX kaldesignal*. Mens du kalder CQ, vises din CQ-meddelelse i
+stedet, og de andre felter er skjult.
+
+|*rapporterer*
+|Stationen sender sine dekodninger til PSK Reporter: den har rapporteret nogen
+inden for de seneste 10 minutter. Gør den ikke det, kan *hørte mig* aldrig lyse
+op, og det siger intet om, hvorvidt den hører dig.
+
+|*hørte mig*
+|Stationen har inden for de seneste 10 minutter rapporteret, at den dekodede dig,
+med SNR.
+
+|*svarer*
+|WS har inden for de seneste 2 minutter dekodet en meddelelse fra stationen til dig.
+
+|*observeret*
+|Andre har inden for de seneste 5 minutter rapporteret, at stationen er i luften,
+men WS har ikke dekodet, at den svarer dig. Vær tålmodig, og bliv ved med at
+kalde: måske svarer den dig, uden at du kan læse den endnu. PSK Reporter siger
+ikke, hvem den kalder.
 |===
 
 [[MENU_SAVE]]
@@ -247,6 +441,9 @@ gemmemappen.
 
 |*Gem alt*
 |Gemmer audio for hver periode.
+
+I JTTY, RTTY, PSK og CW er en periode 3 minutter lang; se
+<<CONVERSATIONAL_MODES>>.
 
 |*Fjern gemte filer efter 30 dage*
 |Ved hver programstart sletter WS alle filer i gemmemappen, som er
@@ -332,6 +529,9 @@ en internetforbindelse.
 |Åbner download-mappen på SourceForge med alle WS-versioner og
 installationsprogrammer. Se der efter en nyere version.
 
+|*H/V og flere instanser*
+|Åbner WS-brugervejledningen ved kapitlet <<HV_INSTANCES>>.
+
 |*WSJT-X brugervejledning*
 |WSJT-X User Guide (online), opslagsværket for modes og driftsprocedurer.
 
@@ -365,7 +565,7 @@ med menu:Fil[Åbne].
 
 |*Specielle muse kommandoer*
 |Et vindue med en liste over, hvad klik, højreklik og dobbeltklik gør på
-vandfaldet, dekodningerne, VFO-frekvensen og knapperne (også kbd:[F5]).
+vandfaldet, dekodningerne, dial-frekvensen og knapperne (også kbd:[F5]).
 
 |*Liste over Type 1 prefix og suffix*
 |De tilføjede præfikser og suffikser, der virker i standardmeddelelser.

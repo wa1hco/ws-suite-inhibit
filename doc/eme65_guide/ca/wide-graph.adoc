@@ -1,0 +1,140 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[Wide Graph d'EME65,align="center"] -- falta, vegeu SCREENSHOTS-NEEDED.md
+
+menu:View[Wide Waterfall] l'obre; EME65 sempre l'obre en iniciar-se.
+
+* La *cascada superior* mostra la finestra de recepció: la seva escala de
+freqüència és en kHz per sobre del MHz sencer. La freqüència de QSO es
+marca amb una marca verda.
+* La *cascada inferior* és una vista ampliada al voltant de la freqüència
+de QSO; la seva escala és el desplaçament (DF) en Hz.
+* L'etiqueta de baix a la dreta mostra les freqüències de RX i TX.
+
+[[WIDE_GRAPH_CONTROLS]]
+=== Controls
+
+[cols="2,5",options="header"]
+|===
+|Control |Què fa
+
+|*SR*
+|La freqüència de mostreig en kHz (96, 128, 192 o 256).
+
+|*Offset*
+|Desplaça la finestra mostrada, de -24 a +24 kHz respecte del centre.
+
+|*Span*
+|Amplada de la finestra, des de 50 kHz fins a 90 kHz amb una freqüència de
+mostreig de 96 kHz, 125 amb 128, 190 amb 192 i 250 amb 256 kHz (per defecte 60). *Span* i *Offset*
+també fixen la finestra que descodifica EME65: els senyals que en queden
+fora no es descodifiquen.
+
+|*N Avg*
+|Nombre d'espectres que es fan mitjana per cada línia de la cascada (1 a
+20, per defecte 10).
+
+|*Gain*, *Zero*
+|Contrast i brillantor de la cascada.
+
+|*Auto Zero*
+|Ajusta *Zero* a partir del nivell de soroll actual.
+
+|*2D Spectrum*
+|Mostra l'espectre de banda ampla com una línia al panell inferior en lloc
+de la cascada ampliada.
+
+|*Lock Tx=Rx Freq*
+|Manté la freqüència de TX a la freqüència de QSO.
+
+|*Force Center Freq (MHz)* i el camp
+|Fa servir la freqüència escrita al camp com a centre de la finestra en
+lloc de la que informa l'entrada. Amb les entrades FlexRadio (panadaptadors
+propis), RTL-SDR i SDRplay el camp sempre és editable: és la freqüència del
+receptor; escriu-ne una de nova i prem kbd:[Enter] per resintonitzar.
+
+|*Set Rx Freq*
+|Només receptors Si570 (vegeu <<SETTINGS_SI570>>): sintonitza el Si570 a la
+freqüència central forçada.
+
+|*Show callsigns*
+|Mostra els indicatius descodificats a la cascada superior a la seva
+freqüència (activat per defecte, també menu:View[Show callsigns on Waterfall]).
+Les etiquetes Q65 són grogues; les JT65, cian; *DX Call* és vermell, i les
+crides CQ tenen el fons verd. Un clic sobre una etiqueta agafa l'estació
+(vegeu <<CLICK_ACTIONS>>).
+
+|*x TR*
+|Quants períodes es queda una etiqueta després de l'última descodificació
+de l'estació (1 a 5, per defecte 5).
+
+|*Clear*
+|Treu totes les etiquetes. Tornen amb les descodificacions següents.
+|===
+
+L'aspecte de les etiquetes (transparència, mida de la lletra, posició)
+s'ajusta al menú *View* (<<MENU_VIEW>>).
+
+[[WIDE_GRAPH_MOUSE]]
+=== Ratolí i tecles
+
+[cols="2,5",options="header"]
+|===
+|Acció |Resultat
+
+|Clic a la cascada superior o a la seva escala
+|Posa la freqüència de QSO (kHz sencers). Amb
+menu:Decode[Allow re-decoding of past 3 periods], un clic sobre una fila
+d'un període passat selecciona aquell període per a *Decode*.
+
+|Clic dret a la cascada superior
+|Posa la freqüència de TX (tret que *Lock Tx=Rx Freq* estigui marcat).
+
+|Doble clic a la cascada superior
+|Posa la freqüència de QSO, DF a 0 i *Tol* a 500 Hz, i hi descodifica
+immediatament. També hi sintonitza WS (vegeu <<WS_TUNE>>).
+
+|Clic a la cascada inferior
+|Posa el desplaçament DF. Clic dret: el desplaçament de TX.
+
+|Doble clic a la cascada inferior
+|Posa el DF i descodifica a la freqüència de QSO + DF, amb *Tol* com a
+màxim 100 Hz. Amb menu:Decode[Keep last period in RAM] torna a
+descodificar l'últim període descodificat, amb la teva *Tol*. També hi
+sintonitza WS (vegeu <<WS_TUNE>>).
+
+|Clic / doble clic sobre l'etiqueta d'un indicatiu
+|Agafa l'estació / a més activa *Enable Tx* (vegeu <<CLICK_ACTIONS>>).
+
+|Roda del ratolí sobre la cascada superior
+|Amplia i redueix al voltant del punter del ratolí (passos de 5, 10, 20,
+30, 48, 96, 192 kHz).
+
+|Arrossegar l'escala superior
+|Desplaça la vista.
+
+|kbd:[+] / kbd:[-]
+|Amplia / redueix al voltant del centre.
+
+|kbd:[Left] / kbd:[Right]
+|Desplaça una desena part de la vista (amb kbd:[Shift]: la meitat).
+
+|kbd:[PgUp] / kbd:[PgDn]
+|Desplaça una vista sencera.
+
+|kbd:[Home]
+|Torna a la finestra completa.
+
+|kbd:[F11] / kbd:[F12]
+|Mou el DF cap avall / cap amunt fins al múltiple de 5 Hz següent.
+|===
+
+En passar el ratolí per sobre es mostra la freqüència que hi ha sota el
+punter.
+
+NOTE: L'ampliació només canvia la imatge. EME65 continua descodificant la
+finestra que seleccionen *Span* i *Offset*; mentre la vista està ampliada,
+la barra de títol ho indica, per exemple "Wide Graph - view 20 kHz
+(decoding 60 kHz, Home = back)". Les tecles d'ampliació funcionen després
+d'un clic o d'un pas de la roda a la cascada.

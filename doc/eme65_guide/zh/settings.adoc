@@ -1,0 +1,212 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings：Station 选项卡",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**My Call**
+|本台呼号。
+
+|**My Grid**
+|本台的梅登海德网格，最好为 6 个字符（例如 CM87ux）。多普勒
+和 Astro 数据根据它计算；解码录制的文件需要
+完整的 6 个字符。
+
+|**ID Interval (min)**
+|沿用自 MAP65；EME65 不使用。
+
+|**PTT Port**
+|EME65 自身发射时用于控制 PTT 的串口，或 **NONE**（默认）。
+
+|**Astro Font Size**
+|**Astronomical Data** 窗口的字号（12 到 32，默认 20）。
+
+|**DXCC**
+|沿用自 MAP65；EME65 不使用。
+
+|**Timeout (min)**
+|解码结果在 **Messages** 和 **Band Map** 中保留的时长（默认 20；0 也
+表示 20）。同时决定表示新旧的颜色（<<MESSAGES>>）。
+
+|**Fcal (Hz)**
+|接收链路的频率校正，单位 Hz，作用于
+频率刻度和解码器。
+
+|**Fadd (MHz)**
+|加到输入所报告的中心频率上，例如接收机前面
+变频器的偏移（默认 0.000）。使用内置的
+RTL-SDR 或 SDRplay 输入时，请改用 **I/O Devices** 选项卡上的变频器表
+（<<INPUT_XVTR>>）。
+
+|**Xpol**
+|两个极化（见 <<XPOL>>）。
+
+|**+** / **x**
+|开启 **Xpol** 时：天线为水平/垂直（**+**）或 45°（**x**）。
+
+|**Dphi**
+|开启 **Xpol** 时：两个通道之间的相位偏移，单位为度（见
+<<XPOL>>）。
+
+|**Save Directory**
+|**Save all** 和过去周期环形缓存保存录音的位置（默认：
+数据目录中的 `save`）。
+
+|**AzEl Directory**
+|EME65 每秒写入 `azel.dat` 的位置（默认：数据
+目录）。
+
+|**CALL3.TXT file**
+|用于 **Lookup**、**Add** 和 JT65 深度搜索的呼号数据库。留空或
+默认值：数据目录中的 `CALL3.TXT`。**...** 可选择其他文件；
+其文件夹必须存在。
+
+|**Editor command**
+|用于 menu:File[Edit wsjt.log] 的程序（默认 `notepad`）。
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Settings：I/O Devices 选项卡",align="center"]
+
+未选中的输入的控件显示为灰色。各输入的设置方法见 <<INPUTS>>；
+那里的图片显示了选择 FlexRadio、RTL-SDR 和 SDRplay 输入时的
+选项卡。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Input Source (Rx, Baseband)**
+|**SoundCard**、**Network**（默认）、**FlexRadio**、**RTL-SDR** 或 **SDRplay**。
+
+|**Radio**、**H (X)**、**V (Y)**、全景显示器、**Calibrate H/V after each retune**
+|FlexRadio 输入（<<INPUT_FLEX>>）。
+
+|**RTL-SDR:**、**Gain**、**Correction**、**AGC**、**Bias-T (LNA power)**、**Level**
+|RTL-SDR 输入（<<INPUT_RTLSDR>>）。
+
+|**SDRplay:**、**Tuner**、**Correction**、**LNA state**、**IF AGC**、**IF gain red.**、**Bias-T (LNA power)**、**Level**
+|SDRplay 输入（<<INPUT_SDRPLAY>>）。
+
+|**Transverter (RTL-SDR, SDRplay)**
+|**SDR IF (MHz)**、**Fill ticked bands** 和波段表：为 RTL-SDR 和 SDRplay
+输入按波段设置 Fadd（<<INPUT_XVTR>>）。
+
+|**Swap I/Q**
+|仅 SoundCard：交换 I 和 Q（使频谱镜像翻转）。
+
+|**Gain**
+|仅 SoundCard：缩放数字 I/Q 数据（-50 到 +10 dB，默认 0）。
+
+|**Port**
+|仅 Network：接收 Linrad 数据的 UDP 端口（默认 50004）。
+
+|输入设备列表
+|仅 SoundCard：输入设备（<<INPUT_SOUNDCARD>>）。
+
+|**Sample Rate**
+|**256000 Hz**、**192000 Hz**、**128000 Hz**、**96000 Hz**（默认）或 **95238 Hz**
+（仅 Network）。FlexRadio：只能使用 96000 和 192000 Hz。改为高于 96000 Hz 的采样率
+或从这样的采样率改回需要重新启动 EME65。
+
+|**Output Device (Tx Audio)**
+|EME65 自身发射音频所用的声音设备。
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings：Colors 选项卡",align="center"]
+
+**Band Map** 和 **Messages** 窗口的颜色。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Preset**
+|**Classic**、**Black on white**、**White on Blue**（默认）或 **Custom**。除
+**Classic** 外，文字均为粗体。
+
+|**Background**、**Newest**、**2nd**、**3rd**、**Oldest**
+|背景和四个新旧等级的红、绿、蓝分量（0 到 255），并带有
+示例。更改任何一个值都会把预设切换为 **Custom**。
+
+|**Color Selector**
+|先在某一行的 **R**、**G** 或 **B** 框中单击，然后点击 **Color Selector**：
+选择颜色，**OK** 即把它写入该行（预设变为
+**Custom**）。
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Settings：Si570 Control 选项卡",align="center"]
+
+用于由 Si570 振荡器调谐的接收机和发射机（IQ+）。
+Wide Graph 的 **Set Rx Freq** 按钮对其进行调谐。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**LO Selection**
+|**IQ+, Generic Si570**（默认）或 **IQ+ Rx/XT**，后者还会为发射
+调谐 Si570。
+
+|**Rx frequency multiplier**
+|Si570 频率 = 倍数 × 接收频率（1 到 8，默认 2）。
+
+|**Tx Offset (MHz)**、**Tx frequency multiplier**
+|仅 **IQ+ Rx/XT**：发射频率的偏移和倍数
+（默认 130.900 MHz 和 1）。
+
+|**Frequency correction (ppm)**
+|Si570 频率的校正。
+
+|**Initialize IQ+ on startup**
+|EME65 启动时初始化 IQ+ 并调谐其 Si570。
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Settings：Reporting 选项卡",align="center"]
+
+EME65 可以把解码结果报告到 LiveCQ 和 PSK Reporter。两者都需要
+**My Call** 和 **My Grid**。
+
+[cols="2,5",options="header"]
+|===
+|设置 |作用
+
+|**Upload decodes to LiveCQ**
+|总开关（默认开启）。每条 CQ 解码结果都会上传到每个已启用的
+目标。
+
+|**W3SZ (w3sz.com)**
+|向 w3sz.com 的 LiveCQ 报告 CQ（默认关闭）。旁边的列表是
+在那里报告的程序名称：**MAP65**（与更名之前相同）或
+**EME65**。
+
+|**N6NU (livecq.n6nu.org)**
+|向 livecq.n6nu.org 报告 CQ（默认开启）。此目标还会接收
+定向信息（呼叫、报告、RRR、73），以及带有相应标记的
+录制文件的解码结果；其他目标只接收实时的 CQ 报告。
+
+|**Custom:**
+|向您自己的 LiveCQ 地址报告 CQ，在字段中输入完整的 URL（例如
+`\http://localhost:3000/api/livecq_update`）。
+
+|**Spot to PSK Reporter**
+|把 CQ 解码结果报告到 PSK Reporter（默认开启）。只报告实时信号：
+回放的录音从不报告。
+
+|**Use TCP/IP for PSK Reporter**
+|使用 TCP/IP 代替 UDP，例如位于阻止 UDP 的防火墙之后时。
+|===

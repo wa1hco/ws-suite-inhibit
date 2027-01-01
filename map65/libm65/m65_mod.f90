@@ -18,11 +18,18 @@ subroutine m65c() bind(C)
 1000 format(/'UTC Date: ', a17, /78('-'))
      flush(21)
   endif
-  if(iand(nrxlog,2).ne.0) rewind(21)
-  if(iand(nrxlog,4).ne.0) then
-     if(nhsym.eq.nhsym1) rewind(26)
-     if(nhsym.eq.nhsym2) backspace(26)
+  if(iand(nrxlog,2).ne.0) then              !Erase map65_rx.log
+     rewind(21)
+     endfile(21)
+     backspace(21)
   endif
+  if(iand(nrxlog,4).ne.0) then              !Erase Band Map and Messages: empty their
+     rewind(26)                             !history. rewind alone keeps the old lines,
+     endfile(26)                            !and display() reads them back in
+     backspace(26)
+  endif
+  if(nhsym.eq.nhsym1) nrxlog=iand(nrxlog,8) !Requests done (8 = dPhi, used by decode0)
+  if(nhsym.ne.nhsym1) nrxlog=iand(nrxlog,9) !Date header (1) waits for the next nhsym1
 
   nstandalone=0
 

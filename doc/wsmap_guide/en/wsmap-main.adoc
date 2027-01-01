@@ -1,0 +1,75 @@
+= WS-MAP User Guide
+:doctype: book
+:toc: left
+:toclevels: 2
+:icons: font
+:imagesdir: images
+:experimental:
+:notitle:
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== WS-MAP User Guide
+
+[preface]
+== About this guide
+
+WS - Weak Signal Digital Mode Suite consists of three programs: *WS* (the
+main program), *WS-MAP* (the wideband monitor described here) and
+*EME65* (wideband JT65/Q65 for EME). WS-MAP grew out of K1JT's _QMAP_ and
+still reads its files.
+
+WS-MAP receives an IQ stream up to 256 kHz wide and decodes everything in
+it at once:
+
+* *Q65* (Q65-60A to E, optionally Q65-30) across the whole stream, the
+  classic use for EME and VHF/UHF/microwave weak-signal work;
+* the *wide modes* FT8, FT4, FT2, JTTY and RTTY across a window of the
+  band, for terrestrial work on HF and 6 m.
+
+WS-MAP never transmits. It works together with WS: a click on a station in
+WS-MAP sets up WS to call it, and WS can move WS-MAP's receiver when you
+change band.
+
+This guide is deliberately short. It explains every window, menu and
+setting of WS-MAP. Modes and operating procedures are covered by the
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide],
+and the main program by the WS User Guide (menu:Help[WS User Guide] in WS).
+Hover over any control in WS-MAP to see its tooltip.
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== Menus
+
+image::menubar.png[WS-MAP menu bar]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Settings
+
+Open the *Settings* window with menu:File[Settings ...] or kbd:[F2]. It has
+four tabs. Click *OK* to apply. Some changes (marked _restart to apply_)
+take effect only after WS-MAP is restarted; WS-MAP says so in the status bar.
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

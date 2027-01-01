@@ -1,0 +1,218 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[A File menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Open*
+|Megnyit egy felvételt (`.qm`, `.iq`), lásd <<PLAYBACK>>.
+
+|*Open next in directory* kbd:[F6]
+|Megnyitja ugyanannak a mappának a következő felvételét.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Dekódolja vagy lejátssza a mappa összes következő felvételét.
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|Megerősítés után törli a felvételeket a Save Directory mappában.
+
+|*Export .wav file at fQSO (60 s)*, *(30 s, first part)*, *(30 s, second part)*
+|Q65: egy megnyitott felvétel kiválasztott frekvenciáján lévő jelet
+`.wav` fájlba írja, lásd <<RECORDINGS>>.
+
+|*Settings ...* kbd:[F2]
+|Megnyitja a Settings ablakot, lásd <<SETTINGS>>.
+
+|*Open WS-MAP data directory*
+|Megnyitja a WS-MAP adatmappáját (beállítások, naplók) a fájlkezelőben.
+
+|*Write log file*
+|Alapértelmezésben bekapcsolva. Diagnosztikai adatokat (rádiókapcsolat,
+SDR-bemenet, dekóder-összesítők) ír a `wsmap.log` fájlba, lásd <<FILES>>.
+Azonnal érvényes.
+
+|*Exit*
+|Bezárja a WS-MAP-et.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[A View menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Astro Data* kbd:[Shift+F10]
+|Megnyitja az Astro Data ablakot, lásd <<ASTRO>>.
+
+|*Wideband Waterfall*
+|Megnyitja a Wide Graph ablakot, lásd <<WIDE_GRAPH>>.
+
+|*Band Map*
+|Megnyitja a Band Map ablakot, lásd <<BAND_MAP>>.
+
+a|*Band Map columns*
+
+image::menu-View-Band_Map_columns.png[A Band Map columns almenü]
+|*Single column*, *FT8 \| FT4*, *FT8 \| FT4 \| DX/JTTY* vagy *One column per
+mode*, lásd <<BAND_MAP>>.
+
+|*JTTY Chat*, *RTTY Chat*
+|Megnyitja a chatablakokat, lásd <<CHAT_WINDOWS>>.
+
+|*Radio panel*
+|Megnyitja egy beépített FlexRadio vagy SDRplay Radio panelét, lásd
+<<RADIO_PANEL>>.
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[A Waterfall palette almenü]
+|A vízesés színei: *Linrad* vagy *CuteSDR* (alapértelmezés).
+
+a|*Wide-waterfall tick spacing*
+
+image::menu-View-Tick_spacing.png[A Tick spacing almenü]
+|A széles vízesés skáláján a feliratozott osztásjelek távolsága: *5 kHz
+(default)*, *10 kHz*, *20 kHz* vagy *50 kHz*. Nagyított nézetben a skála
+minden kHz-et mutat.
+
+|*Continuous Waterfall*
+|A vízesés tovább fut, amíg a WS ad; a némított szakasz sötéten látszik.
+Kikapcsolva: megáll, lásd <<TX_MUTE>>.
+
+|*Fadd controls*
+|Megjeleníti a főablakban az *Fadd* listát, valamint a *Set* és az *Add*
+gombot, lásd <<MAIN_CONTROLS>>.
+
+|*Show callsigns on Waterfall*
+|Ugyanaz, mint a Wide Graph *Show callsigns* opciója.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[A Callsign transparency almenü]
+|Mennyire látszik át a vízesés a hívójel-címkéken: *None*
+(alapértelmezés), *Low*, *Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[A Callsign font size almenü]
+|*Small (7 pt)*, *Normal (8 pt)* (alapértelmezés), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[A Callsign position almenü]
+|*Top of waterfall*; *A little lower* (alapértelmezés), amely a felül megjelenő
+legújabb jeleket láthatóan hagyja; vagy *Bottom of waterfall (above divider)*.
+
+a|*Mode segments (FT8/FT4-wide)*
+
+image::menu-View-Mode_segments.png[A Mode segments almenü]
+|A *Show segments* be- és kikapcsolja a zárójeleket a Wide Graph skáláján;
+az alatta lévő menüpontok választják ki, melyeket: *FT8*, *FT4*, *FT2*,
+*JTTY*, *RTTY* (az RTTY tárcsafrekvencia, vagy *RTTY contest window*
+esetén a versenytartományok) és *DX* (az FT8 DXpedíció-frekvencia).
+Alapértelmezésben mind be van kapcsolva.
+
+|*Click to synchronize WS*
+|Alapértelmezésben bekapcsolva. A hívójelekre kattintva az állomás
+átkerül a WS-be, dupla kattintás elindítja az összeköttetést, és a WS-MAP
+követi a WS DX-hívójelét. Kikapcsolva egy hívójelre kattintásnak nincs
+hatása. Lásd <<CLICK_TO_WORK>>.
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[A Mode menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Q65-60A* ... *Q65-60E*
+|Q65 dekódolás a teljes adatfolyamban ezzel az almóddal (alapértelmezés
+*Q65-60C*). Kikapcsolja a széles üzemmódokat.
+
+|*Also Q65-30x*
+|Alapértelmezésben bekapcsolva. A Q65-30-at is dekódolja mindkét
+félpercben; a menüpont megnevezi az almódot: *Also Q65-30A* a Q65-60A és
+B mellett, *30B* a C mellett, *30C* a D mellett, *30D* az E mellett. A
+széles üzemmódokban szürke.
+
+|*FT8 wide (max. 48 kHz)*, *FT4 wide (max. 48 kHz)*, *FT2 wide (around the FT2 dial)*, *JTTY wide (around the JTTY dial)*, *RTTY wide (around the RTTY dial)*
+|Be- és kikapcsolja a széles üzemmódokat, lásd <<WIDE_MODES>>.
+
+|*JTTY contest window*, *RTTY contest window*
+|A JTTY vagy RTTY wide a tárcsafrekvencia helyett a sáv versenytartományát
+fedi le.
+
+|*FT8 wide settings...*
+|Lásd <<FT8_WIDE_SETTINGS>>.
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[A Frequency menü]
+
+Csak beépített RTL-SDR vagy SDRplay, illetve saját WS-MAP-panadapteren
+futó FlexRadio esetén; egyébként szürke. Lásd <<SDR_FREQUENCY>>.
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Follow WS*
+|Alapértelmezésben bekapcsolva. A WS tárcsafrekvenciája mozgatja a vevő
+ablakát. Egy sáv kiválasztása vagy egy frekvencia beírása kikapcsolja.
+
+|*160m 1.840 MHz* ... *1296 1296.100 MHz*
+|Az adott sáv digitális frekvenciájára mozgatja az ablakot.
+
+|*Enter frequency ...*
+|Az *SDR setup* fül *Frequency (MHz)* mezőjénél nyitja meg a Settings
+ablakot.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[A Save menü]
+
+*None* (alapértelmezés), *Save decoded* vagy *Save all*, lásd <<RECORDINGS>>.
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[A Help menü]
+
+[cols="2,5",options="header"]
+|===
+|Menüpont |Funkció
+
+|*Release Notes*
+|Megnyitja a WS kiadási megjegyzéseit a wsjt-x-improved.sourceforge.io
+oldalon.
+
+|*WS-MAP User Guide*
+|Megnyitja ezt a kézikönyvet a wsjt-x-improved.sourceforge.io oldalon.
+
+|*Quick-Start Guide to WSJT-X 2.7 and QMAP*
+|Megnyitja K1JT PDF-jét a QMAP (a program, amelyből a WS-MAP kinőtt) és a
+főprogram együttes használatáról.
+
+|*Quick-Start Guide to Q65*
+|Megnyitja K1JT Q65 gyorsindítási PDF-jét.
+
+|*FT8/FT4-wide: settings, mouse and keys*
+|Rövid összefoglaló a széles üzemmódokról, az FT8 wide beállításokról, a
+CPU-igényről, valamint a Wide Graph egér- és billentyűkezeléséről.
+
+|*About WS-MAP* kbd:[Ctrl+F1]
+|Verzió és közreműködők.
+|===

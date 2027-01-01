@@ -20,6 +20,8 @@ meist *Mono*, in besonderen Aufbauten *Links*, *Rechts* oder *Beide*.
 |*TCI-Audio verwenden (Neustart erforderlich)* / *Rx 0 dB*
 |Nur bei einem TCI-Funkgerät (z. B. einem SDR) sichtbar. Das Audiosignal kommt dann über die
 TCI-Verbindung statt über eine Soundkarte, und als Geräte wird *TCI audio* angezeigt.
+Mit dem Funkgerät *FlexRadio (direct)* zeigen die Geräte *FlexRadio audio*:
+das Audio kommt vom Funkgerät, siehe <<FLEXRADIO>>.
 *Rx* senkt den Empfangspegel (0 bis -50 dB). Starten Sie WS nach einer
 Änderung neu.
 

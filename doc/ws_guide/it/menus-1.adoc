@@ -5,36 +5,36 @@ image::menu-File.png[Menu File]
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Apri* kbd:[Ctrl+O]
-|Ferma *Monitor* e apre un file `.wav` registrato, che viene poi decodificato
+|Arresta *Monitor* e apre un file `.wav` registrato, che viene poi decodificato
 come l'audio dal vivo.
 
 |*Apri successivo nella directory*
 |Apre e decodifica il file `.wav` successivo nella stessa cartella.
 
 |*Decodifica i file rimanenti nella directory* kbd:[Shift+F6]
-|Apre e decodifica uno dopo l'altro tutti i file `.wav` successivi nella cartella.
+|Apre e decodifica uno dopo l'altro tutti i file `.wav` seguenti della cartella.
 
-|*Delete all {asterisk}.wav & {asterisk}.c2 files in SaveDir*
+|*Elimina tutti i file {asterisk} .wav & {asterisk} .c2 nel direttorio*
 |Dopo una conferma, elimina tutti i file audio salvati (`.wav` e `.c2`)
 nella directory di salvataggio.
 
 |*Cancella ALL.TXT*
-|Dopo una conferma, elimina `ALL.TXT`, la registrazione di tutto ciò che hai
+|Dopo una conferma, elimina `ALL.TXT`, la registrazione di tutto ciò che è stato
 ricevuto e trasmesso.
 
 |*Cancella wsjtx_log.adi*
-|Dopo una conferma, elimina il tuo file di log ADIF.
+|Dopo una conferma, elimina il file di log ADIF.
 
 |*Cancella il.log.wsjtx*
-|Dopo una conferma, elimina `wsjtx.log`, il semplice elenco di QSO scritto da
-*Log QSO*. WS lo usa per i filtri "lavorato oggi" e affinché
-*Wait and Pounce* non chiami stazioni che hai già registrato.
+|Dopo una conferma, elimina `wsjtx.log`, il semplice elenco dei QSO scritto da
+*Log QSO*. WS lo usa per i filtri "lavorate oggi" e per evitare che
+*Wait and Pounce* chiami stazioni già registrate.
 
 |*Cancella elenco ignorati*
-|Dopo una conferma, svuota la lista Ignora (riempita con il pulsante *Ignorare*).
+|Dopo una conferma, svuota l'elenco degli ignorati (riempito con il pulsante *Ignorare*).
 
 |*Cancella hashtable WSPR*
 |Dopo una conferma, elimina la tabella che WSPR usa per risolvere i nominativi
@@ -45,19 +45,26 @@ composti codificati con hash.
 dalle decodifiche Q65.
 
 |*Resetta Cabrillo log ...*
-|Dopo una conferma, cancella tutti i QSO del contest corrente dal
-log del contest. Restano nel log ADIF ma non possono più essere esportati
+|Dopo una conferma, cancella dal log del contest tutti i QSO del contest in corso.
+Restano nel log ADIF ma non possono più essere esportati
 in Cabrillo. Il numero progressivo torna a 1 e il punteggio in
 *Stazioni Attive* viene azzerato.
 
 |*Esporta Log Cabrillo ...*
 |Salva il log del contest come file Cabrillo da inviare.
 
+|*Esporta Log Cabrillo ARRL EME ...*
+|Crea il file Cabrillo per il contest ARRL EME dal proprio log ADIF; il log del
+contest non serve. Scegliere prima i giorni del contest (*Contest days*). *Add file…*
+aggiunge un altro log ADIF, ad es. con QSO in CW o SSB di un altro programma di log,
+e *Missing grids* elenca i QSO a cui manca il locatore. *Save…* salva il file. Nella
+pagina di invio dell'ARRL scegliere la categoria di modo *All* se ci sono QSO digitali.
+
 |*Apri il direttorio del Log*
-|Apre la cartella dati di WS (log, `ALL.TXT` e così via) nel file manager.
+|Apre la cartella dei dati di WS (log, `ALL.TXT` e così via) nel file manager.
 
 |*Impostazioni...*
-|Apre la finestra *Impostazioni* (anche kbd:[F2]). Vedi il capitolo Impostazioni.
+|Apre la finestra *Impostazioni* (anche kbd:[F2]). Vedere il capitolo Impostazioni.
 
 |*Uscita*
 |Chiude WS.
@@ -72,7 +79,7 @@ compaiono nel menu dell'applicazione invece che nel menu *File*.
 image::menu-Config.png[Menu Configurazioni]
 
 Una _configurazione_ è un insieme completo di impostazioni con un nome. Molti operatori
-ne tengono una per modo o per allestimento di stazione (ad esempio "FT8 HF" e
+ne tengono una per modo o per configurazione di stazione (ad esempio "FT8 HF" e
 "Q65 EME") e passano dall'una all'altra con due clic.
 
 Il menu elenca tutte le configurazioni; quella in uso è spuntata. Ogni
@@ -83,20 +90,20 @@ image:menu-Config-Other.png[Sottomenu di un'altra configurazione] image:menu-Con
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Passa a*
 |WS riavvia la finestra principale con le impostazioni di questa configurazione.
 Non compare per la configurazione in uso.
 
 |*Clona*
-|Crea una copia chiamata "_nome_ - Copy". Rinominala e adattane le impostazioni
+|Crea una copia denominata "_nome_ - Copy". Rinominarla e adattarne le impostazioni
 per creare una nuova configurazione.
 
 |*Clona In ...*
 |Sovrascrive tutte le impostazioni di questa configurazione con quelle di un'altra
-a tua scelta. Chiede conferma. Compare solo se esiste più di una
-configurazione.
+scelta dall'utente. Chiede conferma. Compare solo se esiste più di
+una configurazione.
 
 |*Ripristina*
 |Dopo una conferma, riporta questa configurazione ai valori predefiniti.
@@ -109,7 +116,7 @@ configurazione.
 uso non può essere eliminata, quindi per essa questa voce non compare.
 |===
 
-TIP: Per avviare WS direttamente in una configurazione, usa l'opzione da riga di comando
+TIP: Per avviare WS direttamente in una configurazione, usare l'opzione da riga di comando
 `--config NAME` (o `-c NAME`), ad esempio `ws -c Echo`.
 
 [[MENU_VIEW]]
@@ -119,14 +126,21 @@ image::menu-View.png[Menu Vista]
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Display a cascata*
 |Apre la finestra Grafico Ampio con spettro e waterfall.
 
 |*Dati Astronomici*
-|Apre (spuntato) o chiude la finestra Dati Astronomici: dati di Luna e Sole,
-spostamento Doppler EME, tracciamento Doppler e frequenza di sked.
+|Apre (spuntato) o chiude la finestra Dati Astronomici: dati di Luna e
+Sole, spostamento Doppler EME, inseguimento del Doppler e frequenza di sked. Con la
+scelta di inseguimento del Doppler *Proprio Eco (CW con la radio)* la radio passa in CW
+(split) e la si manipola con un vero tasto Morse; WS mantiene il VFO Tx sulla
+frequenza corretta per il Doppler, così il proprio eco ritorna sulla frequenza Rx.
+Sintonizzare la manopola Rx sulla stazione DX con il tono che si preferisce.
+*Offset* è l'offset CW della propria radio (da -5000 a +5000 Hz): impostarlo in modo
+che la frequenza non salti quando la radio passa tra USB (o Data) e CW. Come ogni
+inseguimento del Doppler richiede *Operazione in Split* (<<SETTINGS_RADIO>>).
 
 |*Media dei messaggi* kbd:[F7]
 |Apre la finestra Media dei messaggi, che mostra i periodi usati per le
@@ -136,64 +150,84 @@ decodifiche mediate (JT4, JT65, Q65).
 |Apre la finestra Grafico Eco per il modo Echo.
 
 |*Grafico Veloce* kbd:[F9]
-|Apre la finestra Grafico Veloce per i modi veloci (MSK144 e JT9 fast).
+|Apre la finestra Grafico veloce per i modi veloci (MSK144 e JT9 veloce).
 
 |*Log del Contest*
-|Mostra i QSO del contest corrente e il loro numero.
+|Mostra i QSO del contest in corso e il loro numero.
 
 |*Fox log*
 |Mostra i QSO effettuati come Fox in FT8 DXpedition Mode.
 
+|*Logbook*
+|Il proprio log ADIF in una tabella: sfogliare, cercare, modificare, eliminare, importare
+ed esportare QSO, vedere <<LOG_BOOK>>.
+
 |*Schema di evidenziazione del colore*
-|Una piccola legenda degli attuali colori di evidenziazione delle decodifiche (CQ, Mio Nominativo,
-Nuovo DXCC, utente LoTW e così via). I colori si impostano nella scheda *Colori*
-delle impostazioni.
+|Una piccola legenda degli attuali colori di evidenziazione delle decodifiche (CQ, My Call,
+New DXCC, LoTW user e così via). I colori si impostano nella scheda
+*Colori* delle impostazioni.
 
 |*Stazioni Attive*
-|Elenca le stazioni decodificate di recente, ad esempio per trovare le più distanti
-in un contest con punteggio a distanza, con *Tasso*, *Punteggio* e *Cambi Banda*.
-Fai clic su una riga per chiamare quella stazione. Con WS-MAP in esecuzione, mostra le
+|Elenca le stazioni decodificate di recente, ad esempio per trovare le più lontane
+in un contest a punteggio basato sulla distanza, con *Tasso*, *Punteggio* e *Cambi Banda*.
+Un clic su una riga chiama quella stazione. Con WS-MAP in esecuzione, mostra le
 stazioni che WS-MAP decodifica su tutta la sua larghezza di banda; un clic singolo
 trasferisce a WS i dati del QSO e la frequenza di sked, un doppio clic chiama
 la stazione.
 
 |*Modo SWL*
 |Nasconde il pannello di controllo inferiore, così i riquadri delle decodifiche occupano tutta la finestra.
-Utile quando sono in esecuzione più istanze. Dimensione e posizione di questa
+Utile quando sono in esecuzione più istanze contemporaneamente. Dimensione e posizione di questa
 vista vengono memorizzate separatamente.
 
 |*Creatore di messaggi*
-|Compone messaggi speciali, ad es. una richiesta di QSY verso un'altra banda o un altro modo,
-o un breve messaggio predefinito, da inviare alla stazione in *Nominativo DX*. Aprirlo
-attiva anche *Abilita i popup dei messaggi*.
+|Compone messaggi speciali, ad es. una richiesta di QSY su un'altra banda o un altro modo,
+oppure un breve messaggio predefinito, inviati alla stazione in *Nominativo DX*. Aprendolo
+si attiva anche *Abilita i popup dei messaggi*.
 
 |*Monitor QSY*
-|Mostra i messaggi speciali che le altre stazioni si scambiano tra loro e inviano a te.
+|Mostra i messaggi speciali che le altre stazioni si scambiano tra loro e inviano alla propria stazione.
 
 |*Abilita i popup dei messaggi*
-|Compare una finestra popup quando un messaggio speciale è indirizzato a te, con
+|Quando un messaggio speciale è indirizzato al proprio nominativo, compare una finestra popup con
 pulsanti per rispondere.
 
 |*Pulsanti della banda*
-|Mostra una fila di pulsanti per le bande HF (da 160 m a 70 cm); la banda corrente è
-verde. Fai clic su un pulsante per andare alla tua frequenza preferita per quella banda
+|Mostra una fila di pulsanti di banda (da 160 m a 70 cm); la banda attuale è
+verde. Un clic su un pulsante porta alla frequenza preferita per quella banda
 e quel modo (impostata con *Pref* nella scheda *Frequenze* delle impostazioni).
-Un clic destro da 80 m a 10 m (FT8, FT4, FT2) porta alla consueta frequenza
-DXpedition, sui 6 m (FT8) a 50,323 MHz. Vedi anche
+Un clic destro da 80 m a 10 m (FT8, FT4, FT2) porta alla consueta frequenza delle DXpedition,
+su 6 m (FT8) a 50.323 MHz. Vedere anche
 menu:Aiuto[Comandi speciali mouse].
 
 |*Pulsanti VHF / UHF*
 |Sostituisce i pulsanti HF con una serie VHF/UHF/microonde (da 8 m a 24 GHz).
 Visibile solo mentre *Pulsanti della banda* è spuntato.
 
+|*Show PSK Button*
+|Mostra un pulsante *PSK* accanto agli altri pulsanti di modo nelle disposizioni standard e
+widescreen (disattivato per impostazione predefinita). Un clic attiva PSK, un clic destro
+CW (vedere <<CONVERSATIONAL_MODES>>). La disposizione AL ha sempre otto pulsanti
+di modo; i due a destra sono *JTTY* (clic destro: RTTY) e *PSK*
+(clic destro: CW), quindi lì questa voce non cambia nulla.
+
 |*Usa lo stile scuro*
 |Passa tutte le finestre a un tema scuro. Fa più di un semplice foglio di stile
 scuro: WS regola anche alcune impostazioni interne e usa un foglio di stile
-ottimizzato. Dopo, cambia i colori di evidenziazione nella scheda *Colori*
-delle impostazioni con toni più tenui, pastello.
+ottimizzato. Dopo l'attivazione, conviene cambiare i colori di evidenziazione nella scheda
+*Colori* delle impostazioni con toni pastello più tenui.
+
+|*Radio panel*
+|Apre la finestra di controllo di una FlexRadio con il rig *FlexRadio
+(direct)*: slice, antenna, potenza di trasmissione, amplificatore e
+accordatore, vedere <<RADIO_PANEL_WS>>. Con un altro rig lo segnala.
 
 |*Nominativi sul display a cascata*
-|Sottomenu, vedi sotto.
+|Sottomenu, vedere sotto.
+
+|*Ascoltato da*
+|Una finestra con le stazioni che segnalano in diretta su PSK Reporter di ricevere il segnale
+dell'operatore, vedere <<HEARD_BY>>.
 |===
 
 ==== Nominativi sul display a cascata
@@ -201,23 +235,30 @@ delle impostazioni con toni più tenui, pastello.
 image::menu-View-Callsign_overlay.png[Sottomenu Nominativi sul display a cascata]
 
 WS può scrivere i nominativi decodificati direttamente sul waterfall, alla
-frequenza in cui ciascuna stazione è stata ascoltata.
+frequenza in cui ciascuna stazione è stata ricevuta.
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Mostra i nominativi decodificati*
-|Attiva o disattiva le etichette dei nominativi. Disattivarle rimuove tutte le etichette.
-Anche l'apertura di un file `.wav` le cancella.
+|Attiva o disattiva le etichette dei nominativi. Disattivandole si rimuovono tutte le etichette.
+Anche l'apertura di un file `.wav` le cancella. Attivato per impostazione predefinita.
+
+|*Max 10 decodifiche*
+|Nasconde le etichette non appena un periodo porta più di 10 decodifiche, così non
+coprono il waterfall su una banda FT8 affollata. Ricompaiono da sole
+quando si cambia modo o banda; nel frattempo *Mostra i nominativi decodificati*
+resta spuntato. Disattivato per impostazione predefinita.
 
 |*Mantieni per 1 periodo* ... *Mantieni per 5 periodi*
 |Per quanto tempo un'etichetta resta visibile dopo l'ultima decodifica della stazione, in
-periodi Tx/Rx (predefinito 2). Lo stesso valore si può impostare nella finestra Grafico Ampio.
+periodi Tx/Rx (predefinito 2). Nei modi da tastiera, che non hanno periodi,
+ogni passo vale 30 s. Lo stesso valore si può impostare nella finestra Grafico Ampio.
 
 |*Dimensione carattere*
 |image:menu-View-Callsign_overlay-Callsign_font.png[Sottomenu Dimensione carattere] +
-Dimensione dell'etichetta: *Piccolo (7 pt)*, *Normale (8 pt)*, *Medio (10 pt)* o *Grande (12 pt)*.
+Dimensione delle etichette: *Piccolo (7 pt)*, *Normale (8 pt)*, *Medio (10 pt)* o *Grande (12 pt)*.
 
 |*Trasparenza*
 |image:menu-View-Callsign_overlay-Callsign_transparency.png[Sottomenu Trasparenza] +
@@ -225,8 +266,163 @@ Quanto il waterfall traspare attraverso le etichette: *Nessuno*, *Basso*, *Medio
 
 |*Posizione*
 |image:menu-View-Callsign_overlay-Callsign_position.png[Sottomenu Posizione] +
-*Parte superiore del display a cascata*, oppure *Parte inferiore del display a cascata (sopra il divisore)* così
-i segnali più recenti in alto restano scoperti.
+*Parte superiore del display a cascata*; *Un po' più in basso* (predefinito), che lascia visibili i segnali più
+recenti in alto; oppure *Parte inferiore del display a cascata (sopra il divisore)*.
+|===
+
+[[LOG_BOOK]]
+==== Logbook
+
+menu:Vista[Logbook] mostra in una tabella i QSO del proprio log ADIF: il file
+in cui WS registra (`wsjtx_log.adi`, oppure il log condiviso con *Condividi logbook*,
+vedere <<SETTINGS_REPORTING>>). Il suo percorso è in alto; *Apri cartella* apre la
+cartella che lo contiene. Le finestre *Log del Contest* e *Fox log* mostrano altri
+elenchi; questa finestra è il log ADIF, tutti i QSO di tutti i modi. Se la finestra
+è aperta alla chiusura di WS, si riapre al successivo avvio.
+
+[cols="2,5",options="header"]
+|===
+|Controllo |Funzione
+
+|*Cerca*
+|Mostra i QSO che contengono tutte le parole scritte, in qualsiasi campo. Esempio:
+`DL 2m` trova i QSO con stazioni DL sui 2 m.
+
+|*Tutte le bande*, *Tutti i modi*
+|Mostrano i QSO di una banda o di un modo (la sottomodalità, ad es. FT4 o Q65, se
+il QSO ne ha una).
+
+|Numero di QSO
+|I QSO mostrati, su tutti i QSO del log, e quanti QSO del log sono di oggi,
+secondo la data UTC come nel log: `56 di 1234 QSO, 12 oggi`.
+
+|*Statistiche ...*
+|Conteggi dei QSO mostrati: oggi, questo mese e quest'anno (UTC), primo e
+ultimo QSO, il giorno migliore, i giorni con QSO e i diversi nominativi,
+locatori (4 caratteri) ed entità DXCC lavorati; sotto, i QSO per banda e modo,
+con nominativi, locatori ed entità DXCC per banda. Scegliere una banda o un modo,
+o scrivere in *Cerca*, per contare solo quei QSO.
+
+|Titoli delle colonne
+|Un clic ordina; all'inizio il QSO più recente è in alto. Un clic destro mostra
+o nasconde le colonne (ora di fine, potenza, nominativo e locatore della propria
+stazione e operatore sono nascosti all'inizio).
+
+|Doppio clic su una cella, o kbd:[F2]
+|Modifica il valore. Le date si scrivono `2026-12-20`, le ore (UTC) `10:15` o
+`10:15:30`, la frequenza in MHz. Un valore errato viene rifiutato, con una nota
+sotto la tabella.
+
+|*Tutti i campi ...*
+|Tutti i campi ADIF del QSO selezionato, anche quelli senza colonna (stato,
+satellite, campi LoTW e QSL e così via): modificarli, aggiungerli o rimuoverli.
+
+|*Elimina* (o kbd:[Del])
+|Elimina i QSO selezionati, dopo una domanda di conferma.
+
+|*Importa ...*
+|Aggiunge i QSO di file ADIF, ad es. da un altro programma di log. Con
+*Salta duplicati* (attivo all'inizio) i QSO già presenti nel log (stesso
+nominativo, data, ora al minuto, banda e modo) vengono tralasciati; se è
+disattivato, si importano tutti i QSO del file. La nota sotto la tabella conta
+entrambi.
+
+|*Esporta ...*
+|Scrive i QSO selezionati oppure, se non ne è selezionato più di uno, tutti i QSO
+mostrati in un file ADIF o in un file CSV per fogli di calcolo (le colonne
+mostrate, nell'ordine mostrato).
+
+|*Ricarica*
+|Rilegge il file di log; le modifiche non salvate vanno perse.
+
+|*Salva*
+|Scrive le modifiche nel file di log.
+|===
+
+Le modifiche restano nella finestra finché non si fa clic su *Salva*; nel frattempo
+il titolo della finestra ha un `+*+` e alla chiusura della finestra viene chiesto cosa
+fare. *Salva*:
+
+* mantiene i QSO registrati nel frattempo, da WS o da un'altra istanza di WS con
+  *Condividi logbook*; compaiono nella tabella man mano che vengono registrati;
+* la prima volta scrive una copia di backup del log accanto ad esso, ad es.
+  `wsjtx_log.adi.20261221-153012.bak`;
+* riscrive solo i QSO modificati: tutto il resto del file resta esattamente
+  com'era, anche i campi che WS non conosce e il formato dei QSO provenienti da
+  altri programmi;
+* se nel frattempo un altro programma ha riscritto il log, chiede cosa fare:
+  sovrascriverlo con ciò che mostra la finestra, oppure rileggerlo e scartare le
+  proprie modifiche.
+
+Dopo il salvataggio WS rilegge il log, così i colori "lavorato prima" e le altre
+istanze di WS che condividono il log seguono le modifiche. I QSO già caricati su
+LoTW, QRZ.com o altri servizi non cambiano lì.
+
+[[HEARD_BY]]
+==== Ascoltato da
+
+menu:Vista[Ascoltato da] apre una finestra con le stazioni che hanno decodificato il segnale
+dell'operatore e lo hanno segnalato a PSK Reporter. I rapporti arrivano in diretta, poco dopo
+ogni trasmissione. WS è in ascolto solo mentre la finestra è aperta, e richiede
+una connessione a internet.
+
+L'elenco ha una riga per ogni ricevitore, banda e modo: ora, nominativo, locatore,
+paese, distanza, azimut, SNR e numero di rapporti. Un clic sul titolo di una
+colonna ordina l'elenco. La riga sopra l'elenco conta ricevitori, rapporti e
+paesi e indica la stazione più lontana e il miglior SNR.
+
+[cols="2,5",options="header"]
+|===
+|Controllo |Funzione
+
+|*Banda*, *Modo*
+|Mostra i rapporti di una banda o di un modo, oppure di tutti.
+
+|*Ultimi*
+|Mostra i ricevitori che hanno segnalato il nominativo dell'operatore entro questo tempo (da 15 minuti a 6
+ore).
+
+|*Dist. min*
+|Mostra solo i ricevitori distanti almeno questo valore. 0 = tutti.
+
+|*Mappa*
+|Apre nel browser web la mappa di PSK Reporter con le stazioni che hanno ascoltato
+l'operatore nell'ultima ora.
+
+|*Mini*
+|Una finestra piccola: solo i conteggi, senza elenco.
+
+|*Cancella*
+|Dimentica i rapporti ricevuti finora.
+|===
+
+Con un nominativo in *Nominativo DX*, una barra di stato mostra a che punto si è con quella
+stazione. Un campo si accende quando la sua condizione è soddisfatta:
+
+[cols="2,5",options="header"]
+|===
+|Campo |Significato
+
+|*Chiamo* / *QSO con*
+|La stazione in *Nominativo DX*. Mentre si chiama CQ, viene mostrato invece il proprio
+messaggio CQ e gli altri campi sono nascosti.
+
+|*segnala*
+|La stazione invia le sue decodifiche a PSK Reporter: ha segnalato qualcuno negli
+ultimi 10 minuti. Se non lo fa, *mi ha ascoltato* non può mai accendersi, e questo
+non dice nulla sul fatto che riceva o no il segnale dell'operatore.
+
+|*mi ha ascoltato*
+|La stazione ha segnalato di aver decodificato il segnale dell'operatore negli ultimi 10 minuti, con l'SNR.
+
+|*risponde*
+|WS ha decodificato negli ultimi 2 minuti un messaggio della stazione diretto al proprio nominativo.
+
+|*osservata*
+|Altri hanno segnalato la stazione in aria negli ultimi 5 minuti, ma WS non ha
+decodificato una sua risposta. Occorre avere pazienza e continuare a chiamare: forse sta
+rispondendo e non la si riceve ancora. PSK Reporter non indica chi
+sta chiamando.
 |===
 
 [[MENU_SAVE]]
@@ -236,17 +432,20 @@ image::menu-Save.png[Menu Salva]
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Nessuno*
 |Non viene salvato alcun file audio.
 
 |*Salva decodificato*
-|Salva nella directory di salvataggio l'audio (`.wav`) di ogni periodo con almeno
-una decodifica.
+|Salva nella directory di salvataggio l'audio (`.wav`) di ogni periodo con almeno una
+decodifica.
 
 |*Salva tutto*
 |Salva l'audio di ogni periodo.
+
+In JTTY, RTTY, PSK e CW un periodo dura 3 minuti; vedere
+<<CONVERSATIONAL_MODES>>.
 
 |*Rimuovi i file salvati dopo 30 giorni*
 |A ogni avvio del programma, WS elimina tutti i file della directory di salvataggio
@@ -262,17 +461,17 @@ più vecchi di 30 giorni.
 |Un file per mese, ad es. `2026-09-ALL.TXT`.
 
 |*Disabilita la scrittura di ALL.TXT*
-|Non viene scritto nulla in `ALL.TXT`.
+|In `ALL.TXT` non viene scritto nulla.
 
 |*Registrazione predefinita degli eventi*
-|Registrazione interna normale, minima. Disattiva anche la *Modalità diagnostica*.
+|Registrazione interna normale e minima. Disattiva anche di nuovo *Modalità diagnostica*.
 
 |*Modalità diagnostica*
-|Raccoglie dati dettagliati per diagnosticare problemi di WS o della sua comunicazione con
-il rig. Diventa effettiva dopo un riavvio e si disattiva da sola alla successiva
-chiusura di WS. Sul desktop compare una cartella `logs` con
-`ws_syslog.log` e `WS_RigControl.log`; inviali agli sviluppatori se
-richiesto. Chiudi WS subito dopo la comparsa del guasto, perché i file crescono rapidamente.
+|Raccoglie dati dettagliati per analizzare problemi di WS o della sua comunicazione con
+l'apparato. Ha effetto dopo un riavvio e si disattiva da sola alla
+successiva chiusura di WS. Sul desktop compare una cartella `logs` con
+`ws_syslog.log` e `WS_RigControl.log`; inviarli agli sviluppatori se
+richiesto. Chiudere WS poco dopo la comparsa del guasto, perché i file crescono rapidamente.
 
 |*Disabilita la registrazione degli eventi*
 |Disattiva la registrazione interna degli eventi.
@@ -283,28 +482,28 @@ richiesto. Chiudi WS subito dopo la comparsa del guasto, perché i file crescono
 
 image::menu-Language.png[Menu Lingua]
 
-Sceglie la lingua dell'interfaccia utente di WS. L'inglese è il predefinito;
-le altre voci sono le traduzioni fornite con WS, ciascuna indicata nella
+Sceglie la lingua dell'interfaccia utente di WS. L'inglese è la lingua predefinita;
+le altre voci sono le traduzioni fornite con WS, ognuna indicata nella
 propria lingua.
 
-Quando scegli una lingua, WS chiede se riavviare subito la sua finestra:
+Quando si sceglie una lingua, WS chiede se riavviare subito la propria finestra:
 
 [cols="2,5",options="header"]
 |===
-|Pulsante |Cosa fa
+|Pulsante |Funzione
 
 |*Riavvia ora*
-|Ricostruisce la finestra principale nella nuova lingua in pochi secondi, allo
-stesso modo del passaggio a un'altra configurazione. WS resta in esecuzione.
+|Ricostruisce la finestra principale nella nuova lingua in pochi secondi, nello
+stesso modo in cui si passa a un'altra configurazione. WS stesso resta in esecuzione.
 Mentre WS trasmette o accorda, la finestra non viene riavviata; la nuova
-lingua si applica allora al successivo avvio di WS.
+lingua vale allora dal successivo avvio di WS.
 
 |*Più tardi*
-|Mantiene la lingua attuale fino al prossimo avvio di WS.
+|Mantiene la lingua attuale fino al successivo avvio di WS.
 |===
 
-La scelta vale per tutte le configurazioni. Avviare WS con
-`--language <code>` (ad esempio `ws --language de`) la scavalca per
+La scelta vale per tutte le configurazioni. Avviando WS con
+`--language <code>` (ad esempio `ws --language de`) la si scavalca per
 quella sessione.
 
 NOTE: Le traduzioni sono realizzate da volontari e possono essere incomplete; i testi
@@ -320,7 +519,7 @@ connessione a internet.
 
 [cols="2,5",options="header"]
 |===
-|Voce di menu |Cosa fa
+|Voce di menu |Funzione
 
 |*Note di rilascio*
 |Le note di rilascio di WS (online).
@@ -329,17 +528,20 @@ connessione a internet.
 |Apre il sito web di WS (wsjt-x-improved.sourceforge.io).
 
 |*Pagina di download di WS*
-|Apre la cartella di download su SourceForge con tutte le versioni e i programmi
-di installazione di WS. Controlla lì se c'è una versione più recente.
+|Apre la cartella di download su SourceForge con tutte le versioni e
+i programmi di installazione di WS. Lì si può verificare se esiste una versione più recente.
+
+|*H/V e più istanze*
+|Apre la guida utente di WS al capitolo <<HV_INSTANCES>>.
 
 |*Guida utente WSJT-X*
-|La Guida utente WSJT-X (online), il riferimento per modi e procedure operative.
+|La WSJT-X User Guide (online), il riferimento per i modi e le procedure operative.
 
 |*Manuale Utente modo FT8 DXpedition*
 |PDF sull'operatività Fox e Hound.
 
 |*Guida utente SuperFox*
-|PDF sulla modalità SuperFox.
+|PDF sul modo SuperFox.
 
 |*Guida Rapida al FST4 e FST4W*
 |PDF.
@@ -354,31 +556,31 @@ di installazione di WS. Controlla lì se c'è una versione più recente.
 |PDF sull'uso del monitor Q65 a banda larga (ora WS-MAP) con il programma principale.
 
 |*Scarica Campioni ...*
-|Scarica file `.wav` di esempio che illustrano i modi; aprili
+|Scarica file `.wav` di esempio che dimostrano i modi; aprirli
 con menu:File[Apri].
 
 |*Scarica il grafico delle effemeridi EME*
-|Chiede un anno (dal 2025 al 2040) e apre il grafico EME di quell'anno (PDF).
+|Chiede un anno (dal 2025 al 2040) e apre il calendario EME di quell'anno (PDF).
 
 |*Scorciatoie da tastiera*
-|Una finestra con l'elenco di tutte le scorciatoie da tastiera (anche kbd:[F3]).
+|Una finestra che elenca tutte le scorciatoie da tastiera (anche kbd:[F3]).
 
 |*Comandi speciali mouse*
-|Una finestra che elenca cosa fanno clic, clic destri e doppi clic sul
-waterfall, sulle decodifiche, sulla frequenza di sintonia e sui pulsanti (anche kbd:[F5]).
+|Una finestra che elenca l'effetto di clic, clic destri e doppi clic su
+waterfall, decodifiche, frequenza di sintonia e pulsanti (anche kbd:[F5]).
 
 |*Elenco di prefissi e suffissi di tipo 1*
 |I prefissi e suffissi aggiuntivi che funzionano nei messaggi standard.
 
 |*Come gestire gli errori di controllo del rig*
-|PDF di aiuto per i problemi di CAT e di controllo del rig.
+|PDF di aiuto per i problemi di CAT e di controllo dell'apparato.
 
 |*Impostazioni audio consigliate*
 |Procedura passo passo per impostare il livello audio di trasmissione in modo che il
 segnale resti pulito (nessun intervento dell'ALC, nessuna armonica).
 
 |*Avviso sul copyright* kbd:[Shift+F1]
-|La licenza e l'avviso di copyright richiesti se riutilizzi codice di WS o WSJT-X.
+|La licenza e l'avviso di copyright richiesti quando si riutilizza codice di WS o di WSJT-X.
 
 |*Informazioni su WS*
 |Versione e riconoscimenti.

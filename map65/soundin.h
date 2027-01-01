@@ -4,6 +4,7 @@
 #include <QtCore>
 #include <QtNetwork/QUdpSocket>
 #include <QDebug>
+#include <functional>
 #include <valarray>
 
 class MainWindow;  //Forward declaration
@@ -46,6 +47,11 @@ public:
   void setPeriod(int n);
   int  nrx();
   int  mhsym();
+  // When set, the Linrad datagrams come from an in-process radio driver (the
+  // built-in FlexRadio input) instead of the UDP socket: same layout, so
+  // nothing past the read changes. Returns a datagram's size, 0 if none waits.
+  void setPacketSource(std::function<int(char* buf, int maxBytes)> source)
+  { if (!isRunning()) m_packetSource = std::move(source); }
 
 signals:
   void bufferAvailable(std::valarray<qint16> samples, double rate);
@@ -75,6 +81,7 @@ private:
   qint32 m_dB;
 
   QUdpSocket *udpSocket;
+  std::function<int(char*, int)> m_packetSource;
 };
 
 extern "C" {

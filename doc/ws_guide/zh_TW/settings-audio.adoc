@@ -1,7 +1,7 @@
 [[SETTINGS_AUDIO]]
 === 音頻
 
-image::settings-audio.png[設定，音頻分頁,align="center"]
+image::settings-audio.png["設定，音頻分頁",align="center"]
 
 ==== 聲卡
 
@@ -20,7 +20,10 @@ image::settings-audio.png[設定，音頻分頁,align="center"]
 |**使用 TCI 音頻 (需要重新啟動)** / **接收** 0 dB
 |只有使用 TCI 電臺（例如 SDR）時才會顯示。此時音訊會透過
 TCI 連線傳送，而不是經由音效卡，裝置欄位會顯示 **TCI audio**。
-**接收**會降低接收音訊電平（0 至 -50 dB）。變更後請重新啟動 WS。
+使用無線電設備 **FlexRadio (direct)** 時，裝置欄位會顯示 **FlexRadio audio**：
+音訊來自電臺，請參閱 <<FLEXRADIO>>。
+**接收**會降低接收音訊電平（0 至 -50 dB）。變更後請重新啟動
+WS。
 
 |**按字母順序排序**
 |依字母順序排列裝置名稱，且只列出能夠

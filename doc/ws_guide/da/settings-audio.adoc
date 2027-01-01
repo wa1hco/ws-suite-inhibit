@@ -20,6 +20,8 @@ normalt *Mono*, eller *Venstre*, *Højre* eller *Begge* i særlige opsætninger.
 |*Brug TCI Audio (genstart kræves)* / *Rx 0 dB*
 |Vises kun med en TCI-radio (f.eks. en SDR). Lyden kommer så via
 TCI-forbindelsen i stedet for et lydkort, og enhederne viser *TCI audio*.
+Med radiomodellen *FlexRadio (direct)* viser enhederne *FlexRadio audio*:
+lyden kommer fra radioen, se <<FLEXRADIO>>.
 *Rx* sænker det modtagne lydniveau (0 til -50 dB). Genstart WS efter
 en ændring.
 

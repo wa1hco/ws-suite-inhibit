@@ -9,7 +9,7 @@
 :experimental:
 :notitle:
 
-image::ws-header.png[WS - Programmpaket für digitale Weak-Signal-Betriebsarten,682,126]
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
 
 [discrete]
 == WS-Benutzerhandbuch
@@ -20,13 +20,14 @@ image::ws-header.png[WS - Programmpaket für digitale Weak-Signal-Betriebsarten,
 WS ist ein Programmpaket für die digitale Weak-Signal-Kommunikation im
 Amateurfunk: *WS* (das Hauptprogramm), *WS-MAP* (Breitband-Monitor für
 Q65/FT8) und *EME65* (Breitband-JT65/Q65 für EME). WS ist aus _WSJT-X_
-hervorgegangen und hieß früher _WSJT-X Improved_. Alle Betriebsarten und die
+hervorgegangen und hieß früher _WSJT-X Improved_. Die Betriebsarten von WSJT-X und die
 grundlegenden Betriebsabläufe sind dieselben wie in WSJT-X; dafür bleibt das
 https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
 die Referenz.
 
 Dieses Handbuch ist bewusst kurz gehalten. Es erklärt jedes Menü und jede
-Einstellung von WS sowie das, was WS gegenüber WSJT-X hinzufügt.
+Einstellung von WS sowie das, was WS gegenüber WSJT-X hinzufügt, darunter die
+Tastaturbetriebsarten RTTY, PSK und CW (siehe <<CONVERSATIONAL_MODES>>).
 
 include::intro-variants.adoc[]
 
@@ -54,6 +55,8 @@ include::settings-general.adoc[]
 
 include::settings-radio.adoc[]
 
+include::flexradio.adoc[]
+
 include::settings-audio.adoc[]
 
 include::settings-txmacros.adoc[]
@@ -69,5 +72,7 @@ include::settings-advanced.adoc[]
 include::settings-alerts.adoc[]
 
 include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
 
 include::support.adoc[]

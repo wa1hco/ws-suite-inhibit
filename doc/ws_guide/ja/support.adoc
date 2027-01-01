@@ -1,11 +1,11 @@
 [[SUPPORT]]
 == サポート
 
-サポートを受けるには、
+助けを得るのに最適な場所は、
 https://sourceforge.net/projects/wsjt-x-improved/lists/wsjt-x-improved-community/[wsjt-x-improved-community]
-メーリングリストまたは https://groups.io/g/wsjtgroup[WSJT Group] が最適です。
-同じような関心や機材を持つ誰かが、同じ問題をすでに解決している可能性が高いでしょう。
-投稿するには、先にリストに参加する必要があります。
+メーリングリストまたは https://groups.io/g/wsjtgroup[WSJT Group] です。
+同じような関心や機器を持つ誰かが、すでに同じ問題を解決している可能性が高いでしょう。
+投稿する前に、リストに参加する必要があります。
 
-バグ報告や機能の要望は、できれば
-wsjt-x-improved-communityリストにお送りください。
+不具合の報告や機能の要望は、できれば
+wsjt-x-improved-community リストに送ってください。

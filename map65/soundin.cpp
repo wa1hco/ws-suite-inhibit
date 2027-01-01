@@ -2,6 +2,7 @@
 #include "commons.h"
 #include <math.h>
 #include <complex>
+#include <cstring>
 #include "mainwindow.h"
 
 #ifdef Q_OS_WIN32
@@ -165,6 +166,13 @@ void SoundInThread::run()                           //SoundInThread::run()
   udata.dB=m_dB;
 
   auto device_info = Pa_GetDeviceInfo (m_nDevIn);
+  // The saved input is not there (OK1DIX: a libportaudio-2.dll without his
+  // ASIO device, or a sound card removed): say so instead of crashing.
+  if (!device_info) {
+    emit error(tr("The sound card input chosen in Setup (device %1) was not found. "
+                  "Choose an input in Setup.").arg(m_nDevIn));
+    return;
+  }
 
   inParam.device=m_nDevIn;                  //### Input Device Number ###
   inParam.channelCount=2*m_nrx;             //Number of analog channels
@@ -350,6 +358,8 @@ void SoundInThread::setPeriod(int n)
 //--------------------------------------------------------------- inputUDP()
 void SoundInThread::inputUDP()
 {
+  udpSocket = nullptr;
+  if (!m_packetSource) {        // a built-in radio needs no socket
   udpSocket = new QUdpSocket();
   if(!udpSocket->bind(m_udpPort,QUdpSocket::ShareAddress) )
   {
@@ -359,6 +369,7 @@ void SoundInThread::inputUDP()
 
   // Set this socket's total buffer space for received UDP packets
   udpSocket->setSocketOption (QUdpSocket::ReceiveBufferSizeSocketOption, 141600);
+  }
 
   bool qe = quitExecution;
   struct linradBuffer {
@@ -378,15 +389,26 @@ void SoundInThread::inputUDP()
   int ntr;
   int nhsym0=0;
   int iz=174;
+  // A packet used to land wherever the previous one ended, so a gap in the
+  // stream did not cost its own samples: it slid everything after it EARLIER
+  // by the length of the gap, and the decoder takes dd(:,1) as t=0 of the
+  // period, so the whole minute then carried a DT no sync search covers.
+  // Each packet is now placed at the offset its ARRIVAL time gives it,
+  // measured from the period's first packet so the bridge's end-to-end
+  // latency stays in DT where it has always been, and the hole is
+  // zero-filled. Same fix as WS-MAP's qmap/soundin.cpp. DL1SUZ, 2026-11-01.
+  qint64 t0ms=-1;  // arrival of this period's first packet; -1 = none yet
+  int npad=0;      // samples zero-filled to hold the timeline
 
   // Main loop for input of UDP packets over the network:
   while (!qe) {
     qe = quitExecution;
     if (qe) break;
-    if (!udpSocket->hasPendingDatagrams()) {
+    int nBytesRead = m_packetSource ? m_packetSource(reinterpret_cast<char*>(&b), 1416) : 0;
+    if (m_packetSource ? nBytesRead <= 0 : !udpSocket->hasPendingDatagrams()) {
       msleep(2);                  // Sleep if no packet available
     } else {
-      int nBytesRead = udpSocket->readDatagram(reinterpret_cast<char*>(&b), 1416);
+      if (!m_packetSource) nBytesRead = udpSocket->readDatagram(reinterpret_cast<char*>(&b), 1416);
             if (nBytesRead != 1416) {
                 qDebug() << "UDP Read Error:" << nBytesRead;
             }
@@ -400,6 +422,8 @@ void SoundInThread::inputUDP()
       if(ntr < ntr0 or !m_monitoring or m_TRperiod!=m_TRperiod0) {
         k=0;
         nhsym0=0;
+        npad=0;
+        t0ms=-1;
         m_TRperiod0=m_TRperiod;
       }
       ntr0=ntr;
@@ -410,6 +434,33 @@ void SoundInThread::inputUDP()
         if(m_nrx == -1 or m_nrx == +2) iz=174;  //One Rf channel, r*4 data
                                                 // or 2 RF channels, i*2 data
         if(m_nrx == -2) iz=87;                  // Two RF channels, r*4 data
+
+        // Place this packet in the period by its arrival time. The first
+        // packet sets the reference and keeps k=0; after that a packet that
+        // arrives later than the samples in hand account for has sat behind
+        // a gap, so dd() is zero-filled up to where it belongs. The
+        // threshold is a quarter second: well above datagram jitter and the
+        // few ms a minute a bridge clock drifts against the PC's, well below
+        // anything that costs a decode. Never rewinds, so a burst of
+        // catch-up packets still lands where it fits. dd is 4 floats per
+        // sample here (dd(1..4,t): two polarizations), not 2 as in WS-MAP.
+        if(t0ms < 0) {
+          t0ms = ms;
+        } else if(ms > t0ms) {
+          const qint64 want = qint64(double(ms - t0ms) * m_rate / 1000.0);
+          if(double(want - k) > m_rate/4) {
+            const qint64 room = qint64(60 * m_rate) - iz;
+            const int to = int(qMin(want, room));
+            if(to > k) {
+              std::memset(&dd[4*size_t(k)], 0, size_t(to-k)*4*sizeof(float));
+              npad += to - k;
+              qDebug() << "SoundInThread: stream gap bridged,"
+                       << (to-k) << "samples zero-filled ("
+                       << double(to-k)/m_rate << "s ), period total" << npad;
+              k = to;
+            }
+          }
+        }
 
         // If buffer will not overflow, move data into datcom_
         if ((k + iz) <= 60 * m_rate) {
@@ -424,20 +475,21 @@ void SoundInThread::inputUDP()
           set_fcenter(fcenter);
         }
 
-double hsym = 2048.0 * m_rate / 11025.0;
-m_hsym = (k - 2048) / hsym;
-if (m_hsym != nhsym0) {
-    if (m_dataSinkBusy) {
-    } else {
-        m_dataSinkBusy = true;
-
-        QDateTime now = QDateTime::currentDateTime();
-        QString ts = now.toString("yyyy-MM-dd hh:mm:ss.zzz");
-
-        emit readyForFFT(k);
-    }
-    nhsym0 = m_hsym;
-}
+        double hsym = 2048.0 * m_rate / 11025.0;
+        m_hsym = (k - 2048) / hsym;
+        // One half-symbol per look, and only when the sink actually took it.
+        // symspec() advances its own clock -- the ss() time axis and ihsym,
+        // and with them every decode trigger -- by exactly one step per
+        // call, so a half-symbol it never sees is one the period never gets
+        // back: the zero-fill above would have re-timed dd() while ss()
+        // stayed behind it. Marking nhsym0 done while the sink was busy had
+        // the same effect on a loaded PC. DL1SUZ, 2026-11-01.
+        if (m_hsym < nhsym0) nhsym0 = m_hsym;          // defensive resync
+        if (m_hsym > nhsym0 and !m_dataSinkBusy) {
+            m_dataSinkBusy = true;
+            ++nhsym0;
+            emit readyForFFT(k);
+        }
 
       }
     }

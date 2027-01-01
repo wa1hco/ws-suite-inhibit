@@ -1,0 +1,78 @@
+= Guia d'usuari d'EME65
+:doctype: book
+:lang: ca
+:toc: left
+:toc-title: Índex
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Nota
+
+// La imatge de capçalera pertany a la guia de WS i es llegeix d'allà.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== Guia d'usuari d'EME65
+
+[preface]
+== Sobre aquesta guia
+
+*EME65* és el programa d'EME de banda ampla de _WS - Weak Signal Digital
+Mode Suite_ (*WS*, *WS-MAP* i *EME65*). Descodifica alhora tots els senyals
+JT65 i Q65-60 d'una finestra de fins a 90 kHz d'amplada (fins a 250 kHz amb
+freqüències de mostreig més altes), opcionalment de dues polaritzacions,
+els mostra a les finestres *Messages* i *Band Map*, i passa l'estació
+clicada a WS, que porta el QSO.
+
+EME65 prové de _MAP65_ de K1JT. Els descodificadors, el tractament de la
+polarització i els procediments bàsics d'operació són els de MAP65, i el
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+encara els descriu.
+
+EME65 està fet només per als modes EME d'un minut: *JT65* (A, B, C) i
+*Q65-60* (A a E). Els períodes Q65 més curts, FT8 i els altres modes de
+banda ampla són feina de WS-MAP.
+
+Aquesta guia és breu a propòsit. Explica cada finestra, cada menú i cada
+ajust d'EME65, i el que EME65 afegeix a MAP65: les entrades de receptor
+integrades (FlexRadio, RTL-SDR, SDRplay), l'enllaç amb WS i les opcions
+més noves de descodificació i de visualització.
+
+NOTE: EME65 no té interfície en català. Per això els menús i els controls
+apareixen aquí amb els seus noms en anglès, tal com els mostra EME65.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Menús
+
+image::menubar.png[Barra de menús d'EME65]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Configuració
+
+La finestra *Setup / Options* s'obre amb menu:Setup[Options] o kbd:[F2].
+*OK* desa la configuració; els canvis de l'entrada tenen efecte
+immediatament (alguns canvis de la freqüència de mostreig necessiten un reinici).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

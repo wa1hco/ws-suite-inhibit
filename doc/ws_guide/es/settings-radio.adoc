@@ -12,7 +12,10 @@ image::settings-radio.png["Ajustes, pestaña Radio",align="center"]
 |*Equipo*
 |El modelo de su radio, o un programa de control que gestiona la radio (DX Lab Suite
 Commander, Flrig, Ham Radio Deluxe, Hamlib NET rigctl, OmniRig Rig 1/2,
-TCI Client). *Ninguno* significa sin control CAT.
+MultiRig Rig 1-4 (MultiRig.Net, el sucesor de OmniRig, solo Windows),
+TCI Client). *Ninguno* significa sin control CAT. *FlexRadio (direct)*
+controla un FlexRadio a través de la red sin tarjeta de sonido, DAX ni
+programa CAT, vea <<FLEXRADIO>>.
 
 |*Intervalo de sondeo*
 |Con qué frecuencia lee WS la frecuencia y el modo del equipo. 1–3 s sirve para la
@@ -28,7 +31,8 @@ mayoría de las radios. Atenuado para los equipos que informan de los cambios po
 |*Puerto*
 |El puerto serie de su interfaz CAT (p. ej. COM3 o /dev/ttyUSB0). Para un
 programa de control pasa a ser *Servidor de red* o *Servidor TCI*
-(`host:port`); déjelo vacío para el valor predeterminado en este ordenador. Para
+(`host:port`); déjelo vacío para el valor predeterminado en este ordenador (para TCI
+`127.0.0.1:40001`, que ofrece la lista). Para
 algunos kits SDR pasa a ser *Dispositivo USB*.
 
 |*Velocidad de transmisión* / *Bits de datos* / *Bits de parada*
@@ -43,7 +47,26 @@ Hamlib conoce para su modelo.
 |Mantiene DTR o RTS permanentemente en *Alto* o *Bajo*, p. ej. para alimentar una
 interfaz. Déjelo vacío salvo que sepa que lo necesita. No disponible para una
 línea que se usa para el PTT en el mismo puerto.
+
+|*Share rig on port*
+|WS inicia un servidor de equipo (`rigctld-ws`) para su equipo en este puerto
+(de 1024 a 65535, predeterminado 4532), de modo que otros programas pueden usar el equipo al
+mismo tiempo: un segundo WS o un programa de log como Log4OM, N1MM Logger+ o
+GridTracker. Se conectan con el modelo de equipo *Hamlib NET rigctl* a
+`127.0.0.1:<port>`. El propio WS también se comunica con el equipo a través del servidor. Si
+ya responde un servidor de equipo en el puerto (por ejemplo, el de otra
+instancia de WS), WS usa ese servidor. Solo disponible para equipos que Hamlib controla
+directamente por un puerto serie, USB o de red; atenuado para *Ninguno*,
+*Hamlib NET rigctl*, FLRig (que ya atiende por sí mismo a varios programas), OmniRig,
+DX Lab Suite Commander, Ham Radio Deluxe y TCI.
 |===
+
+Con *Share rig on port*, el servidor de equipo gestiona el PTT por *DTR* o *RTS*,
+y WS pone el equipo en transmisión a través de él. *Activar inhibición de TX* sigue reteniendo las
+transmisiones propias de WS; no detiene a los programas que ponen por sí mismos en
+transmisión el equipo compartido.
+El servidor se detiene cuando desmarca la opción o cierra WS; los programas que
+lo usan pierden el equipo en ese momento.
 
 ==== Actualizar Hamlib
 
@@ -59,11 +82,12 @@ y solo muestra la versión en uso.
 |Qué DLL de Hamlib descargar. Elija la que corresponda a su instalación de WS.
 
 |*Actualizar Hamlib*
-|Descarga la DLL de Hamlib más reciente, que a menudo añade o corrige el soporte de equipos.
+|Descarga la DLL de Hamlib más reciente, que a menudo añade o corrige el soporte de equipos. Si
+un servidor no responde, WS prueba el siguiente.
 La DLL actual se conserva como copia de seguridad. Reinicie WS para usar la nueva.
 
 |*Revertir actualización*
-|Vuelve a la DLL de la copia de seguridad, también tras reiniciar.
+|Vuelve a la DLL de la copia de seguridad, de nuevo tras reiniciar.
 
 |*En uso* / *Respaldado*
 |La versión de Hamlib que está usando WS y la versión de la copia de seguridad.
@@ -137,9 +161,16 @@ selecciona la entrada de audio trasera y un filtro más ancho); si no, *USB*.
 
 Con split, WS mueve el dial de TX en pasos de 500 Hz para que el audio de TX
 se mantenga entre 1500 y 2000 Hz. Los armónicos de audio caen entonces fuera del
-filtro de la radio y su señal se mantiene limpia. Esto se aplica en FT4, FT8 y
-FST4, y en todos los modos cuando *Habilitar funciones de VHF y submodo* está desactivado.
-El seguimiento Doppler también necesita split.
+filtro de la radio y su señal se mantiene limpia. Por debajo de 48 MHz esto se
+aplica en todos los modos. A partir de 48 MHz también se aplica en todos los
+modos, salvo que *Decodificar después de retardo EME* (pestaña *General*) esté
+activado: entonces solo FT2, FT4, FT8 y FST4 mueven el dial, y en los demás modos
+el dial se queda donde está, como es habitual en EME. Aun así el split sigue
+activo, porque el seguimiento Doppler lo necesita.
+
+WS se guía por la frecuencia que muestra. Con un transversor, introduzca su
+desplazamiento en la pestaña *Frecuencias* (*Información de la estación*) para que
+WS muestre la banda real; si no, desactive *Fingir "Split"*.
 
 ==== Probar CAT y Probar PTT
 
@@ -168,7 +199,8 @@ Estas opciones proceden de WSJT-X Improved y no están en WSJT-X.
 |*Mostrar PWR, SWR y ALC*
 |Durante la transmisión muestra la potencia de salida (en vatios, junto al deslizador
 *Pwr*) y la SWR y el ALC en la barra de estado. Una SWR superior a 1,5 pone el campo
-amarillo, superior a 2,0 rojo. Requiere un equipo que informe de estos valores; no
+amarillo, superior a 2,0 rojo. Funciona también con *FlexRadio (direct)*. Requiere
+un equipo que informe de estos valores; no
 disponible con *Ninguno*, OmniRig, DX Lab Suite Commander, Ham Radio Deluxe
 ni el Kenwood TS-480/850/870.
 

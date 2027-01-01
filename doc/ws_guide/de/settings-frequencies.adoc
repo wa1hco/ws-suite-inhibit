@@ -72,8 +72,34 @@ Sind Einträge markiert, fragt WS, ob nur diese gespeichert werden sollen.
 |*Zusammenführen ...*
 |Fügt die Einträge einer `.qrg`- oder `.qrg.json`-Datei zur Liste hinzu.
 
+|*Vorgeschlagene Frequenzen hinzufügen ...*
+|Öffnet die Liste der eingebauten Frequenzen (siehe unten).
+
 |*Zurücksetzen*
 |Stellt die Standardliste wieder her (WS fragt vorher nach).
+|===
+
+===== Vorgeschlagene Frequenzen
+
+Bringt eine neue WS-Version Frequenzen mit, die in Ihrer Liste fehlen, erscheint
+über der Tabelle ein Hinweis: _Neue vorgeschlagene Frequenzen sind verfügbar_. Sie
+können sie hinzufügen, ohne Ihre Liste zurückzusetzen.
+
+[cols="2,5",options="header"]
+|===
+|Bedienelement |Funktion
+
+|*Vorschläge durchsuchen...*
+|Öffnet *Vorgeschlagene Frequenzen hinzufügen*: eine Liste der eingebauten Frequenzen
+mit *Band*, *Modus*, *Region*, *Skalenfrequenz*, *Beschreibung* und
+*Status* (*Neu* oder bereits in Ihrer Liste). Filtern Sie sie nach *Band* und *Modus*
+oder mit *Nur neue Vorschläge*, *Frequenzen anzeigen, die bereits in meiner Liste sind* und
+*Nur ausgewählte anzeigen*. Haken Sie die gewünschten an und klicken Sie auf
+*Ausgewählte hinzufügen*. Sie bleiben erhalten, wenn Sie *Einstellungen* mit *OK* schließen.
+
+|*Ausblenden*
+|Blendet den Hinweis aus. Er erscheint erst wieder, wenn eine spätere Version weitere
+neue Frequenzen mitbringt.
 |===
 
 ==== Stationsinformationen

@@ -102,6 +102,7 @@ public:
   QString my_callsign () const;
   QString my_grid () const;
   QString my_log () const;
+  bool share_log () const;      // "Share logbook": several instances log into my_log ()
   QString my_log_path () const;
   QString my_log_name () const;
   QString Field_Day_Exchange() const;
@@ -176,6 +177,7 @@ public:
   bool livecq_enabled () const;
   QStringList livecq_upload_urls () const;
   QString livecq_w3sz_app_id () const;
+  QString livecq_rx_pol () const;   // "--", "H" or "V": this instance's Rx polarization for LiveCQ
   QString livecq_query_url () const;
   bool send_to_eqsl () const;
   QString eqsl_username () const;
@@ -354,6 +356,15 @@ public:
   // Temporarily enable or disable calibration adjustments.
   void enable_calibration (bool = true);
 
+  // FlexRadio (direct): remember the slice picked in the Radio panel ("own",
+  // "<letter>@<station>"; "tx@<station>" is kept as "auto") for the next start.
+  void flex_slice (QString const& choice);
+
+  // FlexRadio (direct): the dial WS's own slice starts on when the rig opens
+  // next (offset and calibration applied as for any rig frequency). Without
+  // it the driver creates the slice at 14.074 MHz.
+  void flex_start_frequency (Frequency dial);
+
   // Set the calibration parameters and enable calibration corrections.
   void set_calibration (CalibrationParams);
 
@@ -370,6 +381,11 @@ public:
   // check if a real rig is configured
   bool is_dummy_rig () const;
   bool is_tci () const;
+  // WS's own FlexRadio rig (Rig "FlexRadio")
+  bool is_flex () const;
+  // Audio over the rig connection instead of a sound card: TCI with TCI
+  // audio, or the FlexRadio rig (always)
+  bool radio_audio () const;
 
   // Frequency resolution of the rig
   //
@@ -397,6 +413,10 @@ public:
 
   // Set transceiver mode.
   Q_SLOT void transceiver_mode (MODE);
+
+  // "Own Echo (CW with radio)": keep the rig in CW mode; set_cached_mode ()
+  // must not undo it with the USB/DIG_U data mode on the next rig command.
+  Q_SLOT void transceiver_cw_radio (bool);
 
   // Set/unset PTT.
   //

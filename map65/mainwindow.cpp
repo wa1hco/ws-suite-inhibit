@@ -1,9 +1,11 @@
 //------------------------------------------------------------------ MainWindow
 #include "mainwindow.h"
+#include "sample_rates.h"
 #include <fftw3.h>
 #include <QDir>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QSet>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QStringList>
@@ -14,6 +16,8 @@
 #include "SettingsGroup.hpp"
 #include "widgets/MessageBox.hpp"
 #include "RebrandingMigration.hpp"
+#include "DisplayManual.hpp"
+#include <QNetworkAccessManager>
 #include "ui_mainwindow.h"
 #include "devsetup.h"
 #include "plotter.h"
@@ -26,6 +30,12 @@
 #include "sleep.h"
 #include "commons.h"
 #include "soundin.h"
+#include "flexxpol.h"
+#include "../qmap/rtlinput.h"
+#include "../qmap/sdrplayinput.h"
+#include "../qmap/xvtrbands.h"
+#include "../Network/SourcePresence.hpp"
+#include "radiopanel.h"
 #include <portaudio.h>
 #include <iostream>
 
@@ -52,6 +62,31 @@
 
 #include "stdout_channel.h"
 #include "fortran_mutex.hpp"
+
+// The Tol spin box steps through these (Hz); tolIndex() maps Hz back to a step,
+// 500 Hz for anything else.
+static const int kTol[] = {10,20,50,100,200,500,1000};
+static int tolIndex(int hz)
+{
+  for(int i=0; i<7; i++) if(kTol[i]==hz) return i;
+  return 5;
+}
+
+// A beacon sends "CALL LOCATOR" (GB3VHF JO01EH): the call is the first word,
+// not the second, which is the locator (G8EOH, 2026-11-21). A 6-char locator
+// even passes the callsign pattern, so this is checked first.
+static bool beaconCallAndGrid(const QStringList& msg_cols, QString& sender, QString& grid)
+{
+  static const QRegularExpression loc_re("^[A-R]{2}[0-9]{2}([A-X]{2})?$");
+  if (msg_cols.size() < 2) return false;
+  const QString w1 = msg_cols[0].toUpper();
+  const QString w2 = msg_cols[1].toUpper();
+  if (w1 == "CQ" || w1 == "QRZ" || w1 == "DE" || !loc_re.match(w2).hasMatch()) return false;
+  if (w1.size() < 3 || !w1.contains(QRegularExpression("[0-9]"))) return false;
+  sender = w1;
+  grid = w2.left(4);
+  return true;
+}
 
 #if !defined(Q_OS_WIN)
 extern "C" {
@@ -135,6 +170,8 @@ MainWindow::DecoderContext::~DecoderContext()
     delete stdoutChan;
 }
 
+extern QString g_eme65_rig_name;   // main.cpp: --rig-name, empty = default instance
+
 namespace
 {
   // Legacy install location of the old JTSDK-era MAP65 -- probed as a second
@@ -207,6 +244,22 @@ namespace
   {
     QString settingsFile = QDir {dataDir}.absoluteFilePath("eme65.ini");
     if (rebranding_migration::done(settingsFile)) return settingsFile;
+
+    // A named instance (--rig-name) starts as a copy of the default EME65
+    // instance: callsign, grid, devices, everything; the operator then
+    // changes what differs. Paths into the default instance's data dir are
+    // dropped so this instance saves into, and keeps CALL3.TXT in, its own.
+    if (!g_eme65_rig_name.isEmpty()) {
+      const QString defaultDir = QDir {QFileInfo {dataDir}.absolutePath()}
+                                   .absoluteFilePath(QStringLiteral("EME65"));
+      const QList<bool> copied = rebranding_migration::run(settingsFile, {
+          {QDir {defaultDir}.absoluteFilePath("eme65.ini"), settingsFile},
+          {QDir {defaultDir}.absoluteFilePath("CALL3.TXT"),
+           QDir {dataDir}.absoluteFilePath("CALL3.TXT"), true},
+        });
+      if (copied.value(0)) dropLegacyDirKeys(settingsFile, defaultDir);
+      return settingsFile;
+    }
 
     // Carry a legacy ini across once, looking for its PRE-REBRANDING name:
     //   1. the old MAP65 data dir, %LocalAppData%\MAP65 -- the rebranding
@@ -288,6 +341,79 @@ namespace
     d.msg = raw.mid (32, d.modeChar == ':' ? 28 : 22).trimmed ();
     if (d.msg.isEmpty ()) return false;
     d.kHz = nkHz + ndf / 1000.0;
+    return true;
+  }
+
+  // FDR, as in WS's FT8 FDR (Uwe 2026-12-10): a weak JT65 decode with an
+  // abnormal DT is noise, and so is a callsign whose prefix no country has.
+  // In noise, OK1DIX and SM4GGC each got one false decode, both -30 dB at
+  // DT 8.6 / 8.3 -- the top end of the DT search -- while every genuine JT65
+  // decode of N1AV's 95 recordings lies between DT 2.4 and 2.8. Shorthand
+  // messages never get here (their DT is measured differently).
+  struct CtyPrefixes
+  {
+    QSet<QString> prefixes;
+    QSet<QString> exact;      // "=CALL" entries of cty.dat
+  };
+
+  // cty.dat as installed next to JPLEPH; loaded once. Without it the
+  // prefix check is skipped and FDR works as before.
+  CtyPrefixes const& ctyPrefixes (QString const& appDir)
+  {
+    static CtyPrefixes cty;
+    static bool tried {false};
+    if (tried) return cty;
+    tried = true;
+    QStringList const paths {
+      appDir + "/cty.dat",
+      appDir + "/../share/ws/cty.dat",
+      appDir + "/../Resources/ws/cty.dat",   // macOS: inside ws.app
+      appDir + "/../../cty.dat"};            // build tree
+    static QRegularExpression const notes {R"(\(.*?\)|\[.*?\]|<.*?>|\{.*?\}|~.*?~)"};
+    for (QString const& path : paths) {
+      QFile f {path};
+      if (!f.open (QIODevice::ReadOnly | QIODevice::Text)) continue;
+      QString const all = QString::fromLatin1 (f.readAll ());
+      for (QString const& entity : all.split (';')) {
+        QStringList const fields = entity.split (':');
+        if (fields.size () < 9) continue;   // name:CQ:ITU:cont:lat:lon:tz:prefix:aliases
+        QStringList items = fields[8].split (',');
+        items << fields[7];
+        for (QString item : items) {
+          item = item.remove (notes).trimmed ();
+          if (item.startsWith ('*')) item.remove (0, 1);
+          if (item.isEmpty ()) continue;
+          if (item.startsWith ('=')) cty.exact.insert (item.mid (1));
+          else cty.prefixes.insert (item);
+        }
+      }
+      qDebug () << "FDR: cty.dat" << path << cty.prefixes.size () << "prefixes";
+      break;
+    }
+    return cty;
+  }
+
+  bool hasCountryPrefix (CtyPrefixes const& cty, QString const& word)
+  {
+    if (cty.prefixes.isEmpty ()) return true;
+    for (QString const& call : word.split ('/', SkipEmptyParts)) {   // K1ABC/P, PJ4/K1ABC
+      if (cty.exact.contains (call)) return true;
+      for (int n = call.size (); n > 0; --n) {
+        if (cty.prefixes.contains (call.left (n))) return true;
+      }
+    }
+    return false;
+  }
+
+  // true: the decode stays. modeChar '#' = JT65, ':' = Q65.
+  bool passesFdrChecks (char modeChar, int snr, double dt, QStringList const& words,
+                        QString const& appDir)
+  {
+    if (modeChar == '#' && snr < -20 && (dt < -2.0 || dt > 5.5)) return false;
+    CtyPrefixes const& cty = ctyPrefixes (appDir);
+    for (QString const& w : words) {
+      if (isValidCallsign (w) && !hasCountryPrefix (cty, w)) return false;
+    }
     return true;
   }
 }  // namespace
@@ -527,20 +653,31 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(ui->actionCallsign_font_large,  &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelFontSize(DecodeLabelFontSize::Large);  });
 
-    // Callsign-overlay anchor position. Top (legacy) or Bottom (sit
-    // above the divider so fresh signals at the top of the waterfall
-    // remain visible). Persisted under [WideGraph]/decode_label_position
-    // via WideGraph::setDecodeLabelPosition.
+    // Callsign-overlay anchor position. Top (legacy), BelowTop (like
+    // Top but kDecodeLabelBelowTopOffsetPx further down, so the
+    // freshest waterfall traces stay visible) or Bottom (sit above
+    // the divider so fresh signals at the top of the waterfall remain
+    // visible). Persisted under [WideGraph]/decode_label_position via
+    // WideGraph::setDecodeLabelPosition.
     QActionGroup* positionGroup = new QActionGroup(this);
-    ui->actionCallsign_position_top   ->setActionGroup(positionGroup);
-    ui->actionCallsign_position_bottom->setActionGroup(positionGroup);
-    if (wg->decodeLabelPosition() == DecodeLabelPosition::Bottom) {
+    ui->actionCallsign_position_top      ->setActionGroup(positionGroup);
+    ui->actionCallsign_position_below_top->setActionGroup(positionGroup);
+    ui->actionCallsign_position_bottom   ->setActionGroup(positionGroup);
+    switch (wg->decodeLabelPosition()) {
+    case DecodeLabelPosition::Bottom:
       ui->actionCallsign_position_bottom->setChecked(true);
-    } else {
-      ui->actionCallsign_position_top   ->setChecked(true);
+      break;
+    case DecodeLabelPosition::BelowTop:
+      ui->actionCallsign_position_below_top->setChecked(true);
+      break;
+    default:
+      ui->actionCallsign_position_top->setChecked(true);
+      break;
     }
     connect(ui->actionCallsign_position_top,    &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::Top);    });
+    connect(ui->actionCallsign_position_below_top, &QAction::triggered,
+            wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::BelowTop); });
     connect(ui->actionCallsign_position_bottom, &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::Bottom); });
   }
@@ -552,9 +689,9 @@ MainWindow::MainWindow(QWidget *parent) :
              this, SLOT(dataSink(int)));
   connect(&soundInThread, SIGNAL(error(QString)), this,
           SLOT(showSoundInError(QString)));
+  createStatusBar();          // before anything can send text into labIn
   connect(&soundInThread, SIGNAL(status(QString)), this,
           SLOT(showStatusMessage(QString)));
-  createStatusBar();
   qDebug() << "MAINWINDOW created soundInThread SIGNAL/SLOT connections";
 
   connect(&proc_editor, &QProcess::errorOccurred, this, &MainWindow::editor_error);
@@ -653,6 +790,22 @@ MainWindow::MainWindow(QWidget *parent) :
                  key.toUtf8().constData(), m_memFwd.isAttached());
   }
 
+  // Every decode for WS's Active Stations list (see qmap_shared.h). Zeroed
+  // only on create, so a WS already reading keeps its cursor.
+  {
+    const QString key = (m_instanceId == 1) ? QStringLiteral("mem_eme65_list")
+                                             : QString("mem_eme65_list_%1").arg(m_instanceId);
+    m_memList.setKey(key);
+    if (!m_memList.attach()) {
+      if (m_memList.create(sizeof(Eme65List))) {
+        m_memList.lock(); std::memset(m_memList.data(), 0, sizeof(Eme65List)); m_memList.unlock();
+      }
+    }
+    if (m_memList.isAttached()) m_listShm = static_cast<Eme65List*>(m_memList.data());
+    std::fprintf(stderr, "[map65] mem_eme65_list key: %s attached=%d\n",
+                 key.toUtf8().constData(), m_memList.isAttached());
+  }
+
   // WSJT-X integration menu (defined in mainwindow.ui). Controls the
   // click-to-work relay to WSJT-X and the shared-segment Instance ID.
   {
@@ -666,6 +819,17 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->actionTx_via_WSJTX->setChecked(m_txViaWsjtx);
     connect(ui->actionTx_via_WSJTX, &QAction::toggled, this,
             [this](bool on){ m_txViaWsjtx = on; writeSettings(); });
+
+    // Waterfall double-click tunes WS (G8EOH / DG2YCB): Off, Upper, Lower, Both.
+    QActionGroup* wfGroup = new QActionGroup(this);
+    QAction* const wfActs[4] = {ui->actionWfTunesWs_Off, ui->actionWfTunesWs_Upper,
+                                ui->actionWfTunesWs_Lower, ui->actionWfTunesWs_Both};
+    for (int i = 0; i < 4; ++i) {
+      wfGroup->addAction(wfActs[i]);
+      wfActs[i]->setChecked(i == m_wfTunesWs);
+      connect(wfActs[i], &QAction::triggered, this,
+              [this, i]{ m_wfTunesWs = i; writeSettings(); });
+    }
 
     // Attaching the inferred callsign to a forwarded shorthand is an
     // inference, not a decode -- off by default, its own View-menu toggle.
@@ -741,15 +905,52 @@ MainWindow::MainWindow(QWidget *parent) :
 
 // Assign input device and start input thread
   soundInThread.setInputDevice(m_paInDevice);
-  if(m_fs96000 == 1) soundInThread.setRate(96000.0);
-  else if(m_fs96000 ==0) soundInThread.setRate(95238.1);
-  else if(m_fs96000 ==2) soundInThread.setRate(192000.0);
+  soundInThread.setRate(soundInRateForCode(m_fs96000));
   soundInThread.setBufSize(10*7056);
   soundInThread.setNetwork(m_network);
   soundInThread.setPort(m_udpPort);
   if(!m_xpol) soundInThread.setNrx(1);
   if(m_xpol) soundInThread.setNrx(2);
+  m_radio_panel_window.reset(new RadioPanel {m_settings_filename});
+  m_radio_panel_window->setInstanceLabel(QStringLiteral("EME65"));
+  // View menu: a checkmark on each window that is open (N1AV). Clicking an
+  // item still just shows it.
+  {
+    auto syncView = [this] {
+      auto open = [](QWidget* w) { return w && w->isVisible(); };
+      bool const panel = open(m_radio_panel_window.data());
+      ui->actionAstro_Data->setChecked(open(m_astro_window.data()));
+      ui->actionBand_Map->setChecked(open(m_band_map_window.data()));
+      ui->actionMessages->setChecked(open(m_messages_window.data()));
+      ui->actionWide_Waterfall->setChecked(open(m_wide_graph_window.data()));
+      ui->actionRadio_panel->setChecked(panel);
+    };
+    connect(ui->menuView, &QMenu::aboutToShow, this, syncView);
+    // and right after a click (queued: once its handler has shown the window)
+    for (QAction* a : {ui->actionAstro_Data, ui->actionBand_Map, ui->actionMessages,
+                       ui->actionWide_Waterfall, ui->actionRadio_panel})
+      connect(a, &QAction::triggered, this, syncView, Qt::QueuedConnection);
+  }
+  // The Radio panel's dial and calibrate button (step 2). The dial is the
+  // Wide Graph's center in own-panadapter mode, so both move together.
+  connect(m_radio_panel_window.data(), &RadioPanel::frequencyRequested, this, [this](quint64 hz) {
+    if (!m_flex) return;
+    if (!m_flexAttach) m_wide_graph_window->setCenterMHz(hz / 1e6);
+    m_flex->setCenter(hz);                 // attached: it says SmartSDR tunes
+  });
+  connect(m_radio_panel_window.data(), &RadioPanel::calibrateRequested, this, [this] {
+    if (m_flex) m_flex->calibrateNow();
+  });
+  connect(m_radio_panel_window.data(), &RadioPanel::gainRequested, this, [this](int receiver, int db) {
+    if (m_flex) m_flex->setGain(receiver, db);
+  });
+  startBuiltInInput();
   soundInThread.start(QThread::HighestPriority);
+  connect(m_wide_graph_window.data(), &WideGraph::centerFreqEdited, this, [this](double mhz) {
+    if (m_flex && mhz > 0.0) m_flex->setCenter(quint64(mhz * 1e6 + 0.5));
+    if (m_rtl && mhz > 0.0) m_rtl->setCenter(sdrTuneHz(mhz));
+    if (m_sdrplay && mhz > 0.0) m_sdrplay->setCenter(sdrTuneHz(mhz));
+  });
 
   // Assign output device and start output thread
   soundOutThread.setOutputDevice(m_paOutDevice);
@@ -788,6 +989,7 @@ MainWindow::MainWindow(QWidget *parent) :
   if(ui->actionBlue->isChecked()) on_actionBlue_triggered();
 
   connect (m_wide_graph_window.get (), &WideGraph::freezeDecode2, this, &MainWindow::freezeDecode);
+  connect (m_wide_graph_window.get (), &WideGraph::waterfallDoubleClicked, this, &MainWindow::relayTuneToWsjtx);
   connect (m_wide_graph_window.get (), &WideGraph::f11f12, this, &MainWindow::bumpDF);
 
   if (m_band_map_window)
@@ -864,6 +1066,12 @@ MainWindow::~MainWindow()
     soundOutThread.quitExecution=true;
     soundOutThread.wait(3000);
   }
+  delete m_flex;                // removes our panadapters and streams from the radio
+  m_flex = nullptr;
+  delete m_rtl;
+  m_rtl = nullptr;
+  delete m_sdrplay;
+  m_sdrplay = nullptr;
   Pa_Terminate();
   fftwf_export_wisdom_to_filename (QDir {m_dataDir}.absoluteFilePath ("map65_wisdom.dat").toLocal8Bit ());
   delete ui;
@@ -906,18 +1114,7 @@ watcher_m65->setFuture(QtConcurrent::run([=]() {
     qDebug() << "DECODE: run_m65_() returned";
 }));
 
-    if (m_fs96000 == 0) {
-      lab8->setStyleSheet("QLabel{background-color: #ffc783}");
-      lab8->setText("95.238 kHz");
-    }
-    if (m_fs96000 == 1) {
-      lab8->setStyleSheet("QLabel{background-color: #b4ffb4}");
-      lab8->setText("96 kHz");
-    }
-    if (m_fs96000 == 2) {
-      lab8->setStyleSheet("QLabel{background-color: #ffccff}");
-      lab8->setText("192 kHz");
-    }
+    showSampleRate(sampleRateForCode(m_fs96000));
 }
 
 void MainWindow::startSharedMemoryStdoutReader(DecoderContext* ctx)
@@ -1003,6 +1200,13 @@ void MainWindow::processStdOut(QString t)
           qDebug() << "FDR rejected MSG:" << s;
           return;
         }
+        // DT: F5.1 in columns 19-23 of the "!" line (map65a.f90)
+        bool dtOk = false;
+        const double dt = t.mid(19, 5).trimmed().toDouble(&dtOk);
+        if (dtOk && !passesFdrChecks(d.modeChar, d.snr, dt, mw, m_appDir)) {
+          qDebug() << "FDR rejected (DT or prefix):" << s;
+          return;
+        }
       }
     } else if (s.startsWith("@") || s.startsWith("&")) {
       // Wideband decode ("@") and bandmap ("&") lines only -- decoder status
@@ -1022,6 +1226,19 @@ void MainWindow::processStdOut(QString t)
         if (!hasValidCall) {
           qDebug() << "FDR rejected MSG:" << s;
           return;   // block false decode BEFORE it reaches any parser
+        }
+      }
+      // The "@" line ends in "<message>  #<pol>  <DT>  <age>#<mode>"
+      // (display.f90); SNR is the 5th number. No match: the old check only.
+      static const QRegularExpression at {
+        R"(^@\s*\d+\.\d+\s+-?\d+\s+\d+\s+\d{4}\s+(-?\d+)\s+(.+?)\s+[#:][HV]?\s+(-?\d+\.\d)\s+\d*([#:])[A-E]$)"};
+      const QRegularExpressionMatch m = at.match(s);
+      if (m.hasMatch()) {
+        const QStringList words = m.captured(2).toUpper().split(QRegularExpression("\\s+"), SkipEmptyParts);
+        if (!passesFdrChecks(m.captured(4).at(0).toLatin1(), m.captured(1).toInt(),
+                             m.captured(3).toDouble(), words, m_appDir)) {
+          qDebug() << "FDR rejected (DT or prefix):" << s;
+          return;
         }
       }
     }
@@ -1068,9 +1285,12 @@ void MainWindow::processStdOut(QString t)
     //  qDebug().noquote() << QDateTime::currentMSecsSinceEpoch() << "decodeBusy(false)";
       if (m_diskData) onDiskDecodeFinished();
 
+        // own label: lab5 is the JT65 mode, which this used to overwrite
+        // with the count -- "JT65B" turned into "0" (SM4GGC)
         int ndecodes = t.mid(40,5).toInt();
-        lab5->setText(QString::number(ndecodes));
-        m_map65RxLog   = 0;        
+        labDecodes->setText(tr("Decodes: %1").arg(ndecodes));
+        // no m_map65RxLog=0 here: decode() clears it once sent, and an Erase pressed
+        // while this decode ran has not been sent yet
     }
 
     ui->DecodeButton->setStyleSheet("");
@@ -1371,7 +1591,9 @@ void MainWindow::processStdOut(QString t)
       bool is_cq = false;
       static const QRegularExpression call_re("^([A-Z0-9]{1,4}/)?[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,3}[A-Z](/[A-Z0-9]+)?$");
 
-      if (msg_cols.size() >= 2) {
+      if (msg_cols.size() >= 2 && beaconCallAndGrid(msg_cols, sender, grid)) {
+        // beacon: sender and grid set
+      } else if (msg_cols.size() >= 2) {
         if (msg_cols[0] == "CQ") {
           is_cq = true;
           int senderIdx = 1;
@@ -1426,7 +1648,7 @@ void MainWindow::onRunM65Finished() {
 void MainWindow::onDiskDecodeFinished()
 {
     if (!m_path.isEmpty())
-        setWindowTitle("EME65  -  " + QFileInfo(m_path).fileName());
+        setWindowTitle(QCoreApplication::applicationName() + "  -  " + QFileInfo(m_path).fileName());
 
     // Past-period decode: once the replayed period is fully decoded,
     // leave disk mode and resume Monitor if it was on before the replay.
@@ -1481,6 +1703,7 @@ void MainWindow::writeSettings()
   settings.setValue("InstanceId",m_instanceId);
   settings.setValue("SyncWSJTX",m_syncWsjtx);
   settings.setValue("TxViaWSJTX",m_txViaWsjtx);
+  settings.setValue("WaterfallTunesWS",m_wfTunesWs);
   settings.setValue("ContinuousWaterfall",ui->actionContinuous_waterfall->isChecked());
   settings.setValue("AddCallToSH",m_addCallToSh);
   settings.setValue("IDint",m_idInt);
@@ -1500,8 +1723,32 @@ void MainWindow::writeSettings()
   settings.setValue("Fcal",m_fCal);
   settings.setValue("Fadd",m_fAdd);
   settings.setValue("NetworkInput", m_network);
-  settings.setValue("SampleRateHz",
-                    m_fs96000 == 2 ? 192000 : (m_fs96000 == 0 ? 95238 : 96000));
+  settings.setValue("FlexInput", m_flexInput);
+  settings.setValue("FlexHost", m_flexHost);
+  settings.setValue("FlexAntH", m_flexAntH);
+  settings.setValue("FlexAntV", m_flexAntV);
+  settings.setValue("FlexCalOnTune", m_flexCalOnTune);
+  settings.setValue("FlexVFollowsH", m_flexVFollowsH);
+  settings.setValue("FlexAttach", m_flexAttach);
+  settings.setValue("RtlInput", m_rtlInput);
+  settings.setValue("RtlSerial", m_rtlSerial);
+  settings.setValue("RtlGain", m_rtlGain);
+  settings.setValue("RtlAgc", m_rtlAgc);
+  settings.setValue("RtlBiasTee", m_rtlBiasTee);
+  settings.setValue("RtlLevel", m_rtlLevel);
+  settings.setValue("RtlPpm", m_rtlPpm);
+  settings.setValue("SdrplayInput", m_sdrplayInput);
+  settings.setValue("SdrplaySerial", m_sdrplaySerial);
+  settings.setValue("SdrplayTuner", m_sdrplayTuner);
+  settings.setValue("SdrplayLna", m_sdrplayLna);
+  settings.setValue("SdrplayAgc", m_sdrplayAgc);
+  settings.setValue("SdrplayGr", m_sdrplayGr);
+  settings.setValue("SdrplayBiasTee", m_sdrplayBiasTee);
+  settings.setValue("SdrplayLevel", m_sdrplayLevel);
+  settings.setValue("SdrplayPpm", m_sdrplayPpm);
+  settings.setValue("SdrXvtrIf", m_xvtrIf);
+  settings.setValue("SdrXvtrFadd", m_xvtrFadd);
+  settings.setValue("SampleRateHz", sampleRateForCode(m_fs96000));
   settings.setValue("SoundInIndex",m_nDevIn);
   settings.setValue("paInDevice",m_paInDevice);
   settings.setValue("SoundOutIndex",m_nDevOut);
@@ -1550,7 +1797,7 @@ void MainWindow::writeSettings()
   settings.setValue("otherUrl",m_otherUrl);                  //liveCQ
   settings.setValue("spotPSK",m_spot_to_psk_reporter);
   settings.setValue("PSKReporterTCPIP",m_psk_reporter_tcpip);
-  settings.setValue("FTol",m_tol);
+  settings.setValue("FTol",m_tolOperator);
 	settings.endGroup();
   }
 
@@ -1590,6 +1837,7 @@ void MainWindow::readSettings()
   if (m_instanceId < 1 || m_instanceId > 4) m_instanceId = 1;
   m_syncWsjtx=settings.value("SyncWSJTX",false).toBool();
   m_txViaWsjtx=settings.value("TxViaWSJTX",false).toBool();
+  m_wfTunesWs=qBound(0, settings.value("WaterfallTunesWS",3).toInt(), 3);
   ui->actionContinuous_waterfall->setChecked(settings.value("ContinuousWaterfall",false).toBool());
   // Deliberately NOT read from the retired "FwdShorthand" key: its semantics
   // were forward-or-not, this one is attach-call-or-not. A stale saved value
@@ -1618,11 +1866,35 @@ void MainWindow::readSettings()
   m_fAdd=settings.value("Fadd",0).toDouble();
   soundInThread.setFadd(m_fAdd);
   m_network = settings.value("NetworkInput",true).toBool();
+  m_flexInput = settings.value("FlexInput",false).toBool();
+  m_flexHost = settings.value("FlexHost").toString();
+  m_flexAntH = settings.value("FlexAntH","ANT1").toString();
+  m_flexAntV = settings.value("FlexAntV","ANT2").toString();
+  m_flexCalOnTune = settings.value("FlexCalOnTune",true).toBool();
+  m_flexVFollowsH = settings.value("FlexVFollowsH",true).toBool();
+  m_flexAttach = settings.value("FlexAttach",false).toBool();
+  m_rtlInput = settings.value("RtlInput",false).toBool() && !m_flexInput;
+  m_rtlSerial = settings.value("RtlSerial").toString();
+  m_rtlGain = settings.value("RtlGain",297).toInt();
+  m_rtlAgc = settings.value("RtlAgc",false).toBool();
+  m_rtlBiasTee = settings.value("RtlBiasTee",false).toBool();
+  m_rtlLevel = settings.value("RtlLevel",-40).toInt();
+  m_rtlPpm = settings.value("RtlPpm",0.0).toDouble();
+  m_sdrplayInput = settings.value("SdrplayInput",false).toBool() && !m_flexInput && !m_rtlInput;
+  m_sdrplaySerial = settings.value("SdrplaySerial").toString();
+  m_sdrplayTuner = settings.value("SdrplayTuner",1).toInt();
+  m_sdrplayLna = settings.value("SdrplayLna",2).toInt();
+  m_sdrplayAgc = settings.value("SdrplayAgc",false).toBool();
+  m_sdrplayGr = settings.value("SdrplayGr",40).toInt();
+  m_sdrplayBiasTee = settings.value("SdrplayBiasTee",false).toBool();
+  m_sdrplayLevel = settings.value("SdrplayLevel",-25).toInt();
+  m_sdrplayPpm = settings.value("SdrplayPpm",0.0).toDouble();
+  m_xvtrIf = settings.value("SdrXvtrIf",0.0).toDouble();
+  m_xvtrFadd = settings.value("SdrXvtrFadd").toString();
   const int rateHz = settings.value("SampleRateHz", 1).toInt();
-  if (rateHz == 192000)     m_fs96000 = 2;
-  else if (rateHz == 96000) m_fs96000 = 1;
-  else if (rateHz == 95238) m_fs96000 = 0;
-  else {
+  if (codeForSampleRate(rateHz) >= 0) {
+    m_fs96000 = usableSampleRateCode(codeForSampleRate(rateHz));
+  } else {
     bool fs96000 = settings.value("FSam96000",true).toBool();
     bool fs192000 = settings.value("FSam192000",false).toBool();
     m_fs96000 = fs192000 ? 2 : (fs96000 ? 1 : 0);
@@ -1741,13 +2013,9 @@ void MainWindow::readSettings()
 
   m_tol=settings.value("FTol",500).toInt();
   m_wide_graph_window->setTol(m_tol);
-  int i = 5;
-  if(m_tol==20) i=1;
-  if(m_tol==50) i=2;
-  if(m_tol==100) i=3;
-  if(m_tol==200) i=4;
-//  if(m_tol==500) i=5;
-  if(m_tol==1000) i=6;
+  int i = tolIndex(m_tol);
+  m_tol=kTol[i];
+  m_tolOperator=m_tol;
   ui->labTol1->setText(QString::number(m_tol));
   ui->tolSpinBox->setValue(i);
 
@@ -1784,9 +2052,7 @@ void MainWindow::dataSink(int k)
   static int nzap=0;
   static int ntrz=0;
   static int nkhz;
-  int nfsample = 96000; 
-  if (m_fs96000 == 0) nfsample = 95238;
-  else if(m_fs96000 == 2) nfsample = 192000;
+  int nfsample = sampleRateForCode(m_fs96000);
   setNfsample(nfsample);
   int nxpol= m_xpol ? 1 : 0;
   setNxpol(nxpol);
@@ -1814,9 +2080,7 @@ void MainWindow::dataSink(int k)
 // Get x and y power, polarized spectrum, nkhz, and ihsym
   nb=0;
   if(m_NB) nb=1;
-  nfsample=96000;
-  if(m_fs96000 == 0) nfsample=95238;
-  else if (m_fs96000 == 2) nfsample=192000;
+  nfsample=sampleRateForCode(m_fs96000);
   nxpol=0;
   if(m_xpol) nxpol=1;
   nadj++;
@@ -1834,7 +2098,7 @@ void MainWindow::dataSink(int k)
   static int kprev=0;                     // where the previous block started
   bool const wasMuted=rxMutedByWsjtx();
   if(!m_diskData) {
-    if(wsjtxKeyed()) {
+    if(wsjtxKeyed() || m_flexKeyed) {
       m_bWTransmitting=true;
       m_wsjtxTxHold=1;
     } else if(m_wsjtxTxHold > 0) {
@@ -1868,19 +2132,42 @@ void MainWindow::dataSink(int k)
 
   if(rxMutedByWsjtx() && !m_diskData) { px=0.0; py=0.0; }   // meters read nothing while keyed
 
+  // An RTL-SDR or SDRplay input that streams but reads Rx noise 0 (rms of
+  // one count or less) for 10 s: the Level in Setup is far too low (DL1SUZ,
+  // 2026-12-03, at -40 dB). Say so in the input's status line.
+  {
+    static qint64 zeroSince=0;
+    static bool lowShown=false;
+    const bool sdrIn=(m_rtl || m_sdrplay) && !m_diskData;
+    if(sdrIn && !rxMutedByWsjtx() && !m_transmitting && px<=0.0f) {
+      const qint64 now=QDateTime::currentMSecsSinceEpoch();
+      if(zeroSince==0) zeroSince=now;
+      if(!lowShown && now-zeroSince>10000) {
+        labIn->setText(QStringLiteral("%1: level too low (Rx noise 0) - raise Level in Setup > Options > "
+                                      "I/O Devices until Rx noise reads about 20 dB")
+                       .arg(m_rtl ? QStringLiteral("RTL-SDR") : QStringLiteral("SDRplay")));
+        lowShown=true;
+      }
+    } else if(sdrIn && px>0.0f) {
+      zeroSince=0;
+      if(lowShown && labIn->text().contains(QLatin1String("level too low (Rx noise 0)"))) labIn->clear();
+      lowShown=false;
+    }
+  }
+
   QString t;
-  m_pctZap=nzap/178.3;
+  m_pctZap=zapPercent(nzap,g_sampleRate);
   ui->yMeterFrame->setVisible(m_xpol);
   if(m_xpol) {
     lab4->setText (
-                  QString {" Rx noise: %1  %2 %3 %% "}
+                  QString {" Rx noise: %1  %2 %3 % "}
                      .arg (px, 5, 'f', 1)
                      .arg (py, 5, 'f', 1)
                      .arg (m_pctZap, 5, 'f', 1)
                   );
   } else {
     lab4->setText (
-                  QString {" Rx noise: %1  %2 %% "}
+                  QString {" Rx noise: %1  %2 % "}
                   .arg (px, 5, 'f', 1)
                   .arg (m_pctZap, 5, 'f', 1)
                   );
@@ -2181,8 +2468,132 @@ void MainWindow::getfile(QString fname, bool xpol, int dbDgrd)
 void MainWindow::showSoundInError(const QString& errorMsg)
  {QMessageBox::critical(this, tr("Error in SoundIn"), errorMsg);}
 
+// The built-in FlexRadio or RTL-SDR input, or none: called while
+// soundInThread is stopped, since its packet source can only change then. A
+// new start always begins from a fresh connection, so a changed antenna, rate
+// or radio takes effect, and the radio is left exactly as it was when the
+// input goes.
+void MainWindow::startBuiltInInput()
+{
+  delete m_flex;                // closes the radio side cleanly
+  m_flex = nullptr;
+  m_flexKeyed = false;
+  delete m_rtl;
+  m_rtl = nullptr;
+  delete m_sdrplay;             // releases the RSP for other programs
+  m_sdrplay = nullptr;
+  soundInThread.setPacketSource(nullptr);
+  labIn->clear();             // the old input's status line goes with it
+  m_wide_graph_window->setCenterEditable((m_flexInput && !m_flexAttach) || m_rtlInput || m_sdrplayInput);
+  m_wide_graph_window->setForceCenterAllowed(!(m_flexInput && m_flexAttach));
+  if (!m_flexInput && !m_rtlInput && !m_sdrplayInput) {
+    m_radio_panel_window->setNoRadio(tr("The input is not a FlexRadio (Settings > I/O Devices)"));
+    return;
+  }
+  soundInThread.setNetwork(true);   // the Linrad path, fed in-process
+  if (m_fs96000 == 0 || (m_flexInput && !m_rtlInput && !m_sdrplayInput
+                          && !flexInputRate(sampleRateForCode(m_fs96000)))) {
+    showStatusMessage(m_fs96000 == 0
+        ? QStringLiteral("%1: set the sample rate to 96, 128, 192 or 256 kHz (Settings > I/O Devices)")
+              .arg(m_rtlInput ? QStringLiteral("RTL-SDR")
+                   : m_sdrplayInput ? QStringLiteral("SDRplay") : QStringLiteral("FlexRadio"))
+        : QStringLiteral("FlexRadio: DAX IQ runs at 96 or 192 kHz - set one of them (Settings > I/O Devices)"));
+    return;
+  }
+  // The input's status line in the footer: a problem stays until the next
+  // message; an all-is-well line (streaming, the window after a retune, H/V
+  // lined up) goes after 10 s, as it only repeats what Setup shows.
+  auto showInput = [this](const QString& s) {
+    qDebug().noquote() << s;
+    labIn->setText(s);
+    static const char* const fine[] = {": streaming ", ": window ", "streaming again",
+                                       "attached to SmartSDR", "lined up", "IQ back",
+                                       "on one frequency again", "receiver 1 (H) on",
+                                       "receiver 2 (V) on"};
+    for (const char* k : fine) {
+      if (s.contains(QLatin1String(k))) {
+        QTimer::singleShot(10000, labIn, [this, s] { if (labIn->text() == s) labIn->clear(); });
+        break;
+      }
+    }
+  };
+  const double centerMHz = m_wide_graph_window->m_dForceCenterFreq > 0.0
+                           ? m_wide_graph_window->m_dForceCenterFreq : 144.125;
+  const quint64 centerHz = quint64(centerMHz * 1e6 + 0.5);
+  if (m_rtlInput) {
+    // One receiver; its 96 (192) kHz window sits on the Wide Graph's center,
+    // the dongle's LO below it, out of the window with its DC spike.
+    m_radio_panel_window->setNoRadio(tr("The input is an RTL-SDR, which has no Radio panel"));
+    m_rtl = new RtlInput(this, sampleRateForCode(m_fs96000), 348);
+    connect(m_rtl, &RtlInput::status, this, showInput);
+    RtlInput* const rx = m_rtl;
+    soundInThread.setPacketSource([rx](char* buf, int maxBytes) { return rx->pop(buf, maxBytes); });
+    const quint64 tuneHz = sdrTuneHz(centerMHz);    // transverter: on the IF
+    m_rtl->setCenter(tuneHz);
+    m_rtl->setLevelDb(m_rtlLevel);
+    m_rtl->setBiasTee(m_rtlBiasTee);
+    m_rtl->start(m_rtlSerial, m_rtlAgc ? -1 : m_rtlGain, false, tuneHz, m_rtlPpm);
+    return;
+  }
+  if (m_sdrplayInput) {
+    // One receiver (an RSPduo's tuner 1 or 2), placed as the RTL-SDR's; with
+    // Xpol, an RSPduo's two tuners as H and V.
+    m_radio_panel_window->setNoRadio(tr("The input is an SDRplay RSP, which has no Radio panel"));
+    m_sdrplay = new SdrplayInput(this, sampleRateForCode(m_fs96000), 348);
+    connect(m_sdrplay, &SdrplayInput::status, this, showInput);
+    SdrplayInput* const rx = m_sdrplay;
+    soundInThread.setPacketSource([rx](char* buf, int maxBytes) { return rx->pop(buf, maxBytes); });
+    const quint64 tuneHz = sdrTuneHz(centerMHz);    // transverter: on the IF
+    m_sdrplay->setCenter(tuneHz);
+    m_sdrplay->setLevelDb(m_sdrplayLevel);
+    m_sdrplay->setTuner(m_sdrplayTuner);
+    m_sdrplay->setBiasTee(m_sdrplayBiasTee);
+    m_sdrplay->setDualTuner(m_xpol);       // RSPduo: H on the chosen tuner, V on the other
+    m_sdrplay->start(m_sdrplaySerial, m_sdrplayAgc, m_sdrplayGr, m_sdrplayLna, tuneHz, m_sdrplayPpm);
+    return;
+  }
+  m_flex = new FlexXpolInput(this);
+  connect(m_flex, &FlexXpolInput::panelState, m_radio_panel_window.data(), &RadioPanel::setState);
+  // Attached: keep SmartSDR's center, so the next start looks on this band.
+  connect(m_flex, &FlexXpolInput::panelState, this, [this](const FlexPanelState& s) {
+    if (m_flexAttach && s.connected && s.dialHz
+        && quint64(m_wide_graph_window->m_dForceCenterFreq * 1e6 + 0.5) != s.dialHz)
+      m_wide_graph_window->setCenterMHz(s.dialHz / 1e6);
+  });
+  connect(m_flex, &FlexXpolInput::radioKeyed, this, [this](bool k) { m_flexKeyed = k; });
+  connect(m_flex, &FlexXpolInput::status, this, showInput);
+  m_flex->setCalibrateOnTune(m_flexCalOnTune);
+  m_flex->setVFollowsH(m_flexVFollowsH);
+  FlexXpolInput* const fx = m_flex;
+  soundInThread.setPacketSource([fx](char* buf, int maxBytes) { return fx->pop(buf, maxBytes); });
+  m_flex->start(m_flexHost, sampleRateForCode(m_fs96000), centerHz,
+                m_flexAntH, m_xpol ? m_flexAntV : QString(), m_flexAttach);
+}
+
+// Behind a transverter (Setup > I/O Devices > Transverter) the RTL-SDR or
+// SDRplay sits on the IF: the Wide Graph center is the RF, the SDR tunes to
+// center - its band's Fadd, and that Fadd puts the RF back on the display
+// (DL1SUZ 2026-12-22: an RSP2 on the 28 MHz IF of a 2 m transverter). A band
+// not ticked there: the SDR tunes to the center itself and the single Fadd
+// applies, as before.
+quint64 MainWindow::sdrTuneHz(double centerMHz)
+{
+  const qint64 hz = qint64(std::llround(centerMHz * 1e6));
+  const QMap<int, double> ticked = xvtrbands::parse(m_xvtrFadd);
+  const int base = xvtrbands::bandFor(ticked, hz);
+  const qint64 tune = base ? hz - qint64(std::llround(ticked.value(base) * 1e6)) : hz;
+  if (!base || tune <= 0) {
+    soundInThread.setFadd(m_fAdd);
+    return quint64(hz);
+  }
+  soundInThread.setFadd(ticked.value(base));
+  qDebug().noquote() << QStringLiteral("Transverter: center %1 MHz, SDR on %2 MHz, Fadd %3")
+                        .arg(centerMHz, 0, 'f', 6).arg(tune / 1e6, 0, 'f', 6).arg(ticked.value(base), 0, 'g', 10);
+  return quint64(tune);
+}
+
 void MainWindow::showStatusMessage(const QString& statusMsg)
- {statusBar()->showMessage(statusMsg);}
+ {labIn->setText(statusMsg);}
 
 void MainWindow::on_actionDeviceSetup_triggered()
 {
@@ -2206,13 +2617,12 @@ void MainWindow::on_actionDeviceSetup_triggered()
             soundInThread.setInputDevice(m_paInDevice);
       soundInThread.setNetwork(m_network);
       soundInThread.setFadd(m_fAdd);
-            if (m_fs96000 == 1) soundInThread.setRate(96000.0);
-            else if (m_fs96000 == 0) soundInThread.setRate(95238.1);
-            else if (m_fs96000 == 2) soundInThread.setRate(192000.0);
+            soundInThread.setRate(soundInRateForCode(m_fs96000));
             soundInThread.setSwapIQ(m_IQswap);
             soundInThread.setScale(m_dB);
             soundInThread.setPort(m_udpPort);
             soundInThread.setNrx(m_xpol ? 2 : 1);
+            startBuiltInInput();
 
       soundInThread.start(QThread::HighestPriority);
     }
@@ -2236,6 +2646,22 @@ void MainWindow::on_actionDeviceSetup_triggered()
             m_astro_window->setFontSize(m_astroFont);
 
         ui->actionFind_Delta_Phi->setEnabled(m_xpol);
+        if (m_flex) m_flex->setCalibrateOnTune(m_flexCalOnTune);   // live, no restart
+        if (m_flex) m_flex->setVFollowsH(m_flexVFollowsH);         // live, no restart
+        if (m_rtl) m_rtl->setLevelDb(m_rtlLevel);                   // live, no restart
+        if (m_sdrplay) {                                             // live, no restart
+          m_sdrplay->setLevelDb(m_sdrplayLevel);
+          m_sdrplay->setGain(m_sdrplayAgc, m_sdrplayGr, m_sdrplayLna);
+        }
+        // Fadd and the transverter table, live: the SDR moves to the IF
+        // (or off it) and the display to the RF at once.
+        {
+          const double mhz = m_wide_graph_window->m_dForceCenterFreq > 0.0
+                             ? m_wide_graph_window->m_dForceCenterFreq : 144.125;
+          if (m_rtl) m_rtl->setCenter(sdrTuneHz(mhz));
+          else if (m_sdrplay) m_sdrplay->setCenter(sdrTuneHz(mhz));
+          else soundInThread.setFadd(m_fAdd);
+        }
 
         m_messages_window->setColors(m_colors, m_colorPreset != "Classic");
         m_band_map_window->setColors(m_colors, m_colorPreset != "Classic");
@@ -2264,25 +2690,29 @@ void MainWindow::onSampleRateChanged(int newRate)
     // runs after startup restored the saved span, so a higher floor here
     // silently clamped a saved 50 back to 60 -- and the next settings
     // save made that permanent ("span setting is not persistent").
-    if (newRate == 96000 || newRate == 95238)
-        m_wide_graph_window->setFreqSpanLimits(50, 90);
-    else
-        m_wide_graph_window->setFreqSpanLimits(50, 190);
+    m_wide_graph_window->setFreqSpanLimits(50, maxFreqSpanKHz(newRate));
 
     m_wide_graph_window->updateSpanFromSpinbox();
 
-    if (newRate == 95238) {
-      lab8->setStyleSheet("QLabel{background-color: #ffc783}");
-      lab8->setText("95.238 kHz");
-    }
-    if (newRate == 96000) {
-      lab8->setStyleSheet("QLabel{background-color: #b4ffb4}");
-      lab8->setText("96 kHz");
-    }
-    if (newRate == 192000) {
-      lab8->setStyleSheet("QLabel{background-color: #ffccff}");
-      lab8->setText("192 kHz");
-    }
+    showSampleRate(newRate);
+}
+
+// Status bar: the sample rate, one color per rate.
+void MainWindow::showSampleRate(int rate)
+{
+  struct Shown { int rate; const char* text; const char* color; };
+  static const Shown shown[] = {
+    {95238,  "95.238 kHz", "#ffc783"},
+    {96000,  "96 kHz",     "#b4ffb4"},
+    {128000, "128 kHz",    "#b4e4ff"},
+    {192000, "192 kHz",    "#ffccff"},
+    {256000, "256 kHz",    "#fff3a0"},
+  };
+  for (const Shown& s : shown) {
+    if (s.rate != rate) continue;
+    lab8->setStyleSheet(QStringLiteral("QLabel{background-color: %1}").arg(QLatin1String(s.color)));
+    lab8->setText(QLatin1String(s.text));
+  }
 }
 
 
@@ -2336,7 +2766,10 @@ void MainWindow::on_autoButton_clicked()                     //Auto
     btxok=false;
     ui->autoButton->setStyleSheet("");
 //    ui->autoButton->setText("Auto is OFF");
-    on_monitorButton_clicked();
+    // Back to receive, as in MAP65. Monitor is a toggle now, so only when it
+    // is off: after a QSO it already is on, and Enable Tx off switched the
+    // receiver off (OK1DIX).
+    if (!m_monitoring) on_monitorButton_clicked();
   }
 }
 
@@ -2432,6 +2865,11 @@ void MainWindow::createStatusBar()                           //createStatusBar
   lab1->setMinimumSize(QSize(80,10));
   lab1->setStyleSheet("QLabel{background-color: #00ff00}");
   lab1->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+  lab1->setToolTip(tr("<html><head/><body><p>Green: receiving; S1/S2 = one or two receivers (sound card or SDR), "
+                      "I1/I2 or F1/F2 = Linrad network input, Flex H / Flex H+V = the built-in FlexRadio input.</p>"
+                      "<p>Magenta: the number of receivers does not match Xpol (Setup > Options > Station): "
+                      "two with Xpol off, or only one with Xpol on (H/V needs two receivers, e.g. an RSPduo).</p>"
+                      "<p>Pink \"Nil\": no data from the input. Yellow: transmitting (\"Tx: ...\" EME65, \"WS Transmitting\" WS).</p></body></html>"));
   statusBar()->addWidget(lab1);
 
   lab2 = new QLabel("QSO freq:  125");
@@ -2464,6 +2902,15 @@ void MainWindow::createStatusBar()                           //createStatusBar
   lab6->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(lab6);
 
+  // The link to WS (shared memory on this PC, no network, no firewall): shown
+  // while "Send data to WS" is on (OK1DIX)
+  m_wsLink = new QLabel("");
+  m_wsLink->setAlignment(Qt::AlignHCenter);
+  m_wsLink->setMinimumSize(QSize(50,10));
+  m_wsLink->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+  m_wsLink->setVisible(false);
+  statusBar()->addPermanentWidget(m_wsLink);
+
   lab7 = new QLabel("Avg: 0");
   lab7->setAlignment(Qt::AlignHCenter);
   lab7->setMinimumSize(QSize(50,10));
@@ -2475,14 +2922,33 @@ void MainWindow::createStatusBar()                           //createStatusBar
   lab8->setMinimumSize(QSize(70,10));
   lab8->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(lab8);
+
+  labDecodes = new QLabel(tr("Decodes: 0"));
+  labDecodes->setAlignment(Qt::AlignHCenter);
+  labDecodes->setMinimumSize(QSize(70,10));
+  labDecodes->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+  labDecodes->setToolTip(tr("<html><head/><body><p>Number of decodes in the last decoded period.</p></body></html>"));
+  statusBar()->addWidget(labDecodes);
+
+  // Input status: the one-line messages of the RTL-SDR, SDRplay and
+  // FlexRadio input. Before, these went to statusBar()->showMessage(),
+  // which covers every addWidget label while it shows (the "Realtek ..."
+  // overlay at startup). Ignored + stretch 1: the label's huge text
+  // sizeHint never squeezes the fixed labels -- labIn only ever gets what
+  // the footer has left, and a too-long message is clipped at its right
+  // edge.
+  labIn = new QLabel("");
+  labIn->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+  labIn->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  statusBar()->addWidget(labIn, 1);
 }
 
 void MainWindow::on_tolSpinBox_valueChanged(int i)             //tolSpinBox
 {
-  static int ntol[] = {10,20,50,100,200,500,1000};
-  m_tol=ntol[i];
+  m_tol=kTol[i];
+  if(!m_tolAuto) m_tolOperator=m_tol;
   m_wide_graph_window->setTol(m_tol);
-  ui->labTol1->setText(QString::number(ntol[i]));
+  ui->labTol1->setText(QString::number(kTol[i]));
 }
 
 void MainWindow::on_actionExit_triggered()                     //Exit()
@@ -2504,6 +2970,11 @@ void MainWindow::closeEvent (QCloseEvent * e)
 
   if (m_astro_window) m_astro_window->close ();
   if (m_band_map_window) m_band_map_window->close ();
+  if (m_radio_panel_window) {
+    m_radio_panel_window->markShutdown();       // "was open" survives the close
+    m_radio_panel_window->saveSettings();
+    m_radio_panel_window->close();
+  }
   if (m_messages_window) {
     m_messages_window->setClosingForShutdown(true);
         m_messages_window->close();
@@ -2547,16 +3018,16 @@ void MainWindow::stub()                                        //stub()
 
 void MainWindow::on_actionRelease_Notes_triggered()
 {
-  QDesktopServices::openUrl(QUrl(
-  "https://wsjt.sourceforge.io/Release_Notes.txt",
-                              QUrl::TolerantMode));
+  QDesktopServices::openUrl (QUrl {"https://wsjt-x-improved.sourceforge.io/Release_Notes.txt"});
 }
 
-void MainWindow::on_actionOnline_Users_Guide_triggered()      //Display manual
+void MainWindow::on_actionUser_Guide_triggered()      //Display manual
 {
-  QDesktopServices::openUrl(QUrl(
-  "https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf",
-                              QUrl::TolerantMode));
+  // in the language picked in WS, English when there is no such guide
+  // online; the same lookup as WS's Help > WS User Guide
+  if (!m_manual) m_manual = new DisplayManual {new QNetworkAccessManager {this}, this};
+  m_manual->display_html_url (QUrl {"https://wsjt-x-improved.sourceforge.io/"}, "eme65-main"
+                              , DisplayManual::ws_ui_language ());
 }
 
 void MainWindow::on_actionQSG_Q65_triggered()
@@ -2582,6 +3053,14 @@ void MainWindow::on_actionAstro_Data_triggered()             //Display Astro
 void MainWindow::on_actionWide_Waterfall_triggered()      //Display Waterfalls
 {
   m_wide_graph_window->show();
+}
+
+void MainWindow::on_actionRadio_panel_triggered()           //Display Radio panel
+{
+  // Full / Compact / Mini is picked in the panel itself (Uwe)
+  m_radio_panel_window->show();
+  m_radio_panel_window->raise();
+  m_radio_panel_window->activateWindow();
 }
 
 void MainWindow::on_actionBand_Map_triggered()              //Display BandMap
@@ -2726,10 +3205,14 @@ void MainWindow::diskDat()                                   //diskDat()
     setFcenter(m_wide_graph_window->m_dForceCenterFreq);
   }
 
-  hsym=2048.0*96000.0/11025.0;   //Samples per JT65 half-symbol if SR = 96000
-  if(m_fs96000 == 0) hsym=2048.0*95238.1/11025.0; // Samples per JT65 half-symbol if SR =  95238.1
-  else if(m_fs96000 == 2) hsym=2048.0*192000.0/11025.0;   //Samples per JT65 half-symbol if SR = 192000
-  for(int i=0; i<304; i++) {           // Do the half-symbol FFTs
+  hsym=2048.0*soundInRateForCode(m_fs96000)/11025.0;   // samples per JT65 half-symbol at the active rate
+  // 302 counted half-symbols (the decode at t=56 s) plus the ones symspec
+  // skips while less than one FFT of samples is in: 2 at 96 and 192 kHz,
+  // 3 at 128 and 256 kHz, where its FFT is 2.76 half-symbols long. A fixed
+  // 304 stopped at 301 there and a file never decoded.
+  int nsteps = 302;
+  for (int i = 0; int(i*hsym + 2048.5) < active_nfft; ++i) ++nsteps;
+  for(int i=0; i<nsteps; i++) {        // Do the half-symbol FFTs
     int k = i*hsym + 2048.5;
     dataSink(k);
     qApp->processEvents();             // Allow the waterfall to update
@@ -2949,12 +3432,19 @@ void MainWindow::freezeDecode(int n)                          //freezeDecode()
   // left alone rather than clamped.
   const bool held = (n==1) && ui->actionKeep_last_period->isChecked()
                           && m_snapshotValid;
+  // A double-click no longer forgets the operator's Tol (it used to drop
+  // to 100 Hz on the lower graph; N1AV, 2026-11-25). The upper graph's
+  // marker sits on a whole kHz, so there the search is at least +/-500 Hz.
   if(n==2) {
-    ui->tolSpinBox->setValue(5);
+    m_tolAuto=true;
+    ui->tolSpinBox->setValue(qMax(5,tolIndex(m_tolOperator)));
+    m_tolAuto=false;
     setNtol(m_tol);
     setMousedf(0);
   } else if(!held) {
-    ui->tolSpinBox->setValue(qMin(3,ui->tolSpinBox->value()));
+    m_tolAuto=true;
+    ui->tolSpinBox->setValue(tolIndex(m_tolOperator));
+    m_tolAuto=false;
     setNtol(m_tol);
   } else {
     setNtol(m_tol);
@@ -3067,9 +3557,7 @@ void MainWindow::decode()                                       //decode()
   if(getNutc() < m_nutc0) m_map65RxLog |= 1;  //Date and Time to map65_rx.log
   m_nutc0=getNutc();
   setMap65RxLog(m_map65RxLog);
-  if(m_fs96000 == 1) setNfsample(96000);
-  if(m_fs96000 == 0) setNfsample(95238);
-  else if(m_fs96000 == 2) setNfsample(192000);
+  setNfsample(sampleRateForCode(m_fs96000));
  // qDebug() << "MainWindow::decode setting nfsample to " << m_fs96000;
   setNxpol(0);
   if(m_xpol) setNxpol(1);
@@ -3251,8 +3739,9 @@ void MainWindow::guiUpdate()
   // per change. Setting dxCallEntry doesn't relay back (only user clicks
   // do), so there is no feedback loop.
   if (m_syncWsjtx && m_qmapShm && m_memQmap.isAttached()) {
-    QString rxCall, rxGrid;
-    bool changed = false;
+    QString rxCall, rxGrid, rxMode;
+    bool changed = false, haveExt = false;
+    int rxTxFirst = 0;
     m_memQmap.lock();
     if (m_qmapShm->dxcall_seq != m_lastRxDxcallSeq) {
       m_lastRxDxcallSeq = m_qmapShm->dxcall_seq;
@@ -3261,12 +3750,50 @@ void MainWindow::guiUpdate()
       char gbuf[8];  std::memcpy(gbuf, m_qmapShm->dxgrid, sizeof(gbuf)); gbuf[sizeof(gbuf)-1]=0;
       rxCall = QString::fromUtf8(cbuf);
       rxGrid = QString::fromUtf8(gbuf);
+      // the mode and Tx period, from a WS that writes them (OK1DIX)
+      haveExt = m_qmapShm->dx_ext_seq == m_qmapShm->dxcall_seq;
+      if (haveExt) {
+        char mbuf[8]; std::memcpy(mbuf, m_qmapShm->dx_mode, sizeof(mbuf)); mbuf[sizeof(mbuf)-1]=0;
+        rxMode = QString::fromUtf8(mbuf);
+        rxTxFirst = m_qmapShm->dx_tx_first;
+      }
     }
     m_memQmap.unlock();
     if (changed) {
-      if (rxCall != ui->dxCallEntry->text()) ui->dxCallEntry->setText(rxCall);
+      bool const newCall = rxCall != ui->dxCallEntry->text();
+      if (newCall) ui->dxCallEntry->setText(rxCall);
       if (rxGrid != ui->dxGridEntry->text()) ui->dxGridEntry->setText(rxGrid);
+      // A station WS picked (a decode EME65 missed): take it over complete,
+      // as a click in EME65 would - mode, Tx period, messages - without
+      // sending it back to WS. The mode only for JT65 and Q65.
+      // WS sets the Tx period just after the call (one more update): taken
+      // within 2 s of a new call only, never later, so WS's own Tx period does
+      // not move EME65's in the middle of a QSO.
+      qint64 const msNow = QDateTime::currentMSecsSinceEpoch();
+      if (newCall) m_wsDxMs = msNow;
+      if (haveExt && !rxCall.isEmpty() && msNow - m_wsDxMs < 2000) {
+        bool redo = newCall;
+        if (rxMode == "JT65" && m_modeTx != "JT65") { on_pbTxMode_clicked(); redo = true; }
+        if (rxMode == "Q65" && m_modeTx != "Q65") { on_pbTxMode_clicked(); redo = true; }
+        if ((rxTxFirst != 0) != m_txFirst) {
+          m_txFirst = rxTxFirst != 0;
+          ui->txFirstCheckBox->setChecked(m_txFirst);
+        }
+        if (redo) {
+          if (rxGrid.isEmpty()) lookup();
+          genStdMsgs("");
+        }
+      }
     }
+  }
+  updateWsLink();
+  {
+    // WS lists us under Decode > WS-MAP/EME65 source. The ID we started with:
+    // a new one takes effect after a restart.
+    static int const id = m_instanceId;
+    static source_presence::Publisher presence;
+    presence.publish (id, source_presence::Source, QCoreApplication::applicationName (),
+                      m_syncWsjtx ? 0 : source_presence::SendsNothing);
   }
 
   static int iptt0=0;
@@ -3278,6 +3805,11 @@ void MainWindow::guiUpdate()
   static int nc1=1;
   static char msgsent[23];
   static int nsendingsh=0;
+
+  // An SDRplay on AGC holds its gain while we (PTT up) or WS transmit
+  // (SdrplayInput).
+  if (m_sdrplay) m_sdrplay->setTransmitting(iptt != 0 || m_transmitting || wsjtxKeyed());
+
   int khsym=0;
 
   double tx1=0.0;
@@ -3310,6 +3842,7 @@ void MainWindow::guiUpdate()
   if (m_pttPath != "NONE") {
       int itx=1;
       int nport = m_pttPortNumber;   // the real COM port number
+      if (m_sdrplay) m_sdrplay->setTransmitting(true);   // the AGC held before PTT goes up
       int ierr = ptt_(&nport, &itx, &iptt);
 
       if(ierr != 0) {
@@ -3465,12 +3998,14 @@ void MainWindow::guiUpdate()
       // While monitoring, dataSink() keeps m_bWTransmitting current with
       // every block; otherwise read the flag here for the indicator.
       // dataSink() resets the count when its data starts a new period.
-      if(!m_monitoring || m_diskData) m_bWTransmitting=wsjtxKeyed();
+      if(!m_monitoring || m_diskData) m_bWTransmitting=wsjtxKeyed() || m_flexKeyed;
       bool const keyed=m_bWTransmitting;
       if(keyed) m_nWsjtxTxSec++;
     }
     soundInThread.setForceCenterFreqMHz(m_wide_graph_window->m_dForceCenterFreq);
-    soundInThread.setForceCenterFreqBool(m_wide_graph_window->m_bForceCenterFreq);
+    // Attached, the center is SmartSDR's panadapter's (the packets carry it).
+    soundInThread.setForceCenterFreqBool(m_wide_graph_window->m_bForceCenterFreq
+                                         && !(m_flexInput && m_flexAttach));
 
     if(m_pctZap>30.0 and !m_transmitting) {
       lab4->setStyleSheet("QLabel{background-color: #ff0000; color: white;}");
@@ -3506,6 +4041,8 @@ void MainWindow::guiUpdate()
         if(m_nrx==1) t="S1";
         if(m_nrx==2) t="S2";
       }
+      // The built-in FlexRadio input: say so, "S2" read like an S-meter (N1AV)
+      if(m_flex) t = abs(m_nrx)==2 ? "Flex H+V" : "Flex H";
       if((abs(m_nrx)==1 and m_xpol) or (abs(m_nrx)==2 and !m_xpol))
         lab1->setStyleSheet("QLabel{background-color: #ff1493}");
       if(khsym==m_hsym0) {
@@ -3848,13 +4385,15 @@ bool MainWindow::wsjtxKeyed()
 // "keyed right now" is not enough.
 bool MainWindow::wsjtxTxPeriod() const
 {
-  return !m_diskData && m_nWsjtxTxSec > 5 && m_syncWsjtx &&
+  return !m_diskData && m_nWsjtxTxSec > 5 && (m_syncWsjtx || m_flex) &&
          !ui->actionContinuous_waterfall->isChecked();
 }
 
+// WS keyed (with the WS link on), or the FlexRadio input says the radio
+// transmits (no link needed: the radio itself says so).
 bool MainWindow::rxMutedByWsjtx() const
 {
-  return m_bWTransmitting && m_syncWsjtx && !ui->actionContinuous_waterfall->isChecked();
+  return m_bWTransmitting && (m_syncWsjtx || m_flex) && !ui->actionContinuous_waterfall->isChecked();
 }
 
 // Zero the raw I/Q frames k0..k-1 in dd[] (4 floats per frame: xi xq yi yq),
@@ -3904,6 +4443,72 @@ bool MainWindow::fwdFirstTime(const QString& hhmm, const QString& msg)
   return true;
 }
 
+qint64 MainWindow::wsDialHz(double freq_khz, bool is_jt65) const
+{
+  // Adaptive polarization reports 0..1000 kHz but uses a wrapped -500..+500
+  // scale; unwrap before handing the frequency to WSJT-X (mirrors the
+  // waterfall-label wrap in the Universal Decode Label Parser).
+  if (m_xpol && freq_khz > 500.0) freq_khz -= 1000.0;
+  // MAP65's frequency scale is JT65-heritage for BOTH modes: a displayed
+  // freq F means the station's tone sits at F + 1.27046 kHz (map65a.f90
+  // foffset and q65b.F90 nq65df both reference 1270.46 Hz). WSJT-X expects
+  // dial = tone - nominal audio, so a JT65 click relays F unchanged (nominal
+  // 1270.46) but a Q65 click must be re-referenced to the 1500 Hz nominal or
+  // the reply lands 229.5 Hz high. QMAP needs none of this: its fsked is
+  // already 1500-referenced (q65b.F90: fsked = frx - 1.5).
+  if (!is_jt65) freq_khz -= (1.5 - 1.27046);
+  // Absolute RF Hz = MAP65 centre freq (MHz, floored to the band) + the
+  // label's audio offset (kHz). WSJT-X derives its own audio offset from
+  // this regardless of which slice it's on. Mirrors QMAP's rf_hz math.
+  const double base_hz = std::floor(getFcenter()) * 1000000.0;
+  return static_cast<qint64>(base_hz + freq_khz * 1000.0 + (freq_khz >= 0 ? 0.5 : -0.5));
+}
+
+// One decode into the mem_eme65_list ring for WS's Active Stations list
+// (JT65 there too, with #, Wanted only and "on days"). Each decode once:
+// display.f90 re-emits its whole aged list every cycle.
+void MainWindow::appendListLine(const QString& hhmm, int snr, double kHz, bool is_jt65,
+                                const QString& msg)
+{
+  if (!m_syncWsjtx || !m_listShm || !m_memList.isAttached()) return;
+  bool okt = false;
+  const int t = hhmm.left(4).toInt(&okt);                  // HHMM
+  if (!okt || t < 0 || t > 2359) return;
+  const QString key = hhmm.left(4) + "|" + msg.simplified().toUpper()
+                    + "|" + QString::number(qRound(kHz * 10.0));
+  const int nowMin = QDateTime::currentDateTimeUtc().time().hour() * 60
+                   + QDateTime::currentDateTimeUtc().time().minute();
+  if (m_listSentKeys.contains(key)) return;
+  if (m_listSentKeys.size() > 3000) {
+    for (auto it = m_listSentKeys.begin(); it != m_listSentKeys.end();) {
+      const int age = ((nowMin - it.value()) % 1440 + 1440) % 1440;
+      if (age > 120) it = m_listSentKeys.erase(it); else ++it;
+    }
+  }
+  m_listSentKeys.insert(key, nowMin);
+  // The sender, as WS reads it: the call after CQ/QRZ/DE, else the second
+  // word. Its own sub-mode (from its "@" line) names the mode, else the menus.
+  const QStringList w = msg.toUpper().split(QRegularExpression("\\s+"), SkipEmptyParts);
+  if (w.size() < 2) return;                                // shorthand: no call
+  const bool cq = w[0] == "CQ" || w[0] == "QRZ" || w[0] == "DE";
+  const QString sender = (cq && w.size() >= 3 && w[1].size() <= 2) ? w[2] : w[1];
+  const QString mode = clickModeDesignator(is_jt65, sender);
+  if (mode.isEmpty()) return;
+  const QByteArray lb = QString::asprintf("%04d00 %3d %4.1f %lld %s %s", t, snr, 0.0,
+      static_cast<long long>(wsDialHz(kHz, is_jt65)), mode.toLatin1().constData(),
+      msg.simplified().toLatin1().constData()).toLatin1();
+  // Single writer: fill the slot, then publish it by bumping write_seq behind
+  // a release fence; WS reads without the lock (see qmap_shared.h).
+  const int seq = m_listShm->write_seq;
+  const int idx = ((seq % EME65LIST_CAP) + EME65LIST_CAP) % EME65LIST_CAP;
+  std::memset(m_listShm->lines[idx], 0, EME65LIST_LINE);
+  std::memcpy(m_listShm->lines[idx], lb.constData(),
+              std::min<size_t>(lb.size(), EME65LIST_LINE - 1));
+  std::atomic_thread_fence(std::memory_order_release);
+  *reinterpret_cast<volatile int*>(&m_listShm->write_seq) = seq + 1;
+  std::fprintf(stderr, "[map65] list -> WS #%d: %s\n", seq + 1, lb.constData());
+}
+
 void MainWindow::forwardDecodeToWsjtx(const QString& rawLine)
 {
   if (!m_syncWsjtx) return;
@@ -3944,10 +4549,14 @@ void MainWindow::forwardDecodeToWsjtx(const QString& rawLine)
     bool ok = false;
     snr = tk[4].toInt(&ok);
     if (!ok) return;
+    // With H/V (adaptive polarization) the marker carries the polarization
+    // too, "#H" / "#V": a bare "#" or ":" never came, so every wideband
+    // line was dropped here in H/V.
+    static const QRegularExpression markre("^([#:])[HV]?$");
     int mark = -1;
     for (int i = 5; i < tk.size(); ++i) {
-      if (tk[i] == ":") { mark = i; modeChar = ':'; break; }   // Q65
-      if (tk[i] == "#") { mark = i; modeChar = '#'; break; }   // JT65
+      const auto mm = markre.match(tk[i]);                      // ":" Q65, "#" JT65
+      if (mm.hasMatch()) { mark = i; modeChar = mm.captured(1).at(0).toLatin1(); break; }
     }
     if (mark < 6) return;
     msg = QStringList(tk.mid(5, mark - 5)).join(" ").trimmed();
@@ -4020,6 +4629,8 @@ void MainWindow::forwardDecodeToWsjtx(const QString& rawLine)
   // one frequency (images/aliases -- e.g. DL3WDG at both 144.124 and 144.134),
   // and the stale one would defeat the Tol test.
   if (haveFreq) recordCallFreqs(words, kHz);
+  // Every decode (not only the DX Call's) to WS's Active Stations list.
+  if (haveFreq) appendListLine(hhmm, snr, kHz, modeChar == '#', msg);
   // Continuous forward: only decodes involving the currently-selected DX Call,
   // and each decode once -- the aged re-listings must not cross again.
   const QString dx = ui->dxCallEntry->text().trimmed().toUpper();
@@ -4032,10 +4643,9 @@ void MainWindow::forwardDecodeToWsjtx(const QString& rawLine)
   // Shorthand is a bare tone pair: map65a.f90:303 sets the message to the token
   // ALONE, with no callsign, so the DX-Call test above can never match it --
   // yet RO/RRR/73 are exactly the QSO-completing exchanges. Shorthand is
-  // therefore ALWAYS forwarded (the m_syncWsjtx entry gate is the only gate):
-  // a bare token shows up in WSJT-X's Band Activity as receive diversity and
-  // is ignored by the QSO logic (processMessage returns on
-  // message_words.size()<3). With "Add Call to SH" (View menu) enabled and
+  // therefore forwarded without a callsign (with a DX Call set: only the DX's, see below).
+  // processMessage ignores a bare token (message_words.size()<3), but WS's
+  // Sh + Auto Seq block advances on it. With "Add Call to SH" (View menu) enabled and
   // the sender inferable by frequency proximity to the DX Call, the line is
   // instead synthesised in WSJT-X's "<to> <from>" shape -- "<my call>
   // <dx call> RO" reads as "addressed to me, from the DX", which the
@@ -4043,9 +4653,15 @@ void MainWindow::forwardDecodeToWsjtx(const QString& rawLine)
   const QString sh = msg.trimmed().toUpper();
   if (modeChar != '#') return;
   if (sh != "RO" && sh != "RRR" && sh != "73") return;
+  // WS's Auto Seq (Sh + Auto Seq) advances on ANY forwarded bare RO/RRR/73: the line
+  // names nobody and carries only the 1270 Hz placeholder. So with a DX Call set,
+  // forward only a shorthand at the DX's frequency (within Tol). Another station's
+  // RO/73 elsewhere in the band jumped SM4GGC's QSO past the reports (ARRL EME 2026).
+  const bool fromDx = haveFreq && !dx.isEmpty() && inferShorthandCall(kHz) == dx;
+  if (!dx.isEmpty() && !fromDx) return;
   if (!fwdFirstTime(hhmm, msg + " " + QString::number(kHz, 'f', 1))) return;   // once per period and frequency
   if (m_addCallToSh && !dx.isEmpty() && !m_myCall.trimmed().isEmpty()) {
-    if (haveFreq && inferShorthandCall(kHz) == dx) {
+    if (fromDx) {
       const QByteArray sb = QString("%1 %2 %3")
           .arg(m_myCall.trimmed().toUpper(), dx, sh).toLatin1();
       // Provenance marker: a leading '*' tells WSJT-X this line's callsigns
@@ -4154,25 +4770,11 @@ void MainWindow::relayClickToWsjtx(const QString& call, double freq_khz,
                                    int even_period, bool start_qso)
 {
   if (!m_syncWsjtx || !m_qmapShm || !m_memQmap.isAttached()) return;
+  if (!m_wsLinked)
+    statusBar()->showMessage(tr("WS is not linked: the click may not reach WS "
+                                "(see the tooltip of \"WS not linked\")"), 5000);
   qint64 ms=QDateTime::currentMSecsSinceEpoch();
-  // Adaptive polarization reports 0..1000 kHz but uses a wrapped -500..+500
-  // scale; unwrap before handing the frequency to WSJT-X (mirrors the
-  // waterfall-label wrap in the Universal Decode Label Parser).
-  if (m_xpol && freq_khz > 500.0) freq_khz -= 1000.0;
-  // MAP65's frequency scale is JT65-heritage for BOTH modes: a displayed
-  // freq F means the station's tone sits at F + 1.27046 kHz (map65a.f90
-  // foffset and q65b.F90 nq65df both reference 1270.46 Hz). WSJT-X expects
-  // dial = tone - nominal audio, so a JT65 click relays F unchanged (nominal
-  // 1270.46) but a Q65 click must be re-referenced to the 1500 Hz nominal or
-  // the reply lands 229.5 Hz high. QMAP needs none of this: its fsked is
-  // already 1500-referenced (q65b.F90: fsked = frx - 1.5).
-  const bool click_is_jt65 = mode.trimmed().toUpper().startsWith("JT65");
-  if (!click_is_jt65) freq_khz -= (1.5 - 1.27046);
-  // Absolute RF Hz = MAP65 centre freq (MHz, floored to the band) + the
-  // label's audio offset (kHz). WSJT-X derives its own audio offset from
-  // this regardless of which slice it's on. Mirrors QMAP's rf_hz math.
-  const double base_hz = std::floor(getFcenter()) * 1000000.0;
-  const qint64 rf_hz = static_cast<qint64>(base_hz + freq_khz * 1000.0 + (freq_khz >= 0 ? 0.5 : -0.5));
+  const qint64 rf_hz = wsDialHz(freq_khz, mode.trimmed().toUpper().startsWith("JT65"));
   const int wsjtxStart = (m_txViaWsjtx && start_qso) ? 1 : 0;
   auto putStr = [](char* dst, int cap, const QString& s) {
     std::memset(dst, 0, cap);
@@ -4219,6 +4821,79 @@ void MainWindow::relayClickToWsjtx(const QString& call, double freq_khz,
     }
   }
   m_msErase=ms;
+}
+
+// Once a second: our clock into mem_qmap for WS, and the "WS linked" label
+// from WS's clock there. Only while "Send data to WS" is on (OK1DIX).
+void MainWindow::updateWsLink()
+{
+  static int last = 0;
+  const int now = int(QDateTime::currentSecsSinceEpoch() & 0x7fffffff);
+  if (now == last || !m_wsLink) return;
+  last = now;
+  if (!m_syncWsjtx) {
+    m_wsLink->setVisible(false);
+    return;
+  }
+  int wsAlive = 0;
+  if (m_qmapShm && m_memQmap.isAttached()) {
+    m_memQmap.lock();
+    m_qmapShm->eme65_alive = now;
+    wsAlive = m_qmapShm->ws_alive;
+    m_memQmap.unlock();
+  }
+  const int age = now - wsAlive;
+  const bool linked = wsAlive != 0 && age >= -5 && age <= 5;
+  if (linked == m_wsLinked && m_wsLink->isVisible()) return;
+  m_wsLinked = linked;
+  m_wsLink->setVisible(true);
+  if (linked) {
+    m_wsLink->setText(tr("WS linked"));
+    m_wsLink->setStyleSheet("QLabel{background-color: #66ff66; color: black}");
+    m_wsLink->setToolTip(tr("<html><head/><body><p>WS is connected on Instance ID %1: "
+                            "EME65 sends its decodes and clicks to WS, and a DX Call set "
+                            "in WS comes over to EME65.</p></body></html>").arg(m_instanceId));
+  } else {
+    m_wsLink->setText(tr("WS not linked"));
+    m_wsLink->setStyleSheet("QLabel{background-color: #ff6666; color: black}");
+    m_wsLink->setToolTip(tr("<html><head/><body><p>No WS answers on Instance ID %1. "
+                            "The link is shared memory on this PC (no network, no firewall).</p>"
+                            "<p>In WS: <b>Decode &gt; Connect WS with WS-MAP/EME65</b> ticked, and "
+                            "<b>Decode &gt; WS-MAP/EME65 source</b> on %1.</p>"
+                            "<p>In EME65: <b>WS &gt; Instance ID</b> (restart EME65 after a change).</p>"
+                            "<p>A WS older than 3.3.0 never shows as linked.</p></body></html>")
+                         .arg(m_instanceId));
+  }
+}
+
+void MainWindow::relayTuneToWsjtx(bool lower, double freq_khz)
+{
+  // A double-click in the waterfall, off any callsign, also tunes WS there:
+  // for a signal EME65 cannot decode but WS's narrowband decoder may (G8EOH).
+  // Tune only -- no call, no mode, no Tx. EME65 cannot know which mode the
+  // operator means, so it sends the sync tone's RF and WS puts it on its own
+  // mode's nominal audio frequency (JT65 1270 Hz, Q65 1500 Hz). Not through
+  // relayClickToWsjtx: its 500 ms filter would pass a waterfall double-click
+  // only with "Double-click keys WS" on.
+  if (!(m_wfTunesWs & (lower ? 2 : 1))) return;
+  if (!m_syncWsjtx || !m_qmapShm || !m_memQmap.isAttached()) return;
+  if (m_xpol && freq_khz > 500.0) freq_khz -= 1000.0;   // as relayClickToWsjtx
+  const double base_hz = std::floor(getFcenter()) * 1000000.0;
+  const qint64 tone_hz = static_cast<qint64>(base_hz + (freq_khz + 1.27046) * 1000.0 + 0.5);
+  m_memQmap.lock();
+  std::memset(m_qmapShm->click_callsign, 0, sizeof(m_qmapShm->click_callsign));
+  std::memset(m_qmapShm->click_grid,     0, sizeof(m_qmapShm->click_grid));
+  std::memset(m_qmapShm->click_mode,     0, sizeof(m_qmapShm->click_mode));
+  m_qmapShm->click_rf_hz       = tone_hz;
+  m_qmapShm->click_start_qso   = 0;
+  m_qmapShm->click_kind        = kQmapClickTuneOnly;
+  m_qmapShm->click_offset_hz   = 0;
+  m_qmapShm->click_fox         = 0;
+  m_qmapShm->click_seq        += 1;
+  m_qmapShm->click_ext_seq     = m_qmapShm->click_seq;   // marks the extension valid
+  m_memQmap.unlock();
+  std::fprintf(stderr, "[map65] relayed %s waterfall tune: %.3f kHz, tone rf=%lld\n",
+               lower ? "lower" : "upper", freq_khz, static_cast<long long>(tone_hz));
 }
 
                                               //handleBandMapCallsignClick
@@ -4800,6 +5475,7 @@ bool MainWindow::senderAndGridFromMsgCols(const QStringList& msg_cols, QString& 
   grid.clear();
   if (msg_cols.size() < 2) return false;
   static const QRegularExpression call_re("^([A-Z0-9]{1,4}/)?[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,3}[A-Z](/[A-Z0-9]+)?$");
+  if (beaconCallAndGrid(msg_cols, sender, grid)) return true;
   if (msg_cols[0] == "CQ") {
     int senderIdx = 1;
     if (msg_cols.size() >= 3 && msg_cols[1] == "DX") senderIdx = 2;

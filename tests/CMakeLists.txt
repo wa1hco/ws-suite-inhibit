@@ -54,3 +54,10 @@ add_test (test_tx_inhibit_logic test_tx_inhibit_logic)
 add_executable (test_tx_inhibit_gate test_tx_inhibit_gate.cpp ${CMAKE_SOURCE_DIR}/Logger.cpp)
 target_link_libraries (test_tx_inhibit_gate wsjt_qt Boost::log_setup Qt5::Test Qt5::Network)
 add_test (test_tx_inhibit_gate test_tx_inhibit_gate)
+
+# Conversational callsign reporting tests
+add_subdirectory (unit/conv)
+# PSK31 unit tests
+add_subdirectory (unit/psk)
+# ADIF log reading and writing (View > Logbook)
+add_subdirectory (unit/logbook)

@@ -129,6 +129,14 @@ protected:
 
   virtual bool do_pre_update () {return true;}
 
+  // A sub class that waits in a nested event loop (TCI) returns true
+  // while it waits. A stop that arrives then must not run, or the
+  // finished signal deletes this object under the waiting call. It is
+  // kept and run once run_deferred_stop() finds no wait left
+  // (KC8YDS/N8HRZ).
+  virtual bool stop_must_wait () const {return false;}
+  void run_deferred_stop ();
+
   // sub classes report rig state changes with these methods
   void update_rx_frequency (Frequency);
   void update_other_frequency (Frequency = 0);
@@ -169,6 +177,7 @@ private:
   TransceiverState actual_;
   TransceiverState last_;
   unsigned last_sequence_number_;    // from set state operation
+  bool stop_deferred_ {false};
 };
 
 // some loggimg macros

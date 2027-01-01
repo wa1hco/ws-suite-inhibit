@@ -1,0 +1,88 @@
+= Руководство пользователя WS-MAP
+:doctype: book
+:lang: ru
+:toc: left
+:toc-title: Содержание
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Примечание
+:tip-caption: Совет
+:warning-caption: Внимание
+:important-caption: Важно
+:caution-caption: Осторожно
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== Руководство пользователя WS-MAP
+
+[preface]
+== Об этом руководстве
+
+WS - Weak Signal Digital Mode Suite состоит из трёх программ: *WS*
+(основная программа), *WS-MAP* (описанный здесь широкополосный монитор) и
+*EME65* (широкополосный JT65/Q65 для EME). WS-MAP вырос из программы
+_QMAP_ K1JT и по-прежнему читает её файлы.
+
+WS-MAP принимает IQ-поток шириной до 256 кГц и декодирует всё, что в нём
+есть, одновременно:
+
+* *Q65* (от Q65-60A до E, по выбору также Q65-30) по всему потоку -
+  классическое применение для EME и работы слабыми сигналами на УКВ, ДМВ и СВЧ;
+* *широкополосные режимы* (wide modes) FT8, FT4, FT2, JTTY и RTTY в окне
+  диапазона - для наземной работы на КВ и 6 м.
+
+WS-MAP никогда не передаёт. Он работает вместе с WS: щелчок по станции в
+WS-MAP настраивает WS на её вызов, а WS может перестраивать приёмник
+WS-MAP при смене диапазона.
+
+Это руководство намеренно краткое. В нём описаны все окна, меню и
+настройки WS-MAP. Виды связи и порядок работы описаны в
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[руководстве пользователя WSJT-X],
+а основная программа - в руководстве пользователя WS (menu:Помощь[Руководство пользователя WS] в WS).
+Наведите указатель мыши на любой элемент управления WS-MAP, чтобы увидеть
+его всплывающую подсказку.
+
+NOTE: WS-MAP (пока) не переведён. Поэтому меню, кнопки и настройки
+приводятся здесь под их английскими названиями, так, как их показывает
+WS-MAP.
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== Меню
+
+image::menubar.png[Строка меню WS-MAP]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Настройки
+
+Окно *Settings* открывается командой menu:File[Settings ...] или клавишей
+kbd:[F2]. В нём четыре вкладки. *OK* применяет изменения. Некоторые
+изменения (помеченные _restart to apply_) вступают в силу только после
+перезапуска WS-MAP; WS-MAP сообщает об этом в строке состояния.
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

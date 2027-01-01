@@ -495,7 +495,11 @@ HamlibTransceiver::HamlibTransceiver (logger_type * logger,
   : PollingTransceiver {logger, params.poll_interval, parent}
   , use_tx_inhibit_ {params.enable_tx_inhibit
                      && (TransceiverFactory::PTT_method_DTR == params.ptt_type
-                         || TransceiverFactory::PTT_method_RTS == params.ptt_type)}
+                         || TransceiverFactory::PTT_method_RTS == params.ptt_type
+                         // a shared rig: WS keys the server's RTS/DTR line by CAT
+                         // (TransceiverFactory::create), and the gate filters that
+                         || (TransceiverFactory::PTT_method_CAT == params.ptt_type
+                             && RIG_MODEL_NETRIGCTL == model_number))}
   , m_ {logger, model_number, params}
 {
   if (!m_->rig_)
@@ -616,6 +620,144 @@ HamlibTransceiver::HamlibTransceiver (logger_type * logger,
 }
 
 HamlibTransceiver::~HamlibTransceiver () = default;
+
+bool HamlibTransceiver::inhibit_serial_ptt () const
+{
+  if (!use_tx_inhibit_ || !m_->rig_)
+    {
+      return false;
+    }
+  auto const ptt = m_->rig_->state.pttport.type.ptt;
+  return RIG_PTT_SERIAL_RTS == ptt || RIG_PTT_SERIAL_DTR == ptt;
+}
+
+// N6NU: shared rig server (rigctld-ws). The server owns the rig and WS
+// talks to it through the NET rigctl back end like any other client.
+bool HamlibTransceiver::can_share (unsigned model)
+{
+  // Flrig serves several programs itself (Uwe, 2026-11-15)
+  if (RIG_MODEL_DUMMY == model || RIG_MODEL_NETRIGCTL == model || RIG_MODEL_FLRIG == model)
+    {
+      return false;
+    }
+  switch (rig_get_caps_int (model, RIG_CAPS_PORT_TYPE))
+    {
+    case RIG_PORT_SERIAL:
+    case RIG_PORT_NETWORK:
+    case RIG_PORT_USB:
+      return true;
+    default:
+      return false;
+    }
+}
+
+unsigned HamlibTransceiver::net_rigctl_model ()
+{
+  return RIG_MODEL_NETRIGCTL;
+}
+
+// The Hamlib configuration the constructor above applies, as rigctld
+// --set-conf items, so the server opens the rig exactly as WS would.
+QStringList HamlibTransceiver::rig_server_confs (unsigned model, TransceiverFactory::ParameterPack const& params)
+{
+  QStringList confs;
+  switch (rig_get_caps_int (model, RIG_CAPS_PORT_TYPE))
+    {
+    case RIG_PORT_SERIAL:
+      if (!params.serial_port.isEmpty ())
+        {
+          confs << "rig_pathname=" + params.serial_port;
+        }
+      confs << "serial_speed=" + QString::number (params.baud);
+      if (params.data_bits != TransceiverFactory::default_data_bits)
+        {
+          confs << QString {"data_bits="} + (TransceiverFactory::seven_data_bits == params.data_bits ? "7" : "8");
+        }
+      if (params.stop_bits != TransceiverFactory::default_stop_bits)
+        {
+          confs << QString {"stop_bits="} + (TransceiverFactory::one_stop_bit == params.stop_bits ? "1" : "2");
+        }
+      switch (params.handshake)
+        {
+        case TransceiverFactory::handshake_none: confs << "serial_handshake=None"; break;
+        case TransceiverFactory::handshake_XonXoff: confs << "serial_handshake=XONXOFF"; break;
+        case TransceiverFactory::handshake_hardware: confs << "serial_handshake=Hardware"; break;
+        default: break;
+        }
+      if (params.force_dtr)
+        {
+          confs << QString {"dtr_state="} + (params.dtr_high ? "ON" : "OFF");
+        }
+      if (params.force_rts && TransceiverFactory::handshake_hardware != params.handshake)
+        {
+          confs << QString {"rts_state="} + (params.rts_high ? "ON" : "OFF");
+        }
+      break;
+
+    case RIG_PORT_NETWORK:
+      if (!params.network_port.isEmpty ())
+        {
+          confs << "rig_pathname=" + params.network_port;
+        }
+      break;
+
+    case RIG_PORT_USB:
+      if (!params.usb_port.isEmpty ())
+        {
+          confs << "rig_pathname=" + params.usb_port;
+        }
+      break;
+
+    default:
+      break;
+    }
+
+  switch (params.ptt_type)
+    {
+    case TransceiverFactory::PTT_method_VOX:
+      confs << "ptt_type=None";
+      break;
+
+    case TransceiverFactory::PTT_method_DTR:
+    case TransceiverFactory::PTT_method_RTS:
+      if (params.ptt_port.size ()
+          && params.ptt_port != "None"
+          && (RIG_PORT_SERIAL != rig_get_caps_int (model, RIG_CAPS_PORT_TYPE)
+              || params.ptt_port != params.serial_port))
+        {
+#if defined (WIN32)
+          confs << "ptt_pathname=\\\\.\\" + params.ptt_port;
+#else
+          confs << "ptt_pathname=" + params.ptt_port;
+#endif
+        }
+      confs << QString {"ptt_type="} + (TransceiverFactory::PTT_method_DTR == params.ptt_type ? "DTR" : "RTS");
+      confs << "ptt_share=1";
+      break;
+
+    default:
+      break;
+    }
+
+  confs << "no_xchg=1";
+
+  // user defined Hamlib settings, as load_user_settings () applies them
+  auto settings_file_name = QStandardPaths::locate (QStandardPaths::AppConfigLocation
+                                                    , "hamlib_settings.json");
+  if (!settings_file_name.isEmpty ())
+    {
+      QFile settings_file {settings_file_name};
+      if (settings_file.open (QFile::ReadOnly))
+        {
+          auto const& config = QJsonDocument::fromJson (settings_file.readAll ()).object ()["config"].toObject ();
+          for (auto item = config.constBegin (); item != config.constEnd (); ++item)
+            {
+              confs << item.key () + '=' + (*item).toVariant ().toString ();
+            }
+        }
+    }
+  return confs;
+}
 
 void HamlibTransceiver::load_user_settings ()
 {
@@ -1019,8 +1161,13 @@ void HamlibTransceiver::start_tx_inhibit_gate ()
     }
   // Child of this object → transceiver thread; DirectConnection to pin apply.
   inhibit_gate_ = new TxInhibitGate {this};
-  // physicalPtt stays a test signal. RTS/DTR is written only by the
-  // inhibit thread from ptt_intent and the inhibit flag.
+  // Local RTS/DTR is written only by the inhibit thread. A shared-rig
+  // client has no local pin, so the gate still keys CAT through Hamlib.
+  if (!inhibit_serial_ptt ())
+    {
+      connect (inhibit_gate_, &TxInhibitGate::physicalPtt,
+               this, &HamlibTransceiver::apply_physical_ptt, Qt::DirectConnection);
+    }
   connect (inhibit_gate_, &TxInhibitGate::inhibitChanged,
            this, &Transceiver::tx_inhibit_changed);
   // UDP bind problems are non-fatal: keep stock intent→pin path, log only.
@@ -1053,7 +1200,7 @@ void HamlibTransceiver::tx_inhibit_invalid (quint64 count)
 void HamlibTransceiver::stop_tx_inhibit_gate ()
 {
   // Drive the pin low on the inhibit thread before the port is closed.
-  if (use_tx_inhibit_) TxInhibitDrop::shutdown ();
+  if (inhibit_serial_ptt ()) TxInhibitDrop::shutdown ();
   if (!inhibit_gate_)
     {
       return;
@@ -1065,7 +1212,7 @@ void HamlibTransceiver::stop_tx_inhibit_gate ()
   // CAT PTT still goes through rig_set_ptt(). RTS/DTR already shut down.
   try
     {
-      if (!use_tx_inhibit_) apply_physical_ptt (false);
+      if (!inhibit_serial_ptt ()) apply_physical_ptt (false);
     }
   catch (...)
     {
@@ -1165,8 +1312,16 @@ void HamlibTransceiver::do_frequency (Frequency f, MODE m, bool no_ignore)
               CAT_TRACE ("rig_set_mode mode=" << rig_strrmode (new_mode));
               m_->error_check (rig_set_mode (m_->rig_.data (), target_vfo, new_mode, RIG_PASSBAND_NOCHANGE), tr ("setting current VFO mode"));
             }
-          // set mode on VFOB too if we are in split
-          if (state ().split()) rig_set_mode (m_->rig_.data (), RIG_VFO_B, new_mode, RIG_PASSBAND_NOCHANGE), tr ("setting VFOB mode");
+          // set mode on the Tx VFO too if we are in split: B/SUB, or
+          // A/MAIN when the VFOs are reversed (as WSJT-X 3.3.0-beta5; it
+          // was always VFO B, the wrong one on MAIN/SUB rigs)
+          if (state ().split())
+            {
+              auto tx_vfo = m_->reversed_
+                ? (m_->rig_->state.vfo_list & RIG_VFO_A ? RIG_VFO_A : RIG_VFO_MAIN)
+                : (m_->rig_->state.vfo_list & RIG_VFO_B ? RIG_VFO_B : RIG_VFO_SUB);
+              rig_set_mode (m_->rig_.data (), tx_vfo, new_mode, RIG_PASSBAND_NOCHANGE);
+            }
           update_mode (m);
         }
     }
@@ -1539,12 +1694,20 @@ void HamlibTransceiver::do_ptt (bool on)
     {
       ptt_on_ = on;
     }
-  if (use_tx_inhibit_)
+  if (inhibit_serial_ptt ())
     {
       // RTS/DTR: publish intent. The inhibit thread writes the pin.
       // rig_set_ptt() is not called, so it cannot race that write.
       update_PTT (on);
       TxInhibitDrop::set_ptt_intent (on);
+      return;
+    }
+  if (inhibit_gate_)
+    {
+      // Shared-rig CAT: the server owns the pin. Mix the hold here and
+      // let the gate key PTT through Hamlib.
+      inhibit_gate_->set_intent (on);
+      update_PTT (on);
       return;
     }
   apply_physical_ptt (on);

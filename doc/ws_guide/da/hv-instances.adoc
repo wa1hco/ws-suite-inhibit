@@ -1,0 +1,217 @@
+[[HV_INSTANCES]]
+== H/V og flere instanser
+
+Sådan sættes WS, WS-MAP og EME65 op til horisontal og vertikal polarisation,
+til to radioer eller to computere og til to bånd på én gang.
+
+=== Hvilken opsætning er din?
+
+[cols="1,1",options="header"]
+|===
+|Du har |Kør
+
+|<<HV_ONE_FLEX>>
+|To WS-instanser, én pr. slice
+
+|<<HV_TWO_RADIOS>>
+|To WS-instanser, én pr. radio
+
+|<<HV_EME65>> (FlexRadio med to SCU'er, RSPduo, Linrad, 4-kanals lydkort)
+|Én EME65 med *Xpol* samt en eller to WS-instanser
+
+|<<HV_BANDS>>
+|Ét sæt programmer pr. bånd
+|===
+
+En FlexRadio med kun én SCU (FLEX-6300, 6400, 6500, 8400) kan ikke modtage H
+og V samtidig.
+
+[[HV_ONE_FLEX]]
+=== En FlexRadio med to SCU'er, H- og V-antenne
+
+Installer WS én gang. Lav to genveje til samme program, og tilføj et navn
+sidst i hver destination. Hvert navn har sine egne indstillinger; hvert nyt
+navn starter med nye indstillinger.
+
+[cols="3,2,2",options="header"]
+|===
+|Indstilling |H-instans |V-instans
+
+|Slutningen af genvejens destination
+|`--rig-name=432-H`
+|`--rig-name=432-V`
+
+|*Doppler-tracking* (<<MENU_VIEW>>)
+|Til, som sædvanlig (for eksempel *CFOM*)
+|Fra, H-instansen gør det for begge
+
+|menu:Dekod[Send min frekvens til andre WS-instanser]
+|Til
+|Fra
+
+|menu:Dekod[Følg frekvensen fra en anden WS-instans]
+|Fra
+|Til, vælg `WS - 432-H`
+
+|menu:Dekod[Kun én Tx ad gangen med andre WS-instanser]
+|Til
+|Til
+
+|*Rx-polarisation* (<<SETTINGS_REPORTING>>)
+|`H`
+|`V`
+
+|*Del logbog* (<<SETTINGS_REPORTING>>)
+|Til i begge, med samme fil
+|Til i begge, med samme fil
+
+|*Rig* (<<SETTINGS_RADIO>>)
+|`FlexRadio (direct)`
+|`FlexRadio (direct)`, samme radio i begge
+
+|*Slice* (<<RADIO_PANEL_WS>>)
+|slice A i SmartSDR eller Maestro
+|slice B
+
+|*Antenna* (<<RADIO_PANEL_WS>>)
+|H-antennen, for eksempel `ANT1`
+|V-antennen, for eksempel `ANT2`
+|===
+
+* *VIGTIGT:* Læg de to slices på to panadaptere, så hver får sin egen SCU.
+* *Rig* `FlexRadio (direct)`: vælg din FlexRadio på listen under *Radio*,
+ikke adressen på et CAT-program som `127.0.0.1:5002`. Radiopanelet med slice
+og antenne virker kun med dette valg. Med `FlexRadio 6xxx` og SmartSDR CAT
+følger V også H; vælg så slice og antenne i SmartSDR.
+* Vælg slices efter deres bogstav, ikke *its TX slice*: TX-mærket flytter
+til den WS, der sender, og *its TX slice* flytter med.
+* Start H først. Listen i V viser kun de instanser, der sender deres
+frekvens, og den, du sidst valgte.
+* V følger inden for cirka et sekund, kun på samme bånd og aldrig, mens den
+selv sender.
+* *Aktiver Tx* i én WS slår det fra i den anden. En udsendelse, der allerede
+er i gang, sendes færdig.
+* *Del logbog*: begge instanser logger i én ADIF-fil og ser hinandens QSO'er
+inden for få sekunder (tidligere kørt). WS foreslår loggen fra den WS, der
+er startet uden `--rig-name`; du kan vælge en anden fil. QSO'er, der
+allerede ligger i en instans' egen log, bliver der og kopieres ikke.
+
+[[HV_TWO_RADIOS]]
+=== To radioer, én pr. polarisation, på én eller to computere
+
+* Indstillingerne fra <<HV_ONE_FLEX>> (undtagen de sidste tre rækker); hver
+WS har sin egen radio. V stilles på samme frekvens som H, så begge radioer
+skal være frekvensnøjagtige (GPSDO eller kalibreret).
+* Med to computere: begge på samme lokale netværk, og WS tilladt i
+firewallen på begge (i Windows for private netværk). Til den fælles log
+bruges én fil på et netværksdrev.
+* At følge frekvensen og *Kun én Tx ad gangen med andre WS-instanser* virker
+mellem computere. Forbindelsen til WS-MAP og EME65 virker kun inden for én
+computer.
+
+[[HV_EME65]]
+=== H og V i ét modtagesystem
+
+Én EME65 dekoder begge polarisationer sammen, viser hvert signals
+polarisationsvinkel og foreslår polarisationen til sending. Sæt indgangene
+og *Xpol* op som beskrevet i
+link:eme65-main_da.html[EME65-brugervejledning], og slå *Send data to WS*
+til i dens menu *WS* (fra som udgangspunkt). Slå *Forbind WS med
+WS-MAP/EME65* til i WS.
+
+* Er både H- og V-instansen forbundet, går et klik på en station i EME65 til
+dem begge. Skal kun den ene reagere, så tryk på knappen *Reservér WS-MAP* i
+dens hovedvindue.
+* På en FlexRadio skal H og V ligge på hver sin SCU (FLEX-6600, 6700, 8600).
+Mens SmartSDR eller en Maestro kører, bruges *Attach to SmartSDR* med *V
+follows H*.
+* *V follows H* i EME65 lægger de to panadaptere på linje for EME65. Det har
+intet at gøre med, at to WS-instanser følger hinandens frekvens.
+* WS-MAP dekoder ikke to polarisationer sammen. Derfor er EME65 også på 432
+MHz måden at dekode H og V sammen på: ud over JT65 dekoder det Q65 med
+perioder på 60 sekunder. Til en enkelt polarisation bruges WS-MAP.
+
+[[HV_BANDS]]
+=== To bånd på én gang
+
+[cols="2,3,2,2,2",options="header"]
+|===
+|Eksempel på én computer |Start med |*Instance ID* |UDP-port (bridge eller Linrad) |*WS-MAP/EME65-kilde* i den tilhørende WS
+
+|EME65, 144 MHz
+|`eme65 --rig-name=144`
+|1
+|50004
+|1
+
+|WS-MAP, 432 MHz
+|`wsmap --rig-name 432`
+|2
+|50014
+|2
+
+|WS-MAP, 1296 MHz
+|`wsmap --rig-name 1296`
+|3
+|50024
+|3
+|===
+
+* WS-MAP og EME65 deles om numrene 1 til 4: brug hvert *Instance ID* kun én
+gang pr. computer. En anden computer kan bruge de samme numre igen.
+I WS viser
+menu:Dekod[WS-MAP/EME65-kilde], hvad der kører på hvert
+nummer, med dets rig name.
+* Bridgen eller Linrad skal sende til den port, du har indstillet. Indgange
+uden bridge behøver ingen port.
+* Navngiv WS-instanserne efter bånd og polarisation: `144-H`, `144-V`,
+`432-H`, `432-V`.
+* *Kun én Tx ad gangen med andre WS-instanser* når alle WS på dit netværk,
+der har det slået til, uanset bånd. Skal to bånd kunne sende samtidig, så
+lad det være slået fra på det ene.
+* I en WS, der skifter bånd eller kun lytter, slås *Forbind WS med
+WS-MAP/EME65* fra, så den ikke flytter din WS-MAP.
+
+=== Når det ikke virker
+
+[cols="2,3",options="header"]
+|===
+|Du ser |Kontroller
+
+|Radiofejl, kan ikke forbinde til `127.0.0.1`
+|`FlexRadio (direct)` skal bruge selve radioen: vælg din FlexRadio på listen
+under *Radio*.
+
+|H er ikke på listen i V
+|Er *Send min frekvens til andre WS-instanser* slået til i H? Med to
+computere: firewall, samme netværk?
+
+|V melder, at den ikke følger, fordi H er på et andet bånd
+|V følger kun på sit eget bånd. Stil V på H's bånd én gang.
+
+|V ligger forkert med Doppler-forskydningen
+|*Doppler-tracking* er stadig slået til i V.
+
+|*Aktiver Tx* går fra af sig selv
+|*Kun én Tx ad gangen med andre WS-instanser* er slået til, og en anden WS
+er begyndt at sende. Er den på et andet bånd, se <<HV_BANDS>>.
+
+|WS melder, at UDP-port 52738 ikke er tilgængelig
+|Et andet program bruger denne port.
+
+|Ingen lyd fra FlexRadio
+|Tillad WS i firewallen for private netværk, og kontrollér, at dit
+hjemmenetværk er angivet som privat i Windows, ikke offentligt.
+
+|Klik i WS-MAP eller EME65 gør intet i WS
+|Passer *WS-MAP/EME65-kilde* til *Instance ID*?
+Menuen viser, hvad der kører på
+hvert nummer.
+Er *Forbind WS med
+WS-MAP/EME65* slået til, og *Send data to WS* i EME65? Er *Reservér WS-MAP*
+slået til i den anden WS?
+|===
+
+Til firewallen: WS-instanserne taler sammen over multicast 239.255.27.37,
+UDP-port 52737 (sending) og 52738 (frekvens), kun inden for dit eget
+netværk.

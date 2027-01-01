@@ -1,0 +1,17 @@
+WS / WS-MAP / EME65 artwork
+Copyright (C) 2026 Uwe Risse, DG2YCB.
+Artwork by Andreas Junge, N6NU.
+
+This notice covers the WS suite artwork made in 2026:
+
+  ws_icon.svg, wsmap_icon.svg, eme65_icon.svg  - the program icons
+  ws_globe.svg                                 - the globe used for the utilities
+  installer_logo.svg                           - the installer logo
+  branding/                                    - the web, banner and letterhead kit
+  ../icons/app/                                - the icon images made from them
+
+and every file generated from them (the .ico files and the images built into
+the programs and the installer). It does not cover the other files in this
+directory, which come from WSJT-X and keep their own notices.
+
+How they were made, the fonts and their licenses: ARTWORK-RECORD.md.

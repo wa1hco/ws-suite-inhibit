@@ -22,7 +22,7 @@ próbálja ki (lásd alább: *Teszt*).
 
 |*Hangok*
 |Kiválasztja a riasztások hangját. Egy szabványos telepítésben egy hang
-van, a *default*.
+van, az *alapértelmezett*.
 
 |*Teszt*
 |Próbabemondást játszik le az alapértelmezett hangeszközön, így
@@ -76,7 +76,7 @@ zöld. Windows alatt a WS ilyenkor induláskor egy rövid teszthangot is
 lejátszik.
 |===
 
-A vonal feletti kategóriákhoz az *Általános* fülön be kell jelölni a *DXCC,
+Az elválasztó vonal feletti kategóriákhoz az *Általános* fülön be kell jelölni a *DXCC,
 QRA és volt QSO állapot megjelenítése* opciót.
 
 A riasztások a *Színek* fül kiemeléseitől függetlenül működnek. Azt
@@ -86,7 +86,7 @@ a kategóriákat engedélyezze.
 
 NOTE: A mellőzési listán szereplő állomások (a *DX QRA* alatti *Mellőz*
 gombbal hozzáadva) a *Saját hívójel* kivételével nem váltanak ki
-riasztást, hacsak a *BP* (bypass) jelölőnégyzet nincs bejelölve. A listát a
+riasztást, kivéve, ha a *BP* (bypass) jelölőnégyzet be van jelölve. A listát a
 menu:Fájl[Mellőzési lista törlése] törli.
 
 TIP: Kikapcsolt sávugrásnál a főablak *Sáv ugrás* gombjára jobb gombbal

@@ -39,11 +39,11 @@ hívójelét.
 |Beállítás |Mire szolgál
 
 |*Új periódus dekódolásának kezdése fentről*
-|Minden periódus a Sáv-aktivitás tetején kezdődik és nem gördül el, így
+|Minden periódus a Sáv-aktivítás tetején kezdődik és nem gördül el, így
 dupla kattintással választhat, miközben a dekódolás még fut.
 
 |*Üres sor a dekódolási periódusok között*
-|Elválasztó sor a periódusok között a Sáv-aktivitásban.
+|Elválasztó sor a periódusok között a Sáv-aktivításban.
 
 |*Üres sor megjelenítése időbélyeggel*
 |Az elválasztó sor a periódus UTC idejét is mutatja.
@@ -71,7 +71,7 @@ QSO jelöléseket. A *Színek* fül kiemeléseihez szükséges.
 |Minden üzenethez hozzáadja az országot, nem csak a CQ-hívásokhoz.
 
 |*Alkalmazás betű...* / *Dekódolt szöveg betű...*
-|Betűtípus az egész programhoz / a Sáv-aktivitás és az Rx-frekvencia
+|Betűtípus az egész programhoz / a Sáv-aktivítás és az Rx-frekvencia
 panelhez.
 |===
 
@@ -95,8 +95,9 @@ Bejelölés nélkül a rádió aktuális frekvenciája marad.
 |A *Tx enged* kikapcsol egy 73 vagy szabad szöveges üzenet után.
 
 |*CQ-ra válasz az 1.Hívás-választóból*
-|CQ hívásakor bejelöli az *1.Hívás* opciót, így a WS automatikusan az első
-hívónak válaszol.
+|CQ hívásakor bejelöli az *Auto-Vál.* opciót, a *CQ:* választó pedig
+*CQ: None* helyett *CQ: First* állásra vált, így a WS automatikusan az
+első hívónak válaszol (lásd <<CQ_SELECTOR>>).
 
 |*Alternatív F1-F6 hozzárendelések*
 |A Tx üzenetek kbd:[F1]–kbd:[F6] gyorsbillentyűit a versenykiosztásra
@@ -114,6 +115,9 @@ parancsokat (split esetén gyakran szükséges).
 |*Dekódolás az EME késedelem után*
 |Az 1 perces módokban később kezdi a dekódolást, így a kb. 2,5 s-mal
 késleltetett EME jelek is belekerülnek.
+48 MHz-től felfelé azt is megakadályozza, hogy a split 500 Hz-es lépésekben
+mozgassa az adási tárcsafrekvenciát, kivéve FT2, FT4, FT8 és FST4 esetén
+(lásd *Osztott (Split) működés* a *Rádió* fülön).
 
 |*Egyszeres dekódolás*
 |JT4, JT65, Q65 és FST4 esetén: a teljes áteresztősáv átkeresése helyett
@@ -175,11 +179,11 @@ funkciót (alapértelmezés). Lásd <<WAIT_FEATURES>>.
 nagykör szerinti irányszöget.
 
 |*Dekódolások törlése sávváltás után* / *Dekódolások törlése üzemmódváltás után*
-|Sáv- / módváltáskor törli a Sáv-aktivitást.
+|Sáv- / módváltáskor törli a Sáv-aktivítást.
 
 |*Alternatív Törlés gomb működés*
 |A *Törlés* a JTDX-hez hasonlóan működik: a bal kattintás a
-Sáv-aktivitást, a jobb kattintás az Rx-frekvenciát, a dupla kattintás
+Sáv-aktivítást, a jobb kattintás az Rx-frekvenciát, a dupla kattintás
 mindkettőt törli.
 
 |*Rx frekvencia beállítása a Tx frekvenciára QSO után*
@@ -187,7 +191,7 @@ mindkettőt törli.
 
 |*Sávugrás percenként*
 |Bekapcsolt sávugrásnál a WS normál esetben kétpercenként vált sávot.
-Jelölje be, ha percenként szeretne sávot váltani.
+Jelölje be, ha percenként szeretne sávot váltani (lásd <<BAND_HOPPING>>).
 
 |*DXCC/távolság/azimut igazítása* és a két számmező
 |Oszlopokba rendezi az országot, a távolságot és az irányszöget. Az első

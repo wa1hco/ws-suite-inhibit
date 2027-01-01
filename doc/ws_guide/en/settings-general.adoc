@@ -92,7 +92,9 @@ Unchecked, the current rig frequency is kept.
 |*Enable Tx* turns off after a 73 or free-text message.
 
 |*Calling CQ forces Call 1st*
-|When you call CQ, *Call 1st* is checked so WS answers the first caller automatically.
+|When you call CQ, *Auto Seq* is checked and the *CQ:* selector changes
+from *CQ: None* to *CQ: First*, so WS answers the first caller
+automatically (see <<CQ_SELECTOR>>).
 
 |*Alternate F1-F6 bindings*
 |Switches the kbd:[F1]–kbd:[F6] shortcuts for the Tx messages to the contest
@@ -108,6 +110,8 @@ and so on). Turn it off on HF: it disables wideband JT65 multi-decoding.
 |*Decode after EME delay*
 |Starts decoding later in 1-minute modes, so EME signals delayed by
 about 2.5 s are included.
+From 48 MHz up it also keeps split from moving the Tx dial in 500 Hz
+steps, except in FT2, FT4, FT8 and FST4 (see *Split Operation* on the *Radio* tab).
 
 |*Single decode*
 |For JT4, JT65, Q65 and FST4: decodes only near the Rx frequency
@@ -175,7 +179,7 @@ right-click clears Rx Frequency, double-click clears both.
 
 |*Band hopping every minute*
 |With band hopping on, WS normally changes band every other minute.
-Check this to change band every minute.
+Check this to change band every minute (see <<BAND_HOPPING>>).
 
 |*Align DXCC/distance/azimuth* and the two number boxes
 |Lines country, distance and azimuth up in columns. The first box sets

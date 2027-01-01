@@ -1,7 +1,7 @@
 [[SETTINGS_ADVANCED]]
 === 進階設定
 
-image::settings-advanced.png[設定，進階設定分頁,align="center"]
+image::settings-advanced.png["設定，進階設定分頁",align="center"]
 
 ==== JT65 VHF/UHF/Microwave 解碼參數
 
@@ -81,7 +81,7 @@ IMPORTANT: **發射延遲**無法取代硬體時序控制器。為了保護
 |僅搭配 **NA VHF**：FT4（及 FT2）用的 NCCC Sprint 短訊息協定。
 
 |**EU VHF Contest**
-|歐洲 VHF 以上頻段競賽：報告、流水號與 6 字元網格座標。
+|歐洲 VHF 以上頻段競賽：報告、序號與 6 字元網格座標。
 
 |**WW Digi Contest** / **ARRL Digi Contest**
 |World-Wide Digi 競賽／ARRL International Digital Contest。
@@ -107,8 +107,8 @@ IMPORTANT: **發射延遲**無法取代硬體時序控制器。為了保護
 
 |**OTP** / **密鑰** / **間隔**
 |搭配**狐狸**或**獵犬**：以一次性密碼驗證狐狸（需要
-網際網路）。狐狸輸入其 16 個字元的**密鑰**，並每隔**間隔**則
-訊息簽署一次（1 = 每則訊息）。
+網際網路）。狐狸輸入其 16 個字元的**密鑰**，並每隔**間隔**所設定的則數
+簽署一則訊息（1 = 每則訊息）。
 
 |**顯示 OTP 訊息** / **OTP 網址**
 |供獵犬使用：WS 會在 **OTP 網址**（預設為

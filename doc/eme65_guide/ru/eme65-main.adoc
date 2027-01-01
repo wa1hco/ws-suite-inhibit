@@ -1,0 +1,81 @@
+= Руководство пользователя EME65
+:doctype: book
+:lang: ru
+:toc: left
+:toc-title: Содержание
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Примечание
+:tip-caption: Совет
+:warning-caption: Внимание
+:important-caption: Важно
+:caution-caption: Осторожно
+
+// Заглавное изображение относится к руководству WS и читается оттуда.
+:imagesdir!:
+image::../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+:imagesdir: ../en/images
+
+[discrete]
+== Руководство пользователя EME65
+
+[preface]
+== Об этом руководстве
+
+*EME65* - широкополосная EME-программа комплекса _WS - Weak Signal Digital Mode
+Suite_ (*WS*, *WS-MAP* и *EME65*). Она одновременно декодирует все сигналы
+JT65 и Q65-60 в окне шириной до 90 кГц (до 250 кГц при более высоких частотах
+дискретизации), по выбору из двух поляризаций, показывает их в окнах *Messages* и *Band
+Map* и передаёт станцию, по которой вы щёлкнули, в WS, который проводит QSO.
+
+EME65 вырос из программы _MAP65_ K1JT. Его декодеры, обработка
+поляризации и основные приёмы работы - те же, что в MAP65, и
+https://wsjt.sourceforge.io/MAP65_Users_Guide.pdf[MAP65 User's Guide]
+по-прежнему их описывает.
+
+EME65 создан только для одноминутных режимов EME: *JT65* (A, B, C) и
+*Q65-60* (от A до E). Более короткие периоды Q65, FT8 и другие
+широкополосные режимы - задача WS-MAP.
+
+Это руководство намеренно краткое. В нём описаны все окна, все меню
+и все настройки EME65, а также то, что EME65 добавляет к MAP65: встроенные
+входы приёмников (FlexRadio, RTL-SDR, SDRplay), связь с WS и
+новые возможности декодирования и отображения.
+
+NOTE: У EME65 нет русского интерфейса. Поэтому меню и элементы управления
+приводятся здесь под их английскими названиями, так, как их показывает EME65.
+
+include::getting-started.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::windows.adoc[]
+
+include::inputs.adoc[]
+
+include::ws-link.adoc[]
+
+[[MENUS]]
+== Меню
+
+image::menubar.png[Строка меню EME65]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Настройки
+
+Окно *Setup / Options* открывается командой menu:Setup[Options] или клавишей kbd:[F2].
+*OK* сохраняет настройки; изменения входа вступают в силу сразу (при некоторых
+сменах частоты дискретизации нужен перезапуск).
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

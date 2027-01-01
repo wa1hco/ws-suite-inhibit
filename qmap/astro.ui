@@ -70,7 +70,7 @@
        <item>
         <widget class="QCheckBox" name="cbCFOM">
          <property name="toolTip">
-          <string>Apply self-Doppler IQ pre-shift before the long FFT (cfom). Useful when listening for your own EME echoes — the echo lands at the dial instead of being shifted by 2× one-way Doppler. Off by default.</string>
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Apply self-Doppler IQ pre-shift before the long FFT (cfom). Useful when listening for your own EME echoes — the echo lands at the dial instead of being shifted by 2× one-way Doppler. Off by default.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
          <property name="text">
           <string>CFOM (self-Doppler correct)</string>

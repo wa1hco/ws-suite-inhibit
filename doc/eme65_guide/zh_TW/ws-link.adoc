@@ -1,0 +1,115 @@
+[[WS_LINK]]
+== 與 WS 搭配使用
+
+EME65 負責找出電臺；WS（在 JT65 或 Q65 模式下，並開啟**啟用甚高頻和子模式功能**）
+負責進行 QSO。兩個程式在同一部電腦上透過共用記憶體
+溝通。
+
+連接兩者的方法：
+
+. 在 EME65 中勾選 menu:WS[Send data to WS]。
+. 在 WS 中勾選 menu:解碼[連接 WS 與 WS-MAP/EME65]，並在
+menu:解碼[WS-MAP/EME65 來源] 中選擇對應的實例（**Instance ID** 為 1 的
+EME65 選 **1**）。請參閱 WS 使用者指南。
+
+狀態列接著會以綠色顯示 **WS linked**。紅色的 **WS not linked** 表示
+沒有 WS 在此 **Instance ID** 上回應；其工具提示會說明應檢查什麼。早於
+3.3.0 的 WS 一律不會顯示為已連接。
+
+**Send data to WS** 關閉時，EME65 單獨運作，不與 WS
+交換任何資料。
+
+[[WS_CLICKS]]
+=== 點選
+
+在 EME65 中（主視窗、**Messages**、**Band Map**、
+呼號標籤）按一下電臺，傳到 WS 的資訊包括呼號、網格、頻率、模式
+與子模式，以及該電臺的週期。WS 接著會設定 **DX 呼號**、**DX 網格**、
+刻度頻率、Tx 週期與子模式。每次按一下也會把該電臺的
+最後一筆解碼傳送給 WS（請參閱 <<WS_FORWARD>>）。
+
+menu:WS[Double-click keys WS (else EME65)] 決定由哪個程式
+發射：
+
+[cols="2,5",options="header"]
+|===
+|設定 |結果
+
+|開啟
+|每次按一下都會傳送到 WS。按兩下（需勾選
+menu:View[Double-clicking activates Enable Tx]）會在 WS 中開始 QSO；EME65
+不發射。
+
+|關閉（預設）
+|按一下只會改變 EME65。按兩下（需勾選
+menu:View[Double-clicking activates Enable Tx]）會傳送到 WS，但不會
+在 WS 中開始 QSO，而是開啟 EME65 本身的 **Enable Tx**。
+|===
+
+
+您在 WS 中的 **DX 呼號**與 **DX 網格**會回傳給 EME65，因此兩個程式
+顯示的是同一個電臺。**DX 呼號**變為新的呼號時，EME65 也會採用 WS 的模式
+與 Tx 週期，並產生訊息。
+
+[[WS_TUNE]]
+=== 在瀑布圖上按兩下調諧 WS
+
+在 Wide Graph 中離開任何呼號的地方按兩下，會照常在該處
+解碼，同時也會將 WS 調諧到該頻率。這是用於
+EME65 無法解碼、但 WS 本身的解碼器或許能解碼的訊號。
+
+* WS 保持其模式、**DX 呼號**與 Tx 狀態。它會設定刻度頻率，讓
+訊號的同步音落在該模式的標稱音訊頻率上
+（JT65 1270 Hz，Q65 1500 Hz），並將 Rx 與 Tx 設在該處。
+* WS 在發射期間，以及在 JT65 與 Q65 以外的模式下，會忽略此操作。
+* 上方瀑布圖：按下的頻率。下方瀑布圖：QSO
+頻率加上 DF。
+* menu:WS[Waterfall double-click tunes WS] 選擇在哪裡有效：**Off**、
+**Upper waterfall**、**Lower waterfall** 或 **Both waterfalls**（預設）。
+* 需要 **Send data to WS**。
+
+[[WS_FORWARD]]
+=== 轉送給 WS 的解碼
+
+**Send data to WS** 開啟時，EME65 會將解碼轉送給 WS，顯示在
+「波段活動」中，並可驅動「自動完成」：
+
+* 每一筆含有您 **DX Call** 的解碼，每筆一次；
+* 您按一下某電臺時，該電臺的最後一筆解碼。
+
+JT65 簡式訊息（RO、RRR、73）不帶呼號。EME65 依下列方式
+轉送：
+
+* 已設定 **DX Call** 時，只轉送 DX 電臺頻率上（**Tol** 範圍內）的
+簡式訊息，以免其他電臺的 RO 或 73
+推進您的 QSO。
+* 未設定 **DX Call** 時，每則簡式訊息都原樣轉送。
+* 勾選 menu:View[Assign callsign to sh messages (RO/RRR/73)]（預設關閉）時，
+來自 DX 電臺的簡式訊息會以完整訊息轉送，例如
+`N6NU DL1ABC RO`。該呼號是由頻率推斷而來，並非
+實際收到。EME65 的主視窗會在該行之後以括號顯示推斷出的呼號。
+
+[[WS_MUTE]]
+=== WS 發射期間
+
+**Send data to WS** 開啟時，EME65 會知道 WS 何時發射：
+
+* 它會將接收靜音：取樣歸零，電平表不顯示任何數值，
+瀑布圖暫停，狀態列顯示 **WS Transmitting**。
+* WS 發射超過 5 秒的週期不會自動解碼，
+也不會儲存；**Decode** 與在瀑布圖上按兩下仍然
+有效。
+
+menu:WS[Continuous Waterfall (keep Rx on while WS transmits)] 可關閉此行為，
+用於測試或僅接收的電臺（**WS Transmitting (Rx on)**）。
+
+[[INSTANCES]]
+=== Instance ID
+
+menu:WS[Instance ID]（1 至 4，預設 1）選擇 EME65 與 WS 溝通所用的
+共用記憶體，讓 EME65 與 WS-MAP 可以各自服務
+自己的 WS 實例。請在 WS 的 menu:解碼[WS-MAP/EME65 來源] 中選擇相同的編號。
+變更會在 EME65 重新啟動後生效。
+
+H/V、兩部電臺與兩個波段的配置：
+link:ws-main_zh_TW.html#HV_INSTANCES[WS 使用者指南, H/V 與多個執行個體]。

@@ -60,6 +60,7 @@ private:
   Frequency rx_frequency_;        // requested Rx frequency
   Frequency tx_frequency_;        // requested Tx frequency
   bool split_; // requested split state
+  bool ptt_; // requested PTT state
 };
 
 #endif

@@ -1387,12 +1387,14 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <string>Callsign position</string>
      </property>
      <addaction name="actionCallsign_position_top"/>
+     <addaction name="actionCallsign_position_below_top"/>
      <addaction name="actionCallsign_position_bottom"/>
     </widget>
     <addaction name="actionAstro_Data"/>
     <addaction name="actionBand_Map"/>
     <addaction name="actionMessages"/>
     <addaction name="actionWide_Waterfall"/>
+    <addaction name="actionRadio_panel"/>
     <addaction name="separator"/>
     <addaction name="menuWaterfall_palette"/>
     <addaction name="separator"/>
@@ -1436,10 +1438,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <string>Help</string>
     </property>
     <addaction name="actionRelease_Notes"/>
-    <addaction name="actionOnline_Users_Guide"/>
+    <addaction name="actionUser_Guide"/>
+    <addaction name="separator"/>
     <addaction name="actionQSG_Q65"/>
     <addaction name="actionQSG_MAP65_v3"/>
     <addaction name="actionQ65_Sensitivity_in_MAP65_3_0"/>
+    <addaction name="separator"/>
     <addaction name="actionKeyboard_shortcuts"/>
     <addaction name="actionSpecial_mouse_commands"/>
     <addaction name="actionAvailable_suffixes_and_add_on_prefixes"/>
@@ -1474,8 +1478,18 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <addaction name="actionInstance_ID_3"/>
      <addaction name="actionInstance_ID_4"/>
     </widget>
+    <widget class="QMenu" name="menuWfTunesWs">
+     <property name="title">
+      <string>Waterfall double-click tunes WS</string>
+     </property>
+     <addaction name="actionWfTunesWs_Off"/>
+     <addaction name="actionWfTunesWs_Upper"/>
+     <addaction name="actionWfTunesWs_Lower"/>
+     <addaction name="actionWfTunesWs_Both"/>
+    </widget>
     <addaction name="actionSync_WSJTX"/>
     <addaction name="actionTx_via_WSJTX"/>
+    <addaction name="menuWfTunesWs"/>
     <addaction name="actionContinuous_waterfall"/>
     <addaction name="separator"/>
     <addaction name="menuInstance_ID"/>
@@ -1504,6 +1518,50 @@ li.checked::marker { content: &quot;\2612&quot;; }
    </property>
    <property name="text">
     <string>Send data to WS</string>
+   </property>
+  </action>
+  <action name="actionWfTunesWs_Off">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Off</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A waterfall double-click only decodes, as before. Tune only: WS keeps its mode and DX call and puts the signal on its nominal audio frequency (JT65 1270 Hz, Q65 1500 Hz). Needs Send data to WS.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionWfTunesWs_Upper">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Upper waterfall</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A double-click in the wideband waterfall also tunes WS there. Tune only: WS keeps its mode and DX call and puts the signal on its nominal audio frequency (JT65 1270 Hz, Q65 1500 Hz). Needs Send data to WS.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionWfTunesWs_Lower">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Lower waterfall</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A double-click in the zoomed waterfall also tunes WS there (QSO frequency + DF). Tune only: WS keeps its mode and DX call and puts the signal on its nominal audio frequency (JT65 1270 Hz, Q65 1500 Hz). Needs Send data to WS.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="actionWfTunesWs_Both">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Both waterfalls</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;A double-click in either waterfall also tunes WS there. Tune only: WS keeps its mode and DX call and puts the signal on its nominal audio frequency (JT65 1270 Hz, Q65 1500 Hz). Needs Send data to WS.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionTx_via_WSJTX">
@@ -1596,6 +1654,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
    </property>
   </action>
   <action name="actionAstro_Data">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Astro Data</string>
    </property>
@@ -1603,17 +1664,37 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Shift+F10</string>
    </property>
   </action>
+  <action name="actionRadio_panel">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Radio panel</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The FlexRadio (Settings &gt; I/O Devices &gt; FlexRadio): slice, antennas, H and V receivers and how they are lined up, transmit state and meters (read-only)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
   <action name="actionBand_Map">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Band Map</string>
    </property>
   </action>
   <action name="actionMessages">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Messages</string>
    </property>
   </action>
   <action name="actionWide_Waterfall">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Wide Waterfall</string>
    </property>
@@ -1629,7 +1710,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Allow re-decoding of past 3 periods</string>
    </property>
    <property name="toolTip">
-    <string>Keep the last 3 periods on disk. This allows you to click on a signal from a past period, so it can be decoded again.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep the last 3 periods on disk. This allows you to click on a signal from a past period, so it can be decoded again.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionKeep_last_period">
@@ -1643,7 +1724,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Keep last period in RAM</string>
    </property>
    <property name="toolTip">
-    <string>Keep the last decoded period in memory. Double-clicking the lower (zoomed) graph then re-decodes that period at the clicked frequency +/- Tol instead of the live buffer.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keep the last decoded period in memory. Double-clicking the lower (zoomed) graph then re-decodes that period at the clicked frequency +/- Tol instead of the live buffer.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionShow_callsigns_on_Waterfall">
@@ -1657,7 +1738,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Show callsigns on Waterfall</string>
    </property>
    <property name="toolTip">
-    <string>Toggle the decoded-callsign overlay on the wide waterfall. Default ON. Persists across launches.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Toggle the decoded-callsign overlay on the wide waterfall. Default ON. Persists across launches.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionEnable_Click_to_Work">
@@ -1671,7 +1752,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>Double-clicking activates Enable Tx</string>
    </property>
    <property name="toolTip">
-    <string>Click a callsign overlay on the waterfall, or in the decoded-text/Messages windows, to populate DX Call/Grid. Double-click also enables Tx.</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Click a callsign overlay on the waterfall, or in the decoded-text/Messages windows, to populate DX Call/Grid. Double-click also enables Tx.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
   <action name="actionTransparency_None">
@@ -1750,6 +1831,14 @@ li.checked::marker { content: &quot;\2612&quot;; }
    </property>
    <property name="text">
     <string>Top of waterfall</string>
+   </property>
+  </action>
+  <action name="actionCallsign_position_below_top">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>A little lower</string>
    </property>
   </action>
   <action name="actionCallsign_position_bottom">
@@ -1971,9 +2060,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <string>2304</string>
    </property>
   </action>
-  <action name="actionOnline_Users_Guide">
+  <action name="actionUser_Guide">
    <property name="text">
-    <string>MAP65 Online User's Guide</string>
+    <string>EME65 User Guide</string>
    </property>
    <property name="shortcut">
     <string>F1</string>

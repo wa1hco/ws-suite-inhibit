@@ -2,6 +2,9 @@
 #define DEVSETUP_H
 
 #include <QDialog>
+#include <QColor>
+
+class QUdpSocket;
 #include "ui_devsetup.h"
 
 class DevSetup : public QDialog
@@ -35,6 +38,16 @@ public:
   bool    m_restartSoundIn;
 
   int     m_myCallColor;
+  // Settings > Colors tab, [Colors] in wsmap.ini. m_colorMyCall paints the
+  // my-call rows when m_myCallColor == 4 ("custom").
+  QColor  m_colorMyCall;
+  QColor  m_colorDxCall;
+  QColor  m_colorBandFox;
+  QColor  m_colorBandCq;
+  QColor  m_colorBandOther;
+  QColor  m_decodeBg;      // scheme: decode window base color
+  QColor  m_decodeText;    // scheme: decode window text color
+  QString m_colorScheme {"Custom"};   // active scheme; saved as [Colors] scheme=
 
   QString m_myCall;
   QString m_myGrid;
@@ -56,11 +69,42 @@ public:
   // Multi-instance identity (qmap/MULTI_INSTANCE_DESIGN.md Phase 1).
   qint32  m_instanceId;   // 1-4
   QString m_configName;
+  // SDR setup tab: where the IQ comes from. "network" = SDR bridge / Linrad
+  // over UDP (as before); "flex" = the built-in FlexRadio input, attached to
+  // SmartSDR on the radio at m_flexHost. Persisted in [Radio]; restart to apply.
+  QString m_iqInput {"network"};
+  QString m_flexHost;
+  qint32  m_flexRate {192000};
+  QString m_flexPan {"follow"};        // "follow" SmartSDR's panadapter, or "own"
+  QString m_flexCentres;               // own: manual centres, "20m=14.150;6m=50.250"
+  QString m_flexSlice;                 // slice to follow, "" = the TX slice, else "A".."H"
+  QString m_agHost;                    // Antenna Genius "host[:port]", "" = none
+  QString m_rtlSerial;                 // "rtl": the dongle's USB serial, "" = the first one
+  qint32  m_rtlGain {-1};              // tenths of a dB, -1 = AGC
+  bool    m_rtlDirect {true};          // HF direct sampling below 25 MHz, automatic
+  double  m_rtlPpm {0.0};              // frequency correction, + = shows stations too low
+  QString m_playSerial;                // "sdrplay": the RSP's serial, "" = the first one
+  bool    m_playAgc {false};           // the API's IF AGC (off: it pumps the floor every FT8 period)
+  qint32  m_playGr {40};               // IF gain reduction (dB) while the AGC is off
+  qint32  m_playLna {2};               // LNA state (2: gain sweep 2026-10-14)
+  double  m_playPpm {0.0};             // frequency correction, + = shows stations too low
+  qint64  m_sdrDialHz {0};             // RTL-SDR / SDRplay: the dial the window is placed for
+  bool    m_sdrFollowWs {true};        // ... moved by WS's dial while this is set
+  bool    m_focusSdrFreq {false};      // open on the SDR tab's Frequency field
+  double  m_xvtrIf {0.0};              // transverter IF (MHz) the Fadd per band is filled from
+  QString m_xvtrFadd;                  // ticked bands, "144=116;432=404" (xvtrbands.h)
 
 public slots:
   void accept();
 
 private:
+  void applyColorPreset(QString const& name);
+  void addFlexRadio(const QString& ip, const QString& label, bool followOk,
+                    const QString& reason, bool ownOk);
+  void updateFlexRadios();             // gray out by the panadapter choice
+  void fillFlexBands();                // the band table, for the chosen rate
+  void fillXvtr(bool onlyEmpty);       // Fadd = band start - IF on the ticked bands
+  QUdpSocket* m_discovery {nullptr};   // FlexRadio discovery broadcasts (UDP 4992)
   int r,g,b,r0,g0,b0,r1,g1,b1,r2,g2,b2,r3,g3,b3;
   Ui::DialogSndCard ui;
 };

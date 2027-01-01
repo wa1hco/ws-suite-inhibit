@@ -52,7 +52,12 @@ public:
     FST4,
     FST4W,
     Q65,
+    FSK441,
     JTTY,
+    RTTY,
+    PSK31,
+    CW,
+    PI4,
     MODES_END_SENTINAL_AND_COUNT // this must be last
   };
   Q_ENUM (Mode)

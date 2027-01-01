@@ -10,7 +10,7 @@ subroutine run_m65(pol, sample_rate_96000) bind(C, name='run_m65_')
   use debug_log
   use m65a_mod
   use datcom_ptrs_mod, only: dd => dd_dec, ss => ss_dec, savg => savg_dec   ! decoder reads the SNAPSHOT
-  use npar_ptrs_mod, only: newdat, stop_m65, decoder_ready, t_start
+  use npar_ptrs_mod, only: newdat, stop_m65, decoder_ready, t_start, nrate_active
   use stdout_channel_mod, only: write_stdout
   use decodes_mod, only: nhsym1,nhsym2
   use sleep_msec_mod
@@ -36,7 +36,7 @@ subroutine run_m65(pol, sample_rate_96000) bind(C, name='run_m65_')
   call ensure_log_open()
 
   if (sample_rate_96000 /=0) then
-     sample_rate = 96000
+     sample_rate = nrate_active   ! 96000, 128000, 192000 or 256000
   else
      sample_rate = 95238   ! 96000 / 1.008, legacy WSJT slow-96k correction
   endif

@@ -13,13 +13,18 @@ subroutine display(nkeep, ftol)
   real,    intent(in) :: ftol
 
   ! Parameters
-  integer, parameter :: MAXLINES = 400
-  integer, parameter :: MX       = 400
+  ! 2026-11-03: was 400/400. A busy contest fills 20 min of history past 400
+  ! lines; only the OLDEST 400 were read and the newest were cut off the file
+  ! on every pass, so new decodes stopped showing in Messages (OK1DIX).
+  ! MX holds the lines plus one blank separator per frequency group.
+  integer, parameter :: MAXLINES = 4000
+  integer, parameter :: MX       = 2*MAXLINES + 2
   integer, parameter :: MAXCALLS = 500
 
   ! Locals
   integer         :: indx(MAXLINES), indx2(MX)
-  character(len=83)  :: line(MAXLINES), line2(MX), line3(MAXLINES)
+  character(len=83)  :: line(MAXLINES), line2(MX), line3(MX)
+  save line, line2, line3        !~1.7 MB: static, not on the decoder thread's stack
   character(len=63)  :: out, out0
   character(len=3)   :: cfreq0
   character(len=12)  :: callsign, callsign0
@@ -38,7 +43,10 @@ subroutine display(nkeep, ftol)
   ! BandMap click-to-work handler can extract a grid square AND set
   ! the right mode the same way the waterfall overlay parser already
   ! does, instead of only ever falling back to the CALL3.TXT lookup.
-  character(len=49)  :: freqcall(MAXCALLS)
+  ! 2026-11-02: 49 was 6 short of the 55 the line needs (3+5+1+12+2+1+28+1+2), so
+  ! the cmode marker was always cut off and every BandMap click went out as Q65,
+  ! switching WS from JT65 to Q65 (SM4GGC).
+  character(len=55)  :: freqcall(MAXCALLS)
 
   real            :: freqkHz(MAXLINES)
   integer         :: utc(MAXLINES), utc2(MX), utcz
@@ -53,6 +61,7 @@ subroutine display(nkeep, ftol)
   integer :: i, j, j0, k, k3, kz
   integer :: nz, nage, iage, nquad
   integer :: i0, i1, i2, len, nc, m, nstart
+  integer :: ntot, nskip
 
   ! Initialize some scalars/arrays defensively
   out0      = ' '
@@ -63,6 +72,16 @@ subroutine display(nkeep, ftol)
   !------------------ Read and filter valid lines ---------------------
   rewind(26)
   nz = 0
+  ntot = 0
+  do
+     read(26,1010,end=5)
+     ntot = ntot + 1
+  enddo
+5 rewind(26)
+  nskip = max(ntot - MAXLINES, 0)   !Too many: skip the oldest, keep the newest
+  do i = 1, nskip
+     read(26,1010)
+  enddo
 
   do i = 1, MAXLINES
      read(26,1010,end=10) line(i)
@@ -75,6 +94,7 @@ subroutine display(nkeep, ftol)
      utc(i)     = 60*nh + nm
      freqkHz(i) = 1000.d0*(f0 - 144.d0) + 0.001d0*ndf
   enddo
+  read(26,1010,end=10)        !Exactly MAXLINES left: reach EOF, so new lines append
   
 10 backspace(26)
   nz = i -1
@@ -92,7 +112,7 @@ subroutine display(nkeep, ftol)
 
   nage = utcz - utc(1)
   if (nage < 0) nage = nage + 1440
-  if (nage > nkeep) then
+  if (nage > nkeep .or. nskip > 0) then     !Also drop the skipped oldest lines
      do i = 1, nz
         nage = utcz - utc(i)
         if (nage < 0) nage = nage + 1440
@@ -101,6 +121,8 @@ subroutine display(nkeep, ftol)
 20   i0 = i
      nz = nz - i0 + 1
      rewind(26)
+     endfile(26)          ! empty it first, or the aged-out tail stays and is read back
+     backspace(26)
      if (nz < 1) return
      do i = 1, nz
         j = i + i0 - 1
@@ -141,14 +163,14 @@ subroutine display(nkeep, ftol)
            call indexx(float(utc2(1:kz)), kz, indx2)
            k3=0
         do k = 1, kz
-           k3 = min(k3+1, MAXLINES)
+           k3 = min(k3+1, MX)
            line3(k3) = line2(indx2(k))
         enddo
         nstart = 0
         else
            call indexx(float(utc2(1:kz)),kz,indx2)
            do k=1,kz
-              k3=min(k3+1,400)
+              k3=min(k3+1,MX)
               line3(k3)=line2(indx2(k))
            enddo
         endif
@@ -167,7 +189,7 @@ subroutine display(nkeep, ftol)
   kz = k
   call indexx(float(utc2(1:kz)), kz, indx2)
   do k = 1, kz
-     k3 = min(k3+1, MAXLINES)
+     k3 = min(k3+1, MX)
      line3(k3) = line2(indx2(k))
   enddo
 
@@ -196,6 +218,15 @@ subroutine display(nkeep, ftol)
         callsign = out(i1+31:)
         i2 = index(callsign, ' ')
         if (i2 > 1) callsign(i2:) = '            '
+! A beacon sends "CALL LOCATOR" (GB3VHF JO01EH): its call is the first word,
+! not the second (G8EOH, 2026-11-21)
+        if (i1 >= 4 .and. i1 <= 12 .and. is_locator(callsign)) then
+           if (out(31:30+i1-1) /= 'CQ' .and. out(31:30+i1-1) /= 'QRZ' .and. &
+               out(31:30+i1-1) /= 'DE') then
+              callsign = out(31:30+i1-1)
+              i2 = i1
+           endif
+        endif
         if (callsign /= '            ' .and. callsign /= callsign0) then
            len = i2 - 1
            if (len < 0) len = 6
@@ -229,5 +260,20 @@ if (nc+2 <= MAXCALLS) freqcall(nc+2) = '                  '
   enddo
 
 end subroutine display
+
+! AA00 or AA00aa, letters A-R, the subsquare A-X (upper case)
+logical function is_locator(w)
+  character(len=*), intent(in) :: w
+  integer :: n
+  n = len_trim(w)
+  is_locator = .false.
+  if (n /= 4 .and. n /= 6) return
+  if (w(1:1) < 'A' .or. w(1:1) > 'R' .or. w(2:2) < 'A' .or. w(2:2) > 'R') return
+  if (w(3:3) < '0' .or. w(3:3) > '9' .or. w(4:4) < '0' .or. w(4:4) > '9') return
+  if (n == 6) then
+     if (w(5:5) < 'A' .or. w(5:5) > 'X' .or. w(6:6) < 'A' .or. w(6:6) > 'X') return
+  endif
+  is_locator = .true.
+end function is_locator
 
 end module display_mod

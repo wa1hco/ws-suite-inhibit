@@ -16,7 +16,13 @@
 	#include <QByteArray>
 #endif
 
-StdoutSharedMemory::StdoutSharedMemory(const std::wstring &mappingName,
+// The ring only joins the decoder thread and the GUI thread of THIS process,
+// so the mapping is anonymous. A named one ("MAP65_STDOUT_MAPPING") was one
+// object shared by every MAP65/EME65 instance on the machine: a second
+// instance reset its header and the two decoders wrote into, and the two
+// readers drained, the same ring -- identical "junk" lines in both windows,
+// or lines missing from one (SM4GGC, two receivers, 2026-10-12).
+StdoutSharedMemory::StdoutSharedMemory(const std::wstring & /*mappingName*/,
                                        std::size_t totalBytes)
     : handle_(nullptr), view_(nullptr), sizeBytes_(totalBytes)
 {
@@ -29,7 +35,7 @@ StdoutSharedMemory::StdoutSharedMemory(const std::wstring &mappingName,
         PAGE_READWRITE,
         static_cast<DWORD>(size64 >> 32),
         static_cast<DWORD>(size64 & 0xFFFFFFFFULL),
-        mappingName.c_str()
+        nullptr                          // anonymous: invisible to other processes
     );
 
     if (!hMap)
@@ -51,38 +57,19 @@ StdoutSharedMemory::StdoutSharedMemory(const std::wstring &mappingName,
     view_   = view;
 
 #else
-   // Convert wide string to UTF‑8 for shm_open
-    QString qname = QString::fromStdWString(mappingName);
-    std::string name = "/" + qname.toUtf8().toStdString();
-
-    // Best-effort cleanup of any stale mapping from a previous run.
-    // If it doesn't exist, this just fails harmlessly.
-    shm_unlink(name.c_str());
-
-    int fd = shm_open(name.c_str(), O_CREAT | O_RDWR, 0600);
-    if (fd < 0) {
-        throw std::runtime_error("shm_open failed");
-    }
-
-    if (ftruncate(fd, totalBytes) != 0) {
-        int err = errno;
-        close(fd);
-        shm_unlink(name.c_str());
-        throw std::runtime_error("ftruncate failed, errno=" + std::to_string(err));
-    }
-
+    // Anonymous shared pages: no name, no /dev/shm object, nothing another
+    // process can open (the old shm_open name was unlinked and re-created by
+    // every new instance).
     void* view = mmap(nullptr, totalBytes,
                       PROT_READ | PROT_WRITE,
-                      MAP_SHARED, fd, 0);
+                      MAP_SHARED | MAP_ANONYMOUS, -1, 0);
 
     if (view == MAP_FAILED) {
         int err = errno;
-        close(fd);
-        shm_unlink(name.c_str());
         throw std::runtime_error("mmap failed, errno=" + std::to_string(err));
     }
 
-    handle_ = reinterpret_cast<void*>(static_cast<intptr_t>(fd));
+    handle_ = nullptr;                   // no descriptor to close
     view_   = view;
 #endif
 

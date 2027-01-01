@@ -1,0 +1,60 @@
+[[GETTING_STARTED]]
+== Kom i gang
+
+=== Vinduerne
+
+[cols="2,5",options="header"]
+|===
+|Vindue |Hvad det viser
+
+|*Main window* (<<MAIN_WINDOW>>)
+|Dekodningerne på QSO-frekvensen, Tx-meddelelserne, knapperne til
+monitorering, dekodning og sending samt statuslinjen.
+
+|*Wide Graph* (<<WIDE_GRAPH>>)
+|Vandfaldet over hele modtagevinduet (øverst) og et zoomet vandfald
+omkring QSO-frekvensen (nederst), med de dekodede kaldesignaler på.
+Åbnes altid ved opstart.
+
+|*Messages* (<<MESSAGES>>)
+|Alle dekodninger i hele vinduet fra de seneste minutter, efter frekvens.
+
+|*Band Map* (<<BAND_MAP>>)
+|Én linje pr. station: frekvens (kHz) og kaldesignal.
+
+|*Astronomical Data* (<<ASTRO>>)
+|Månens og Solens position, Doppler, himmeltemperatur.
+
+|*Radio* (<<RADIO_PANEL>>)
+|FlexRadio'en og dens to modtagere, når den er inputtet.
+|===
+
+EME65 husker, hvilke vinduer der var åbne, og deres placering.
+
+=== Første start
+
+. Åbn menu:Setup[Options] (kbd:[F2]). Indtast *My Call* og *My Grid* på fanen
+*Station*, helst med 6 tegn (kræves for at dekode optagede
+filer).
+. Vælg inputkilden og samplerate på fanen *I/O Devices*
+(se <<INPUTS>>). Med to polarisationer sætter du hak ved *Xpol* på fanen *Station*.
+. Vælg de modes, der skal dekodes, i menuen *Mode* (standard JT65B og Q65B).
+. Indstil modtagefrekvensen: med en SDR-bridge eller Linrad kommer den med
+strømmen; med et indbygget input indtaster du den i feltet for centerfrekvens
+i Wide Graph (<<WIDE_GRAPH_CONTROLS>>).
+. For at køre stationer med WS sætter du hak ved menu:WS[Send data to WS] her og ved
+menu:Dekod[Forbind WS med WS-MAP/EME65] i WS (se <<WS_LINK>>).
+
+=== Sådan virker dekodningen
+
+EME65 arbejder i perioder på et minut, synkroniseret med computerens ur.
+Det starter dekodningen af hver periode to gange: ved ca. sekund 52 og igen ved
+sekund 56, når hele Q65-transmissionen er ankommet. JT65 og Q65
+dekodes i samme periode, når begge er valgt i menuen *Mode*.
+
+* *Bredbåndsdekodningerne* dækker hele det vindue, som *Span* og *Offset*
+vælger i Wide Graph. De går til *Messages* og *Band Map*.
+* *Smalbåndsdekodningerne* på QSO-frekvensen (inden for *Tol*) går til
+hovedvinduet.
+
+Hold computerens ur nøjagtigt inden for et sekund.

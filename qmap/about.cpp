@@ -12,14 +12,14 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
                 + revision ()}.simplified () + "</h2>"
 
     "WS-MAP is a wideband receiver connected to the WS main program.<br/>"
-    "At present, it is intended primarily for EME communication,<br/>"
-    "and supports the Q65 protocol (Q65-60 and Q65-30).<br/>"
-    "Further use for terrestrial applications is planned, which will also<br/>"
-    "include additional modes.<br/>"
+    "In EME mode it supports the Q65 protocol (Q65-60 and Q65-30),<br/>"
+    "with IQ sample rates between 96 and 256 kHz.<br/>"
+    "In terrestrial mode, WS-MAP is able to receive FT8, FT4, FT2, JTTY<br/>"
+    "and RTTY signals with up to 48 kHz bandwidth.<br/>"
     "&copy; by Uwe Risse, DG2YCB, and Andreas Junge, N6NU.<br/>"
     "<br />"
     "WS-MAP was derived from QMAP. <br/>"
-    "Copyright 2001-2026 by Joe Taylor, K1JT.<br/>");
+    "Copyright 2001-2027 by Joe Taylor, K1JT.<br/>");
 }
 
 CAboutDlg::~CAboutDlg()

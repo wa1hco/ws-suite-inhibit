@@ -18,7 +18,7 @@ szűrők.
 
 NOTE: A feketelista, a fehérlista és a Mindig átenged lista speciális
 üzemmódokban automatikusan kikapcsol, hogy ne maradjon le egy állomásról
-sem. Hound állomásoknál a feketelista és a fehérlista aktív marad.
+sem. Vadász állomásoknál a feketelista és a fehérlista aktív marad.
 
 ==== Szűrőlisták
 
@@ -56,6 +56,8 @@ korábban forgalmazott állomásokra vonatkozó elrejtő menüpont elrejtené
 Minden lista tizenkét mezőből áll, mezőnként egy bejegyzéssel. A
 bejegyzések nagybetűssé alakulnak. Egy lista csak akkor működik, ha a
 jelölőnégyzete be van jelölve.
+A *DX Hívójel* mezőben lévő hívójelet tartalmazó üzenetek mindig átjutnak a feketelistán
+és a fehérlistán (lásd <<MAIN_FILTERS>>).
 
 ==== Opciók
 

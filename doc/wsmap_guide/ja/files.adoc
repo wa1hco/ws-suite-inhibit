@@ -1,0 +1,58 @@
+[[FILES]]
+== ファイルとフォルダー
+
+WS-MAPは独自のデータフォルダーにファイルを保存します。Windowsでは
+`%LOCALAPPDATA%\WSMAP` です（menu:File[Open WS-MAP data directory] で開けます）。
+以前のQMAPのインストールの設定は、初回起動時に1回だけ引き継がれます。
+
+[cols="2,5",options="header"]
+|===
+|ファイルまたはフォルダー |内容
+
+|`wsmap.ini`
+|設定（データフォルダー）。`--rig-name <name>` で起動したWS-MAPは
+`wsmap-<name>.ini` を使います。
+
+|`instance-1` ... `instance-4`
+|各インスタンスの作業フォルダー（**Instance ID** による）。録音、書き出した
+`.wav` ファイル、`fadd.txt`、`azel.dat`、`pointing.out` がここに置かれます。
+
+|`instance-N\save`
+|録音の既定の **Save Directory**。
+
+|`all_qmap.txt`
+|すべてのデコードを1行ずつ記録: Q65とワイドモード（FT8、FT4、FT2、JTTY、
+RTTY）。インスタンス1ではデータフォルダー、インスタンス2-4ではインスタンス
+フォルダーにあります。
+
+|`wsmap.log`
+|診断情報（menu:File[Write log file] がオンの場合）。インスタンス1では
+データフォルダー、インスタンス2-4ではインスタンスフォルダー。前回の
+セッションは `wsmap.log.1` として保持されます。
+
+|`fadd.txt`
+|**Fadd** コントロールの一覧。1行に1つの値（MHz）。
+
+|`azel.dat`
+|アンテナ追尾用の月と太陽の位置、ドップラー、選択した周波数
+（**AzEl Directory** 内）。
+|===
+
+=== コマンドライン
+
+[cols="2,5",options="header"]
+|===
+|オプション |機能
+
+|`--rig-name <name>`
+|設定ファイル `wsmap-<name>.ini` を使います。2つ目のインスタンス用です。
+
+|`--config <file>`
+|指定した設定ファイルを使います。
+
+|`--samplerate <Hz>`
+|設定を上書きして、このIQレートで動作します。
+
+|`--open <file>`
+|menu:File[Open] と同じように、起動時に録音を開きます。
+|===

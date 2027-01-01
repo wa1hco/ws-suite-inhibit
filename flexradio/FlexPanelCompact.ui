@@ -1,0 +1,990 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FlexPanelCompact</class>
+ <widget class="QWidget" name="FlexPanelCompact">
+  <property name="windowTitle">
+   <string>Radio</string>
+  </property>
+  <layout class="QVBoxLayout" name="v_main">
+   <property name="spacing">
+    <number>6</number>
+   </property>
+   <property name="leftMargin">
+    <number>10</number>
+   </property>
+   <property name="topMargin">
+    <number>8</number>
+   </property>
+   <property name="rightMargin">
+    <number>10</number>
+   </property>
+   <property name="bottomMargin">
+    <number>10</number>
+   </property>
+   <item>
+    <layout class="QHBoxLayout" name="h_header">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="labRadio">
+       <property name="text">
+        <string>Garage</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>title</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipSlice">
+       <property name="text">
+        <string>A · 7.074 DIGU</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>accent</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_1">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipTxSlice">
+       <property name="text">
+        <string>TX slice</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>good</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_slicepick">
+     <item>
+      <widget class="QLabel" name="label_slicepick">
+       <property name="text">
+        <string>Slice</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="cbSlicePick">
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The slice WS works: one of SmartSDR's (WS follows it, no client slot of its own), or WS's own slice (WS as its own client).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbMakeTx">
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Make the slice WS works the transmit slice now. WS does this by itself when it transmits or tunes; SmartSDR shows the TX flag moving.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="text">
+        <string>Make TX</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbCreateSlice">
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The SmartSDR slice WS works is gone: give WS a slice of its own instead, independent of SmartSDR.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="text">
+        <string>Create WS slice</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_slicepick">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="labReceivers">
+     <property name="visible">
+      <bool>false</bool>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="textInteractionFlags">
+      <set>Qt::TextSelectableByMouse</set>
+     </property>
+     <property name="role" stdset="0">
+      <string>muted</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_tune">
+     <item>
+      <widget class="QLabel" name="label_freq">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Frequency</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="leFreq">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The receivers' center frequency in MHz, as in WS (144.125 000). Type a new one and press Enter.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>130</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbCalibrate">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Line H and V up again now: receiver 2 goes to receiver 1's antenna for about 3 s and back.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="text">
+        <string>Calibrate H/V</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="sp_tune">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_rxH">
+     <item>
+      <widget class="QLabel" name="label_rxH">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>14</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>H</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="sbGainH">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;RF gain (preamp) of receiver H, in the steps the radio offers. Keep H and V alike: the polarization search compares them.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="suffix">
+        <string> dB</string>
+       </property>
+       <property name="minimum">
+        <number>-100</number>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QProgressBar" name="pbarLevelH">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>IQ level of receiver H, dB below full scale</string>
+       </property>
+       <property name="minimum">
+        <number>-90</number>
+       </property>
+       <property name="maximum">
+        <number>0</number>
+       </property>
+       <property name="value">
+        <number>-90</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labLevelH">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>64</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_rxV">
+     <item>
+      <widget class="QLabel" name="label_rxV">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>14</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>V</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="sbGainV">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;RF gain (preamp) of receiver V, in the steps the radio offers. Keep H and V alike: the polarization search compares them.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="suffix">
+        <string> dB</string>
+       </property>
+       <property name="minimum">
+        <number>-100</number>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QProgressBar" name="pbarLevelV">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>IQ level of receiver V, dB below full scale</string>
+       </property>
+       <property name="minimum">
+        <number>-90</number>
+       </property>
+       <property name="maximum">
+        <number>0</number>
+       </property>
+       <property name="value">
+        <number>-90</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labLevelV">
+       <property name="visible">
+        <bool>false</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>64</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="Line" name="line_1">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_ant">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_antenna">
+       <property name="text">
+        <string>Antenna</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="cbAntenna">
+       <item>
+        <property name="text">
+         <string>ANT1</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>ANT2</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_filter">
+       <property name="text">
+        <string>Filter</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="cbFilter">
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The receive filter of the slice WS works. &lt;b&gt;3.1 kHz&lt;/b&gt;: the usual FT8 / FT4 segment, 0 to 3100 Hz. &lt;b&gt;6 kHz&lt;/b&gt;: everything the Wide Graph can show, 0 to 6000 Hz. Signals outside it come in weaker or not at all, depending on the filter sharpness set in the radio.&lt;/p&gt;&lt;p&gt;WS sets it on its own slice, and widens a SmartSDR slice that is narrower.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>3.1 kHz</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>6 kHz</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipAg">
+       <property name="text">
+        <string>AG 1 auto</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>good</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_2">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipAntennaLock">
+       <property name="text">
+        <string>unlocked</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>good</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_tx">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_tx">
+       <property name="text">
+        <string>TX</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipTxState">
+       <property name="text">
+        <string>Ready</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>good</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="sbPower">
+       <property name="suffix">
+        <string> %</string>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+       <property name="value">
+        <number>20</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_3">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipOwner">
+       <property name="text">
+        <string>here</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>accent</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_tune">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_tune">
+       <property name="text">
+        <string>Tune</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="sbTune">
+       <property name="suffix">
+        <string> %</string>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+       <property name="value">
+        <number>10</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbTune">
+       <property name="text">
+        <string>Tune</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_4">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_meters">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_fwd">
+       <property name="text">
+        <string>Fwd</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QProgressBar" name="pbarForward">
+       <property name="value">
+        <number>0</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labForward">
+       <property name="text">
+        <string>0 W</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>34</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_swr">
+       <property name="text">
+        <string>SWR</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="MeterBar" name="pbarSwr">
+       <property name="tickStep" stdset="0">
+        <number>50</number>
+       </property>
+       <property name="value">
+        <number>3</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labSwr">
+       <property name="text">
+        <string>1.0</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_alc">
+       <property name="text">
+        <string>ALC</string>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The radio's ALC meter. 0 % = -10 dBFS or less (no ALC action), 50 % = -5 dBFS: the PA starts to overdrive (yellow), 100 % = 0 dBFS: the maximum (red from 90 %). Lower the drive (Power) or the audio level until it stays green.&lt;/p&gt;&lt;p&gt;The same scale as WS's status bar with &quot;Display PWR, SWR and ALC&quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QProgressBar" name="pbarAlc">
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The radio's ALC meter. 0 % = -10 dBFS or less (no ALC action), 50 % = -5 dBFS: the PA starts to overdrive (yellow), 100 % = 0 dBFS: the maximum (red from 90 %). Lower the drive (Power) or the audio level until it stays green.&lt;/p&gt;&lt;p&gt;The same scale as WS's status bar with &quot;Display PWR, SWR and ALC&quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="value">
+        <number>0</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labAlc">
+       <property name="text">
+        <string>0 %</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_pg">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_pg">
+       <property name="text">
+        <string>PG-XL</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipPg">
+       <property name="text">
+        <string>Standby</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>warn</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbPgOperate">
+       <property name="text">
+        <string>Operate</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_5">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_pgMeters">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_pgFwd">
+       <property name="text">
+        <string>Fwd</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="MeterBar" name="pbarPgForward">
+       <property name="tickStep" stdset="0">
+        <number>500</number>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Power Genius XL: forward power, from its own meters (scale 0 to 1500 W, a mark every 500 W).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="maximum">
+        <number>1500</number>
+       </property>
+       <property name="value">
+        <number>0</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labPgForward">
+       <property name="text">
+        <string>0 W</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>34</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_pgSwr">
+       <property name="text">
+        <string>SWR</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="MeterBar" name="pbarPgSwr">
+       <property name="tickStep" stdset="0">
+        <number>50</number>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Power Genius XL: SWR, from its own meters (full bar at 3:1, a mark at 2:1).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+       <property name="value">
+        <number>3</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labPgSwr">
+       <property name="text">
+        <string>1.0</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_tg">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_tg">
+       <property name="text">
+        <string>TG-XL</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="chipTg">
+       <property name="text">
+        <string>Operate</string>
+       </property>
+       <property name="chip" stdset="0">
+        <string>good</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbTgBypass">
+       <property name="text">
+        <string>Bypass</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbTgAutotune">
+       <property name="text">
+        <string>Autotune</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="hs_6">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="h_tgMeters">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="label_tgFwd">
+       <property name="text">
+        <string>Fwd</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>54</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="MeterBar" name="pbarTgForward">
+       <property name="tickStep" stdset="0">
+        <number>500</number>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tuner Genius XL: forward power, from its own meters (scale 0 to 1500 W, a mark every 500 W).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="maximum">
+        <number>1500</number>
+       </property>
+       <property name="value">
+        <number>0</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labTgForward">
+       <property name="text">
+        <string>0 W</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>34</width>
+         <height>0</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_tgSwr">
+       <property name="text">
+        <string>SWR</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>muted</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="MeterBar" name="pbarTgSwr">
+       <property name="tickStep" stdset="0">
+        <number>50</number>
+       </property>
+       <property name="toolTip">
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tuner Genius XL: SWR, from its own meters (full bar at 3:1, a mark at 2:1).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+       <property name="value">
+        <number>3</number>
+       </property>
+       <property name="textVisible">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="labTgSwr">
+       <property name="text">
+        <string>1.0</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="labStatus">
+     <property name="text">
+      <string>Antenna and transmit controls enabled here</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="state" stdset="0">
+      <string>info</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>MeterBar</class>
+   <extends>QProgressBar</extends>
+   <header>MeterBar.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

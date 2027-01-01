@@ -72,8 +72,34 @@ If entries are selected, WS asks whether to save only those.
 |*Merge ...*
 |Adds the entries of a `.qrg` or `.qrg.json` file to the list.
 
+|*Add suggested frequencies ...*
+|Opens the list of built-in frequencies (see below).
+
 |*Reset*
 |Restores the default list (WS asks first).
+|===
+
+===== Suggested frequencies
+
+When a new WS version brings frequencies that are missing from your list,
+a note appears above the table: _New suggested frequencies are
+available_. You can add them without resetting your list.
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Browse suggestions...*
+|Opens *Add suggested frequencies*: a list of the built-in frequencies
+with *Band*, *Mode*, *Region*, *Dial frequency*, *Description* and
+*Status* (*New*, or already in your list). Filter it by *Band* and *Mode*,
+or with *New suggestions only*, *Show frequencies already in my list* and
+*Show selected only*. Tick the ones you want and click *Add selected*.
+They are kept when you close *Settings* with *OK*.
+
+|*Dismiss*
+|Hides the note. It comes back only when a later version brings further
+new frequencies.
 |===
 
 ==== Station Information

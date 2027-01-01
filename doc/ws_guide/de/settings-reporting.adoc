@@ -14,6 +14,13 @@ image::settings-reporting.png["Einstellungen, Registerkarte Berichte",align="cen
 WS-Datenverzeichnis. *Auswählen* wählt eine vorhandene `.adi`-Datei oder benennt eine neue.
 Nach *OK* wechselt WS zu dieser Datei und liest sie für den Gearbeitet-Status neu ein.
 
+|*Logbuch teilen*
+|Mehrere WS-Instanzen, oder PCs an einem Netzlaufwerk, loggen in eine gemeinsame
+ADIF-Datei und sehen die QSOs der anderen innerhalb weniger Sekunden (Gearbeitet-Status,
+Aktive Stationen). Mit Häkchen zeigt *Speicherort des Logbuchs* das gemeinsame Log,
+standardmäßig das Log des ohne `--rig-name` gestarteten WS; stellen Sie in jeder Instanz
+dieselbe Datei ein. Ohne Häkchen benutzt diese Instanz wieder ihr eigenes Log.
+
 |*Zum Loggen des QSOs auffordern*
 |Öffnet das teilweise ausgefüllte Fenster *QSO loggen*, wenn Sie 73 oder eine Freitextnachricht
 senden. Schaltet *Automatisch loggen* aus.
@@ -68,7 +75,8 @@ TIP: Uploads zu Cloudlog oder Wavelog werden auf der Registerkarte *Erweitert* e
 |Sendet Ihre Stationsdaten und die von Ihnen dekodierten Stationen an
 https://pskreporter.info[PSK Reporter]. Der Antennentext stammt aus
 *Stationsinformationen* auf der Registerkarte *Frequenzen* für das aktuelle Band.
-Dekodierungen aus aufgezeichneten Dateien werden nicht gespottet.
+Dekodierungen aus aufgezeichneten Dateien werden nicht gespottet. In RTTY, PSK und CW spottet
+WS die Rufzeichen, die es im empfangenen Text liest (siehe <<CONVERSATIONAL_MODES>>).
 
 |*TCP/IP-Verbindung verwenden*
 |Verwendet TCP statt UDP. Nur nötig, wenn Ihre UDP-Meldungen unterwegs verloren gehen.
@@ -101,6 +109,12 @@ der grünen Häkchen und wird für den Betrieb mit *Q65 Pileup* (Registerkarte *
 |Sendet nur CQ-artige Nachrichten an Ihren eigenen LiveCQ-Server, z. B.
 `\http://localhost:3000/api/livecq_update`. Tut nichts, solange die URL leer ist.
 Ist *N6NU* aus, werden die grünen Häkchen von diesem Server geholt.
+
+|*Rx-Polarisation:*
+|Für H/V-EME mit einer WS-Instanz pro Polarisation: die Polarisation,
+die diese WS-Instanz empfängt, `H` oder `V` (`--` = nicht gesetzt). Der
+N6NU-LiveCQ zeigt sie bei Ihren Dekodierungen, so lassen sich Ihre H- und
+V-Meldungen derselben Station unterscheiden. Einmal in jeder Instanz einstellen.
 |===
 
 NOTE: Dekodierungen aus aufgezeichneten Dateien gehen nur an den N6NU-Server und sind so markiert, dass die

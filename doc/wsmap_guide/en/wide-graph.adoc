@@ -1,0 +1,221 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+The *Wideband Waterfall* window (menu:View[Wideband Waterfall]) opens with
+WS-MAP. Its title starts with the band, e.g. _20m - Wideband Waterfall_,
+followed by the instance and the radio.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+The window has three parts:
+
+* the *wide waterfall* at the top, with a frequency scale in MHz and kHz,
+  the decoded callsigns and the mode segments;
+* the *zoomed waterfall* below it, a few kHz around the selected frequency
+  at Hz resolution, with its own scale in kHz;
+* the *control row* at the bottom.
+
+=== Control row
+
+image::widegraph-controls.png[Wide Graph control row]
+
+[cols="2,5",options="header"]
+|===
+|Control |What it does
+
+|*Span* and kHz box
+|How wide the wide waterfall is. *Span Auto* shows the whole IQ stream;
+*Span 20* ... *Span 256* fixed widths; *Span User* makes the kHz box
+editable (10-256 kHz). The mouse wheel also changes it (see below). Each
+band keeps its own span.
+
+|*View:*
+|Which part of the stream the waterfall shows when the span is narrower
+than the stream. *View: stream centre*: the middle of the stream. *View:
+decode window*: the middle of the wide-mode decode window (see
+<<FT8_WIDE_SETTINGS>>). *View: manual*: the center in the MHz box. The
+stream itself does not move. Each band keeps its own view.
+
+|MHz box
+|The center of the view. Editable in *View: manual*, its arrows move the
+view in 1 kHz steps. Otherwise it shows the center in use.
+
+|Range label
+|The frequency range shown, e.g. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Number of spectra averaged per waterfall line (1-20, default 10). More
+makes the waterfall slower and smoother.
+
+|*Gain*
+|Contrast of the waterfall (-20 to 20).
+
+|*Zero*
+|Brightness of the waterfall (-100 to 100). Each band keeps its own Zero.
+
+|*Auto Zero*
+|Sets the Zero once from the noise floor of the last lines, slightly
+darker than the noise.
+
+|*Auto*
+|WS-MAP sets the Zero itself: after each band change once the first lines
+are in, then every 30 s when the noise floor has moved. While it is on,
+*Zero* and *Auto Zero* are grayed out. Off: the Zero you set is kept per
+band.
+
+|*2D Spec*
+|Replaces the zoomed waterfall with a spectrum graph of the wide view
+(green; strong signals red).
+
+|*Center:*
+|The selected frequency in MHz: the green marker of the wide waterfall
+plus the DF of the zoomed waterfall.
+
+|*IQ rate:*
+|The IQ sample rate and how it was chosen (_auto_, _manual_ ...).
+Yellow when the rate does not match what the SDR bridge announces
+(decodes are garbled until both agree) or when WS-MAP could not ask the
+bridge at startup. Gray with _(no stream)_ when no IQ data has arrived for
+2 s.
+
+|*Show callsigns*
+|Shows the decoded callsigns on the waterfall. Same as
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|How long a callsign stays on the waterfall after its last decode, in
+periods (1-5, default 5).
+
+|*Clear*
+|Removes all callsigns from the waterfall. They come back when they are
+decoded again.
+|===
+
+With the IQ rate set to *Auto* (see <<SETTINGS_IO>>), WS-MAP restarts by
+itself when the bridge starts sending at another rate.
+
+[[CALLSIGN_LABELS]]
+=== Callsigns and segments
+
+Decoded callsigns appear above their signals. Their colors:
+
+[cols="2,5",options="header"]
+|===
+|Label |Meaning
+
+|Black on green
+|The station calls CQ.
+
+|Yellow on black
+|Any other message.
+
+|Black on orange, framed
+|A Fox: a station sending DXpedition-style messages (FT8 wide, with
+*Mark Fox-style stations* on).
+
+|White on red
+|The station selected for a QSO (the DX call in WS-MAP and in WS).
+|===
+
+Transparency, font size and position of the labels are set in the
+*View* menu. Callsigns of a band are removed when the stream changes band.
+
+In the wide modes, brackets on the frequency scale mark the mode segments
+of the band: FT8, FT4, FT2, JTTY, RTTY and DX (the FT8 DXpedition
+frequency). The JTTY and RTTY brackets show the range the skimmer slices
+really receive. menu:View[Mode segments (FT8/FT4-wide)] chooses which are
+shown.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Mouse and keys in Q65
+
+[cols="2,5",options="header"]
+|===
+|Action |Result
+
+|Click in the wide waterfall
+|Selects that frequency (green marker); the zoomed waterfall shows the
+area around it.
+
+|kbd:[Ctrl]+click in the wide waterfall
+|Also sets WS's dial to that kHz.
+
+|Double-click in the wide waterfall
+|Selects the frequency and decodes around it with a tolerance of 500 Hz.
+
+|Click in the zoomed waterfall
+|Sets the decode frequency (DF, green marker) to that point.
+
+|Double-click in the zoomed waterfall
+|Sets the DF and decodes there with a tolerance of at most 100 Hz.
+
+|Right-click in a waterfall
+|Moves the red Tx marker.
+
+|Click / double-click a callsign
+|Transfers the station to WS / also starts the QSO (see <<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Mouse and keys in the wide modes
+
+In FT8, FT4, FT2, JTTY and RTTY wide the waterfall can be zoomed and
+moved. A summary is also in menu:Help[FT8/FT4-wide: settings, mouse and keys].
+
+[cols="2,5",options="header"]
+|===
+|Action |Result
+
+|Mouse wheel over the wide waterfall
+|Zooms in or out around the cursor (sets *Span User*).
+
+|Drag the frequency scale
+|Moves the view up or down the band.
+
+|Double-click the frequency scale
+|The band's default view: centered on the FT8 and FT4 segments when a
+20 kHz view holds both (20 m), otherwise on FT8.
+
+|Click in the wide waterfall
+|Moves only the zoomed waterfall there. A pixel is wide at large spans,
+so a plain click does not tune WS.
+
+|kbd:[Ctrl]+click in the wide waterfall
+|Also tunes WS there: to a decoded station within ±25 Hz, else to the
+bare frequency.
+
+|Click a callsign
+|Selects the station and tunes WS to it.
+
+|Double-click a callsign
+|... and starts the QSO.
+
+|Click in the zoomed waterfall
+|Tunes WS to the station there, Hz-exact (or to the frequency).
+Double-click starts the QSO.
+|===
+
+Click into the waterfall first, then these keys move the view:
+
+[cols="2,5",options="header"]
+|===
+|Key |Result
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Up / down the band by a tenth of the view.
+
+|with kbd:[Shift] / kbd:[Ctrl]
+|By half a view / by 1 kHz.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|By a whole view.
+
+|kbd:[+] / kbd:[-]
+|Zoom in / out.
+
+|kbd:[Home]
+|The band's default view.
+|===
+
+Each band keeps its own view, span and Zero. A band without a view of its
+own starts with its default view.

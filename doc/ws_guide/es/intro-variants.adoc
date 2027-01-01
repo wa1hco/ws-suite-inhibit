@@ -34,3 +34,4 @@ de una instalación existente de WSJT-X.
 
 Para ejecutar varias instancias a la vez, inicie cada una con su propio
 `--rig-name=NAME`; cada instancia mantiene entonces su propio archivo de ajustes.
+Configuraciones para H/V, dos equipos y dos bandas: <<HV_INSTANCES>>.

@@ -14,7 +14,7 @@ subroutine q65_ap(nQSOprogress,ipass,ncontest,lq65pileup,lapcqonly,iaptype, &
   data   mcqww/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,1,1,1,1,0/
   data    mrrr/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,0,0,0,1/
   data     m73/0,1,1,1,1,1,1,0,1,0,0,1,0,1,0,0,0,0,1/
-  data   mrr73/0,1,1,1,1,1,1,0,0,1,1,1,0,1,0,1,0,0,1/
+  data   mrr73/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,1,0,0,1/  ! N6NU: Q65 sends RR73 as 32403 (genq65)
   data ncontest0/99/
   data first/.true./
   save naptypes,ncontest0

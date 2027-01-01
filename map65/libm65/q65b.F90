@@ -33,7 +33,7 @@
 
       subroutine q65b(nutc, nqd, nxant, fcenter, nfcal, nfsample, ikhz, mousedf, ntol, xpol, &
                   mycall0, mygrid, hiscall0, hisgrid, mode_q65, f0, fqso, newdat, nagain, &
-                  max_drift, ndop00, idec)
+                  max_drift, ndop00, idec, dphi)
 
       use iso_c_binding
       use q65_decode
@@ -74,12 +74,13 @@
       integer,      intent(in)    :: max_drift
       integer,      intent(in)    :: ndop00
       integer,      intent(out)   :: idec
+      real,         intent(in)    :: dphi     ! Y-X phase correction (rad), as symspec applies it
 
       !==== Local parameters ====================================================
       ! MAXFFT1/2 are *max* sizes; actual runtime sizes are derived below.
       ! MAXFFT1 must be = nfft_big_active; MAXFFT2 must be = the
       ! downsampled-FFT length at the highest supported rate.
-      integer, parameter :: MAXFFT1 = 56*192000
+      integer, parameter :: MAXFFT1 = 56*256000
       integer, parameter :: MAXFFT2 = 336000*2
       integer, parameter :: NMAX    = 60*12000
       real(real64), parameter  :: RAD     = 57.2957795
@@ -123,9 +124,10 @@
       return
     endif
 
-      ! ca/cb storage is sized at MAXFFT1 in cacb_mod; the *active* big FFT
-      ! length is nfft_big_active, set from C++ via set_runtime_params_().
-      call init_cacb(MAXFFT1)
+      ! ca/cb storage in cacb_mod is sized for the active big FFT
+      ! (nfft_big_active, set from C++ via set_runtime_params_()), not for
+      ! the largest supported rate. The rate only changes on restart.
+      call init_cacb(min(nfft_big_active, MAXFFT1))
  
       ! wideband_sync expects the active symspec FFT length
       call init_wideband_sync()
@@ -198,7 +200,11 @@
       cx = fac*cx
       if (xpol) then
          cy(0:nfft2 - 1) = cb(k0:k0 + nfft2 - 1)
-         cy = fac*cy
+! Turn Y by dPhi exactly as symspec does for the spectra the polarization
+! search ran on (cy=zfac*cmplx(x3,x4) there); without it the angle sync()
+! found was applied to unturned Y, and Q65 lost decodes whenever the two
+! polarizations' feeds were not in phase. JT65 (decode1a) already had it.
+         cy = fac*cmplx(cos(dphi),sin(dphi))*cy
       endif
 
 ! Here cx and cy (if xpol) are frequency-domain data around the selected

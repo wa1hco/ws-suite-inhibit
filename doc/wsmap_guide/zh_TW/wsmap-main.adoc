@@ -1,0 +1,87 @@
+= WS-MAP 使用者指南
+:doctype: book
+:lang: zh-TW
+:toc: left
+:toc-title: 目錄
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: 注意
+:tip-caption: 提示
+:important-caption: 重要
+:warning-caption: 警告
+:caution-caption: 小心
+:table-caption: 表
+:figure-caption: 圖
+:last-update-label: 最後更新
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== WS-MAP 使用者指南
+
+[preface]
+== 關於本指南
+
+WS - Weak Signal Digital Mode Suite 由三個程式組成：**WS**（主程式）、
+**WS-MAP**（本指南介紹的寬頻監測程式）以及
+**EME65**（用於 EME 的寬頻 JT65/Q65）。WS-MAP 源自 K1JT 的 __QMAP__，
+至今仍可讀取 QMAP 的檔案。
+
+WS-MAP 接收最寬 256 kHz 的 IQ 資料流，並同時解碼其中的所有訊號：
+
+* **Q65**（Q65-60A 至 E，可選擇加上 Q65-30）涵蓋整個資料流，
+  這是 EME 以及 VHF/UHF/微波弱訊號通訊的典型用途；
+* **寬頻模式**（wide modes）FT8、FT4、FT2、JTTY 與 RTTY 涵蓋波段中的一個視窗範圍，
+  用於 HF 與 6 m 的地面通訊。
+
+WS-MAP 從不發射。它與 WS 搭配運作：在 WS-MAP 中按一下某個電臺，
+WS 就會設定好去呼叫該電臺；而您在 WS 換波段時，
+WS 也可以帶動 WS-MAP 的接收機。
+
+本指南刻意寫得簡短。它說明 WS-MAP 的每個視窗、選單與設定。
+模式與操作程序請參閱
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]，
+主程式請參閱 WS 使用者指南（WS 中的 menu:說明[WS 使用者指南]）。
+將滑鼠停在 WS-MAP 的任一控制項上，即可看到它的工具提示。
+
+NOTE: WS-MAP（目前）尚未翻譯。因此本指南中的選單、按鈕與設定
+都使用 WS-MAP 畫面上顯示的英文名稱。
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== 選單
+
+image::menubar.png[WS-MAP 選單列]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== 設定
+
+使用 menu:File[Settings ...] 或 kbd:[F2] 開啟 **Settings** 視窗。
+它有四個分頁。按一下 **OK** 套用設定。有些變更（標示為 __restart to apply__）
+要在 WS-MAP 重新啟動後才會生效；WS-MAP 會在狀態列中提示。
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

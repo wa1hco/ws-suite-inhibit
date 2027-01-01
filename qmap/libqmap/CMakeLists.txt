@@ -40,6 +40,10 @@ set (libq65_FSRCS
   f77_wisdom.f
   )
 
+set (libq65_CSRCS
+  fftw_plan_inplace.c
+  )
+
 #set (libq65_CXXSRCS
 #  ipcomm.cpp
 #  )
@@ -56,5 +60,6 @@ set_property (SOURCE ${libq65_C_and_CXXSRCS} APPEND PROPERTY OBJECT_DEPENDS ${CM
 # build our targets
 #
 add_library (qmap_impl STATIC ${libq65_FSRCS} ${libq65_CSRCS} ${libq65_CXXSRCS})
+target_include_directories (qmap_impl PRIVATE ${FFTW3_INCLUDE_DIRS})
 target_link_libraries (qmap_impl wsjt_fort wsjt_cxx Qt5::Core)
 

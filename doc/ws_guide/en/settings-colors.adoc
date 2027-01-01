@@ -5,7 +5,7 @@ image::settings-colors.png["Settings, Colors tab",align="center"]
 
 ==== Decode Highlighting
 
-WS colours decodes by category. Everything except *CQ in message*,
+WS colors decodes by category. Everything except *CQ in message*,
 *My Call in message*, *Transmitted message* and *LoTW User* needs
 *Show DXCC, grid, and worked-before status* on the *General* tab.
 
@@ -16,10 +16,10 @@ WS colours decodes by category. Everything except *CQ in message*,
 |Highlight list
 |One line per category; its check box turns it on. Drag lines up or down
 to set the priority: a higher line wins. Foreground and background are
-separate, so an "unset" colour is taken from the next enabled line below.
+separate, so an "unset" color is taken from the next enabled line below.
 
 |Right-click menu
-|*Foreground color...* / *Background color...* choose a colour,
+|*Foreground color...* / *Background color...* choose a color,
 *Unset foreground color* / *Unset background color* clear it.
 *Reset this item to defaults* restores the WSJT-X default of that line.
 
@@ -35,12 +35,12 @@ current band.
 <<LOTW_VALIDATION,Logbook of the World User Validation>>.
 
 |*Reset Highlighting to WSJT-X default*
-|The original WSJT-X colours and order. A new installation starts with these.
+|The original WSJT-X colors and order. A new installation starts with these.
 
 |*Reset Highlighting to WS default*
-|The WS scheme, with pastel colours that also suit the dark style. LoTW
+|The WS scheme, with pastel colors that also suit the dark style. LoTW
 users are shown in black, other stations in dark red; a CQ from a station
-you have already worked gets a grey background.
+you have already worked gets a gray background.
 
 |*Rescan ADIF Log*
 |Reads `wsjtx_log.adi` again and rebuilds the worked-before status. The
@@ -64,14 +64,16 @@ worked-before marks. They also pass the *CQ only* filter, which is then
 labelled *CQ/73*. On by default.
 
 |*Highlight all messages*
-|Every decoded message is highlighted like a CQ and gets country and
-worked-before marks, not only CQ calls (and 73 messages with the option
-above). Off by default.
+|Every decoded message gets country and worked-before marks, not only CQ
+calls (and 73 messages with the option above). On these other lines only
+the country name is highlighted; the message itself keeps its normal
+colors. Off by default.
 
 |*Highlight orange:* / *Highlight blue:*
 |White text on an orange / blue background for the callsigns, grids,
 prefixes and CQ directions typed into the box below. These entries also
-trigger the *Wanted* alert on the *Alerts* tab.
+trigger the *Wanted callsigns, grids, prefixes and directional calls*
+alert on the *Alerts* tab.
 |===
 
 Entries for *Highlight orange* and *Highlight blue* (upper or lower case):

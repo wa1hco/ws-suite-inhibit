@@ -23,10 +23,11 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
   integer apsym(58),aph10(10)
   integer mcq(29),mcqru(29),mcqfd(29),mcqtest(29),mcqww(29)
   integer mrrr(19),m73(19),mrr73(19)
+  integer, parameter :: mrr73a(19)=2*(/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,1,0,0,1/)-1  ! N6NU: RR73 as 3.3.0-beta4 sends it (32403)
   integer itone(NN)
   integer icos7(0:6),ip(1)
   integer nappasses(0:5)  !Number of decoding passes to use for each QSO state
-  integer naptypes(0:5,4) ! (nQSOProgress, decoding pass)  maximum of 4 passes for now
+  integer naptypes(0:5,5) ! (nQSOProgress, decoding pass)  maximum of 5 passes for now
   integer ncontest,ncontest0
   logical one(0:511,0:8)
   integer graymap(0:7)
@@ -35,7 +36,7 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
   complex ctwk(32)
   complex csymb(32)
   complex cs(0:7,NN)
-  logical first,newdat,lsubtract,lapon,lapcqonly,nagain,unpk77_success
+  logical first,newdat,lsubtract,lapon,lapcqonly,nagain,unpk77_success,lrr73a
   data icos7/3,1,4,0,6,5,2/  ! Flipped w.r.t. original FT8 sync array
   data     mcq/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0/
   data   mcqru/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,1,0,0,1,1,0,0/
@@ -61,8 +62,8 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
      nappasses(0)=2
      nappasses(1)=2
      nappasses(2)=2
-     nappasses(3)=4
-     nappasses(4)=4
+     nappasses(3)=5
+     nappasses(4)=5
      nappasses(5)=3
 
 ! iaptype
@@ -74,12 +75,12 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
 !   5        MyCall DxCall 73            (77 ap bits)
 !   6        MyCall DxCall RR73          (77 ap bits)
 
-     naptypes(0,1:4)=(/1,2,0,0/) ! Tx6 selected (CQ)
-     naptypes(1,1:4)=(/2,3,0,0/) ! Tx1
-     naptypes(2,1:4)=(/2,3,0,0/) ! Tx2
-     naptypes(3,1:4)=(/3,4,5,6/) ! Tx3
-     naptypes(4,1:4)=(/3,4,5,6/) ! Tx4
-     naptypes(5,1:4)=(/3,1,2,0/) ! Tx5
+     naptypes(0,1:5)=(/1,2,0,0,0/) ! Tx6 selected (CQ)
+     naptypes(1,1:5)=(/2,3,0,0,0/) ! Tx1
+     naptypes(2,1:5)=(/2,3,0,0,0/) ! Tx2
+     naptypes(3,1:5)=(/3,4,5,6,66/) ! Tx3  (66: type 6 with the beta4 RR73 bits)
+     naptypes(4,1:5)=(/3,4,5,6,66/) ! Tx4
+     naptypes(5,1:5)=(/3,1,2,0,0/) ! Tx5
 
      one=.false.
      do i=0,511
@@ -280,6 +281,7 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
   endif
   if(nzhsym.lt.50) npasses=5
   
+  lrr73a=.false.
   do ipass=1,npasses 
      llrz=llra
      if(ipass.eq.2) llrz=llrb
@@ -300,6 +302,8 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
         else
            iaptype=1
         endif
+        lrr73a=iaptype.eq.66   ! N6NU: RR73 as 3.3.0-beta4 sends it (32403)
+        if(lrr73a) iaptype=6
 
 ! ncontest=0 : NONE
 !          1 : NA_VHF
@@ -408,7 +412,7 @@ subroutine ft8b(dd0,newdat,nQSOProgress,nfqso,nftx,ndepth,nzhsym,lapon,     &
               llrz(1:58)=apmag*apsym
               if(iaptype.eq.4) llrz(59:77)=apmag*mrrr 
               if(iaptype.eq.5) llrz(59:77)=apmag*m73 
-              if(iaptype.eq.6) llrz(59:77)=apmag*mrr73 
+              if(iaptype.eq.6) llrz(59:77)=apmag*merge(mrr73a,mrr73,lrr73a)
            else if(ncontest.eq.7.and.iaptype.eq.4) then ! Hound listens for MyCall RR73;...
               apmask(1:28)=1
               llrz(1:28)=apmag*apsym(1:28)

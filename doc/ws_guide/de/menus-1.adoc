@@ -53,6 +53,14 @@ exportiert werden. Die laufende Nummer beginnt wieder bei 1, und die Punktzahl i
 |*Cabrillo-Log exportieren ...*
 |Speichert das Contest-Log als Cabrillo-Datei zum Einreichen.
 
+|*ARRL-EME-Cabrillo-Log exportieren ...*
+|Erstellt die Cabrillo-Datei für den ARRL-EME-Contest aus Ihrem ADIF-Log; das
+Contest-Log wird dafür nicht gebraucht. Wählen Sie zuerst die *Contest days*
+(Contest-Tage). *Add file…* fügt ein weiteres ADIF-Log hinzu, z. B. CW- oder
+SSB-QSOs aus einem anderen Logprogramm, und *Missing grids* listet QSOs auf,
+denen ein Locator fehlt. *Save…* speichert die Datei. Wählen Sie auf der
+Upload-Seite der ARRL die Betriebsart-Kategorie *All*, wenn digitale QSOs dabei sind.
+
 |*Log-Verzeichnis öffnen*
 |Öffnet den WS-Datenordner (Logs, `ALL.TXT` und so weiter) in Ihrem Dateimanager.
 
@@ -126,7 +134,14 @@ image::menu-View.png[Menü Ansicht]
 
 |*Astronomische Daten*
 |Öffnet (Häkchen) oder schließt das Fenster Astronomische Daten: Mond- und Sonnendaten,
-EME-Dopplerverschiebung, Doppler-Nachführung und Sked-Frequenz.
+EME-Dopplerverschiebung, Doppler-Nachführung und Sked-Frequenz. Mit der
+Doppler-Nachführung *Eigenes Echo (CW mit Funkgerät)* schaltet das Funkgerät auf CW
+(Split), und Sie tasten es mit einer echten Morsetaste; WS hält den Tx-VFO auf der
+dopplerkorrigierten Frequenz, sodass Ihr eigenes Echo auf Ihrer Rx-Frequenz zurückkommt.
+Die Rx-Skala stimmen Sie mit beliebiger Tonhöhe auf die DX-Station ab.
+*Offset* ist der CW-Offset Ihres Funkgeräts (-5000 bis +5000 Hz): Stellen Sie ihn so ein,
+dass die Frequenz nicht springt, wenn das Funkgerät zwischen USB (oder Data) und CW
+umschaltet. Wie jede Doppler-Nachführung braucht es *Split-Betrieb* (<<SETTINGS_RADIO>>).
 
 |*Nachrichtenmittelung* kbd:[F7]
 |Öffnet das Fenster Nachrichtenmittelung, das die für gemittelte Dekodierungen
@@ -144,9 +159,13 @@ verwendeten Perioden zeigt (JT4, JT65, Q65).
 |*Fox-Log*
 |Zeigt die als Fox im FT8-DXpedition-Modus gefahrenen QSOs.
 
+|*Logbuch*
+|Ihr ADIF-Log als Tabelle: QSOs durchsehen, suchen, bearbeiten, löschen, importieren und
+exportieren, siehe <<LOG_BOOK>>.
+
 |*Farbhervorhebungsschema*
 |Eine kleine Legende der aktuellen Hervorhebungsfarben für Dekodierungen (CQ, eigenes Rufzeichen,
-neues DXCC, LotW-Benutzer und so weiter). Die Farben werden auf der Registerkarte *Farben*
+neues DXCC, LoTW-Benutzer und so weiter). Die Farben werden auf der Registerkarte *Farben*
 der Einstellungen festgelegt.
 
 |*Aktive Stationen*
@@ -175,7 +194,7 @@ wird auch *Nachrichten-Popups aktivieren* eingeschaltet.
 Schaltflächen zum Antworten.
 
 |*Band-Schaltflächen*
-|Zeigt eine Reihe von KW-Band-Schaltflächen (160 m bis 70 cm); das aktuelle Band ist
+|Zeigt eine Reihe von Band-Schaltflächen (160 m bis 70 cm); das aktuelle Band ist
 grün. Ein Klick auf eine Schaltfläche wechselt auf Ihre bevorzugte Frequenz für dieses Band
 und diesen Modus (festgelegt mit *Bev.* auf der Registerkarte *Frequenzen* der Einstellungen).
 Ein Rechtsklick auf 80 m bis 10 m (FT8, FT4, FT2) führt auf die übliche DXpedition-Frequenz,
@@ -186,14 +205,30 @@ menu:Hilfe[Spezielle Mausbefehle].
 |Ersetzt die KW-Schaltflächen durch einen Satz für VHF/UHF/Mikrowelle (8 m bis 24 GHz).
 Nur sichtbar, solange *Band-Schaltflächen* aktiviert ist.
 
+|*PSK-Schaltfläche anzeigen*
+|Zeigt im Standard- und im Breitbild-Layout neben den anderen Modus-Schaltflächen eine
+Schaltfläche *PSK* (standardmäßig aus). Ein Klick wählt PSK, ein Rechtsklick CW (siehe
+<<CONVERSATIONAL_MODES>>). Das AL-Layout hat immer acht Modus-Schaltflächen; die beiden
+rechten sind *JTTY* (Rechtsklick: RTTY) und *PSK* (Rechtsklick: CW), dort ändert der
+Menüpunkt also nichts.
+
 |*Dunkles Design verwenden*
 |Schaltet alle Fenster auf ein dunkles Design um. Das ist mehr als ein einfaches dunkles
 Stylesheet: WS passt auch einige interne Einstellungen an und verwendet ein dafür
 optimiertes Stylesheet. Ändern Sie danach die Hervorhebungsfarben auf der Registerkarte
 *Farben* der Einstellungen auf sanftere Pastelltöne.
 
+|*Radio panel*
+|Öffnet das Bedienfenster eines FlexRadio mit dem Funkgerät *FlexRadio
+(direct)*: Slice, Antenne, Sendeleistung, Verstärker und Tuner, siehe
+<<RADIO_PANEL_WS>>. Mit einem anderen Funkgerät steht dort ein Hinweis.
+
 |*Rufzeichen im Wasserfall*
 |Untermenü, siehe unten.
+
+|*Gehört von*
+|Ein Fenster mit den Stationen, die Sie laut PSK Reporter hören, live,
+siehe <<HEARD_BY>>.
 |===
 
 ==== Rufzeichen im Wasserfall
@@ -209,11 +244,18 @@ Frequenz, auf der die jeweilige Station gehört wurde.
 
 |*Dekodierte Rufzeichen anzeigen*
 |Schaltet die Rufzeichen-Beschriftungen ein oder aus. Beim Ausschalten werden alle Beschriftungen entfernt.
-Auch das Öffnen einer `.wav`-Datei löscht sie.
+Auch das Öffnen einer `.wav`-Datei löscht sie. Standardmäßig ein.
+
+|*Max. 10 Dekodierungen*
+|Blendet die Beschriftungen aus, sobald eine Periode mehr als 10 Dekodierungen
+bringt, damit sie auf einem belebten FT8-Band nicht den Wasserfall verdecken. Sie
+kommen von selbst zurück, wenn Sie den Modus oder das Band wechseln; *Dekodierte
+Rufzeichen anzeigen* behält so lange sein Häkchen. Standardmäßig aus.
 
 |*1 Periode lang anzeigen* ... *5 Perioden lang anzeigen*
 |Wie lange eine Beschriftung nach der letzten Dekodierung der Station stehen bleibt, in
-Tx/Rx-Perioden (Standard 2). Derselbe Wert lässt sich im Fenster Breitbandanzeige einstellen.
+Tx/Rx-Perioden (Standard 2). In den Tastaturbetriebsarten, die keine Perioden haben,
+zählt jede Stufe 30 s. Derselbe Wert lässt sich im Fenster Breitbandanzeige einstellen.
 
 |*Schriftgröße*
 |image:menu-View-Callsign_overlay-Callsign_font.png[Untermenü Schriftgröße] +
@@ -225,8 +267,161 @@ Wie stark der Wasserfall durch die Beschriftungen scheint: *Keine*, *Niedrig*, *
 
 |*Position*
 |image:menu-View-Callsign_overlay-Callsign_position.png[Untermenü Position] +
-*Oben im Wasserfall* oder *Unten im Wasserfall (über dem Trenner)*, damit die
-neuesten Signale oben frei bleiben.
+*Oben im Wasserfall*; *Etwas tiefer* (Standard), damit die neuesten Signale oben sichtbar
+bleiben; oder *Unten im Wasserfall (über dem Trenner)*.
+|===
+
+[[LOG_BOOK]]
+==== Logbuch
+
+menu:Ansicht[Logbuch] zeigt die QSOs Ihres ADIF-Logs in einer Tabelle: die Datei,
+in die WS loggt (`wsjtx_log.adi`, oder das gemeinsame Log mit *Logbuch teilen*, siehe
+<<SETTINGS_REPORTING>>). Ihr Pfad steht oben; *Ordner öffnen* öffnet den Ordner, in dem
+sie liegt. Die Fenster *Contest-Log* und *Fox-Log* zeigen andere Listen; dieses Fenster
+ist das ADIF-Log, alle QSOs aller Modi. Ist das Fenster beim Beenden von WS offen,
+öffnet es sich beim nächsten Start wieder.
+
+[cols="2,5",options="header"]
+|===
+|Bedienelement |Funktion
+
+|*Suchen*
+|Zeigt die QSOs, die jedes eingegebene Wort enthalten, in einem beliebigen Feld. Beispiel:
+`DL 2m` findet QSOs mit DL-Stationen auf 2 m.
+
+|*Alle Bänder*, *Alle Modi*
+|Zeigen die QSOs eines Bandes oder eines Modus (des Submodus, z. B. FT4 oder Q65, sofern
+das QSO einen hat).
+
+|QSO-Zähler
+|Die angezeigten QSOs von allen QSOs im Log und wie viele QSOs im Log von heute sind,
+nach dem UTC-Datum wie im Log: `56 von 1234 QSOs, 12 heute`.
+
+|*Statistik ...*
+|Zählt die angezeigten QSOs: heute, diesen Monat und dieses Jahr (UTC), erstes und
+letztes QSO, den besten Tag, die Tage mit QSOs und die verschiedenen gearbeiteten
+Rufzeichen, Locatoren (4 Zeichen) und DXCC-Gebiete; darunter die QSOs pro Band und
+Modus, mit den Rufzeichen, Locatoren und DXCC-Gebieten pro Band. Wählen Sie ein Band
+oder einen Modus oder geben Sie etwas bei *Suchen* ein, um nur diese QSOs zu zählen.
+
+|Spaltentitel
+|Klick sortiert; anfangs steht das neueste QSO oben. Rechtsklick blendet Spalten ein
+oder aus (Endzeit, Leistung, Ihr Stationsrufzeichen und Ihr Locator sowie Operator sind
+anfangs ausgeblendet).
+
+|Doppelklick auf eine Zelle, oder kbd:[F2]
+|Ändert den Wert. Ein Datum wird `2026-12-20` geschrieben, eine Zeit (UTC) `10:15` oder
+`10:15:30`, die Frequenz in MHz. Ein falscher Wert wird abgelehnt, mit einem Hinweis
+unter der Tabelle.
+
+|*Alle Felder ...*
+|Jedes ADIF-Feld des ausgewählten QSOs, auch die ohne eigene Spalte (Bundesstaat,
+Satellit, LoTW- und QSL-Felder und so weiter): ändern, hinzufügen oder entfernen.
+
+|*Löschen* (oder kbd:[Del])
+|Löscht die ausgewählten QSOs nach einer Rückfrage.
+
+|*Importieren ...*
+|Fügt die QSOs von ADIF-Dateien hinzu, z. B. aus einem anderen Logprogramm. Mit
+*Duplikate überspringen* (anfangs an) werden QSOs, die schon im Log sind (gleiches
+Rufzeichen, Datum, Zeit auf die Minute, Band und Modus), ausgelassen; ausgeschaltet
+wird jedes QSO der Datei importiert. Der Hinweis unter der Tabelle zählt beides.
+
+|*Exportieren ...*
+|Schreibt die ausgewählten QSOs oder, wenn höchstens eines ausgewählt ist, alle
+angezeigten QSOs in eine ADIF-Datei oder in eine CSV-Datei für Tabellenkalkulationen
+(die angezeigten Spalten, in der angezeigten Reihenfolge).
+
+|*Neu laden*
+|Liest die Logdatei neu ein; nicht gespeicherte Änderungen gehen verloren.
+
+|*Speichern*
+|Schreibt die Änderungen in die Logdatei.
+|===
+
+Änderungen bleiben im Fenster, bis Sie auf *Speichern* klicken; so lange trägt der
+Fenstertitel ein `+*+`, und beim Schließen des Fensters fragt WS nach. *Speichern*:
+
+* behält die inzwischen geloggten QSOs, von WS oder von einer anderen WS-Instanz mit
+  *Logbuch teilen*; sie erscheinen in der Tabelle, sobald sie geloggt werden;
+* schreibt beim ersten Mal eine Sicherungskopie des Logs daneben, z. B.
+  `wsjtx_log.adi.20261221-153012.bak`;
+* schreibt nur die QSOs neu, die Sie geändert haben: Alles andere in der Datei bleibt
+  genau, wie es war, auch Felder, die WS nicht kennt, und das Format von QSOs, die aus
+  anderen Programmen stammen;
+* fragt nach, wenn ein anderes Programm das Log inzwischen neu geschrieben hat: mit dem
+  überschreiben, was das Fenster zeigt, oder neu einlesen und Ihre Änderungen verwerfen.
+
+Nach dem Speichern liest WS das Log neu ein, sodass die Farben für „bereits gearbeitet“
+und die anderen WS-Instanzen, die das Log teilen, Ihren Änderungen folgen. QSOs, die
+schon zu LoTW, QRZ.com oder anderen Diensten hochgeladen wurden, ändern sich dort nicht.
+
+[[HEARD_BY]]
+==== Gehört von
+
+menu:Ansicht[Gehört von] öffnet ein Fenster mit den Stationen, die Sie dekodiert
+und an PSK Reporter gemeldet haben. Die Meldungen treffen live ein, kurz nach
+jeder Aussendung. WS empfängt sie nur, solange das Fenster geöffnet ist, und
+braucht dafür eine Internetverbindung.
+
+Die Liste hat eine Zeile pro Empfänger, Band und Modus: Zeit, Rufzeichen, Locator,
+Land, Entfernung, Azimut, SNR und die Zahl der Meldungen. Ein Klick auf einen
+Spaltentitel sortiert sie. Die Zeile über der Liste zählt Empfänger, Meldungen und
+Länder und nennt die am weitesten entfernte Station und das beste SNR.
+
+[cols="2,5",options="header"]
+|===
+|Bedienelement |Funktion
+
+|*Band*, *Modus*
+|Zeigen die Meldungen eines Bandes oder Modus oder alle.
+
+|*Letzte*
+|Zeigt die Empfänger, die Sie innerhalb dieser Zeit gemeldet haben (15 Minuten bis
+6 Stunden).
+
+|*Min. Entf.*
+|Zeigt nur Empfänger, die mindestens so weit entfernt sind. 0 = alle.
+
+|*Karte*
+|Öffnet im Webbrowser die PSK-Reporter-Karte der Stationen, die Sie in der letzten
+Stunde gehört haben.
+
+|*Mini*
+|Ein kleines Fenster: nur die Zahlen, keine Liste.
+
+|*Löschen*
+|Verwirft die bisher empfangenen Meldungen.
+|===
+
+Steht ein Rufzeichen in *DX-Rufzeichen*, zeigt eine Statusleiste, wie es mit dieser
+Station steht. Ein Feld leuchtet auf, wenn seine Bedingung erfüllt ist:
+
+[cols="2,5",options="header"]
+|===
+|Feld |Bedeutung
+
+|*Rufe* / *QSO mit*
+|Die Station in *DX-Rufzeichen*. Während Sie CQ rufen, steht hier stattdessen Ihre
+CQ-Nachricht, und die anderen Felder sind ausgeblendet.
+
+|*meldet*
+|Die Station sendet ihre Dekodierungen an PSK Reporter: Sie hat in den letzten
+10 Minuten jemanden gemeldet. Tut sie das nicht, kann *hörte mich* nie aufleuchten,
+und das sagt nichts darüber aus, ob sie Sie hört.
+
+|*hörte mich*
+|Die Station hat in den letzten 10 Minuten gemeldet, dass sie Sie dekodiert hat, mit
+dem SNR.
+
+|*antwortet*
+|WS hat in den letzten 2 Minuten eine Nachricht der Station an Sie dekodiert.
+
+|*beobachtet*
+|Andere haben in den letzten 5 Minuten gemeldet, dass die Station sendet, aber WS hat
+keine Antwort von ihr an Sie dekodiert. Haben Sie Geduld und rufen Sie weiter:
+Vielleicht antwortet sie Ihnen, und Sie können sie noch nicht aufnehmen. PSK Reporter
+sagt nicht, wen sie ruft.
 |===
 
 [[MENU_SAVE]]
@@ -247,6 +442,9 @@ Speicherverzeichnis.
 
 |*Alle speichern*
 |Speichert das Audio jeder Periode.
+
+In JTTY, RTTY, PSK und CW ist eine Periode 3 Minuten lang; siehe
+<<CONVERSATIONAL_MODES>>.
 
 |*Gespeicherte Dateien nach 30 Tagen entfernen*
 |Bei jedem Programmstart löscht WS alle Dateien im Speicherverzeichnis, die
@@ -331,6 +529,9 @@ Internetverbindung.
 |*WS-Downloadseite*
 |Öffnet den Download-Ordner auf SourceForge mit allen WS-Versionen und
 Installationsprogrammen. Dort können Sie nach einer neueren Version sehen.
+
+|*H/V und mehrere Instanzen*
+|Öffnet das WS-Benutzerhandbuch beim Kapitel <<HV_INSTANCES>>.
 
 |*WSJT-X-Benutzerhandbuch*
 |Der WSJT-X User Guide (online), die Referenz für Betriebsarten und Betriebsabläufe.

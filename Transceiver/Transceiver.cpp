@@ -68,7 +68,9 @@ ENUM_QDATASTREAM_OPS_IMPL (Transceiver, MODE);
 
 ENUM_CONVERSION_OPS_IMPL (Transceiver, MODE);
 
-bool operator != (Transceiver::TransceiverState const& lhs, Transceiver::TransceiverState const& rhs)
+// Meter readings (level, power, SWR, ALC) change as soon as PTT changes, so
+// the polling settle check leaves them out (WSJT-X 3.3.0-beta13).
+bool differs_except_meters (Transceiver::TransceiverState const& lhs, Transceiver::TransceiverState const& rhs)
 {
   return lhs.online_ != rhs.online_
     || lhs.rx_frequency_ != rhs.rx_frequency_
@@ -92,7 +94,12 @@ bool operator != (Transceiver::TransceiverState const& lhs, Transceiver::Transce
     || lhs.spread_ != rhs.spread_
     || lhs.nsym_ != rhs.nsym_
     || lhs.volume_ != rhs.volume_
-    || lhs.txvolume_ != rhs.txvolume_
+    || lhs.txvolume_ != rhs.txvolume_;
+}
+
+bool operator != (Transceiver::TransceiverState const& lhs, Transceiver::TransceiverState const& rhs)
+{
+  return differs_except_meters (lhs, rhs)
     || lhs.level_ != rhs.level_
     || lhs.power_ != rhs.power_
     || lhs.swr_ != rhs.swr_

@@ -3,6 +3,8 @@
 
 #include <memory>
 
+#include <QElapsedTimer>
+
 #include "TransceiverFactory.hpp"
 #include "PollingTransceiver.hpp"
 
@@ -52,6 +54,8 @@ protected:
 
 private:
   MODE get_mode ();
+  bool other_tx ();             // the rig transmits, but not for us
+  void send_frequency (Frequency, MODE);
   void simple_command (QString const&);
   QString command_with_reply (QString const&);
   bool write_to_port (QString const&);
@@ -63,6 +67,13 @@ private:
   QString server_;
   QTcpSocket * commander_;
   QLocale locale_;
+
+  // Several programs can share one Commander, e.g. two WS for H and V on one
+  // radio (VK2CMP). While another one transmits we leave the dial alone.
+  bool shared_ {false};         // another program has transmitted
+  QElapsedTimer since_other_tx_;
+  Frequency held_ {0};          // our dial, to be sent when the rig is free
+  MODE held_mode_ {UNK};
 };
 
 #endif

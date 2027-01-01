@@ -1,0 +1,155 @@
+[[WINDOWS]]
+== Messages, Band Map og andre vinduer
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Messages window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Messages] åbner det. Det viser alle bredbåndsdekodninger fra de seneste
+minutter og skrives forfra efter hver dekodning: kolonnerne `Freq DF Pol UTC dB`,
+meddelelsen og et `#` for JT65 eller et `:` for Q65. Med *Xpol* viser en JT65-linje,
+hvis meddelelse indeholder en locator, også den polarisation, der skal sendes med:
+*H* eller *V* med `+`-antenner, `/` eller `\` med `x`-antenner. kHz-værdien
+vises kun, når den afviger fra linjen ovenover.
+
+[cols="2,5",options="header"]
+|===
+|Kontrol |Funktion
+
+|*CQ Only*
+|Viser kun CQ-meddelelser.
+
+|*CQ{asterisk} Only*
+|Viser kun CQ-meddelelser fra stationer, du endnu ikke har kørt (markeret med
+{asterisk} i Band Map).
+
+|*Last 3 CQs*
+|Viser kun de nyeste 3 linjer af det samme CQ (samme station, samme
+meddelelse). Den første af dem slutter med (+N): N ældre linjer vises ikke.
+Slået til som standard. LiveCQ og PSK Reporter får stadig alle dekodninger.
+
+|Klik / dobbeltklik
+|Tager stationen (se <<CLICK_ACTIONS>>).
+|===
+
+* Farverne viser en dekodnings alder: *Newest*, *2nd*, *3rd*, *Oldest*
+(se <<SETTINGS_COLORS>>). Hver farve dækker en fjerdedel af *Timeout*, mindst
+3 minutter.
+* Dekodninger, der er ældre end *Timeout (min)* (<<SETTINGS_STATION>>, standard 20),
+fjernes.
+* I en travl periode beholdes de nyeste dekodninger altid: når listen er
+fuld, forsvinder de ældste linjer først.
+* menu:File[Erase Band Map and Messages] (eller to hurtige klik på *Erase*)
+tømmer vinduet og Band Map.
+
+De dekodninger, der vises her, er også dem, der uploades til LiveCQ og PSK
+Reporter (se <<SETTINGS_LIVECQ>>).
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Band Map window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Band Map] åbner det. Én linje pr. station, der er hørt inden for
+*Timeout*: kHz over hele MHz og kaldesignalet, sorteret efter frekvens,
+i to kolonner, når vinduet er bredt nok. En {asterisk} foran kaldesignalet betyder,
+at stationen ikke står i din log (`wsjt.log`). Farverne viser alderen, som i
+*Messages*. Klik eller dobbeltklik på et kaldesignal for at tage stationen (se
+<<CLICK_ACTIONS>>).
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Astronomical Data window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Astro Data] (kbd:[Shift+F10]) åbner det. Skriftstørrelsen indstilles på
+fanen *Station* (*Astro Font Size*). Dataene beregnes for *My
+Grid*, *DX Grid* og modtagefrekvensen.
+
+[cols="1,4",options="header"]
+|===
+|Linje |Betydning
+
+|*Az*, *El* |Månens azimut og elevation ved din station.
+|*MyDop* |Dopplerforskydning af dine egne ekkoer (Hz).
+|*DxAz*, *DxEl*, *DxDop* |Månens azimut og elevation ved DX-stationen og Dopplerforskydningen mellem dig og DX-stationen.
+|*Dec* |Månens deklination.
+|*SunAz*, *SunEl* |Solens azimut og elevation.
+|*Tsky* |Himmeltemperatur bag Månen ved modtagefrekvensen (K).
+|*MNR* |Tab (dB) som følge af polarisationsforskydningen mellem dig og DX-stationen (lineær polarisation).
+|*Dgrd* |Degradering (dB) som følge af himmeltemperatur og Måneafstand sammenlignet med det bedste tilfælde.
+|===
+
+Hvert sekund skriver EME65 `azel.dat` til *AzEl Directory*
+(<<SETTINGS_STATION>>) til antennestyringsprogrammer: Måne, Sol, Doppler og
+QSO-frekvensen.
+
+*Pointing Tests* (afkrydsningsfelt) viser kontroller til test af antennens retning med solstøj:
+positionerne *1* til *6*, *Offset* (grader) og *Dwell* (s); *Auto Cycle* gennemløber
+offset-positionerne, og *On Off* skifter mellem på og ved siden af
+Solen. Begge skriver den målte støj til `pointing.out` i
+datamappen og Solens position med offset til `azel.dat`.
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Radio panel] åbner det. Feltet for enden af den øverste række vælger
+visningen, som EME65 husker: *Full*, *Compact* (standard) eller *Mini*
+(radio, slice, sendestatus og én måler for effekt og SWR).
+Det er til det indbyggede FlexRadio-input; med ethvert andet input siger
+det det.
+
+[cols="2,5",options="header"]
+|===
+|Del |Hvad den viser
+
+|Hoved
+|Radiomodel og kaldenavn, forbindelsen (*Own panadapters*, *Attached to
+SmartSDR*, *Connecting to the radio*, *Waiting for SmartSDR*, *Not
+connected*) og den slice, EME65 følger. Mens der ikke er forbindelse,
+viser statuslinjen årsagen med rødt (se <<INPUT_FLEX>>).
+
+|Modtagere
+|Én linje hver for H og V: antenneport og frekvens samt resultatet af
+den seneste H/V-kalibrering (tidspunkt, flyttede samples, drejede grader,
+korrelation).
+
+|*Frequency*
+|Kun egne panadaptere: modtagernes center i MHz. Indtast et nyt, og
+tryk på kbd:[Enter] for at tune om (Wide Graph følger med). Afvises, mens
+radioen sender.
+
+|*Calibrate H/V*
+|Bringer H og V på linje igen nu: modtager 2 går til modtager 1's antenne i
+ca. 3 s og tilbage.
+
+|Rækkerne *H*, *V*
+|RF-forstærkning (forforstærker) for hver modtager i radioens trin, kan indstilles med
+egne panadaptere, og IQ-niveauet i dBFS. Hold H og V ens. Uden en
+anden modtager er rækken V gråtonet og siger hvorfor (*Xpol off*, *one SCU*,
+*not open*).
+
+|Antenne, sending, forstærker
+|Slicens antenner, sendestatus, effekt, SWR, ALC og PA-værdier samt en
+Power Genius XL / Tuner Genius XL, når radioen har en. Skrivebeskyttet.
+
+|Statuslinje
+|Hvad panelet tillader, eller det seneste problem (for eksempel ingen IQ fra
+radioen).
+|===
+
+EME65's egne slices sender aldrig.
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[Vinduet Tx Tune,align="center"]
+
+menu:Setup[Tx Tune] (kbd:[Alt+T]) er til EME65's egen I/Q-senderudgang.
+*Tx Power* indstiller udgangsniveauet; *Enable Tx I/Q Adjustment*
+aktiverer skyderne for I/Q-amplitude og -fase (grov og fin) til at undertrykke
+det uønskede sidebånd; *Tune* sender en konstant tone på 1270 Hz, indtil du
+klikker på den igen eller trykker på *OK* eller *Cancel*.

@@ -73,12 +73,45 @@ contains
       integer :: nsync2, ntry, nts_jt65, nts_q65, ntxpol, nutc0, nwrite, nwrite_q65, nz
       integer :: idec
       logical done(MAXMSG)
-      logical xpol, bq65, q65b_called
+      logical xpol, bq65, q65b_called, q65_on_jt65
+      integer :: nq65bin, nq65_back, nq65_ahead, nq65_sync, nq65_slop
+      real :: pjt65
+      logical :: near_sync
+      logical :: initialization_only   ! newdat probe: decode1a for the big FFT only
+      ! A strong JT65 signal that has decoded also looks like several Q65
+      ! candidates ("ghosts") across its span, and each failed Q65 attempt
+      ! on one costs seconds. A JT65 signal's tones span about
+      ! JT65_BW_HZ * nts_jt65 above its sync tone, so Q65 candidates inside
+      ! that span (plus a small guard on each side) of a decoded sync tone
+      ! are screened:
+      !   - one on the sync tone itself (within JT65_SYNC_HZ) is always
+      !     skipped;
+      !   - any other is skipped only if its sync strength is below
+      !     Q65_GHOST_FACTOR times the JT65 signal's own spectral power at
+      !     sync bin (the strongest bin near it, relative to the local noise
+      !     floor, as in the JT65 sweep). Ghosts never exceeded about 0.62
+      !     times that power in testing, whereas a real Q65 signal in the
+      !     span is usually stronger, so it is still tried.
+      ! (W3SZ, WSJT-X 3.3.0-beta6 ae25cc0b3; not on Decode again / manual)
+      real, parameter :: JT65_BW_HZ = 178.0
+      real, parameter :: JT65_EXCL_BELOW_HZ = 10.0
+      real, parameter :: JT65_EXCL_ABOVE_HZ = 10.0
+      real, parameter :: JT65_SYNC_HZ = 10.0
+      ! A decoded JT65 signal's flagged bin can be several bins off its true
+      ! sync tone (a quick decode near the cursor accepts weak sync), so its
+      ! power and sync position are taken from the strongest bin within
+      ! JT65_SLOP_HZ of it.
+      real, parameter :: JT65_SLOP_HZ = 60.0
+      real, parameter :: Q65_GHOST_FACTOR = 0.7
       logical candec(MAX_CANDIDATES)
       character(len=22) decoded
       character(len=22) blank 
       character(len=2) cmode
       real short(3, nfft_active)                 !SNR dt ipol for potential shorthands
+      real shs(nfft_active), shdt(nfft_active), shsnr(nfft_active)  !shorthand sync, dt, snr per bin
+      real ssd(4,322), syncd1, dtd, flipd, syncd, snrd, dtd2, syncsh, snrsh, dtsh
+      integer i0n, i0k, ksh, ipold, ipold2
+      logical pairok
       real qphi(12)
       type(candidate) :: cand(MAX_CANDIDATES)
       real(real64) :: f00
@@ -169,6 +202,14 @@ contains
       !   ' nrate_active=' // itoa(nrate_active))
       
       if (nfsample .eq. 95238) df = 95238.1/real(nfft_active)
+      ! Search window around a Q65 candidate's bin, for a decoded JT65 sync
+      ! tone: nq65_back bins below the candidate (a candidate on a JT65
+      ! signal sits above that signal's sync tone, up to its full span) and
+      ! nq65_ahead bins above it (the guard below the sync tone).
+      nq65_back = ceiling((JT65_BW_HZ*nts_jt65 + JT65_EXCL_ABOVE_HZ)/df)
+      nq65_ahead = ceiling(JT65_EXCL_BELOW_HZ/df)
+      nq65_sync = ceiling(JT65_SYNC_HZ/df)
+      nq65_slop = ceiling(JT65_SLOP_HZ/df)
       ftol = 0.010                          !Frequency tolerance (kHz)
 ! Half-width, in symspec bins, of the JT65 cross-pass dupe guard. The sync
 ! peak of one signal can land a bin or two apart between passes (different
@@ -246,6 +287,9 @@ contains
          syncshort0 = -999.
          ntry = 0
          short = 0.                                 !Zero the whole short array
+         shs = -99.                                 !Bins ccf65 has not seen
+         shdt = 0.
+         shsnr = 0.
          jpz = 1
          if (xpol) jpz = 4
 
@@ -305,6 +349,9 @@ contains
                   syncshort, snr2, ipol2, dt2)
                call timer('ccf65   ', 1)
                if (mode65 .eq. 0) syncshort = -99.0     !If "No JT65", don't waste time
+               shs(i) = syncshort                !every evaluated bin, for the pair test below
+               shdt(i) = dt2
+               shsnr(i) = snr2
 
 ! ########################### Search for Shorthand Messages #################
 !  Is there a shorthand tone above threshold?
@@ -316,13 +363,62 @@ contains
                   short(1, i) = syncshort
                   short(2, i) = dt2
                   short(3, i) = ipol2
+               endif
 
-!  Check to see if lower tone of shorthand pair was found.
+! A shorthand message alternates between its two tones every 1.486 s, so
+! the lower tone's square wave runs half a period (8 lags) behind the upper
+! one's. The test above needs BOTH tones above thresh0 on their own and
+! lost strong RO / RRR whose other tone faded: N1AV 2026-12-27, an RO at
+! -17 dB in WSJT-X scored 0.81 + 0.0 here. Two more ways to accept a pair,
+! both requiring that half-period timing:
+!  A: the DIFFERENCE of the two tones correlates with the square wave (the
+!     tones are on in turn, so it adds both) and scores clearly above either
+!     tone alone - a single strong tone next to noise does not pass;
+!  B: both tones are there on their own (>= 0.5) and add up to 1.5.
+! Lower tone at i0 or a neighbour bin (rounding of the tone spacing).
+! The best-candidate choice below still compares the upper tone's own sync,
+! so a pair found the old way is never displaced by one of these.
+! Replay of N1AV's 144 sets (193 minutes): 11 more RO/RRR/73, all but one
+! confirmed by WSJT-X or the QSO around them, about one doubtful RRR.
+               if (syncshort .gt. -0.5 .and. mode65 .ne. 0) then
                   do j = 2, 4
-                     i0 = i - nint(j*mode65*10.0*(11025.0/4096.0)/df)
-!  Should this be i0 +/- 1, or just i0?
-!  Should we also insist that difference in DT be either 1.5 or -1.5 s?
-                     if (short(1, i0) .gt. thresh0) then
+                     i0n = i - nint(j*mode65*10.0*(11025.0/4096.0)/df)
+                     if (i0n .lt. 2) cycle
+                     pairok = .false.
+                     i0 = i0n
+                     syncsh = syncshort
+                     snrsh = snr2
+                     dtsh = dt2
+                     if (syncshort .gt. thresh0 .and. short(1, i0n) .gt. thresh0) pairok = .true.
+                     if (.not. pairok) then
+                        do ksh = -1, 1
+                           i0k = i0n + ksh
+                           if (shs(i0k) .le. -0.5) cycle    !lower tone not seen at all
+                           if (min(syncshort, shs(i0k)) .ge. 0.5 .and. &
+                               syncshort + shs(i0k) .ge. 1.5 .and. &
+                               abs(shdt(i0k) - dt2 - 1.486) .le. 0.2) then
+                              pairok = .true.                     !B
+                              syncsh = syncshort + shs(i0k)
+                           else
+                              ssd = ss(:,:,i) - ss(:,:,i0k)       !A
+                              call ccf65(ssd, nhsym, 1.e30, syncd1, ipold, jpz, dtd, flipd, &
+                                 syncd, snrd, ipold2, dtd2)
+                              if (syncd .ge. 1.4 .and. &
+                                  syncd - max(syncshort, shs(i0k)) .ge. 0.5 .and. &
+                                  abs(shdt(i0k) - dtd2 - 1.486) .le. 0.2) then
+                                 pairok = .true.
+                                 syncsh = syncd
+                                 dtsh = dtd2
+                              endif
+                           endif
+                           if (pairok) then
+                              i0 = i0k
+                              snrsh = max(snr2, shsnr(i0k))
+                              exit
+                           endif
+                        enddo
+                     endif
+                     if (pairok) then
                         fshort = 0.001*(i0 - 16385)*df
                         noffset = 0
                         if (nqd .eq. 1) noffset = nint(1000.0*(fshort - fqso) - mousedf)
@@ -338,11 +434,11 @@ contains
                               sig(km, 1) = nfile
                               sig(km, 2) = nutc
                               sig(km, 3) = fshort + 0.5*(nfa + nfb)
-                              sig(km, 4) = syncshort
-                              sig(km, 5) = dt2
+                              sig(km, 4) = syncsh
+                              sig(km, 5) = dtsh
                               sig(km, 6) = 45*(ipol2 - 1)/57.2957795
                               sig(km, 7) = 0
-                              sig(km, 8) = snr2
+                              sig(km, 8) = snrsh
                               sig(km, 9) = 0
                               sig(km, 10) = 0
 !                           sig(km,11)=rms0
@@ -353,6 +449,7 @@ contains
                               sig(km, 16) = 0
 !                           sig(km,17)=0
                               sig(km, 18) = 0
+                              ibin(km) = i            !bin: pass 2 must not print it again
                               msg(km) = shmsg0(j)
                              
                               fshort0 = fshort
@@ -371,7 +468,16 @@ contains
                if (nqd .eq. 1 .and. ntol .le. 100) thresh1 = 0.
                noffset = 0
                if (nqd .ge. 1) noffset = nint(1000.0*(freq - fqso) - mousedf)
-               if (newdat .eq. 1 .and. sync1 .gt. -99.0) then
+! New data: decode1a must run once for the big FFT, so a candidate that would
+! not pass on its own is forced through -- as an initialization call only.
+! It used to be marked by sync1 = 2.0, but at fQSO with Tol <= 100 thresh1 is
+! 0, the forced sync1 1.0, and a candidate without any sync went into the
+! list. A candidate that passes on its own stays a normal one (as K1JT's
+! 3.2.0 map65a.f90).
+               initialization_only = .false.
+               if (newdat .eq. 1 .and. sync1 .gt. -99.0 .and. &
+                   (sync1 .le. thresh1 .or. abs(noffset) .gt. ntol)) then
+                  initialization_only = .true.
                   sync1 = thresh1 + 1.0
                   noffset = 0
                endif
@@ -412,8 +518,8 @@ contains
 !         ' sync2=' // rtoa(sync2) // ' qual=' // rtoa(qual))
 
 
-! The case sync1=2.0 is just to make sure decode1a is called and bigfft done.
-                     if (mode65 .ne. 0 .and. sync1 .ne. 2.000000) then
+! An initialization call only makes sure decode1a is called and bigfft done.
+                     if (mode65 .ne. 0 .and. .not. initialization_only) then
                         if (km .lt. MAXMSG) km = km + 1
                         sig(km, 1) = nfile
                         sig(km, 2) = nutc
@@ -518,6 +624,14 @@ contains
                q65b_called = .false.
                do icand = 1, ncand
                   if (cand(icand)%iflip .ne. 0) cycle        !Keep only Q65 candidates
+                  q65_on_jt65 = .false.
+                  if (nagain .eq. 0 .and. nts_jt65 .gt. 0) then
+                     nq65bin = nint(1000.0*cand(icand)%f/df) + 1
+                     call jt65_span_power(nq65bin, pjt65, near_sync)
+                     q65_on_jt65 = pjt65 .ge. 0.0 .and. &
+                                   (near_sync .or. cand(icand)%snr .lt. Q65_GHOST_FACTOR*pjt65)
+                  endif
+                  if (q65_on_jt65) cycle                     !Ghost of a decoded JT65 signal
                   freq = cand(icand)%f + nkhz_center - real(nrate_active)/2000.0 - 1.27046
                   nhzdiff = nint(1000.0*(freq - mousefqso) - mousedf) - nfcal
 ! Now looking for "quick decode" (nqd=1) candidates at cursor freq +/- ntol.
@@ -533,7 +647,7 @@ contains
                
                   call q65b(nutc, nqd, nxant, fcenter, nfcal, nfsample, ikhz, mousedf, &
                             ntol, xpol, mycall, mygrid, hiscall, hisgrid, mode_q65, f0, fqso, &
-                            newdat, nagain, max_drift, ndop00, idec)
+                            newdat, nagain, max_drift, ndop00, idec, dphi)
                   call timer('q65b    ', 1)
                   if (idec .ge. 0) candec(icand) = .true.
                enddo
@@ -548,7 +662,7 @@ contains
          
                   call q65b(nutc, nqd, nxant, fcenter, nfcal, nfsample, ikhz, mousedf, &
                             ntol, xpol, mycall, mygrid, hiscall, hisgrid, mode_q65, f0, fqso, &
-                            newdat, nagain, max_drift, ndop00, idec)
+                            newdat, nagain, max_drift, ndop00, idec, dphi)
                   call timer('q65b    ', 1)
                endif
             endif
@@ -592,6 +706,14 @@ contains
             do icand = 1, ncand
                if (cand(icand)%iflip .ne. 0) cycle    !Do only Q65 candidates here
                if (candec(icand)) cycle             !Skip if already decoded
+               q65_on_jt65 = .false.
+               if (nagain .eq. 0 .and. nts_jt65 .gt. 0) then
+                  nq65bin = nint(1000.0*cand(icand)%f/df) + 1
+                  call jt65_span_power(nq65bin, pjt65, near_sync)
+                  q65_on_jt65 = pjt65 .ge. 0.0 .and. &
+                                (near_sync .or. cand(icand)%snr .lt. Q65_GHOST_FACTOR*pjt65)
+               endif
+               if (q65_on_jt65) cycle                     !Ghost of a decoded JT65 signal
                freq = cand(icand)%f + nkhz_center - real(nrate_active)/2000.0 - 1.27046
 !###! If here at nqd=1, do only candidates at mousefqso +/- ntol
 !###           if(nqd.eq.1 .and. abs(freq-mousefqso).gt.0.001*ntol) cycle
@@ -604,7 +726,7 @@ contains
          
                call q65b(nutc, nqd, nxant, fcenter, nfcal, nfsample, ikhz, mousedf, ntol, &
                          xpol, mycall, mygrid, hiscall, hisgrid, mode_q65, f0, fqso, newdat, &
-                         nagain, max_drift, ndop00, idec)
+                         nagain, max_drift, ndop00, idec, dphi)
                call timer('q65b    ', 1)
                if (idec .ge. 0) candec(icand) = .true.
                if (abort_decode) go to 700
@@ -723,6 +845,46 @@ contains
       mcall3b = mcall3a
 
       return
+
+   contains
+
+      subroutine jt65_span_power(nbin, pmax, near)
+         ! For a Q65 candidate at bin nbin: among decoded JT65 sync bins that
+         ! it could be a ghost of (nq65_back bins below to nq65_ahead above),
+         ! return the strongest one's spectral power relative to the local
+         ! noise floor (-1 if there is none), and whether the candidate sits
+         ! on a decoded sync tone.
+         integer, intent(in)  :: nbin
+         real,    intent(out) :: pmax
+         logical, intent(out) :: near
+         integer :: jj, jp2, i2, i3, kk, kbest
+         real :: tav(-50:50), bas, p
+
+         pmax = -1.0
+         near = .false.
+         do jj = max(1, nbin - nq65_back), min(nfft_active, nbin + nq65_ahead)
+            if (.not. ljt65decoded(jj)) cycle
+            p = 0.0
+            kbest = jj
+            do jp2 = 1, jpz
+               do i2 = -50, 50
+                  i3 = jj + i2
+                  tav(i2) = 1.0
+                  if (i3 .ge. 1 .and. i3 .le. nfft_active) tav(i2) = savg(jp2, i3)
+               enddo
+               call pctile(tav, 101, 50, bas)
+               if (bas .le. 0.0) cycle
+               do kk = max(1, jj - nq65_slop), min(nfft_active, jj + nq65_slop)
+                  if (savg(jp2, kk)/bas .gt. p) then
+                     p = savg(jp2, kk)/bas
+                     kbest = kk
+                  endif
+               enddo
+            enddo
+            if (abs(nbin - kbest) .le. nq65_sync) near = .true.
+            pmax = max(pmax, p)
+         enddo
+      end subroutine jt65_span_power
    end subroutine map65a
 
 end module map65a_mod

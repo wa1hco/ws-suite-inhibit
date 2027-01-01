@@ -68,7 +68,7 @@ udløser denne alarm, så den forekommer sjældent.
 når den er slået til. Under Windows afspiller WS så også en kort testlyd ved opstart.
 |===
 
-Kategorierne over linjen kræver, at *Vis DXCC, gird og Worked B4
+Kategorierne over skillelinjen kræver, at *Vis DXCC, grid, og worked-b4
 status* er markeret på fanen *Generel*.
 
 Alarmer virker uafhængigt af fremhævningen på fanen *Farver*. Men

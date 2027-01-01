@@ -7,131 +7,131 @@ image::settings-advanced.png["Impostazioni, scheda Avanzate",align="center"]
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Schemi di cancellazione casuali*
-|Quanto si impegna il decoder soft-decision JT65 (fino a 10^n/2^ schemi).
-Valori più alti sono leggermente più sensibili ma più lenti; 6 o 7 vanno bene per la maggior parte delle stazioni.
+|Quanto si impegna il decodificatore soft-decision di JT65 (fino a 10^n/2^ schemi).
+Valori più alti danno una sensibilità leggermente maggiore ma sono più lenti; 6 o 7 va bene per la maggior parte delle stazioni.
 
 |*Livello di decodifica aggressivo*
-|Soglia per la Deep Search JT65 (0–10). Livelli più alti danno più decodifiche,
+|Soglia per il Deep Search di JT65 (0–10). Livelli più alti danno più decodifiche,
 ma anche più decodifiche false.
 
 |*Decodifica a due passaggi*
-|JT65: un secondo passaggio di decodifica dopo aver sottratto i segnali trovati nel primo
-passaggio.
+|JT65: un secondo passaggio di decodifica dopo la sottrazione dei segnali trovati nel
+primo passaggio.
 |===
 
 ==== Modifiche all'interfaccia utente grafica per monitor ad alta risoluzione
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Elevato ridimensionamento DPI (riavvio richiesto)*
-|Segue il ridimensionamento dello schermo del sistema operativo, così i controlli sono più grandi
-e ben proporzionati sui monitor 4K. Attivo per impostazione predefinita.
+|Segue il ridimensionamento dello schermo del sistema operativo, così sui monitor 4K
+i controlli sono più grandi e ben proporzionati. Attivo per impostazione predefinita.
 
-|*Increased height of the tab widget (restart required)*
-|Permette alle schede dei messaggi Tx nella finestra principale di diventare più alte.
+|*Altezza aumentata di alcuni elementi di controllo.*
+|Consente alle schede dei messaggi Tx della finestra principale di diventare più alte.
 |===
 
 ==== Miscellanea
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Degrado S/N del file .wav* / *Larghezza di banda ricevitore*
-|Per test di sensibilità offline: aggiunge rumore ai file .wav che apri, abbassando
-l'S/N dei dB indicati. Imposta *Larghezza di banda ricevitore* sulla larghezza di banda di rumore
-del ricevitore, in modo che il valore sia accurato.
+|Per prove di sensibilità offline: aggiunge rumore ai file .wav aperti, abbassando
+il rapporto S/N del valore indicato in dB. Impostare *Larghezza di banda ricevitore* sulla larghezza
+di banda di rumore del proprio ricevitore, affinché il valore sia preciso.
 
 |*Ritardo Tx*
 |Tempo minimo tra il PTT e l'inizio dell'audio Tx (da 0 a 0,5 s). FT4 e
 FT2 usano sempre 20 ms.
 
 |*Spaziatura dei toni*: *x 2* / *x 4*
-|Il doppio / il quadruplo della normale spaziatura dei toni, per trasmettitori LF/MF che
-dividono la frequenza per 2 o 4. Solo una delle due può essere spuntata.
+|Spaziatura dei toni doppia / quadrupla rispetto al normale, per trasmettitori LF/MF che
+dividono la frequenza per 2 o per 4. Si può spuntare solo una delle due.
 
 |*Spettro Display a cascata*: *Lobi laterali bassi* / *Più sensibile*
-|*Lobi laterali bassi* (predefinito) usa una FFT con finestra, così i segnali forti si allargano
-meno sul waterfall. *Più sensibile* non usa finestra e mostra un po' meglio le tracce
-molto deboli.
+|*Lobi laterali bassi* (predefinito) usa una FFT con finestra, così i segnali forti si
+allargano meno sul waterfall. *Più sensibile* non usa alcuna finestra e mostra un po' meglio
+le tracce molto deboli.
 |===
 
 IMPORTANT: *Ritardo Tx* non sostituisce un sequencer hardware. Per proteggere
-relè T/R e preamplificatori, usane uno e verifica che la sequenza sia corretta.
+relè T/R e preamplificatori, usarne uno e verificare che la sequenza sia corretta.
 
 ==== Attività operativa speciale
 
-Spunta la casella e scegli un'attività; WS genera allora i formati di messaggio
+Spuntare la casella e scegliere un'attività; WS genera poi i formati di messaggio
 corrispondenti.
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*NA VHF*
-|Contest VHF/UHF/microonde nordamericani e altri in cui lo scambio è un locatore
+|Contest nordamericani VHF/UHF/microonde e altri in cui lo scambio è un locatore
 di 4 caratteri.
 
 |*NCCC Sprint*
-|Solo con *NA VHF*: il protocollo a messaggi brevi NCCC Sprint per FT4 (e FT2).
+|Solo con *NA VHF*: il protocollo a messaggi brevi del NCCC Sprint per FT4 (e FT2).
 
 |*EU VHF Contest*
 |Contest europei VHF e superiori: rapporto, numero progressivo e locatore di 6 caratteri.
 
 |*WW Digi Contest* / *Concorso Digi ARRL*
-|World-Wide Digi contest / ARRL International Digital Contest.
+|World-Wide Digi Contest / ARRL International Digital Contest.
 
 |*Q65 Pileup*
 |Scambia un locatore di 4 caratteri invece di un rapporto, dando all'operatore DX
-una sensibilità di livello q3. Particolarmente utile per le DXpedition EME sui 6 m.
+una sensibilità di livello q3. Particolarmente utile per le DXpedition EME in 6 m.
 
 |*ARRL Field Day* / *Scambio FD*
-|Il tuo scambio: numero di trasmettitori, classe e sezione ARRL/RAC, oppure "DX"
+|Il proprio scambio: numero di trasmettitori, classe e sezione ARRL/RAC, oppure "DX"
 (ad es. `6A SNJ`).
 
 |*Messaggi Riunione FT* / *Scambio FT RU*
-|FT Roundup e contest simili. Scambio: stato USA, provincia canadese o
+|FT Roundup e contest simili. Scambio: Stato USA, provincia canadese oppure
 "DX" (anche per Alaska e Hawaii).
 
 |*Fox* / *Hound (Cane da caccia)*
-|FT8 DXpedition Mode: *Fox* per la DXpedition, *Hound* per chiamarla. Leggi il
-Manuale Utente modo FT8 DXpedition prima di usarlo.
+|FT8 DXpedition Mode: *Fox* per la DXpedition, *Hound (Cane da caccia)* per chiamarla. Leggere la
+FT8 DXpedition Mode User Guide prima di usarlo.
 
 |*Modalità.Super.Fox*
-|Con *Fox* o *Hound*: trasmette o riceve la forma d'onda SuperFox.
+|Con *Fox* o *Hound (Cane da caccia)*: trasmette o riceve la forma d'onda SuperFox.
 
 |*OTP* / *Key* / *Intervallo*
-|Con *Fox* o *Hound*: verifica del Fox tramite password monouso (richiede
-internet). Il Fox inserisce la sua *Key* di 16 caratteri e firma ogni *Intervallo*
+|Con *Fox* o *Hound (Cane da caccia)*: verifica della Fox tramite password monouso (richiede
+internet). La Fox inserisce la sua *Key* di 16 caratteri e firma un messaggio ogni *Intervallo*
 messaggi (1 = ogni messaggio).
 
 |*Mostra messaggi OTP* / *URL OTP*
-|Per gli Hound: WS verifica i codici del Fox all'*URL OTP* (predefinito
+|Per gli Hound: WS verifica i codici della Fox all'indirizzo *URL OTP* (predefinito
 `https://www.9dx.cc`). *Mostra messaggi OTP* visualizza i messaggi di verifica
 in Attività di Banda.
 
 |*CQ con nome specifico del contest* / *Nome del contest*
 |Chiama ad es. `CQ PACC` invece di CQ TEST, RU o WW. Non disponibile con
-*Fox*, *Hound* o *Q65 Pileup*.
+*Fox*, *Hound (Cane da caccia)* o *Q65 Pileup*.
 |===
 
 ==== Carica i QSO su Cloudlog o Wavelog
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Carica i QSO su Cloudlog o Wavelog*
-|Spunta il titolo del gruppo per inviare ogni QSO registrato al tuo server Cloudlog o
+|Spuntare il titolo del gruppo per inviare ogni QSO registrato al proprio server Cloudlog o
 Wavelog.
 
 |*URL API*
-|Indirizzo base della tua installazione, senza barra finale
+|Indirizzo base della propria installazione, senza barra finale
 (ad es. `https://log.example.com`).
 
 |*Chiave API* / *ID statione*
@@ -139,23 +139,23 @@ Wavelog.
 
 |*Testa chiave API*
 |Invia un QSO di prova in modalità dry-run. Il pulsante diventa verde se la chiave
-permette la scrittura, arancione se è in sola lettura, rosso se non è valida.
+consente la scrittura, arancione se è di sola lettura, rosso se non è valida.
 |===
 
 ==== Carica i QSO su eQSL.cc
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |*Carica i QSO su eQSL.cc*
-|Spunta il titolo del gruppo per caricare ogni QSO registrato su eQSL.cc.
+|Spuntare il titolo del gruppo per caricare ogni QSO registrato su eQSL.cc.
 
 |*Nome utente* / *Password*
-|Le tue credenziali di accesso a eQSL.cc.
+|Le proprie credenziali di accesso a eQSL.cc.
 
 |*QTH*
-|Il nickname del tuo QTH, se hai più di un QTH su eQSL.cc.
+|Il nickname del proprio QTH, se su eQSL.cc si hanno più QTH.
 |===
 
 NOTE: La password di eQSL.cc e la chiave API vengono memorizzate non cifrate nel

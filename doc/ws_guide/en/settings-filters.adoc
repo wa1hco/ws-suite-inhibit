@@ -50,6 +50,8 @@ worked before would hide them.
 
 Each list has twelve fields, one entry per field. Entries are converted
 to capital letters. A list only works while its checkbox is checked.
+Messages that contain the callsign in *DX Call* always pass the Blacklist
+and the Whitelist (see <<MAIN_FILTERS>>).
 
 ==== Options
 

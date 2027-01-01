@@ -1,7 +1,7 @@
 [[SETTINGS_TXMACROS]]
 === 自定義訊息
 
-image::settings-tx_macros.png[設定，自定義訊息分頁,align="center"]
+image::settings-tx_macros.png["設定，自定義訊息分頁",align="center"]
 
 自定義訊息（Tx 巨集）是您經常發送的簡短自由文字訊息，例如 `TNX 73 GL`。
 它們會出現在主視窗 **Tx5** 訊息的下拉清單中。
@@ -17,7 +17,7 @@ image::settings-tx_macros.png[設定，自定義訊息分頁,align="center"]
 允許的字元；文字會轉換為大寫。
 
 |**刪除**
-|移除選取的訊息。按右鍵 → **刪除** 的效果相同；若未選取任何訊息，
+|移除選取的訊息。按右鍵 → **刪除**的效果相同；若未選取任何訊息，
 則移除游標下的訊息。
 
 |清單

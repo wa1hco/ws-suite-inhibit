@@ -53,6 +53,14 @@ a Cabrillo. El número de serie vuelve a 1 y la puntuación de
 |*Exportar log Cabrillo ...*
 |Guarda el log de concurso como archivo Cabrillo para enviarlo.
 
+|*Exportar log Cabrillo ARRL EME ...*
+|Crea el archivo Cabrillo para el concurso ARRL EME a partir de su log ADIF; no
+hace falta el log de concurso. Elija primero los días del concurso (*Contest
+days*). *Add file…* añade otro log ADIF, p. ej. con QSO en CW o SSB de otro
+programa de log, y *Missing grids* muestra los QSO a los que les falta el locator.
+*Save…* guarda el archivo. En la página de envío de la ARRL, elija la categoría
+de modo *All* si hizo algún QSO digital.
+
 |*Abrir directorio de log*
 |Abre la carpeta de datos de WS (logs, `ALL.TXT`, etc.) en su gestor de archivos.
 
@@ -126,7 +134,14 @@ image::menu-View.png[Menú Ver]
 
 |*Datos astronómicos*
 |Abre (marcado) o cierra la ventana Datos astronómicos: datos de la Luna y
-el Sol, desplazamiento Doppler EME, seguimiento Doppler y frecuencia de sked.
+el Sol, desplazamiento Doppler EME, seguimiento Doppler y frecuencia de sked. Con la
+opción de seguimiento Doppler *Propio Eco (CW con radio)*, la radio pasa a CW
+(split) y usted la manipula con un manipulador Morse real; WS mantiene el VFO de TX en la
+frecuencia corregida por Doppler, de modo que su propio eco vuelve a su frecuencia de
+RX. Sintonice el dial de RX en la estación DX con el tono que prefiera.
+*Desplazamiento* es el desplazamiento de CW de su radio (-5000 a +5000 Hz): ajústelo para que
+la frecuencia no salte cuando la radio cambia entre USB (o Data) y CW. Como todo
+seguimiento Doppler, necesita *Operación en "Split"* (<<SETTINGS_RADIO>>).
 
 |*Promedio de mensajes* kbd:[F7]
 |Abre la ventana de promedio de mensajes, que muestra los períodos usados para
@@ -143,6 +158,10 @@ las decodificaciones promediadas (JT4, JT65, Q65).
 
 |*Log "Fox"*
 |Muestra los QSO hechos como Fox en el modo FT8 DXpedition.
+
+|*Libro de guardia*
+|Su log ADIF en una tabla: ver, buscar, editar, borrar, importar y exportar
+QSO, vea <<LOG_BOOK>>.
 
 |*Esquema de resaltado de colores*
 |Una pequeña leyenda de los colores de resaltado actuales de las decodificaciones
@@ -175,16 +194,23 @@ Al abrirlo se activa también *Habilitar ventanas emergentes de mensajes*.
 botones para responder.
 
 |*Botones de banda*
-|Muestra una fila de botones de banda de HF (160 m a 70 cm); la banda actual
+|Muestra una fila de botones de banda (160 m a 70 cm); la banda actual
 está en verde. Haga clic en un botón para ir a su frecuencia preferida para esa
 banda y modo (fijada con *Pref* en la pestaña de ajustes *Frecuencias*).
 Un clic derecho de 80 m a 10 m (FT8, FT4, FT2) lleva a la frecuencia habitual
-de DXpedition, y en 6 m (FT8) a 50,323 MHz. Vea también
+de DXpedición, y en 6 m (FT8) a 50,323 MHz. Vea también
 menu:Ayuda[Comandos especiales de ratón].
 
 |*Botones VHF/UHF*
 |Sustituye los botones de HF por un juego de VHF/UHF/microondas (8 m a 24 GHz).
 Solo visible mientras *Botones de banda* está marcado.
+
+|*Show PSK Button*
+|Muestra un botón *PSK* junto a los demás botones de modo en las disposiciones estándar y
+widescreen (desactivado por defecto). Haga clic en él para PSK, o clic derecho para
+CW (vea <<CONVERSATIONAL_MODES>>). La disposición AL siempre tiene ocho botones
+de modo; los dos de la derecha son *JTTY* (clic derecho: RTTY) y *PSK*
+(clic derecho: CW), así que este elemento no cambia nada allí.
 
 |*Utilizar Modo Oscuro*
 |Cambia todas las ventanas a un tema oscuro. Hace más que una simple hoja de
@@ -192,8 +218,17 @@ estilo oscura: WS también ajusta algunos parámetros internos y usa una hoja de
 estilo optimizada para ello. Después, cambie los colores de resaltado en la
 pestaña de ajustes *Colores* a tonos pastel más suaves.
 
+|*Radio panel*
+|Abre la ventana de control de un FlexRadio con el equipo *FlexRadio
+(direct)*: slice, antena, potencia de transmisión, amplificador y acoplador, vea
+<<RADIO_PANEL_WS>>. Con otro equipo, la ventana lo indica.
+
 |*Indicativos en la cascada*
 |Submenú, vea más abajo.
+
+|*Escuchado por*
+|Una ventana con las estaciones que indican en PSK Reporter que le oyen, en directo,
+vea <<HEARD_BY>>.
 |===
 
 ==== Indicativos en la cascada
@@ -209,11 +244,18 @@ la frecuencia en la que se oyó cada estación.
 
 |*Mostrar indicativos decodificados*
 |Activa o desactiva las etiquetas de indicativos. Al desactivarlas se eliminan
-todas. Abrir un archivo `.wav` también las borra.
+todas. Abrir un archivo `.wav` también las borra. Activado por defecto.
+
+|*Máx. 10 decodificaciones*
+|Oculta las etiquetas en cuanto un período trae más de 10 decodificaciones, para que
+no tapen la cascada en una banda de FT8 con mucha actividad. Vuelven por sí
+mismas cuando cambia el modo o la banda; *Mostrar indicativos decodificados*
+sigue marcado mientras tanto. Desactivado por defecto.
 
 |*Mantener 1 período* ... *Mantener 5 períodos*
 |Cuánto tiempo permanece una etiqueta desde la última decodificación de la
-estación, en períodos de TX/RX (predeterminado 2). El mismo valor se puede fijar en la ventana Cascada.
+estación, en períodos de TX/RX (predeterminado 2). En los modos de teclado, que no tienen períodos,
+cada paso son 30 s. El mismo valor se puede fijar en la ventana Cascada.
 
 |*Tamaño de letra*
 |image:menu-View-Callsign_overlay-Callsign_font.png[Submenú Tamaño de letra] +
@@ -225,8 +267,160 @@ Cuánto se ve la cascada a través de las etiquetas: *Nada*, *Bajo*, *Medio* o *
 
 |*Posición*
 |image:menu-View-Callsign_overlay-Callsign_position.png[Submenú Posición] +
-*Parte superior de la cascada*, o *Parte inferior de la cascada (sobre el divisor)*
-para que las señales más recientes, arriba, queden descubiertas.
+*Parte superior de la cascada*; *Un poco más abajo* (por defecto), que deja visibles las señales más
+recientes, arriba; o *Parte inferior de la cascada (sobre el divisor)*.
+|===
+
+[[LOG_BOOK]]
+==== Libro de guardia
+
+menu:Ver[Libro de guardia] muestra los QSO de su log ADIF en una tabla: el archivo
+en el que registra WS (`wsjtx_log.adi`, o el log compartido con *Compartir log*, vea
+<<SETTINGS_REPORTING>>). Su ruta aparece arriba; *Abrir carpeta* abre la
+carpeta que lo contiene. Las ventanas *Log de Concurso* y *Log "Fox"* muestran otras
+listas; esta ventana es el log ADIF, todos los QSO de todos los modos. Si la ventana
+está abierta cuando WS se cierra, vuelve a abrirse en el siguiente arranque.
+
+[cols="2,5",options="header"]
+|===
+|Control |Qué hace
+
+|*Buscar*
+|Muestra los QSO que contienen todas las palabras escritas, en cualquier campo. Ejemplo:
+`DL 2m` encuentra los QSO con estaciones DL en 2 m.
+
+|*Todas las bandas*, *Todos los modos*
+|Muestran los QSO de una banda o de un modo (el submodo, p. ej. FT4 o Q65, cuando
+el QSO lo tiene).
+
+|Número de QSO
+|Los QSO mostrados, del total de QSO del log, y cuántos QSO del log son de hoy,
+según la fecha UTC del log: `56 de 1234 QSO, 12 hoy`.
+
+|*Estadísticas ...*
+|Recuentos de los QSO mostrados: hoy, este mes y este año (UTC), primer
+y último QSO, el mejor día, los días con QSO, y los distintos indicativos,
+locators (4 caracteres) y entidades DXCC trabajados; debajo, los QSO por banda y
+modo, con los indicativos, locators y entidades DXCC por banda. Elija una banda o un
+modo, o escriba en *Buscar*, para contar solo esos QSO.
+
+|Títulos de columna
+|Haga clic para ordenar; al principio el QSO más reciente está arriba. Clic derecho para
+mostrar u ocultar columnas (hora de fin, potencia, indicativo y locator de su estación y
+operador están ocultos al principio).
+
+|Doble clic en una celda, o kbd:[F2]
+|Cambia el valor. Las fechas se escriben `2026-12-20`, las horas (UTC) `10:15` o
+`10:15:30`, la frecuencia en MHz. Un valor erróneo se rechaza, con una nota
+debajo de la tabla.
+
+|*Todos los campos ...*
+|Todos los campos ADIF del QSO seleccionado, también los que no tienen columna (estado,
+satélite, campos de LoTW y QSL, etc.): cámbielos, añada otros o quítelos.
+
+|*Borrar* (o kbd:[Del])
+|Borra los QSO seleccionados, tras una pregunta.
+
+|*Importar ...*
+|Añade los QSO de archivos ADIF, p. ej. de otro programa de log. Con
+*Omitir duplicados* (activado al principio), se dejan fuera los QSO que ya están en el log
+(mismo indicativo, fecha, hora al minuto, banda y modo); desactivado, se importan todos
+los QSO del archivo. La nota debajo de la tabla cuenta ambos.
+
+|*Exportar ...*
+|Escribe los QSO seleccionados o, si no hay más de uno seleccionado, todos los QSO
+mostrados, en un archivo ADIF o en un archivo CSV para hojas de cálculo (las columnas
+mostradas, en el orden mostrado).
+
+|*Recargar*
+|Vuelve a leer el archivo de log; se pierden los cambios no guardados.
+
+|*Guardar*
+|Escribe los cambios en el archivo de log.
+|===
+
+Los cambios quedan en la ventana hasta que haga clic en *Guardar*; mientras tanto el título
+de la ventana lleva un `+*+`, y al cerrar la ventana se pregunta qué hacer. *Guardar*:
+
+* conserva los QSO registrados mientras tanto, por WS o por otra instancia de WS con
+  *Compartir log*; aparecen en la tabla a medida que se registran;
+* la primera vez, escribe una copia de seguridad del log junto a él, p. ej.
+  `wsjtx_log.adi.20261221-153012.bak`;
+* vuelve a escribir solo los QSO que usted cambió: todo lo demás del archivo queda
+  exactamente como estaba, también los campos que WS no conoce y el formato de los QSO
+  que vinieron de otros programas;
+* pregunta qué hacer si otro programa reescribió el log mientras tanto: sobrescribirlo
+  con lo que muestra la ventana, o volver a leerlo y descartar sus cambios.
+
+Después de guardar, WS vuelve a leer el log, de modo que los colores de "trabajado
+anteriormente" y las demás instancias de WS que comparten el log siguen sus cambios. Los QSO
+ya subidos a LoTW, QRZ.com u otros servicios no cambian allí.
+
+[[HEARD_BY]]
+==== Escuchado por
+
+menu:Ver[Escuchado por] abre una ventana con las estaciones que le decodificaron y
+lo reportaron a PSK Reporter. Los reportes llegan en directo, poco después de
+cada transmisión. WS solo escucha mientras la ventana está abierta, y necesita
+una conexión a Internet.
+
+La lista tiene una línea por receptor, banda y modo: hora, indicativo, locator,
+país, distancia, azimut, SNR y número de reportes. Haga clic en el título de una
+columna para ordenar. La línea sobre la lista cuenta los receptores, reportes y
+países, e indica la estación más lejana y la mejor SNR.
+
+[cols="2,5",options="header"]
+|===
+|Control |Qué hace
+
+|*Banda*, *Modo*
+|Muestran los reportes de una banda o un modo, o de todos.
+
+|*Últimos*
+|Muestra los receptores que le han reportado dentro de este tiempo (de 15 minutos a 6
+horas).
+
+|*Dist. mín.*
+|Muestra solo los receptores que están al menos a esta distancia. 0 = todos.
+
+|*Mapa*
+|Abre en su navegador web el mapa de PSK Reporter con las estaciones que le han oído
+en la última hora.
+
+|*Mini*
+|Una ventana pequeña: solo los recuentos, sin lista.
+
+|*Borrar*
+|Olvida los reportes recibidos hasta ahora.
+|===
+
+Con un indicativo en *Indicativo DX*, una barra de estado muestra cómo están las cosas con esa
+estación. Un campo se ilumina cuando se cumple su condición:
+
+[cols="2,5",options="header"]
+|===
+|Campo |Significado
+
+|*Llamando a* / *En QSO con*
+|La estación de *Indicativo DX*. Mientras llama CQ, se muestra en su lugar su mensaje CQ
+y los demás campos se ocultan.
+
+|*reporta*
+|La estación envía sus decodificaciones a PSK Reporter: ha reportado a alguien en los
+últimos 10 minutos. Si no lo hace, *me oyó* nunca puede encenderse, y eso
+no dice nada sobre si le oye o no.
+
+|*me oyó*
+|La estación ha reportado que le ha decodificado en los últimos 10 minutos, con la SNR.
+
+|*responde*
+|WS ha decodificado un mensaje de la estación dirigido a usted en los últimos 2 minutos.
+
+|*observada*
+|Otros han reportado que la estación está en el aire en los últimos 5 minutos, pero WS no
+ha decodificado que le responda. Tenga paciencia y siga llamando: puede que le esté
+respondiendo y usted aún no la copie. PSK Reporter no dice a quién
+está llamando.
 |===
 
 [[MENU_SAVE]]
@@ -247,6 +441,9 @@ menos una decodificación.
 
 |*Guardar todo*
 |Guarda el audio de todos los períodos.
+
+En JTTY, RTTY, PSK y CW un período dura 3 minutos; vea
+<<CONVERSATIONAL_MODES>>.
 
 |*Eliminar archivos guardados después de 30 días*
 |En cada inicio del programa, WS borra todos los archivos del directorio de
@@ -331,6 +528,9 @@ lo que necesitan conexión a Internet.
 |*Página de descarga de WS*
 |Abre la carpeta de descargas en SourceForge con todas las versiones e
 instaladores de WS. Consulte allí si hay una versión más reciente.
+
+|*H/V y varias instancias*
+|Abre la guía del usuario de WS por el capítulo <<HV_INSTANCES>>.
 
 |*Guía del usuario de WSJT-X*
 |La guía de usuario de WSJT-X (en línea), la referencia para los modos y los procedimientos de operación.

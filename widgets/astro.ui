@@ -73,6 +73,75 @@
           </widget>
          </item>
          <item>
+          <widget class="QRadioButton" name="rbOwnEchoCw">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The radio switches to CW mode (split) and you key it with a real Morse key. WS keeps updating the TX VFO with the Doppler-corrected frequency, so your own echo returns exactly onto your RX frequency.&lt;/p&gt;&lt;p&gt;Tune the RX dial for the DX station at whatever pitch you like.&lt;/p&gt;&lt;p&gt;On switching, the dial is compensated by the audio offset between USB or Data/Pkt mode and CW mode, so the actual frequency does not jump.&lt;/p&gt;&lt;p&gt;Split operation must be enabled (Settings | Radio), as for all Doppler tracking.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Own Echo (CW with radio)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_qsy">
+           <item>
+            <spacer name="horizontalSpacer_qsy_left">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_qsy">
+             <property name="text">
+              <string>Offset</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSpinBox" name="sbQsy">
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;CW offset for your transceiver, used by Own Echo (CW with radio).&lt;/p&gt;&lt;p&gt;While that mode is active, changes apply immediately, so you can dial in the value that keeps your frequency continuous when switching. Range -5000 to +5000 Hz, step 10 Hz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
+             <property name="suffix">
+              <string> Hz</string>
+             </property>
+             <property name="minimum">
+              <number>-5000</number>
+             </property>
+             <property name="maximum">
+              <number>5000</number>
+             </property>
+             <property name="singleStep">
+              <number>10</number>
+             </property>
+             <property name="value">
+              <number>0</number>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_qsy_right">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
           <widget class="QRadioButton" name="rbConstFreqOnMoon">
            <property name="toolTip">
             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Both stations correct for Doppler shift such that they would be heard on the moon at the sked frequency.&lt;/p&gt;&lt;p&gt;If the rig does not accept CAT QSY commands while transmitting a single correction is applied for the whole transmit period.&lt;/p&gt;&lt;p&gt;Use this option also for Echo mode.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>

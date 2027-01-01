@@ -161,6 +161,7 @@
 #include <QIntValidator>
 #include <QThread>
 #include <QTimer>
+#include <QUdpSocket>
 #include <QStandardPaths>
 #include <QFont>
 #include <QFontDialog>
@@ -197,6 +198,9 @@
 #include "item_delegates/MessageItemDelegate.hpp"
 #include "Transceiver/TransceiverFactory.hpp"
 #include "Transceiver/Transceiver.hpp"
+#include "Transceiver/FlexRadioTransceiver.hpp"
+#include "FlexDiscovery.h"
+#include "FlexPanelRelay.h"
 #include "models/Bands.hpp"
 #include "models/IARURegions.hpp"
 #include "models/Modes.hpp"
@@ -221,6 +225,10 @@
 #include "logbook/USStates.hpp"
 #include "widgets/LazyFillComboBox.hpp"
 #include "Network/FileDownload.hpp"
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QDateTime>
+#include <QUrl>
 #include "ui_Configuration.h"
 #include "moc_Configuration.cpp"
 #include "logbook/USStates.hpp" 
@@ -231,6 +239,19 @@ bool logischanged;
 QString log_directory;
 QString log_name;
 QString log_path_name;
+
+// The log that "Share logbook" uses unless another file is selected: the one
+// of the instance started without --rig-name (<data>/WS/wsjtx_log.adi), so a
+// station's instances log into the main log by default.
+static QString default_shared_log ()
+{
+  QString const app {QCoreApplication::applicationName ()};
+  int const i = app.indexOf (" - ");
+  QDir dir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
+  if (i > 0 && dir.dirName () == app && dir.cdUp ())
+    return QDir {dir.absoluteFilePath (app.left (i))}.absoluteFilePath ("wsjtx_log.adi");
+  return QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx_log.adi");
+}
 
 static void update_log_globals (QString const& full)
 {
@@ -352,6 +373,9 @@ namespace
           |DX                             # anyone else
         )
       )", QRegularExpression::CaseInsensitiveOption | QRegularExpression::ExtendedPatternSyntaxOption};
+
+  // where TCITransceiver connects when no TCI server is given
+  char const * const default_tci_server {"127.0.0.1:40001"};
 
   // Magic numbers for file validation
   constexpr quint32 qrg_magic {0xadbccbdb};
@@ -568,6 +592,7 @@ public:
   void transceiver_frequency (Frequency);
   void transceiver_tx_frequency (Frequency);
   void transceiver_mode (MODE);
+  void transceiver_cw_radio (bool);
   void transceiver_ptt (bool);
   void transceiver_audio (bool);
   void transceiver_tune (bool);
@@ -611,9 +636,12 @@ private:
   void initialize_models ();
   bool split_mode () const
   {
+    // the rig that is open, which Test CAT may have opened with settings
+    // not yet accepted (WSJT-X 3.3.0-beta11 01e8bd6d6)
+    auto const& params = rig_active_ ? opened_rig_params_ : rig_params_;
     return
-      (WSJT_RIG_NONE_CAN_SPLIT || !rig_is_dummy_) &&
-      (rig_params_.split_mode != TransceiverFactory::split_mode_none);
+      (WSJT_RIG_NONE_CAN_SPLIT || params.rig_name != TransceiverFactory::basic_transceiver_name_) &&
+      (params.split_mode != TransceiverFactory::split_mode_none);
   }
   void set_cached_mode ();
   bool open_rig (bool force = false);
@@ -622,6 +650,14 @@ private:
   TransceiverFactory::ParameterPack gather_rig_data ();
   void enumerate_rigs ();
   void set_rig_invariants ();
+  void set_serial_cat_port ();
+  // FlexRadio rig: the port box lists the radios found on the LAN
+  void set_flex_radio_port ();
+  void discover_flex_radios ();
+  QString flex_radio_from_port_box () const;
+  QString flex_port_with_slice (QString const& radio) const;
+  bool radio_audio () const {return (is_tci_ && tci_audio_) || is_flex_;}
+  QString radio_audio_name () const {return is_flex_ ? QStringLiteral ("FlexRadio audio") : QStringLiteral ("TCI audio");}
   bool validate ();
   void fill_port_combo_box (QComboBox *);
   Frequency apply_calibration (Frequency) const;
@@ -648,6 +684,7 @@ private:
   void insert_station ();
 
   Q_SLOT void on_logpath_select_pushButton_clicked();
+  Q_SLOT void on_cbShareLog_toggled (bool);
   Q_SLOT void on_font_push_button_clicked ();
   Q_SLOT void on_decoded_text_font_push_button_clicked ();
   Q_SLOT void on_PTT_port_combo_box_activated (int);
@@ -680,6 +717,7 @@ private:
   void error_during_CTY_download (QString const& reason);
   void after_callsign_states_downloaded();
   void error_during_callsign_states_download (QString const& reason);
+  void states_try_next_source ();
   void read_callsign_states_info();
   void after_CALL3_downloaded();
   void error_during_CALL3_download (QString const& reason);
@@ -726,6 +764,11 @@ private:
   Q_SLOT void on_cb_NCCC_Sprint_clicked (bool);
   void error_during_hamlib_download (QString const& reason);
   void after_hamlib_downloaded();
+  void hamlib_try_next_source ();
+  void hamlib_download_current_source ();
+  void hamlib_start_mirror_age_check (QString const& url);
+  void hamlib_mirror_age_check_done ();
+  void hamlib_report_failure ();
   void display_file_information();
   void check_visibility();
 
@@ -886,10 +929,14 @@ private:
   int voice_;
 
   TransceiverFactory::ParameterPack rig_params_;
-  TransceiverFactory::ParameterPack saved_rig_params_;
+  TransceiverFactory::ParameterPack presented_rig_params_; // as initialize_models () showed them
+  TransceiverFactory::ParameterPack opened_rig_params_;    // what the open rig was opened with
   TransceiverFactory::Capabilities::PortType last_port_type_;
   bool rig_is_dummy_;
   bool is_tci_;
+  bool is_flex_;
+  bool last_port_flex_;           // the port box was filled for the FlexRadio rig
+  QUdpSocket * flex_discovery_;   // listening for radios while the port box is shown
   bool rig_active_;
   bool have_rig_;
   bool rig_changed_;
@@ -903,7 +950,12 @@ private:
   // configuration fields that we publish
   QString my_callsign_;
   QString my_grid_;
-  QString my_log_;
+  QString my_log_;               // the log in use: own_log_ or shared_log_
+  QString own_log_;
+  QString shared_log_;
+  bool share_log_ {false};
+  QString dlg_own_log_;          // the two paths while the dialog is open
+  QString dlg_shared_log_;
   QString FD_exchange_;
   QString RTTY_exchange_;
   QString Contest_Name_;
@@ -994,6 +1046,7 @@ private:
   bool livecq_dest_custom_;
   QString livecq_other_url_;
   QString livecq_w3sz_app_id_;
+  QString livecq_rx_pol_;
   bool monitor_off_at_startup_;
   bool monitor_last_used_;
   bool log_as_RTTY_;
@@ -1065,6 +1118,7 @@ private:
   bool udpWindowRestore_;
   bool udpWSJTXCompatibilityMode_;
   DataMode data_mode_;
+  bool cw_radio_mode_ {false};  // "Own Echo (CW with radio)": rig stays in CW
   bool bLowSidelobes_;
   bool sortAlphabetically_;
   bool hideCARD_;
@@ -1105,7 +1159,25 @@ private:
   QAudioDeviceInfo next_audio_output_device_;
   AudioDevice::Channel audio_output_channel_;
   AudioDevice::Channel next_audio_output_channel_;
+  // One downloader per file type: a shared one kept every earlier
+  // complete/error handler connected (Hamlib rename after a CTY download).
   FileDownload cty_download;
+  FileDownload states_download_;
+  // Cascade of callsign_states.tsv download sources, tried in order (see
+  // on_callsign_states_download_button_clicked); no third fallback exists.
+  QStringList states_sources_;
+  QStringList states_errors_;        // failure reasons collected during the cascade
+  int states_source_index_ {0};
+  FileDownload call3_download_;
+  FileDownload hamlib_download_;
+  // Cascade of Hamlib DLL download sources, tried in order (see
+  // on_hamlib_download_button_clicked). The risse.flammenkamp.de mirror is
+  // only used if a HEAD request proves the DLL there is at most 7 days old.
+  QStringList hamlib_sources_;
+  QStringList hamlib_errors_;        // failure reasons collected during the cascade
+  int hamlib_source_index_ {0};
+  QNetworkReply *hamlib_agecheck_reply_ {nullptr};
+  QTimer *hamlib_agecheck_timer_ {nullptr};
   
   bool default_audio_input_device_selected_;
   bool default_audio_output_device_selected_;
@@ -1147,6 +1219,7 @@ bool Configuration::restart_tci () const {return m_->restart_tci_device_;}
 auto Configuration::type_2_msg_gen () const -> Type2MsgGen {return m_->type_2_msg_gen_;}
 QString Configuration::my_callsign () const {return m_->my_callsign_;}
 QString Configuration::my_log () const {return m_->my_log_;}
+bool Configuration::share_log () const {return m_->share_log_;}
 QFont Configuration::text_font () const {return m_->font_;}
 QFont Configuration::decoded_text_font () const {return m_->decoded_text_font_;}
 qint32 Configuration::id_interval () const {return m_->id_interval_;}
@@ -1172,6 +1245,7 @@ bool Configuration::livecq_enabled () const {return m_->livecq_enabled_;}
 // Program name reported to w3sz.com: "WSJTX", its tag there before the
 // re-branding, or "WS". Both fit that server's 5-character apptype column.
 QString Configuration::livecq_w3sz_app_id () const {return m_->livecq_w3sz_app_id_;}
+QString Configuration::livecq_rx_pol () const {return m_->livecq_rx_pol_;}
 
 // Enabled upload destinations, in a fixed order. The Official and Custom
 // entries receive CQ-family messages only (the caller applies that policy
@@ -1364,6 +1438,30 @@ void Configuration::set_adif_record_count (int count)
   m_->on_adif_log_loaded (count, QString{}, QString{});
 }
 
+void Configuration::flex_start_frequency (Frequency dial)
+{
+  FlexPanelRelay::instance ()->setStartHz (dial ? m_->apply_calibration (dial + m_->stations_.offset (dial)) : 0);
+}
+
+void Configuration::flex_slice (QString const& choice)
+{
+  QString const c = choice.startsWith ("tx@") ? QStringLiteral ("auto") : choice.trimmed ();
+  auto with = [&c] (QString const& port) {
+    QString const ip = port.section ('#', 0, 0).trimmed ();
+    return c.isEmpty () || c == "auto" ? ip : ip + '#' + c;
+  };
+  // the rig is open with it already: no reopen when Settings closes next
+  if (m_->rig_params_.rig_name == FlexRadioTransceiver::name)
+    {
+      m_->rig_params_.network_port = with (m_->rig_params_.network_port);
+      m_->presented_rig_params_.network_port = with (m_->presented_rig_params_.network_port);
+      if (m_->opened_rig_params_.rig_name == FlexRadioTransceiver::name)
+        m_->opened_rig_params_.network_port = with (m_->opened_rig_params_.network_port);
+      SettingsGroup g {m_->settings_, "Configuration"};
+      m_->settings_->setValue ("CATNetworkPort", m_->rig_params_.network_port);
+    }
+}
+
 void Configuration::enable_calibration (bool on)
 {
   auto target_frequency = m_->remove_calibration (m_->cached_rig_state_.frequency ()) - m_->current_offset_;
@@ -1384,6 +1482,16 @@ bool Configuration::is_dummy_rig () const
 bool Configuration::is_tci () const
 {
   return m_->is_tci_;
+}
+
+bool Configuration::is_flex () const
+{
+  return m_->is_flex_;
+}
+
+bool Configuration::radio_audio () const
+{
+  return m_->radio_audio ();
 }
 
 bool Configuration::transceiver_online ()
@@ -1419,6 +1527,12 @@ void Configuration::transceiver_mode (MODE mode)
 {
   LOG_TRACE (mode << ' ' << m_->cached_rig_state_);
   m_->transceiver_mode (mode);
+}
+
+void Configuration::transceiver_cw_radio (bool on)
+{
+  LOG_TRACE (on << ' ' << m_->cached_rig_state_);
+  m_->transceiver_cw_radio (on);
 }
 
 void Configuration::transceiver_ptt (bool on)
@@ -1999,6 +2113,9 @@ Configuration::impl::impl (Configuration * self, QNetworkAccessManager * network
   , last_port_type_ {TransceiverFactory::Capabilities::none}
   , rig_is_dummy_ {false}
   , is_tci_ {false}
+  , is_flex_ {false}
+  , last_port_flex_ {false}
+  , flex_discovery_ {nullptr}
   , rig_active_ {false}
   , have_rig_ {false}
   , rig_changed_ {false}
@@ -2353,6 +2470,10 @@ Configuration::impl::~impl ()
 
 void Configuration::impl::initialize_models ()
 {
+  // pending font choices start from the accepted fonts again (Cancel)
+  // (WSJT-X 3.3.0-beta11 307376562)
+  next_font_ = font_;
+  next_decoded_text_font_ = decoded_text_font_;
   next_audio_input_device_ = audio_input_device_;
   next_audio_input_channel_ = audio_input_channel_;
   next_audio_output_device_ = audio_output_device_;
@@ -2379,6 +2500,12 @@ void Configuration::impl::initialize_models ()
   ui_->callsign_line_edit->setText (my_callsign_);
   ui_->grid_line_edit->setText (my_grid_);
   ui_->use_dynamic_grid->setChecked(use_dynamic_grid_);
+  dlg_own_log_ = own_log_;
+  dlg_shared_log_ = shared_log_;
+  {
+    QSignalBlocker blocker {ui_->cbShareLog};
+    ui_->cbShareLog->setChecked (share_log_);
+  }
   ui_->logpath_lineEdit->setText(my_log_); 
   if (my_log_.isEmpty()) {
     my_log_ = {QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx_log.adi")};
@@ -2396,6 +2523,8 @@ void Configuration::impl::initialize_models ()
   ui_->sbBandwidth->setValue (RxBandwidth_);
   ui_->tci_audio_check_box->setChecked (tci_audio_);
   ui_->PTT_method_button_group->button (rig_params_.ptt_type)->setChecked (true);
+  ui_->share_rig_check_box->setChecked (rig_params_.share_rig);
+  ui_->share_rig_port_spin_box->setValue (rig_params_.share_rig_port);
   ui_->PWR_and_SWR_check_box->setChecked (PWR_and_SWR_);
   ui_->check_SWR_check_box->setChecked (check_SWR_);
   if (!ui_->PWR_and_SWR_check_box->isChecked()) ui_->check_SWR_check_box->setEnabled (false);
@@ -2416,6 +2545,7 @@ void Configuration::impl::initialize_models ()
   ui_->livecq_custom_check_box->setChecked (livecq_dest_custom_);
   ui_->livecq_other_url_line_edit->setText (livecq_other_url_);
   ui_->livecq_w3sz_id_combo_box->setCurrentText (livecq_w3sz_app_id_);
+  ui_->livecq_rx_pol_combo_box->setCurrentText (livecq_rx_pol_);
   ui_->livecq_w3sz_id_combo_box->setEnabled (livecq_dest_official_);
   ui_->monitor_off_check_box->setChecked (monitor_off_at_startup_);
   ui_->monitor_last_used_check_box->setChecked (monitor_last_used_);
@@ -2599,7 +2729,14 @@ void Configuration::impl::initialize_models ()
 
   check_visibility ();
 
+  // refill the CAT port field from the accepted settings: it kept an
+  // edited (or Test CAT) port when the port type did not change, so
+  // Cancel stayed on the test endpoint (WSJT-X restores it the same way)
+  last_port_type_ = TransceiverFactory::Capabilities::none;
   set_rig_invariants ();
+  // OK compares against this, so a port or poll default the controls
+  // show alone does not reopen the rig (WSJT-X 3.3.0-beta11 339b868d2)
+  presented_rig_params_ = gather_rig_data ();
 }
 
 void Configuration::impl::done (int r)
@@ -2623,10 +2760,14 @@ void Configuration::impl::read_settings ()
   my_callsign_ = settings_->value ("MyCall", QString {}).toString ();
   my_grid_ = settings_->value ("MyGrid", QString {}).toString ();
   if(settings_->value("MyLog", "").toString().isEmpty()){
-    my_log_ = {QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx_log.adi")};   
+    own_log_ = {QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx_log.adi")};   
   } else {
-     my_log_ = settings_->value("MyLog", "").toString();      
+     own_log_ = settings_->value("MyLog", "").toString();      
   }  
+  share_log_ = settings_->value ("ShareLog", false).toBool ();
+  shared_log_ = settings_->value ("SharedLog", "").toString ();
+  if (shared_log_.isEmpty ()) shared_log_ = default_shared_log ();
+  my_log_ = share_log_ ? shared_log_ : own_log_;
   update_log_globals (my_log_);
   FD_exchange_ = settings_->value ("Field_Day_Exchange",QString {}).toString ();
   RTTY_exchange_ = settings_->value ("RTTY_Exchange",QString {}).toString ();
@@ -2786,6 +2927,8 @@ void Configuration::impl::read_settings ()
   livecq_other_url_ = settings_->value ("LiveCQOtherUrl", "").toString ();
   livecq_w3sz_app_id_ = settings_->value ("LiveCQW3SZAppId", "WSJTX").toString ();
   if ("WS" != livecq_w3sz_app_id_) livecq_w3sz_app_id_ = "WSJTX";   // only the two known tags
+  livecq_rx_pol_ = settings_->value ("LiveCQRxPol", "--").toString ();
+  if ("H" != livecq_rx_pol_ && "V" != livecq_rx_pol_) livecq_rx_pol_ = "--";
   eqsl_username_ = settings_->value ("EQSLUser", "").toString ();
   eqsl_passwd_ = settings_->value ("EQSLPasswd", "").toString ();
   eqsl_nickname_ = settings_->value ("EQSLNick", "").toString ();
@@ -2868,7 +3011,9 @@ void Configuration::impl::read_settings ()
       }
   }
   if (!load_decode_highlighting_v2 (settings_, highlight_items)) {
-    highlight_items = settings_->value ("DecodeHighlighting", QVariant::fromValue (DecodeHighlightingModel::default_items ())).value<DecodeHighlightingModel::HighlightItems> ();
+    // Use the WS color scheme when no ini file has been imported.
+    // A scheme saved earlier (DecodeHighlighting_v2 above, or this legacy key) always wins.
+    highlight_items = settings_->value ("DecodeHighlighting", QVariant::fromValue (DecodeHighlightingModel::default_items2 ())).value<DecodeHighlightingModel::HighlightItems> ();
   }
   migrate_insert_us_state_highlights (highlight_items);
   if (!highlight_items.size ()) highlight_items = DecodeHighlightingModel::default_items ();
@@ -2889,9 +3034,12 @@ void Configuration::impl::read_settings ()
   report_in_comments_ = settings_->value("dBtoComments", false).toBool ();
   specOp_in_comments_ = settings_->value("specOptoComments", false).toBool ();
   rig_params_.rig_name = settings_->value ("Rig", TransceiverFactory::basic_transceiver_name_).toString ();
+  if (rig_params_.rig_name == "FlexRadio") rig_params_.rig_name = FlexRadioTransceiver::name;   // its name until 2026-11-26
   rig_is_dummy_ = TransceiverFactory::basic_transceiver_name_ == rig_params_.rig_name;
   is_tci_ = rig_params_.rig_name.startsWith("TCI Cli");
-  rig_params_.tci_port = settings_->value ("CATTCIPort","").toString ();
+  is_flex_ = rig_params_.rig_name == FlexRadioTransceiver::name;
+  rig_params_.tci_port = settings_->value ("CATTCIPort").toString ().trimmed ();
+  if (rig_params_.tci_port.isEmpty ()) rig_params_.tci_port = default_tci_server;
   rig_params_.network_port = settings_->value ("CATNetworkPort").toString ();
   rig_params_.usb_port = settings_->value ("CATUSBPort").toString ();
   rig_params_.serial_port = settings_->value ("CATSerialPort").toString ();
@@ -2910,7 +3058,10 @@ void Configuration::impl::read_settings ()
     TransceiverFactory::PTT_method_DTR == rig_params_.ptt_type
     || TransceiverFactory::PTT_method_RTS == rig_params_.ptt_type;
   enable_tx_inhibit_ = rig_params_.enable_tx_inhibit;
+  rig_params_.share_rig = settings_->value ("ShareRig", false).toBool ();
+  rig_params_.share_rig_port = settings_->value ("ShareRigPort", 4532).toInt ();
   data_mode_ = settings_->value ("DataMode", QVariant::fromValue (data_mode_none)).value<Configuration::DataMode> ();
+  if (is_flex_) data_mode_ = data_mode_data;   // FlexRadio (direct): the slice is always DIGU
   bLowSidelobes_ = settings_->value("LowSidelobes",true).toBool();
   prompt_to_log_ = settings_->value ("PromptToLog", false).toBool ();
   autoLog_ = settings_->value ("AutoLog", true).toBool ();
@@ -3015,11 +3166,6 @@ void Configuration::impl::read_settings ()
   voice_ = settings_->value ("Voice", 0).toInt ();
 
   read_voices();
-  // Reset Rig to None if TCI was selected but no IP address was specified
-  if (is_tci_ && settings_->value("CATTCIPort")=="") {
-    rig_params_.rig_name = "None";
-    if (rig_params_.ptt_type == TransceiverFactory::PTT_method_CAT) rig_params_.ptt_type = TransceiverFactory::PTT_method_VOX;
-  }
 #ifdef WIN32
   QTimer::singleShot (2500, [=] {display_file_information ();});
 #else
@@ -3040,7 +3186,7 @@ void Configuration::impl::find_audio_devices ()
   // retrieve audio input device
   //
   auto saved_name = settings_->value ("SoundInName").toString ();
-  if (is_tci_ && tci_audio_) saved_name = "TCI audio";  // TCI
+  if (radio_audio ()) saved_name = radio_audio_name ();  // TCI, FlexRadio
   if (next_audio_input_device_.deviceName () != saved_name || next_audio_input_device_.isNull ())
     {
       next_audio_input_device_ = find_audio_device (QAudio::AudioInput, ui_->sound_input_combo_box, saved_name);
@@ -3052,7 +3198,7 @@ void Configuration::impl::find_audio_devices ()
   // retrieve audio output device
   //
   saved_name = settings_->value("SoundOutName").toString();
-  if (is_tci_ && tci_audio_) saved_name = "TCI audio";  // TCI
+  if (radio_audio ()) saved_name = radio_audio_name ();  // TCI, FlexRadio
   if (next_audio_output_device_.deviceName () != saved_name || next_audio_output_device_.isNull ())
     {
       next_audio_output_device_ = find_audio_device (QAudio::AudioOutput, ui_->sound_output_combo_box, saved_name);
@@ -3067,7 +3213,9 @@ void Configuration::impl::write_settings ()
   SettingsGroup g {settings_, "Configuration"};
   settings_->setValue ("MyCall", my_callsign_);
   settings_->setValue ("MyGrid", my_grid_);
-  settings_->setValue ("MyLog", my_log_);
+  settings_->setValue ("MyLog", own_log_);
+  settings_->setValue ("ShareLog", share_log_);
+  settings_->setValue ("SharedLog", shared_log_);
   settings_->setValue ("Field_Day_Exchange", FD_exchange_);
   settings_->setValue ("RTTY_Exchange", RTTY_exchange_);
   settings_->setValue ("Contest_Name", Contest_Name_);
@@ -3132,21 +3280,23 @@ void Configuration::impl::write_settings ()
   settings_->setValue ("CATTCIPort", rig_params_.tci_port);
   settings_->setValue ("PTTMethod", QVariant::fromValue (rig_params_.ptt_type));
   settings_->setValue ("PTTport", rig_params_.ptt_port);
+  settings_->setValue ("ShareRig", rig_params_.share_rig);
+  settings_->setValue ("ShareRigPort", rig_params_.share_rig_port);
   settings_->setValue ("SaveDir", save_directory_.absolutePath ());
   settings_->setValue ("AzElDir", azel_directory_.absolutePath ());
   if (!audio_input_device_.isNull ()) {
       settings_->setValue ("SoundInName", audio_input_device_.deviceName ());
       settings_->setValue ("AudioInputChannel", AudioDevice::toString (audio_input_channel_));
-  } else if (is_tci_ && tci_audio_) {
-    settings_->setValue ("SoundInName", "TCI audio");
-    settings_->setValue ("AudioInputChannel", "TCI audio");
+  } else if (radio_audio ()) {
+    settings_->setValue ("SoundInName", radio_audio_name ());
+    settings_->setValue ("AudioInputChannel", radio_audio_name ());
   }
   if (!audio_output_device_.isNull ()) {
     settings_->setValue ("SoundOutName", audio_output_device_.deviceName ());
     settings_->setValue ("AudioOutputChannel", AudioDevice::toString (audio_output_channel_));
-  } else if (is_tci_ && tci_audio_) {
-    settings_->setValue ("SoundOutName", "TCI audio");
-    settings_->setValue ("AudioOutputChannel", "TCI audio");
+  } else if (radio_audio ()) {
+    settings_->setValue ("SoundOutName", radio_audio_name ());
+    settings_->setValue ("AudioOutputChannel", radio_audio_name ());
   }
   settings_->setValue ("Type2MsgGen", QVariant::fromValue (type_2_msg_gen_));
   settings_->setValue ("MonitorOFF", monitor_off_at_startup_);
@@ -3159,6 +3309,7 @@ void Configuration::impl::write_settings ()
   settings_->setValue ("LiveCQDestCustom", livecq_dest_custom_);
   settings_->setValue ("LiveCQOtherUrl", livecq_other_url_);
   settings_->setValue ("LiveCQW3SZAppId", livecq_w3sz_app_id_);
+  settings_->setValue ("LiveCQRxPol", livecq_rx_pol_);
   settings_->setValue ("EQSLSend", send_to_eqsl_);
   settings_->setValue ("EQSLUser", eqsl_username_);
   settings_->setValue ("EQSLPasswd", eqsl_passwd_);
@@ -3327,10 +3478,17 @@ void Configuration::impl::set_rig_invariants ()
   auto is_hw_handshake = ui_->CAT_handshake_group_box->isEnabled ()
     && TransceiverFactory::handshake_hardware == static_cast<TransceiverFactory::Handshake> (ui_->CAT_handshake_button_group->checkedId ());
   is_tci_ = ui_->rig_combo_box->currentText().startsWith("TCI Cli");
+  is_flex_ = rig == FlexRadioTransceiver::name;
   ui_->tci_audio_check_box->setVisible(is_tci_);
   ui_->TCI_spin_box->setVisible(is_tci_);
 //  ui_->refresh_push_button->setVisible(is_tci_);
-  if (is_tci_ && tci_audio_) {
+  if (is_flex_ && !ui_->PTT_CAT_radio_button->isChecked ())
+    {
+      // FlexRadio: PTT is the radio's, always (SUPER simple: nothing to pick)
+      ui_->PTT_CAT_radio_button->setChecked (true);
+      ptt_method = TransceiverFactory::PTT_method_CAT;
+    }
+  if (radio_audio ()) {
     find_audio_devices ();
     ui_->sound_input_channel_combo_box->setCurrentIndex (0);
     ui_->sound_output_channel_combo_box->setCurrentIndex (0);
@@ -3346,12 +3504,15 @@ void Configuration::impl::set_rig_invariants ()
 
   // only enable CAT option if transceiver has CAT PTT
   ui_->PTT_CAT_radio_button->setEnabled (CAT_PTT_enabled);
-  ui_->PTT_VOX_radio_button->setEnabled (!is_tci_);
-  ui_->PTT_DTR_radio_button->setEnabled (!is_tci_);
+  ui_->PTT_VOX_radio_button->setEnabled (!is_tci_ && !is_flex_);
+  ui_->PTT_DTR_radio_button->setEnabled (!is_tci_ && !is_flex_);
 
   auto enable_ptt_port = TransceiverFactory::PTT_method_CAT != ptt_method && TransceiverFactory::PTT_method_VOX != ptt_method;
   ui_->PTT_port_combo_box->setEnabled (enable_ptt_port);
   ui_->PTT_port_label->setEnabled (enable_ptt_port);
+  // N6NU: only rigs that Hamlib drives directly can be shared
+  ui_->share_rig_check_box->setEnabled (transceiver_factory_.can_share_rig (rig));
+  ui_->share_rig_port_spin_box->setEnabled (transceiver_factory_.can_share_rig (rig));
 
   if (CAT_indirect_serial_PTT)
     {
@@ -3367,7 +3528,7 @@ void Configuration::impl::set_rig_invariants ()
           ui_->PTT_port_combo_box->setCurrentIndex (ui_->PTT_port_combo_box->currentIndex () - 1);
         }
     }
-  ui_->PTT_RTS_radio_button->setEnabled (!((is_serial_CAT && ptt_port == cat_port && is_hw_handshake) || is_tci_));
+  ui_->PTT_RTS_radio_button->setEnabled (!((is_serial_CAT && ptt_port == cat_port && is_hw_handshake) || is_tci_ || is_flex_));
 
   if (TransceiverFactory::basic_transceiver_name_ == rig)
     {
@@ -3379,6 +3540,14 @@ void Configuration::impl::set_rig_invariants ()
       ui_->test_PTT_push_button->setEnabled (TransceiverFactory::PTT_method_DTR == ptt_method
                                              || TransceiverFactory::PTT_method_RTS == ptt_method);
       ui_->TX_audio_source_group_box->setEnabled (false);
+      // OK reads the serial CAT field for None too: leaving a TCI, network
+      // or USB rig, put the serial port back, or that address became
+      // CATSerialPort (WSJT-X 3.3.0-beta11 38ac914d9)
+      if (last_port_type_ != TransceiverFactory::Capabilities::serial)
+        {
+          last_port_type_ = TransceiverFactory::Capabilities::serial;
+          set_serial_cat_port ();
+        }
       ui_->PWR_and_SWR_check_box->setChecked (false);
       ui_->PWR_and_SWR_check_box->setEnabled (false);
       ui_->check_SWR_check_box->setChecked (false);
@@ -3403,25 +3572,19 @@ void Configuration::impl::set_rig_invariants ()
       ui_->test_CAT_push_button->setEnabled (true);
       ui_->test_PTT_push_button->setEnabled (false);
       ui_->TX_audio_source_group_box->setEnabled (transceiver_factory_.has_CAT_PTT_mic_data (rig) && TransceiverFactory::PTT_method_CAT == ptt_method);
-      if (port_type != last_port_type_)
+      if (port_type != last_port_type_ || is_flex_ != last_port_flex_)
         {
           last_port_type_ = port_type;
+          last_port_flex_ = is_flex_;
           switch (port_type)
             {
             case TransceiverFactory::Capabilities::serial:
-              fill_port_combo_box (ui_->CAT_port_combo_box);
-              ui_->CAT_port_combo_box->setCurrentText (rig_params_.serial_port);
-              if (ui_->CAT_port_combo_box->currentText ().isEmpty () && ui_->CAT_port_combo_box->count ())
-                {
-                  ui_->CAT_port_combo_box->setCurrentText (ui_->CAT_port_combo_box->itemText (0));
-                }
-              ui_->CAT_port_label->setText (tr ("Serial Port:"));
-              ui_->CAT_port_combo_box->setToolTip (tr ("Serial port used for CAT control"));
-              ui_->CAT_port_combo_box->setEnabled (true);
+              set_serial_cat_port ();
               break;
 
             case TransceiverFactory::Capabilities::tci:
               ui_->CAT_port_combo_box->clear ();
+              ui_->CAT_port_combo_box->addItem (default_tci_server);   // WS does not search for servers
               ui_->CAT_port_combo_box->setCurrentText (rig_params_.tci_port);
               ui_->CAT_port_label->setText (tr ("TCI Server:"));
               ui_->CAT_port_combo_box->setToolTip (tr ("Optional hostname and port of TCI service.\n"
@@ -3435,6 +3598,11 @@ void Configuration::impl::set_rig_invariants ()
 
             case TransceiverFactory::Capabilities::network:
               ui_->CAT_port_combo_box->clear ();
+              if (is_flex_)
+                {
+                  set_flex_radio_port ();
+                  break;
+                }
               ui_->CAT_port_combo_box->setCurrentText (rig_params_.network_port);
               ui_->CAT_port_label->setText (tr ("Network Server:"));
               ui_->CAT_port_combo_box->setToolTip (tr ("Optional hostname and port of network service.\n"
@@ -3476,8 +3644,21 @@ void Configuration::impl::set_rig_invariants ()
     }
   ui_->mode_group_box->setEnabled (WSJT_RIG_NONE_CAN_SPLIT
                                    || TransceiverFactory::basic_transceiver_name_ != rig);
+  if (is_flex_)
+    {
+      // FlexRadio (direct): WS's modes are all audio on a DIGU slice (also
+      // JTTY/RTTY/PSK31/CW, as tones) - nothing to choose
+      ui_->mode_data_radio_button->setChecked (true);
+      ui_->mode_group_box->setEnabled (false);
+    }
   ui_->split_operation_group_box->setEnabled (WSJT_RIG_NONE_CAN_SPLIT
                                               || TransceiverFactory::basic_transceiver_name_ != rig);
+  // FlexRadio: one slice, no rig split; Fake It retunes it for TX
+  ui_->split_rig_radio_button->setEnabled (!is_flex_);
+  if (is_flex_ && ui_->split_rig_radio_button->isChecked ())
+    {
+      ui_->split_emulate_radio_button->setChecked (true);
+    }
 }
 
 bool Configuration::impl::validate ()
@@ -3555,9 +3736,6 @@ int Configuration::impl::exec ()
   next_macros_.setStringList (macros_.stringList ());
 
   have_rig_ = rig_active_;	// record that we started with a rig open
-  saved_rig_params_ = rig_params_; // used to detect changes that
-                                   // require the Transceiver to be
-                                   // re-opened
   rig_changed_ = false;
 
   initialize_models ();
@@ -3578,14 +3756,16 @@ TransceiverFactory::ParameterPack Configuration::impl::gather_rig_data ()
   switch (transceiver_factory_.CAT_port_type (result.rig_name))
     {
     case TransceiverFactory::Capabilities::tci:
-      result.tci_port = ui_->CAT_port_combo_box->currentText ();
+      result.tci_port = ui_->CAT_port_combo_box->currentText ().trimmed ();
+      if (result.tci_port.isEmpty ()) result.tci_port = default_tci_server;
       result.network_port = rig_params_.network_port;
       result.usb_port = rig_params_.usb_port;
       result.serial_port = rig_params_.serial_port;
       break;
 
     case TransceiverFactory::Capabilities::network:
-      result.network_port = ui_->CAT_port_combo_box->currentText ();
+      result.network_port = result.rig_name == FlexRadioTransceiver::name
+        ? flex_port_with_slice (flex_radio_from_port_box ()) : ui_->CAT_port_combo_box->currentText ();
       result.tci_port = rig_params_.tci_port;
       result.usb_port = rig_params_.usb_port;
       result.serial_port = rig_params_.serial_port;
@@ -3624,6 +3804,8 @@ TransceiverFactory::ParameterPack Configuration::impl::gather_rig_data ()
     || TransceiverFactory::PTT_method_RTS == result.ptt_type;
   result.audio_source = static_cast<TransceiverFactory::TXAudioSource> (ui_->TX_audio_source_button_group->checkedId ());
   result.split_mode = static_cast<TransceiverFactory::SplitMode> (ui_->split_mode_button_group->checkedId ());
+  result.share_rig = ui_->share_rig_check_box->isChecked ();
+  result.share_rig_port = ui_->share_rig_port_spin_box->value ();
   return result;
 }
 
@@ -3641,8 +3823,12 @@ void Configuration::impl::accept ()
   auto temp_rig_params = gather_rig_data ();
 
   // open_rig() uses values from models so we use it to validate the
-  // Transceiver settings before agreeing to accept the configuration
-  if (temp_rig_params != rig_params_ && !open_rig ())
+  // Transceiver settings before agreeing to accept the configuration.
+  // Compare against the open rig, or offline against what the dialog
+  // showed: OK after unrelated changes keeps the rig connection
+  // (WSJT-X 3.3.0-beta11 339b868d2)
+  if (temp_rig_params != (rig_active_ ? opened_rig_params_ : presented_rig_params_)
+      && !open_rig ())
     {
       return;			// not accepting
     }
@@ -3678,6 +3864,7 @@ void Configuration::impl::accept ()
                                  // related configuration parameters
   rig_is_dummy_ = TransceiverFactory::basic_transceiver_name_ == rig_params_.rig_name;
   is_tci_ = rig_params_.rig_name.startsWith("TCI Cli");
+  is_flex_ = rig_params_.rig_name == FlexRadioTransceiver::name;
   // Check to see whether SoundInThread must be restarted,
   // and save user parameters.
   {
@@ -3738,7 +3925,12 @@ void Configuration::impl::accept ()
   my_callsign_ = ui_->callsign_line_edit->text ();
   my_grid_ = ui_->grid_line_edit->text ();
   {
-    QString const new_log = ui_->logpath_lineEdit->text ().trimmed ();
+    QString const text = ui_->logpath_lineEdit->text ().trimmed ();
+    share_log_ = ui_->cbShareLog->isChecked ();
+    if (!text.isEmpty ()) (share_log_ ? dlg_shared_log_ : dlg_own_log_) = text;
+    if (!dlg_own_log_.isEmpty ()) own_log_ = dlg_own_log_;
+    if (!dlg_shared_log_.isEmpty ()) shared_log_ = dlg_shared_log_;
+    QString const new_log = share_log_ ? shared_log_ : own_log_;
     if (!new_log.isEmpty () && new_log != my_log_)
       {
         my_log_ = new_log;
@@ -3806,6 +3998,7 @@ void Configuration::impl::accept ()
   livecq_dest_custom_ = ui_->livecq_custom_check_box->isChecked ();
   livecq_other_url_ = ui_->livecq_other_url_line_edit->text ().trimmed ();
   livecq_w3sz_app_id_ = ui_->livecq_w3sz_id_combo_box->currentText ();
+  livecq_rx_pol_ = ui_->livecq_rx_pol_combo_box->currentText ();
   eqsl_username_ = ui_->eqsluser_edit->text ();
   eqsl_passwd_ = ui_->eqslpasswd_edit->text ();
   eqsl_nickname_ = ui_->eqslnick_edit->text ();
@@ -4086,9 +4279,24 @@ void Configuration::impl::on_logpath_select_pushButton_clicked()
     }
 }
 
+// "Share logbook" shows (and on OK uses) the shared log, unchecked the
+// instance's own log again; each keeps what was typed or selected for it.
+void Configuration::impl::on_cbShareLog_toggled (bool checked)
+{
+  QString const text = ui_->logpath_lineEdit->text ().trimmed ();
+  if (!text.isEmpty ()) (checked ? dlg_own_log_ : dlg_shared_log_) = text;
+  ui_->logpath_lineEdit->setText (checked ? dlg_shared_log_ : dlg_own_log_);
+}
+
 void Configuration::impl::on_font_push_button_clicked ()
 {
+#if defined (Q_OS_MACOS)
+  // macOS 28: the native font panel shows no OK and Cancel (KO3F
+  // 2026-11-22); Qt's own dialog has them
+  next_font_ = QFontDialog::getFont (0, next_font_, this, QString {}, QFontDialog::DontUseNativeDialog);
+#else
   next_font_ = QFontDialog::getFont (0, next_font_, this);
+#endif
 }
 
 void Configuration::impl::on_reset_highlighting_to_defaults_push_button_clicked (bool /*checked*/)
@@ -4131,7 +4339,7 @@ void Configuration::impl::on_CTY_download_button_clicked (bool /*clicked*/)
   ui_->CTY_download_button->setEnabled (false); // disable button until download is complete
   QDir dataPath {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
   cty_download.configure(network_manager_,
-                         "http://www.country-files.com/bigcty/cty.dat",
+                         "https://www.country-files.com/bigcty/cty.dat",
                          dataPath.absoluteFilePath("cty.dat"),
                          "WS CTY Downloader");
 
@@ -4164,24 +4372,51 @@ void Configuration::impl::after_CTY_downloaded ()
 void Configuration::impl::on_callsign_states_download_button_clicked (bool /*clicked*/)
 {
   ui_->callsign_states_download_button->setEnabled (false); // disable button until download is complete
-  QDir dataPath {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
-  cty_download.configure(network_manager_,
-//                         "https://timstools.com/ae5tc/callsign_lookup/states.php?format=tsv",
-                         "http://dr-risse-consulting.de/hamlib/callsign_states.tsv",
-                         dataPath.absoluteFilePath("callsign_states.tsv"),
-                         "Downloading US Callsign States database");
-
-  connect (&cty_download, &FileDownload::complete, this, &Configuration::impl::after_callsign_states_downloaded, Qt::UniqueConnection);
-  connect (&cty_download, &FileDownload::error, this, &Configuration::impl::error_during_callsign_states_download, Qt::UniqueConnection);
-  cty_download.start_download();
+  // Cascaded download sources, tried in order:
+  // 1. dr-risse-consulting.de - DG2YCB server, expected to disappear mid-2027.
+  // 2. risse.flammenkamp.de - second DG2YCB server; there is no third
+  //    fallback for this file, and no age check.
+  states_sources_.clear ();
+  states_sources_
+    << "http://dr-risse-consulting.de/hamlib/callsign_states.tsv"
+    << "https://risse.flammenkamp.de/hamlib/callsign_states.tsv";
+  states_errors_.clear ();
+  states_source_index_ = 0;
+  connect (&states_download_, &FileDownload::complete, this, &Configuration::impl::after_callsign_states_downloaded, Qt::UniqueConnection);
+  connect (&states_download_, &FileDownload::error, this, &Configuration::impl::error_during_callsign_states_download, Qt::UniqueConnection);
   ui_->callsign_states_label->setText("Downloading ...");
+  states_try_next_source ();
+}
+
+// Starts the next source of the states_sources_ cascade. No age check here,
+// and no source behind the second one - when both fail, report the collected
+// failures and restore the UI.
+void Configuration::impl::states_try_next_source ()
+{
+  if (states_source_index_ >= states_sources_.size ()) {
+    MessageBox::warning_message (this, tr ("Error Downloading Callsign States"), states_errors_.join ("\n"));
+    ui_->callsign_states_download_button->setEnabled (true);
+    read_callsign_states_info();
+    return;
+  }
+  QDir dataPath {QStandardPaths::writableLocation (QStandardPaths::DataLocation)};
+  QString const url = states_sources_.at (states_source_index_);
+  ui_->callsign_states_label->setText (tr ("Downloading from %1 ...").arg (QUrl {url}.host ()));
+  states_download_.configure(network_manager_,
+                             url,
+                             dataPath.absoluteFilePath("callsign_states.tsv"),
+                             "Downloading US Callsign States database");
+  states_download_.start_download();
 }
 
 void Configuration::impl::error_during_callsign_states_download (QString const& reason)
 {
-  MessageBox::warning_message (this, tr ("Error Downloading Callsign States"), reason);
-  ui_->callsign_states_download_button->setEnabled (true);
-  read_callsign_states_info();
+  states_errors_ << reason;
+  ++states_source_index_;
+  // Deferred: we are inside FileDownload's error signal. Starting the next
+  // download here would let the failed reply's finished() act on the new one.
+  // Reports the failure itself when exhausted.
+  QTimer::singleShot (0, this, [this] { states_try_next_source (); });
 }
 
 void Configuration::impl::after_callsign_states_downloaded()
@@ -4233,15 +4468,15 @@ void Configuration::impl::on_CALL3_download_button_clicked (bool /*clicked*/)
   if (g.exists()) QFile::rename(dataPath.absolutePath() + "/" + "CALL3_backup.TXT", dataPath.absolutePath() + "/" + "CALL3_backup.tmp");
   QFile f {dataPath.absolutePath() + "/" + "CALL3.TXT"};
   if (f.exists()) QFile::rename(dataPath.absolutePath() + "/" + "CALL3.TXT", dataPath.absolutePath() + "/" + "CALL3_backup.TXT");
-  cty_download.configure(network_manager_,
+  call3_download_.configure(network_manager_,
                          "https://wsjt-x-improved.sourceforge.io/CALL3.TXT",
                          dataPath.absoluteFilePath("CALL3.TXT"),
                          "Downloading latest CALL3.TXT file");
 
   // set up CALL3.TXT file fetching
-  connect (&cty_download, &FileDownload::complete, this, &Configuration::impl::after_CALL3_downloaded, Qt::UniqueConnection);
-  connect (&cty_download, &FileDownload::error, this, &Configuration::impl::error_during_CALL3_download, Qt::UniqueConnection);
-  cty_download.start_download();
+  connect (&call3_download_, &FileDownload::complete, this, &Configuration::impl::after_CALL3_downloaded, Qt::UniqueConnection);
+  connect (&call3_download_, &FileDownload::error, this, &Configuration::impl::error_during_CALL3_download, Qt::UniqueConnection);
+  call3_download_.start_download();
   ui_->CALL3_file_label->setText("Downloading ...");
 }
 
@@ -4253,15 +4488,15 @@ void Configuration::impl::on_CALL3_EME_download_button_clicked (bool /*clicked*/
   if (g.exists()) QFile::rename(dataPath.absolutePath() + "/" + "CALL3_backup.TXT", dataPath.absolutePath() + "/" + "CALL3_backup.tmp");
   QFile f {dataPath.absolutePath() + "/" + "CALL3.TXT"};
   if (f.exists()) QFile::rename(dataPath.absolutePath() + "/" + "CALL3.TXT", dataPath.absolutePath() + "/" + "CALL3_backup.TXT");
-  cty_download.configure(network_manager_,
+  call3_download_.configure(network_manager_,
                          "https://wsjt-x-improved.sourceforge.io/CALL3_EME.TXT",
                          dataPath.absoluteFilePath("CALL3.TXT"),
                          "Downloading latest CALL3.TXT file");
 
   // set up CALL3.TXT file fetching
-  connect (&cty_download, &FileDownload::complete, this, &Configuration::impl::after_CALL3_downloaded, Qt::UniqueConnection);
-  connect (&cty_download, &FileDownload::error, this, &Configuration::impl::error_during_CALL3_download, Qt::UniqueConnection);
-  cty_download.start_download();
+  connect (&call3_download_, &FileDownload::complete, this, &Configuration::impl::after_CALL3_downloaded, Qt::UniqueConnection);
+  connect (&call3_download_, &FileDownload::error, this, &Configuration::impl::error_during_CALL3_download, Qt::UniqueConnection);
+  call3_download_.start_download();
   ui_->CALL3_file_label->setText("Downloading ...");
 }
 
@@ -4327,9 +4562,12 @@ void Configuration::impl::on_LotW_CSV_fetch_push_button_clicked (bool /*checked*
 
 void Configuration::impl::on_decoded_text_font_push_button_clicked ()
 {
-  next_decoded_text_font_ = QFontDialog::getFont (0, decoded_text_font_ , this
+  next_decoded_text_font_ = QFontDialog::getFont (0, next_decoded_text_font_ , this
                                                   , tr ("WS Decoded Text Font Chooser")
                                                   , QFontDialog::MonospacedFonts
+#if defined (Q_OS_MACOS)
+                                                  | QFontDialog::DontUseNativeDialog  // see on_font_push_button_clicked
+#endif
                                                   );
 }
 
@@ -4349,24 +4587,30 @@ void Configuration::impl::on_hamlib_download_button_clicked (bool /*clicked*/)
   if (f2.exists()) f2.remove();
   ui_->hamlib_download_button->setEnabled (false);
   ui_->revert_update_button->setEnabled (false);
-  if (ui_->rbHamlib32->isChecked()) {
-    cty_download.configure(network_manager_,
-//                           "https://hamlib.sourceforge.net/snapshots-4.7/dll32/libhamlib-4.dll",  // new hamlib 4.7 download location
-                           ("http://dr-risse-consulting.de/hamlib/dll32/" + hamlib_dll_basename + ".dll"),  // hamlib mirror DG2YCB
-                           dataPath.absoluteFilePath(hamlib_dll_basename + "_new.dll"),
-                           "Downloading latest Hamlib DLL file");
-  } else {
-    cty_download.configure(network_manager_,
-//                           "https://hamlib.sourceforge.net/snapshots-4.7/dll64/libhamlib-4.dll",  // new hamlib 4.7 download location
-                           ("http://dr-risse-consulting.de/hamlib/dll64/" + hamlib_dll_basename + ".dll"),  // hamlib mirror DG2YCB
-                           dataPath.absoluteFilePath(hamlib_dll_basename + "_new.dll"),
-                           "Downloading latest Hamlib DLL file");
-  }
-  connect (&cty_download, &FileDownload::complete, this, &Configuration::impl::after_hamlib_downloaded, Qt::UniqueConnection);
-  connect (&cty_download, &FileDownload::error, this, &Configuration::impl::error_during_hamlib_download, Qt::UniqueConnection);
+  // Cascaded download sources, tried in order:
+  // 1. dr-risse-consulting.de - DG2YCB mirror, all four DLLs, but the server
+  //    is expected to disappear around mid-2027.
+  // 2. risse.flammenkamp.de - second DG2YCB mirror, all four DLLs; only used
+  //    if a HEAD request proves the DLL there is at most 7 days old (otherwise
+  //    it may be stale). If the age cannot be determined, skip this mirror.
+  // 3. hamlib.sourceforge.net - official location, slow; for Hamlib 5 the DLL
+  //    does not exist there yet, but snapshots/ is expected to provide it.
+  QString const bits = ui_->rbHamlib32->isChecked() ? "dll32" : "dll64";
+  QString const filename = hamlib_dll_basename + ".dll";
+  hamlib_sources_.clear ();
+  hamlib_sources_
+    << "http://dr-risse-consulting.de/hamlib/" + bits + "/" + filename
+    << "https://risse.flammenkamp.de/hamlib/" + bits + "/" + filename
+    << (hamlib_dll_basename == "libhamlib-5"
+          ? "https://hamlib.sourceforge.net/snapshots/" + bits + "/" + filename
+          : "https://hamlib.sourceforge.net/snapshots-4.7/" + bits + "/" + filename);
+  hamlib_errors_.clear ();
+  hamlib_source_index_ = 0;
+  connect (&hamlib_download_, &FileDownload::complete, this, &Configuration::impl::after_hamlib_downloaded, Qt::UniqueConnection);
+  connect (&hamlib_download_, &FileDownload::error, this, &Configuration::impl::error_during_hamlib_download, Qt::UniqueConnection);
   ui_->in_use->setText("Downloading ...");
 
-  cty_download.start_download();
+  hamlib_try_next_source ();
 #else
   MessageBox::warning_message (this, tr ("Hamlib update only available on Windows."));
 #endif
@@ -4374,13 +4618,96 @@ void Configuration::impl::on_hamlib_download_button_clicked (bool /*clicked*/)
 
 void Configuration::impl::error_during_hamlib_download (QString const& reason)
 {
+  hamlib_errors_ << reason;
+  ++hamlib_source_index_;
+  // deferred, see error_during_callsign_states_download
+  QTimer::singleShot (0, this, [this] { hamlib_try_next_source (); });
+}
+
+// Starts the next source of the hamlib_sources_ cascade. The
+// risse.flammenkamp.de mirror is only downloaded after the age check has
+// proven that the DLL there is at most 7 days old; if the age cannot be
+// determined, the mirror is skipped.
+void Configuration::impl::hamlib_try_next_source ()
+{
+  if (hamlib_source_index_ >= hamlib_sources_.size ()) {
+    hamlib_report_failure ();
+    return;
+  }
+  QString const url = hamlib_sources_.at (hamlib_source_index_);
+  if (QUrl {url}.host () == QLatin1String {"risse.flammenkamp.de"}) {
+    hamlib_start_mirror_age_check (url);
+    return;                     // asynchronous - continue in hamlib_mirror_age_check_done
+  }
+  hamlib_download_current_source ();
+}
+
+void Configuration::impl::hamlib_download_current_source ()
+{
   QDir dataPath = QCoreApplication::applicationDirPath();
-  MessageBox::warning_message (this, tr ("Error loading Hamlib DLL file"), reason);
+  QString const url = hamlib_sources_.at (hamlib_source_index_);
+  ui_->in_use->setText (tr ("Downloading from %1 ...").arg (QUrl {url}.host ()));
+  hamlib_download_.configure (network_manager_,
+                              url,
+                              dataPath.absoluteFilePath (hamlib_dll_basename + "_new.dll"),
+                              "Downloading latest Hamlib DLL file");
+  hamlib_download_.start_download();
+}
+
+// HEAD request against the risse.flammenkamp.de mirror: the DLL is only
+// downloaded if its Last-Modified date is at most 7 days old. If the date is
+// missing, cannot be parsed, or the request fails, the mirror is skipped
+// (age not provable -> possibly stale).
+void Configuration::impl::hamlib_start_mirror_age_check (QString const& url)
+{
+  if (!hamlib_agecheck_timer_) {
+    hamlib_agecheck_timer_ = new QTimer {this};
+    hamlib_agecheck_timer_->setSingleShot (true);
+    hamlib_agecheck_timer_->setInterval (15000);   // a HEAD request must not hang
+    connect (hamlib_agecheck_timer_, &QTimer::timeout, this,
+             [this] { if (hamlib_agecheck_reply_) hamlib_agecheck_reply_->abort (); });
+  }
+  ui_->in_use->setText (tr ("Checking file date on %1 ...").arg (QUrl {url}.host ()));
+  QNetworkRequest request {QUrl {url}};
+  request.setRawHeader ("User-Agent", "Downloading latest Hamlib DLL file");
+  hamlib_agecheck_reply_ = network_manager_->head (request);
+  connect (hamlib_agecheck_reply_, &QNetworkReply::finished, this,
+           [this] { hamlib_mirror_age_check_done (); });
+  hamlib_agecheck_timer_->start ();
+}
+
+void Configuration::impl::hamlib_mirror_age_check_done ()
+{
+  hamlib_agecheck_timer_->stop ();
+  bool fresh = false;
+  if (hamlib_agecheck_reply_) {
+    if (hamlib_agecheck_reply_->error () == QNetworkReply::NoError) {
+      QDateTime const modified =
+        hamlib_agecheck_reply_->header (QNetworkRequest::LastModifiedHeader).toDateTime ();
+      fresh = modified.isValid ()
+              && modified.secsTo (QDateTime::currentDateTimeUtc ()) <= 7 * 24 * 3600;
+    }
+    hamlib_agecheck_reply_->deleteLater ();
+    hamlib_agecheck_reply_ = nullptr;
+  }
+  if (fresh) {
+    hamlib_download_current_source ();   // index still points at the mirror
+  } else {
+    ++hamlib_source_index_;              // stale, unknown age, or request failed
+    hamlib_try_next_source ();
+  }
+}
+
+// All cascade sources exhausted: report the collected failures and re-enable
+// the buttons.
+void Configuration::impl::hamlib_report_failure ()
+{
+  MessageBox::warning_message (this, tr ("Error loading Hamlib DLL file"), hamlib_errors_.join ("\n"));
   ui_->hamlib_download_button->setEnabled (true);
   ui_->revert_update_button->setEnabled (true);
   extern char* hamlib_version2;
   QString hamlib = QString(QLatin1String(hamlib_version2));
-  ui_->in_use->setText(hamlib);
+  ui_->in_use->setText (hamlib);
 }
 
 void Configuration::impl::after_hamlib_downloaded ()
@@ -5591,11 +5918,11 @@ bool Configuration::impl::open_rig (bool force)
   auto result = false;
 
   auto const rig_data = gather_rig_data ();
-  if (force || !rig_active_ || rig_data != saved_rig_params_)
+  if (force || !rig_active_ || rig_data != opened_rig_params_)
     {
       try
         {
-          if (is_tci_ && rig_active_ && tci_audio_) restart_tci_device_ = true;
+          if (radio_audio () && rig_active_) restart_tci_device_ = true;
           close_rig ();
 
           // Stock Hamlib open (including RTS/DTR). Optional TX Inhibit is a
@@ -5674,10 +6001,12 @@ bool Configuration::impl::open_rig (bool force)
           connect (p, &Transceiver::finished, p, &Transceiver::deleteLater, Qt::QueuedConnection);
 
           ui_->test_CAT_push_button->setStyleSheet ({});
+          // Test CAT must not replace the accepted rig_params_: Cancel then
+          // reopened the test endpoint (WSJT-X 3.3.0-beta11 01e8bd6d6)
+          opened_rig_params_ = rig_data;
           rig_active_ = true;
           LOG_TRACE ("emitting startup_transceiver");
           Q_EMIT start_transceiver (++transceiver_command_number_); // start rig on its thread
-          if(is_tci_) rig_params_ = gather_rig_data ();
           result = true;
         }
       catch (std::exception const& e)
@@ -5686,7 +6015,6 @@ bool Configuration::impl::open_rig (bool force)
           handle_transceiver_failure (e.what ());
         }
 
-      saved_rig_params_ = rig_data;
       rig_changed_ = true;
     }
   else
@@ -5701,12 +6029,19 @@ void Configuration::impl::set_cached_mode ()
   MODE mode {Transceiver::UNK};
   // override cache mode with what we want to enforce which includes
   // UNK (unknown) where we want to leave the rig mode untouched
-  switch (data_mode_)
+  if (cw_radio_mode_)
     {
-    case data_mode_USB: mode = Transceiver::USB; break;
-    case data_mode_data: mode = Transceiver::DIG_U; break;
-    default: break;
+      // "Own Echo (CW with radio)": the rig works in CW with a real Morse
+      // key while WS feeds it the Doppler corrections - never undo that.
+      mode = Transceiver::CW;
     }
+  else
+    switch (data_mode_)
+      {
+      case data_mode_USB: mode = Transceiver::USB; break;
+      case data_mode_data: mode = Transceiver::DIG_U; break;
+      default: break;
+      }
 
   cached_rig_state_.mode (mode);
 }
@@ -5767,6 +6102,14 @@ void Configuration::impl::transceiver_mode (MODE m)
   Q_EMIT set_transceiver (cached_rig_state_, ++transceiver_command_number_);
 }
 
+void Configuration::impl::transceiver_cw_radio (bool on)
+{
+  cw_radio_mode_ = on;
+  set_cached_mode ();
+  LOG_TRACE ("emitting set_transceiver: cw_radio:" << on << " requested state:" << cached_rig_state_);
+  Q_EMIT set_transceiver (cached_rig_state_, ++transceiver_command_number_);
+}
+
 void Configuration::impl::transceiver_ptt (bool on)
 {
   cached_rig_state_.online (true); // we want the rig online
@@ -5807,13 +6150,12 @@ void Configuration::impl::transceiver_period (double period)
   cached_rig_state_.online (true); // we want the rig online
   set_cached_mode ();
   // N6NU 2026-06-25: always emit set_transceiver, not only on a cached-vs-
-  // requested mismatch. TransceiverState::period_ defaults to 120.0 (its
-  // header) but TCITransceiver::m_period defaults to 15.0 (different header,
-  // different file). When WSPR mode emits transceiver_period(120.0), the
-  // cached-vs-requested check sees 120==120 and silently suppresses the
-  // emit, so TCITransceiver keeps the 15 s period and the WSPR cycle
-  // accumulator resets every 15 s instead of 120 s — wsprd is never
-  // spawned even with a clean 45 dB audio meter. TransceiverBase::set
+  // requested mismatch. The cached state and the TCITransceiver keep the
+  // period separately (both now default to 120.0 s; TCITransceiver once
+  // started at 15.0). When the cache already held the requested period the
+  // emit was suppressed and TCITransceiver kept a different one - in WSPR
+  // the cycle accumulator then reset every 15 s instead of 120 s and wsprd
+  // was never spawned even with a clean 45 dB audio meter. TransceiverBase::set
   // already deduplicates against its own requested_.period(), so removing
   // this guard adds at most one Qt signal hop per mode change.
   cached_rig_state_.period (period);
@@ -6049,6 +6391,9 @@ void Configuration::impl::close_rig ()
         }
       rig_connections_.clear ();
       rig_active_ = false;
+      // The "TCI audio stopped" signal of the old transceiver may never come
+      // now; a flag left on blocks every later Tx (KC8YDS/N8HRZ).
+      Q_EMIT self_->transceiver_TCImodActive (false);
     }
   // Gate is gone with the transceiver; clear port *and* any held-inhibit UI
   // state. Port alone was zeroed before without emitting, so MainWindow's
@@ -6086,9 +6431,9 @@ QAudioDeviceInfo Configuration::impl::find_audio_device (QAudio::Mode mode, QCom
             }
         }
       // insert a place holder for the not found device
-      if(!tci_audio_) combo_box->insertItem (0, device_name + " (" + tr ("Not found", "audio device missing") + ")", QVariant::fromValue (audio_info_type {}));
+      if(!tci_audio_ && !is_flex_) combo_box->insertItem (0, device_name + " (" + tr ("Not found", "audio device missing") + ")", QVariant::fromValue (audio_info_type {}));
       else {
-          combo_box->insertItem (0, "TCI audio", QVariant::fromValue (audio_info_type {}));
+          combo_box->insertItem (0, is_flex_ ? radio_audio_name () : QStringLiteral ("TCI audio"), QVariant::fromValue (audio_info_type {}));
       }
       combo_box->setCurrentIndex (0);
     }
@@ -6112,11 +6457,11 @@ void Configuration::impl::load_audio_devices(QAudio::Mode mode, QComboBox * comb
     qDebug () << "qDebug says rig_active_ is: " << rig_active_ << '\n';
     qDebug () << "qDebug says tci_audio_ is: " << tci_audio_ << '\n';
     int current_index = -1;
-    if (is_tci_ && tci_audio_) {
+    if (radio_audio ()) {
       QList<QVariant> channel_counts;
       QList<int> scc({1});
       copy (scc.cbegin (), scc.cend (), back_inserter (channel_counts));
-      combo_box->addItem ("TCI audio", channel_counts);
+      combo_box->addItem (radio_audio_name (), channel_counts);
       current_index = 0;
       return;
     }
@@ -6309,27 +6654,143 @@ void Configuration::impl::find_tab (QWidget * target)
 // load all the supported rig names into the selection combo box
 void Configuration::impl::enumerate_rigs ()
 {
-  ui_->rig_combo_box->clear ();
-
+  // Sort once with lowercase keys made once, with the signals blocked, then
+  // apply the saved rig once: the insertion sort compared lowercase copies
+  // O(n^2) times and inserts could run the rig slot (WSJT-X 3.3.0-beta11
+  // c28296468). Equal keys keep the old order (later catalog entry first).
+  struct RigItem
+  {
+    QString name;
+    QString sort_key;
+    unsigned model;
+  };
   auto rigs = transceiver_factory_.supported_transceivers ();
-
+  std::vector<RigItem> items;
+  items.reserve (rigs.size ());
+  bool have_none {false};
+  unsigned none_model {0};
   for (auto r = rigs.cbegin (); r != rigs.cend (); ++r)
     {
       if ("None" == r.key ())
         {
-          // put None first
-          ui_->rig_combo_box->insertItem (0, r.key (), r.value ().model_number_);
+          have_none = true;
+          none_model = r.value ().model_number_;
         }
       else
         {
-          int i;
-          for(i=1;i<ui_->rig_combo_box->count() && (r.key().toLower() > ui_->rig_combo_box->itemText(i).toLower());++i);
-          if (i < ui_->rig_combo_box->count())  ui_->rig_combo_box->insertItem (i, r.key (), r.value ().model_number_);
-          else ui_->rig_combo_box->addItem (r.key (), r.value ().model_number_);
+          items.push_back ({r.key (), r.key ().toLower (), r.value ().model_number_});
         }
     }
+  std::reverse (items.begin (), items.end ());
+  std::stable_sort (items.begin (), items.end (), [] (RigItem const& a, RigItem const& b) {
+      return a.sort_key < b.sort_key;
+    });
+  {
+    QSignalBlocker blocker {ui_->rig_combo_box};
+    ui_->rig_combo_box->clear ();
+    if (have_none) ui_->rig_combo_box->addItem ("None", none_model); // put None first
+    for (auto const& item : items) ui_->rig_combo_box->addItem (item.name, item.model);
+    ui_->rig_combo_box->setCurrentText (rig_params_.rig_name);
+  }
+  on_rig_combo_box_currentIndexChanged (ui_->rig_combo_box->currentIndex ());
+}
 
-  ui_->rig_combo_box->setCurrentText (rig_params_.rig_name);
+void Configuration::impl::set_serial_cat_port ()
+{
+  fill_port_combo_box (ui_->CAT_port_combo_box);
+  ui_->CAT_port_combo_box->setCurrentText (rig_params_.serial_port);
+  if (ui_->CAT_port_combo_box->currentText ().isEmpty () && ui_->CAT_port_combo_box->count ())
+    {
+      ui_->CAT_port_combo_box->setCurrentText (ui_->CAT_port_combo_box->itemText (0));
+    }
+  ui_->CAT_port_label->setText (tr ("Serial Port:"));
+  ui_->CAT_port_combo_box->setToolTip (tr ("Serial port used for CAT control"));
+  ui_->CAT_port_combo_box->setEnabled (true);
+}
+
+// FlexRadio rig: "First radio found", then each radio heard on the LAN (UDP
+// 4992 discovery) as it reports in; or type its IP address. The item data is
+// the address stored (empty for the first one found).
+void Configuration::impl::set_flex_radio_port ()
+{
+  ui_->CAT_port_combo_box->addItem (tr ("First radio found"), QString {});
+  auto saved = rig_params_.network_port.section ('#', 0, 0).trimmed ();   // "#<slice>": the Radio panel's
+  // "host:port" is the CAT program of another network rig (SmartSDR CAT is
+  // 127.0.0.1:5002), never a radio: WS adds the port itself (N1AV)
+  if (saved.contains (':')) saved.clear ();
+  if (saved.isEmpty ())
+    {
+      ui_->CAT_port_combo_box->setCurrentIndex (0);
+    }
+  else
+    {
+      ui_->CAT_port_combo_box->setCurrentText (saved);
+    }
+  ui_->CAT_port_label->setText (tr ("Radio:"));
+  ui_->CAT_port_combo_box->setToolTip (tr ("<html><head/><body><p>The FlexRadio to use: one found on the network, "
+                                           "or type its IP address. With SmartSDR running WS works its TX slice, "
+                                           "else WS gets a slice of its own; another slice: View &gt; Radio panel, WS "
+                                           "comes back on the one picked there. Receive and transmit audio and PTT come "
+                                           "from the radio, no sound card or DAX needed.</p></body></html>"));
+  ui_->CAT_port_combo_box->setEnabled (true);
+  discover_flex_radios ();
+}
+
+void Configuration::impl::discover_flex_radios ()
+{
+  if (!flex_discovery_)
+    {
+      flex_discovery_ = new QUdpSocket {this};
+      connect (flex_discovery_, &QUdpSocket::readyRead, this, [this] {
+          while (flex_discovery_->hasPendingDatagrams ())
+            {
+              QByteArray datagram;
+              datagram.resize (int (flex_discovery_->pendingDatagramSize ()));
+              QHostAddress sender;
+              flex_discovery_->readDatagram (datagram.data (), datagram.size (), &sender);
+              FlexRadioFound radio;
+              if (!flexParseDiscovery (datagram, sender, radio)) continue;
+              if (!is_flex_ || ui_->CAT_port_combo_box->findData (radio.ip) >= 0) continue;
+              auto const typed = ui_->CAT_port_combo_box->currentText ().trimmed ();
+              ui_->CAT_port_combo_box->addItem (radio.label, radio.ip);
+              // the saved address: show it as the radio it is
+              if (typed == radio.ip)
+                {
+                  ui_->CAT_port_combo_box->setCurrentIndex (ui_->CAT_port_combo_box->count () - 1);
+                }
+            }
+        });
+    }
+  if (flex_discovery_->state () != QAbstractSocket::BoundState
+      && !flex_discovery_->bind (QHostAddress::AnyIPv4, kFlexDiscoveryPort,
+                                 QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
+    {
+      return;   // the box still takes an IP address
+    }
+  // radios report about once a second; stop listening after a few
+  QTimer::singleShot (5000, flex_discovery_, [this] {
+      if (flex_discovery_) flex_discovery_->close ();
+    });
+}
+
+// The FlexRadio rig's port: "<radio>#<slice>" - the radio from Settings, the
+// slice the Radio panel picked last (none: auto). See Configuration::flex_slice.
+QString Configuration::impl::flex_port_with_slice (QString const& radio) const
+{
+  QString const choice = rig_params_.network_port.section ('#', 1).trimmed ();
+  QString const ip = radio.section ('#', 0, 0).trimmed ();
+  return choice.isEmpty () || choice == "auto" ? ip : ip + '#' + choice;
+}
+
+QString Configuration::impl::flex_radio_from_port_box () const
+{
+  auto const text = ui_->CAT_port_combo_box->currentText ().trimmed ();
+  auto const index = ui_->CAT_port_combo_box->findText (text);
+  if (index >= 0 && ui_->CAT_port_combo_box->itemData (index).isValid ())
+    {
+      return ui_->CAT_port_combo_box->itemData (index).toString ();   // a listed radio
+    }
+  return text;   // an address typed in
 }
 
 void Configuration::impl::fill_port_combo_box(QComboBox* cb)

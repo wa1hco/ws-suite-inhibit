@@ -1,7 +1,7 @@
 [[SETTINGS_ADVANCED]]
 === 进阶设置
 
-image::settings-advanced.png[设置 - 进阶设置选项卡,align="center"]
+image::settings-advanced.png["设置，进阶设置选项卡",align="center"]
 
 ==== JT65 VHF/UHF/Microwave 解码参数
 
@@ -14,7 +14,7 @@ image::settings-advanced.png[设置 - 进阶设置选项卡,align="center"]
 数值越高灵敏度略高，但速度更慢；6 或 7 适合大多数电台。
 
 |**主动解码级别**
-|JT65 深度搜索的阈值（0–10）。级别越高解码越多，
+|JT65 深度搜索的门限（0–10）。级别越高解码越多，
 但错误解码也越多。
 
 |**通过二次解码**
@@ -43,9 +43,9 @@ image::settings-advanced.png[设置 - 进阶设置选项卡,align="center"]
 |设置 |功能
 
 |**降低信噪比的 .wav文件** / **接收带宽**
-|用于离线灵敏度测试：向你打开的 .wav 文件中加入噪声，使
-信噪比降低指定的 dB 数。将 **接收带宽** 设为接收机的噪声
-带宽，数值才准确。
+|用于离线灵敏度测试：向您打开的 .wav 文件中加入噪声，使
+信噪比降低指定的 dB 数。请将 **接收带宽** 设为接收机的噪声
+带宽，这样数值才准确。
 
 |**发射延迟**
 |从 PTT 到开始发射音频的最短时间（0 至 0.5 秒）。FT4 和
@@ -58,7 +58,7 @@ LF/MF 发射机。两者只能勾选其一。
 |**瀑布频谱**：**低侧边** / **最敏感**
 |**低侧边**（默认）使用加窗 FFT，使强信号在瀑布图上
 扩散较少。**最敏感** 不使用窗函数，显示极
-弱的信号轨迹略好一些。
+弱信号轨迹的效果略好。
 |===
 
 IMPORTANT: **发射延迟** 不能替代硬件时序控制器。为保护
@@ -81,7 +81,7 @@ IMPORTANT: **发射延迟** 不能替代硬件时序控制器。为保护
 |仅与 **NA VHF** 配合：用于 FT4（和 FT2）的 NCCC Sprint 短信息协议。
 
 |**EU VHF Contest**
-|欧洲 VHF 及以上竞赛：信号报告、流水号和 6 字符定位符。
+|欧洲 VHF 及以上竞赛：信号报告、序列号和 6 字符定位符。
 
 |**WW Digi Contest** / **ARRL Digi Contest**
 |World-Wide Digi 竞赛 / ARRL International Digital Contest。
@@ -91,7 +91,7 @@ IMPORTANT: **发射延迟** 不能替代硬件时序控制器。为保护
 q3 级灵敏度。尤其适用于 6 m EME DX 远征。
 
 |**ARRL Field Day** / **FD 交换**
-|你的交换信息：发射机数量、类别和 ARRL/RAC 分区，或 "DX"
+|您的交换信息：发射机数量、类别和 ARRL/RAC 分区，或 "DX"
 （例如 `6A SNJ`）。
 
 |**FT Roundup messages** / **FT RU 交换**
@@ -127,11 +127,11 @@ FT8 DX 远征模式用户指南。
 |设置 |功能
 
 |**上传通联到 Cloudlog 或 Wavelog**
-|勾选该组标题，即可将每个已记录的 QSO 发送到你的 Cloudlog 或
+|勾选该组标题，即可将每个已记录的 QSO 发送到您的 Cloudlog 或
 Wavelog 服务器。
 
 |**API 网址**
-|你的安装的基本地址，末尾不加斜杠
+|您的安装的基本地址，末尾不加斜杠
 （例如 `https://log.example.com`）。
 
 |**API 密匙** / **电台 ID**
@@ -152,10 +152,10 @@ Wavelog 服务器。
 |勾选该组标题，即可将每个已记录的 QSO 上传到 eQSL.cc。
 
 |**用户名** / **密码**
-|你的 eQSL.cc 登录信息。
+|您的 eQSL.cc 登录信息。
 
 |**QTH**
-|你的 QTH 昵称（如果你在 eQSL.cc 上有多个 QTH）。
+|您的 QTH 昵称（如果您在 eQSL.cc 上有多个 QTH）。
 |===
 
 NOTE: eQSL.cc 密码和 API 密钥以未加密形式保存在

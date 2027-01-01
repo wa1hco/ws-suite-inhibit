@@ -1,0 +1,242 @@
+[[IQ_INPUTS]]
+== IQ 输入与电台
+
+WS-MAP 解码的是 IQ 数据流。在 Settings 的 **SDR setup** 选项卡中用 **Input**
+选择数据来源（见 <<SETTINGS_SDR>>），然后重新启动
+WS-MAP。输入列表只显示当前可用的项目：在局域网上自我通告的
+FlexRadio，以及已插入的 RTL-SDR 接收棒和 SDRplay 接收机。
+显示为灰色的条目会说明其不可用的原因，例如
+__RTL-SDR (no dongle found)__ 或 __SDRplay (the SDRplay API is not installed
+(get it from sdrplay.com))__。
+
+[cols="2,2,4",options="header"]
+|===
+|输入 |IQ 采样率 |说明
+
+|**Network (SDR bridge or Linrad)**
+|96、128、192 或 256 kHz
+|通过 SDR bridge 接入的任何 SDR，或者 Linrad：Linrad UDP 数据报发往
+**I/O Devices** 选项卡中的 **Port**。
+
+|**FlexRadio**
+|96 或 192 kHz
+|直接通过网络读取（DAX IQ）。WS-MAP 从不发射，也不
+创建 slice。
+
+|**RTL-SDR**
+|192 kHz，或您设置的 **IQ sample rate**
+|USB 上的 RTL-SDR 接收棒。
+
+|**SDRplay**
+|192 kHz，或您设置的 **IQ sample rate**
+|USB 上的 SDRplay RSP。
+|===
+
+使用内置电台输入（FlexRadio、RTL-SDR、SDRplay）时，WS-MAP 不需要其他
+程序；电台名称显示在窗口标题中。
+
+[[IQ_NETWORK]]
+=== 网络：SDR bridge 或 Linrad
+
+WS 套件中的 SDR bridge（以及 Linrad）以 Linrad
+UDP 数据报发送 IQ 数据。在 **I/O Devices** 选项卡中，把 **Port**（默认 50004）设为
+bridge 的数据端口，把 **Linrad host** 和 **TCP port**（默认
+127.0.0.1 和 49812）设为 bridge 的参数服务器。
+
+**IQ sample rate** 设为 **Auto (detect from bridge)** 时，WS-MAP 在启动时向 bridge
+查询其采样率；如果 bridge 之后以另一个采样率发送数据，WS-MAP 会自行重新启动。
+固定采样率会覆盖这一行为；如果它与
+bridge 不一致，Wide Graph 的 **IQ rate** 标签会变为黄色。
+
+bridge 通过自己的 CAT 连接跟随 WS 的频段，WS-MAP
+跟随 bridge。使用变频器时，请使用 bridge 的分频段偏移。
+
+[[IQ_FLEX]]
+=== FlexRadio
+
+WS-MAP 通过局域网读取 FlexRadio 全景显示器的 IQ（DAX IQ）。它
+从不发射，不创建 slice，并把 SmartSDR 的 DAX 和 CAT 留给 WS。
+在 **SDR setup** 选项卡中选择电台：在局域网上自我通告的电台会
+自动出现。对于发现功能看不到的电台（位于
+另一个子网、路由器之后或通过 VPN 连接：发现广播
+不会穿过路由器），请选择 **FlexRadio at the address below** 并输入其
+**Radio address**。电台必须能够向这台计算机发送 UDP：
+请在防火墙中允许 `wsmap.exe` 访问专用网络，否则标题栏会显示
+__no IQ from the radio__。
+
+获取 IQ（**Panadapter**）有两种方式：
+
+[cols="2,5",options="header"]
+|===
+|Panadapter |WS-MAP 的工作
+
+|**Follow SmartSDR / Maestro**
+|传送包含 WS 所用 slice 的全景显示器（WS 的无线电设备为
+**FlexRadio (direct)** 时），否则传送包含 SmartSDR TX slice 的全景显示器，
+或 **Slice** 中所选的 slice，并在换频段或 WS 切换 slice 时跟随它。
+需要电台上有一个 SmartSDR 站，或 WS 自己的 slice；不占用客户端名额。
+
+|**Own panadapter (band table)**
+|自己打开一个全景显示器（占用电台的一个客户端名额，不创建 slice），
+位于 TX slice（或所选 **Slice**）所在的频段。频段表
+规定它在每个频段上的位置：留空 = Auto，即频段起点加上 IQ 采样率的一半
+（20 m、192 kHz 时：14.000-14.192 MHz），一旦 slice 调谐到该窗口以上，
+则以 slice 的频率为中心。在表中输入的
+中心在其频段上始终优先。
+|===
+
+如果电台拒绝 192 kHz 而发送 96 kHz，WS-MAP 会自行以 96 kHz
+重新启动。如果另一个程序（SmartSDR DAX、CW Skimmer）
+占用了 DAX IQ 通道，WS-MAP 会给出提示，并在该程序
+关闭后恢复。
+
+使用自己的全景显示器时，WS-MAP 还会在其上保持一个 slice，因此
+Antenna Genius（按 slice 切换）即使在电台上没有 SmartSDR 和 WS 时，
+也会接通该频段的天线。此时 **Frequency** 菜单调谐
+这个全景显示器，menu:Frequency[Follow WS] 使它保持在 WS 的频段上。
+跟随 SmartSDR 的全景显示器时，**Frequency** 菜单不可用：由 SmartSDR
+选择频段。
+
+[[IQ_RTL]]
+=== RTL-SDR
+
+在 Windows 上，RTL-SDR 库（`rtlsdr.dll`）随 WS 一起安装。
+接收棒需要 WinUSB 驱动（用 Zadig 安装）。**SDR setup** 选项卡中的
+设置：
+
+* **Gain**：**AGC** 或固定的调谐器增益档位。直接采样时不起作用。
+* **Frequency correction (ppm)**：见 <<PPM>>。
+* **HF direct sampling below 25 MHz (automatic)**：在 25 MHz 以下把接收棒切换到
+  直接采样（Q 支路），在 25 MHz 以上再切换回来。使用
+  上变频器或仅支持 VHF 的接收棒时，请保持关闭。
+
+192 kHz 窗口按频段表的规则放置：拨盘频率位于窗口内时，
+窗口为频段起点加 96 kHz，否则以拨盘频率为中心。
+接收棒的本振位于窗口以下 50 kHz，因此其直流尖峰不会落入
+窗口。
+
+RTL-SDR 没有 Radio panel。
+
+[[IQ_SDRPLAY]]
+=== SDRplay
+
+SDRplay 输入需要来自 sdrplay.com 的 SDRplay API（它会安装一个
+服务）。没有它时，该条目显示为灰色。已被另一个程序
+打开的 RSP 不会列出。RSPduo 使用调谐器 1。
+
+增益设置，位于 **SDR setup** 选项卡中，也可在 Radio panel 中实时调整：
+
+* **LNA state**：前端增益档位，0 = 增益最大。短波的档位
+  比 VHF 少；频段不具备的档位会被自动降低。
+* **IF gain reduction (dB)**：20 = 增益最大，59 = 增益最小（默认 40）。在
+  AGC 关闭时使用。
+* **IF AGC**：API 的中频 AGC。默认关闭：在 FT8 中，每个周期开始时
+  所有电台同时发射，AGC 随之回退，底噪就会跳变。
+
+过载时，WS-MAP 在状态栏中显示 __SDRplay: overload - raise the IF gain
+reduction or the LNA state__。RSP 以零中频方式工作，
+其本振位于 192 kHz 窗口以下 146 kHz，因此直流尖峰不会落入窗口；
+窗口的放置方式与 RTL-SDR 相同。
+
+[[PPM]]
+=== 频率校正
+
+RTL-SDR 和 SDRplay 有一项 **Frequency correction (ppm)** 设置（-200 到
+200）。接收机显示的电台频率偏低时，输入正值：
+在 14.080 MHz 处偏低 20 Hz 即 20 / 14.08 = +1.42 ppm。把某个电台的
+频率与可信的接收机作比较，例如已知电台的 WS 拨盘频率加上音频
+偏移。
+
+[[SDR_FREQUENCY]]
+=== Frequency 菜单与 Follow WS
+
+对于 RTL-SDR、SDRplay 以及使用 WS-MAP 自己全景显示器的 FlexRadio，
+窗口由 WS-MAP 放置：
+
+* 开启 menu:Frequency[Follow WS]（默认）时，由 WS 的拨盘频率移动窗口（见
+  <<FOLLOW_BAND>>）。
+* **Frequency** 菜单中的某个频段（**160m 1.840 MHz** ... **1296 1296.100 MHz**）或
+  menu:Frequency[Enter frequency ...] 会把窗口放到该处，并关闭 **Follow
+  WS**。**Enter frequency ...** 会打开 Settings 并定位到频率字段。
+
+对于网络输入，以及跟随 SmartSDR 全景显示器的
+FlexRadio，**Frequency** 菜单显示为灰色。
+
+[[FADD]]
+=== 变频器：Fadd
+
+**Fadd**（MHz）加到 IQ 数据流的频率上，使接在
+变频器中频上的接收机显示射频频率：RF = SDR + Fadd。例如
+接在 2 m 变频器之后、工作于 28 MHz 的接收机需要 Fadd 116。
+
+* **Station** 选项卡中的 **Fadd** 是适用于所有频段的单一偏移。
+* menu:View[Fadd controls] 在主窗口中显示一组偏移，便于
+  快速切换（见 <<MAIN_CONTROLS>>）。
+* 使用内置的 RTL-SDR 或 SDRplay 时，**SDR
+  setup** 选项卡中的 **Transverter** 表为每个频段提供各自的 Fadd（见下文）。
+* 使用 SDR bridge 时，请改用 bridge 的分频段偏移。
+
+[[XVTR_TABLE]]
+==== 分频段 Fadd（RTL-SDR、SDRplay）
+
+勾选经过变频器的频段。输入 **SDR IF (MHz)**，
+即各频段起点从其变频器输出的位置（例如 28），
+勾选某个频段即会填入其 Fadd：频段起点减去中频（2 m：144 - 28 =
+116）。**Fill ticked bands** 填入（覆盖）所有已勾选的行。任何 Fadd 都可以
+手工输入。
+
+WS 拨盘频率（或输入的频率）所在的频段决定使用哪一行：
+SDR 调谐到拨盘频率减去 Fadd，频谱则显示射频频率。未勾选的
+频段使用 **Station** 选项卡中的单一 Fadd。该表在
+点击 **OK** 时生效，无需重新启动。输入的频率可以是
+远高于 SDR 本身接收范围的射频频率。
+
+每次重新调谐时，状态栏都会显示所使用的行，例如 __Dial
+1296.065 MHz: SDR 28.065 MHz + Fadd 1268 (23cm transverter)__ 或 __...no
+transverter row, Fadd 0__。
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+menu:View[Radio panel] 显示内置电台。对于 FlexRadio，最上面一行末尾的选择框
+用于选择视图，WS-MAP 会记住该选择：**Full**、**Compact**（默认）或 **Mini**
+（电台、slice、发射状态以及一个功率和驻波比表）。
+使用其他输入时，
+面板显示 __The IQ input is not a FlexRadio or an SDRplay__。
+
+// CHECK: no screenshots of the Radio panels yet, see SCREENSHOTS-NEEDED.md
+
+**FlexRadio**：电台及其连接、WS-MAP 跟随的 slice 及其
+频率和模式、TX slice、天线、Antenna Genius 端口
+和天线（在 **SDR setup** 选项卡中设置了 **Antenna Genius** 时）、
+发射状态（Ready、Transmitting、Tuning、Not ready 及其联锁
+原因）、功率和调谐功率、前向功率、驻波比、ALC、功放温度、
+电压和电流，以及 Power Genius XL 和 Tuner Genius
+XL 的状态。在 WS-MAP 中，此面板为只读。
+
+**SDRplay**：RSP 及其状态（**Not open**、**Streaming**、**Streaming ·
+AGC**、**Overload**）、WS-MAP 的拨盘频率、窗口和本振，以及：
+
+[cols="2,5",options="header"]
+|===
+|控件 |作用
+
+|**LNA state**
+|与 **SDR setup** 选项卡中相同；显示该 RSP 在此频段上提供的范围。
+
+|**IF gain reduction**
+|与 **SDR setup** 选项卡中相同。
+
+|**IF AGC**
+|与 **SDR setup** 选项卡中相同。
+
+|**System gain**
+|API 针对这些设置报告的总增益。
+
+|**Level**
+|RSP 整个数据流的 RMS 电平和峰值电平，单位 dBFS。提高增益，
+直到频段噪声把瀑布图的底部抬高几 dB；再高只会减少
+余量。过载时，请提高 IF gain reduction 或 LNA state。
+|===
+
+面板中的更改会立即生效并被保存。

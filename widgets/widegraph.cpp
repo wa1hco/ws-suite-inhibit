@@ -127,11 +127,11 @@ WideGraph::WideGraph(QSettings * settings, QWidget *parent) :
   readPalette ();
 
   // Decoded-callsign overlay (N6NU 2026-05-11): load persisted toggle
-  // + age-periods under [WideGraph] group. Defaults match QMAP-side
-  // feature: ON, 1 TR period before vanish. Age timer at 1 Hz.
+  // + age-periods under [WideGraph] group. Defaults (2026-12-16, Uwe):
+  // overlay ON, anchor "A little lower", 2 TR periods. Age timer at 1 Hz.
   if (m_settings) {
     SettingsGroup g {m_settings, "WideGraph"};
-    m_decodeLabelsEnabled = m_settings->value("DecodeLabelsEnabled", false).toBool();
+    m_decodeLabelsEnabled = m_settings->value("DecodeLabelsEnabled", true).toBool();
     m_decodeLabelPeriods  = m_settings->value("DecodeLabelPeriods", 2).toInt();
     if (m_decodeLabelPeriods < 1) m_decodeLabelPeriods = 1;
     if (m_decodeLabelPeriods > 5) m_decodeLabelPeriods = 5;
@@ -141,13 +141,18 @@ WideGraph::WideGraph(QSettings * settings, QWidget *parent) :
       m_decodeFontSize = static_cast<DecodeLabelFontSize>(fs);
     }
     if (ui && ui->widePlot) ui->widePlot->setDecodeLabelFontSize(m_decodeFontSize);
-    // Overlay anchor position. Top (legacy) or Bottom (above divider).
+    // Overlay anchor position. Top (legacy), BelowTop (offset below
+    // top) or Bottom (above divider). Unknown stored values fall
+    // back to Top.
     {
       const int pos = m_settings->value("DecodeLabelPosition",
-                                        static_cast<int>(DecodeLabelPosition::Top)).toInt();
-      m_decodeLabelPosition = (pos == static_cast<int>(DecodeLabelPosition::Bottom))
-          ? DecodeLabelPosition::Bottom
-          : DecodeLabelPosition::Top;
+                                        static_cast<int>(DecodeLabelPosition::BelowTop)).toInt();
+      if      (pos == static_cast<int>(DecodeLabelPosition::Bottom))
+        m_decodeLabelPosition = DecodeLabelPosition::Bottom;
+      else if (pos == static_cast<int>(DecodeLabelPosition::BelowTop))
+        m_decodeLabelPosition = DecodeLabelPosition::BelowTop;
+      else
+        m_decodeLabelPosition = DecodeLabelPosition::Top;
       if (ui && ui->widePlot) ui->widePlot->setDecodeLabelPosition(m_decodeLabelPosition);
     }
     // Overlay transparency preset. Snap stored value to one of the
@@ -200,12 +205,49 @@ WideGraph::~WideGraph ()
 {
 }
 
+// The four keyboard/conversational modes (same list as MainWindow::
+// conversationalMode()). They have no TR cadence, and a strong CW
+// signal's keying side-wave can get decoded by DeepCW as a separate,
+// garbled signal.
+static bool isKeyboardMode(QString const& mode)
+{
+  return mode == "JTTY" || mode == "RTTY" || mode == "PSK31" || mode == "CW";
+}
+
+// A side-wave fragment must be at least this many dB weaker than its
+// parent label to be suppressed; a smaller gap is treated as two
+// distinct stations (both survive).
+static const int kPhantomSnrMarginDb = 6;
+
 void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
                                bool is_cq, int time_sec,
-                               QString const& grid)
+                               QString const& grid, bool to_me, bool worked)
 {
+  addDecodeLabelWithSnr(freq_hz, callsign, is_cq, time_sec, grid, to_me, 0, worked);
+}
+
+void WideGraph::setHighlightWorkedB4(bool on)
+{
+  if (on == m_highlightWorkedB4) return;
+  m_highlightWorkedB4 = on;
+  // Off: drop the gray at once. On: labels turn gray at their next decode.
+  if (!on) {
+    for (auto& lab : m_decodeLabels) lab.worked = false;
+    if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
+  }
+}
+
+// snr (dB) of the decode — feeds the keyboard-mode side-wave phantom
+// rule in the dedupe loop below. Non-keyboard feeds pass 0; the rule
+// never runs for them.
+void WideGraph::addDecodeLabelWithSnr(double freq_hz, const QString& callsign,
+                                      bool is_cq, int time_sec,
+                                      QString const& grid, bool to_me, int snr,
+                                      bool worked)
+{
+  worked = worked && m_highlightWorkedB4;
   if (callsign.isEmpty()) return;
-  if (!m_decodeLabelsEnabled) return;
+  if (!m_decodeLabelsEnabled || m_decodeLabelsSuspended) return;
   const qint64 now = QDateTime::currentMSecsSinceEpoch();
   // Period parity: decode time-of-day / TR period → period number.
   // Even = period 0/2/4..., odd = period 1/3/5... within the minute.
@@ -222,14 +264,37 @@ void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
   // period parity (a refreshed entry takes the current decode's period).
   // Only overwrite the stored grid if the new emit carries one — keeps
   // the grid from an earlier CQ when a later reply omits it.
+  // Keyboard modes add the side-wave phantom rule: DeepCW can decode a
+  // strong station's keying side-wave as a separate garbled signal; the
+  // fragment it extracts ("A1EYL") is a substring of the real call
+  // ("EA1EYL"), at another frequency and kPhantomSnrMarginDb dB weaker.
+  // A weaker fragment never becomes (or keeps) a label; a stronger one
+  // promotes onto the fragment's slot.
   for (auto& lab : m_decodeLabels) {
-    if (lab.callsign == callsign) {
+    const bool exact = (lab.callsign == callsign);
+    bool promote = false;
+    if (!exact && isKeyboardMode(m_mode)) {
+      const QString a = lab.callsign.toUpper();
+      const QString b = callsign.toUpper();
+      const bool fragment = qMin(a.size(), b.size()) >= 4
+                            && (a.contains(b) || b.contains(a));
+      if (fragment) {
+        const int gap = snr - lab.snr;
+        if (gap >= kPhantomSnrMarginDb) promote = true;
+        else if (-gap >= kPhantomSnrMarginDb) return;  // drop the weaker one
+      }
+    }
+    if (exact || promote) {
       lab.last_seen_ms   = now;
       lab.freq_hz        = freq_hz;
       lab.is_even_period = is_even;
       lab.is_active      = is_active;
       lab.heard_me       = heard_me;
       lab.heard_me_rf    = heard_me_rf;
+      lab.is_to_me       = to_me;      // latest decode decides
+      lab.worked         = worked;     // a QSO logged meanwhile counts now
+      lab.snr            = snr;
+      if (promote) lab.callsign = callsign;
       if (is_cq) lab.is_cq = true;
       if (!grid.isEmpty()) lab.grid = grid;
       if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
@@ -243,9 +308,87 @@ void WideGraph::addDecodeLabel(double freq_hz, const QString& callsign,
   lab.is_active = is_active;
   lab.heard_me  = heard_me;
   lab.heard_me_rf = heard_me_rf;
+  lab.is_to_me  = to_me;
+  lab.worked    = worked;
   lab.grid      = grid;
+  lab.snr       = snr;
   m_decodeLabels.append(lab);
   if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
+}
+
+// Double-click correction (operator-confirmed ground truth): the DX Call
+// box now holds a valid callsign the user picked from a decode line. If
+// the overlay shows a garbled fragment of that call near the clicked
+// line's frequency - DeepCW decodes "T1GND" where the real call is
+// "CT1GND" - rewrite the label. The phantom rule above can never catch
+// this case: the extractor only ever picks the fragment as the source,
+// so the full call never reaches the label list. Direction matters -
+// only the label's fragment is replaced by the confirmed call, never the
+// other way round (a good label is not shrunk to a fragment). The
+// frequency anchor keeps the fix local to the clicked line; the
+// tolerance covers decoder frequency jitter between updates of the same
+// station.
+static const double kDecodeLabelFixTolHz = 30.0;
+
+// Subsequence test with gaps: every character of frag occurs in whole,
+// in order. CW garbling drops characters from non-adjacent positions
+// ("YT3TAR" decodes as "Y3T"), so the double-click correction must not
+// require a contiguous substring.
+static bool isGarbledFragment(QString const& frag, QString const& whole)
+{
+  int i = 0;
+  const int n = frag.size();
+  for (int j = 0; j < whole.size() && i < n; ++j) {
+    if (whole[j] == frag[i]) ++i;
+  }
+  return i == n;
+}
+
+bool WideGraph::correctDecodeLabelFragment(double freq_hz, const QString& callsign)
+{
+  if (callsign.isEmpty() || !m_decodeLabelsEnabled) return false;
+  // Does the confirmed call already have its own label nearby? Then a
+  // fragment label is redundant and gets dropped instead of rewritten -
+  // the phantom rule would never let it survive next to the real call.
+  // have_call tracks that state across the loop as well: once one
+  // fragment has been rewritten to the confirmed call, further fragments
+  // nearby are dropped too, so the fix never creates duplicate labels.
+  bool have_full = false;
+  for (auto const& lab : m_decodeLabels) {
+    if (lab.callsign.compare(callsign, Qt::CaseInsensitive) == 0
+        && qAbs(lab.freq_hz - freq_hz) <= kDecodeLabelFixTolHz) {
+      have_full = true;
+      break;
+    }
+  }
+  bool changed = false;
+  bool have_call = have_full;
+  for (int i = m_decodeLabels.size() - 1; i >= 0; --i) {
+    auto& lab = m_decodeLabels[i];
+    if (lab.callsign.compare(callsign, Qt::CaseInsensitive) == 0) continue;  // already the confirmed call
+    if (qAbs(lab.freq_hz - freq_hz) > kDecodeLabelFixTolHz) continue;        // another station
+    const QString a = lab.callsign.toUpper();
+    const QString b = callsign.toUpper();
+    // Garbling check: a must be a subsequence of b - every character of
+    // the label occurs in the confirmed call, in order, gaps allowed
+    // (DeepCW drops non-adjacent characters: "YT3TAR" decodes as "Y3T",
+    // which a plain substring test misses). At least 3 chars so a
+    // one-letter accident never matches; b being the parent means a
+    // good label is never shrunk to a fragment.
+    if (a.size() < 3 || !isGarbledFragment(a, b)) continue;
+    if (have_call) {
+      m_decodeLabels.removeAt(i);
+    } else {
+      lab.callsign = callsign;
+      lab.last_seen_ms = QDateTime::currentMSecsSinceEpoch();  // keep it alive like a fresh decode
+      lab.is_active = !m_activeCallsign.isEmpty()
+                      && lab.callsign.compare(m_activeCallsign, Qt::CaseInsensitive) == 0;
+      have_call = true;
+    }
+    changed = true;
+  }
+  if (changed && ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
+  return changed;
 }
 
 // Stations whose Q65 "#" proves they decoded my previous transmission.
@@ -344,7 +487,18 @@ void WideGraph::ageDecodeLabels()
   // Use TR period (s) × user's periods count as the time-to-live.
   // 1 TR period = the natural cadence; user can extend for persistence.
   const double trp = (m_TRperiod > 0) ? m_TRperiod : 15.0;
-  const qint64 ttl_ms = static_cast<qint64>(trp * m_decodeLabelPeriods * 1000.0);
+  // Keyboard modes (JTTY/RTTY/PSK31/CW) have no TR cadence to anchor to —
+  // anchor to 30 s per persisted period instead (Uwe's convention):
+  // Persist 1 = 30 s, Persist 2 = 1 min, ... Persist 5 = 2.5 min. The
+  // dedupe refresh keeps a station that is still transmitting alive.
+  const bool conversational = isKeyboardMode (m_mode);
+  // Half a period of slack for TR modes: a label is stamped when its decode
+  // arrives, which is up to a few seconds after the period ended, and the
+  // next period's decode of the same station arrives a little later or
+  // earlier each time.
+  const double ttl = conversational ? 30.0 * m_decodeLabelPeriods
+                                    : trp * (m_decodeLabelPeriods + 0.5);
+  const qint64 ttl_ms = static_cast<qint64>(ttl * 1000.0);
   const qint64 cutoff = QDateTime::currentMSecsSinceEpoch() - ttl_ms;
   const int    before = m_decodeLabels.size();
   m_decodeLabels.erase(
@@ -371,6 +525,22 @@ void WideGraph::setDecodeLabelsEnabled(bool on)
     if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
   }
   emit decodeLabelsEnabledChanged(on);
+}
+
+// Busy-band suspension ("Max N decodes" guard). Wipes the overlay
+// immediately - surviving labels would otherwise linger for up to
+// m_decodeLabelPeriods x TR seconds - and drops all incoming labels
+// until cleared. Deliberately no signal and no settings write: this
+// is a transient guard state, not a user preference, so the View
+// menu's "Show decoded callsigns" action keeps its check state.
+void WideGraph::setDecodeLabelsSuspended(bool on)
+{
+  if (m_decodeLabelsSuspended == on) return;
+  m_decodeLabelsSuspended = on;
+  if (on) {
+    m_decodeLabels.clear();
+    if (ui && ui->widePlot) ui->widePlot->setDecodeLabels(m_decodeLabels);
+  }
 }
 
 void WideGraph::setDecodeLabelPeriods(int n)
@@ -452,6 +622,7 @@ void WideGraph::dataSink2(float s[], float df3, int ihsym, int ndiskdata, float 
     int i=int(ui->widePlot->startFreq()/df3 + 0.5);
     int jz=5000.0/(nbpp*df3);
 		if(jz>MAX_SCREENSIZE) jz=MAX_SCREENSIZE;
+    if(i+jz*nbpp>NSMAX) jz=qMax(0,(NSMAX-i)/nbpp);   // a wide window at 1 bin/pixel: stay inside splot
     m_jz=jz;
     for (int j=0; j<jz; j++) {
       float ss=0.0;
@@ -497,6 +668,14 @@ void WideGraph::on_waterfallAvgSpinBox_valueChanged(int n)                  //Na
 
 void WideGraph::keyPressEvent(QKeyEvent *e)                                 //F11, F12
 {  
+  // In the keyboard modes F1-F8 send their macros, also while this window
+  // has the focus (DL1SUZ 2026-12-21). Esc stops the transmission in all
+  // modes, as in the main window, and must not close this window (DM7AK).
+  if (e->key() == Qt::Key_Escape
+      || (isKeyboardMode(m_mode) && e->key() >= Qt::Key_F1 && e->key() <= Qt::Key_F8)) {
+    emit keyboardModeKey(e->key());
+    return;
+  }
   switch(e->key())
   {
   int n;
@@ -596,6 +775,20 @@ void WideGraph::setMode(QString mode)                              //setMode
   ui->labTime->setVisible(!m_mode.startsWith("FST4"));
   ui->timestampComboBox->setVisible(!m_mode.startsWith("FST4"));
   ui->widePlot->setMode(mode);
+  ui->widePlot->DrawOverlay();
+  ui->widePlot->update();
+}
+
+void WideGraph::setPskBaud(double baud)
+{
+  ui->widePlot->setPskBaud(baud);
+  ui->widePlot->DrawOverlay();
+  ui->widePlot->update();
+}
+
+void WideGraph::setCwWpm(int wpm)
+{
+  ui->widePlot->setCwWpm(wpm);
   ui->widePlot->DrawOverlay();
   ui->widePlot->update();
 }

@@ -5,6 +5,7 @@
 #include <QWidget>
 #include <QMap>
 #include <QSet>
+#include <QDate>
 
 class QSettings;
 class QFont;
@@ -30,6 +31,12 @@ public:
   void erase();
   bool readyOnly();
   bool wantedOnly();
+  // Days (UTC) whose QSOs count as worked for #, Wanted only and QSOs (Q65
+  // and FT-wide lists); empty (= every QSO counts) when "on days" is off.
+  QSet<QDate> wantedDays() const;
+  // The chosen days whether or not "on days" is checked (the EME Cabrillo
+  // export's first suggestion).
+  QSet<QDate> chosenDays() const;
   void setRate(int n);
   void setBandChanges(int n);
   void setScore(int n);
@@ -58,7 +65,11 @@ private:
   Q_SLOT void on_cbReadyOnly_toggled(bool b);
   Q_SLOT void on_cbWantedOnly_toggled(bool b);
   Q_SLOT void on_textEdit_clicked();
+  Q_SLOT void wantedDaysChanged();
+  void chooseWantedDays();
+  void showWantedDays();
 
+  QSet<QDate> m_wantedDays;                     // chosen days, kept while unchecked
   QString m_mode="";
   QSettings * settings_;
   QString m_textbuffer="";                      // F/H mode band decodes

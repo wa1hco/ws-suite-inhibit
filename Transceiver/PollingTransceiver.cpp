@@ -129,7 +129,7 @@ void PollingTransceiver::do_post_ptt (bool p)
 bool PollingTransceiver::do_pre_update ()
 {
   // if we are holding off a change then withhold the signal
-  if (retries_ && state () != next_state_)
+  if (retries_ && differs_except_meters (state (), next_state_))
     {
       return false;
     }
@@ -154,7 +154,7 @@ void PollingTransceiver::handle_timeout ()
       if (retries_)
         {
           --retries_;
-          if (state () == next_state_ || !retries_)
+          if (!retries_ || !differs_except_meters (state (), next_state_))
             {
               // the expected state has arrived or there are no more
               // retries

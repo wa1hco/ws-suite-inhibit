@@ -1,0 +1,133 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+// SCREENSHOT: image::EME65-widegraph.png[EME65 Wide Graph,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Wide Waterfall] l'ouvre ; EME65 l'ouvre toujours au démarrage.
+
+* La *cascade supérieure* affiche la fenêtre de réception : son échelle de fréquence est en
+kHz au-dessus du MHz entier. La fréquence du QSO est marquée par un trait vert.
+* La *cascade inférieure* est une vue zoomée autour de la fréquence du QSO, son échelle
+est l'écart (DF) en Hz.
+* L'indication en bas à droite affiche les fréquences Rx et Tx.
+
+[[WIDE_GRAPH_CONTROLS]]
+=== Commandes
+
+[cols="2,5",options="header"]
+|===
+|Commande |Effet
+
+|*SR*
+|La fréquence d'échantillonnage en kHz (96, 128, 192 ou 256).
+
+|*Offset*
+|Décale la fenêtre affichée, de -24 à +24 kHz par rapport au centre.
+
+|*Span*
+|Largeur de la fenêtre, de 50 kHz jusqu'à 90 kHz à une fréquence d'échantillonnage de 96 kHz, 125 à
+128, 190 à 192 et 250 à 256 kHz (60 par défaut). *Span* et *Offset* définissent aussi la fenêtre qu'EME65
+décode : les signaux situés en dehors ne sont pas décodés.
+
+|*N Avg*
+|Nombre de spectres moyennés par ligne de cascade (1 à 20, 10 par défaut).
+
+|*Gain*, *Zero*
+|Contraste et luminosité de la cascade.
+
+|*Auto Zero*
+|Règle *Zero* d'après le niveau de bruit actuel.
+
+|*2D Spectrum*
+|Affiche le spectre large bande sous forme de courbe dans le volet inférieur au lieu de la
+cascade zoomée.
+
+|*Lock Tx=Rx Freq*
+|Maintient la fréquence Tx sur la fréquence du QSO.
+
+|*Force Center Freq (MHz)* et champ
+|Utilise la fréquence saisie dans le champ comme centre de la fenêtre au lieu
+de celle qu'indique l'entrée. Avec les entrées FlexRadio (panadapters propres),
+RTL-SDR et SDRplay, le champ est toujours modifiable : c'est la fréquence du
+récepteur ; saisissez-en une nouvelle et appuyez sur kbd:[Enter] pour réaccorder.
+
+|*Set Rx Freq*
+|Récepteurs Si570 seulement (voir <<SETTINGS_SI570>>) : accorde le Si570 sur la
+fréquence centrale imposée.
+
+|*Show callsigns*
+|Affiche les indicatifs décodés sur la cascade supérieure à leur fréquence
+(activé par défaut, également menu:View[Show callsigns on Waterfall]). Les étiquettes Q65 sont
+jaunes, les étiquettes JT65 cyan ; *DX Call* est en rouge, les appels CQ ont un fond
+vert. Cliquez sur une étiquette pour prendre la station (voir <<CLICK_ACTIONS>>).
+
+|*x TR*
+|Nombre de périodes pendant lesquelles une étiquette reste après le dernier décodage de la station (1 à 5,
+5 par défaut).
+
+|*Clear*
+|Retire toutes les étiquettes. Elles reviennent avec les décodages suivants.
+|===
+
+L'aspect des étiquettes (transparence, taille de police, position) se règle dans le
+menu *View* (<<MENU_VIEW>>).
+
+[[WIDE_GRAPH_MOUSE]]
+=== Souris et touches
+
+[cols="2,5",options="header"]
+|===
+|Action |Résultat
+
+|Clic dans la cascade supérieure ou sur son échelle
+|Règle la fréquence du QSO (kHz entier). Avec
+menu:Decode[Allow re-decoding of past 3 periods], un clic sur une ligne d'une
+période passée sélectionne cette période pour *Decode*.
+
+|Clic droit dans la cascade supérieure
+|Règle la fréquence Tx (sauf avec *Lock Tx=Rx Freq*).
+
+|Double-clic dans la cascade supérieure
+|Règle la fréquence du QSO, le DF à 0 et *Tol* à 500 Hz, et décode immédiatement
+à cet endroit. Accorde aussi WS à cet endroit (voir <<WS_TUNE>>).
+
+|Clic dans la cascade inférieure
+|Règle l'écart DF. Clic droit : l'écart Tx.
+
+|Double-clic dans la cascade inférieure
+|Règle le DF et décode à la fréquence du QSO + DF, avec *Tol* à 100 Hz au plus.
+Avec menu:Decode[Keep last period in RAM], il décode de nouveau la dernière période
+décodée, avec votre *Tol*. Accorde aussi WS à cet endroit (voir <<WS_TUNE>>).
+
+|Clic / double-clic sur une étiquette d'indicatif
+|Prend la station / active en plus *Enable Tx* (voir <<CLICK_ACTIONS>>).
+
+|Molette de la souris sur la cascade supérieure
+|Zoome et dézoome autour du pointeur de la souris (pas de 5, 10, 20, 30, 48, 96,
+192 kHz).
+
+|Glisser sur l'échelle supérieure
+|Fait défiler la vue.
+
+|kbd:[+] / kbd:[-]
+|Zoom avant / arrière autour du milieu.
+
+|kbd:[Left] / kbd:[Right]
+|Défile d'un dixième de la vue (avec kbd:[Shift] : d'une demi-vue).
+
+|kbd:[PgUp] / kbd:[PgDn]
+|Défile d'une vue entière.
+
+|kbd:[Home]
+|Retour à la fenêtre complète.
+
+|kbd:[F11] / kbd:[F12]
+|Déplace le DF vers le bas / le haut jusqu'au multiple de 5 Hz suivant.
+|===
+
+Le survol affiche la fréquence sous le pointeur.
+
+NOTE: Le zoom ne modifie que l'image. EME65 continue de décoder la fenêtre
+que sélectionnent *Span* et *Offset* ; pendant le zoom, la barre de titre l'indique, par
+exemple « Wide Graph - view 20 kHz (decoding 60 kHz, Home = back) ». Les touches de
+zoom agissent après un clic ou un cran de molette dans la cascade.

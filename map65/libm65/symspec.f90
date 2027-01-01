@@ -34,7 +34,7 @@ subroutine symspec(k,nxpol,ndiskdat,nb,nbslider,idphi,nfsample,    &
 
   real(real64) :: ts, hsym
   integer :: i, ipkx, ipky, iqadjust0, iqapply0, j, ja, jb, k0, k1, kstep, &
-             mm, nadjx, nadjy, nblk, nblks, nfft2, npts, nsum, nwindow, n, nfast
+             mm, nadjx, nadjy, nblk, nblks, nfft2, npts, nsum, nwindow, n, nfast, nlock, nzlim
   real(real32) :: fac, faclim, peaklimit, px, py, q, rejectx0, rms, rmsx, rmsy, &
              s135, s45, sigmas, sx, sy, u, x1, x2, x3, x4, dphi, pi
  
@@ -44,7 +44,7 @@ subroutine symspec(k,nxpol,ndiskdat,nb,nbslider,idphi,nfsample,    &
   complex :: z, zfac, zsumx, zsumy
   complex :: cx0(0:1023), cx1(0:1023), cy0(0:1023), cy1(0:1023)
  
-  data rms/999.0/, k0/99999999/, k1/0/, nadjx/0/, nadjy/0/
+  data rms/999.0/, k0/99999999/, k1/0/, nadjx/0/, nadjy/0/, nlock/0/
   save
 
 nfast = 1
@@ -166,13 +166,32 @@ k0 = k
      cy(i)=zfac*cmplx(x3,x4)          !NB: cy includes dphi correction
   enddo
 
-  if(nzap/178.lt.50 .and. (ndiskdat.eq.0 .or. ihsym.lt.280)) then
+! The blanker's reference level (rms) must not learn from silence: while WS
+! transmits, EME65 zeroes its input (zapWsjtxTx), and an rms of zero made
+! every sample after the transmission a "pulse" -- 100 % zapped, and with
+! more than half zapped rms is never updated again, so it stayed that way
+! until EME65 was restarted (N1AV, 2026-11-18). And should the blanker still
+! lock up (a big jump in the receiver's gain does the same), start it over
+! from the startup level after 20 calls in a row (about four seconds).
+! Half the samples of a half-symbol (8900 at 96 kHz, more at higher rates).
+  nzlim=nint(8900.0*real(nrate_active)/96000.0)
+  if(nzap.lt.nzlim .and. (ndiskdat.eq.0 .or. ihsym.lt.280)                  &
+       .and. px+py.gt.0.0) then
      nsum=nblks*kstep - nzap
      if(nsum.le.0) nsum=1
      rmsx=sqrt(0.5*px/nsum)
      rmsy=sqrt(0.5*py/nsum)
      rms=rmsx
      if(nxpol.ne.0) rms=sqrt((px+py)/(4.0*nsum))
+  endif
+  if(nb.ne.0 .and. nzap.ge.nzlim) then
+     nlock=nlock+1
+     if(nlock.ge.20) then
+        rms=999.0
+        nlock=0
+     endif
+  else
+     nlock=0
   endif
   pxdb=0.
   pydb=0.

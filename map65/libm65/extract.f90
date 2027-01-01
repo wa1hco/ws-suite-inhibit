@@ -2,6 +2,43 @@ module extract_mod
   implicit none
 contains
 
+! False-decode guards from K1JT WSJT-X 3.3.0-beta1 (W3SZ / Christle), ported
+! 2026-10-14 for SM4GGC's EME65 junk (random calls, DT 7-11 s, -30 dB).
+pure logical function jt65_candidate_is_consistent(nhard,ntotal,rtt,matched_power)
+  integer, intent(in) :: nhard,ntotal
+  real, intent(in) :: rtt,matched_power
+  logical :: high_power_mismatch,ambiguous_high_burden
+
+  high_power_mismatch=nhard.ge.42 .and. matched_power.ge.8.0
+  ambiguous_high_burden=ntotal.ge.80 .and. &
+       (matched_power.ge.7.5 .or. rtt.ge.0.87)
+  jt65_candidate_is_consistent=.not.(high_power_mismatch .or. ambiguous_high_burden)
+end function jt65_candidate_is_consistent
+
+! Rejects RS-valid but impossible JT65 messages (K1JT keeps it in packjt.f90;
+! here because this file resolves "use packjt" to the main tree's module).
+pure logical function is_valid_jt65_codeword(dat)
+   integer, intent(in) :: dat(12)
+
+   integer, parameter :: NBASE = 37*36*10*27*27*27
+   integer, parameter :: LAST_V2_CALL = 267796945
+   integer :: nc1, nc2, ng
+
+   nc1 = ishft(dat(1),22) + ishft(dat(2),16) + ishft(dat(3),10) + &
+         ishft(dat(4),4) + iand(ishft(dat(5),-2),15)
+   nc2 = ishft(iand(dat(5),3),26) + ishft(dat(6),20) + &
+         ishft(dat(7),14) + ishft(dat(8),8) + ishft(dat(9),2) + &
+         iand(ishft(dat(10),-4),3)
+   ng = ishft(iand(dat(10),15),12) + ishft(dat(11),6) + dat(12)
+
+   if (ng >= 32768) then
+      is_valid_jt65_codeword = .true.
+   else
+      is_valid_jt65_codeword = nc1 /= NBASE .and. nc1 <= LAST_V2_CALL .and. &
+           nc2 < NBASE
+   endif
+end function is_valid_jt65_codeword
+
 subroutine extract(s3,nadd,ncount,nhist,decoded,ltext,mrs,mrs2)
 
   use npar_ptrs_mod, only: ndepth   !GUI Deep Search level; scales RS acceptance
@@ -38,7 +75,7 @@ subroutine extract(s3,nadd,ncount,nhist,decoded,ltext,mrs,mrs2)
   integer :: i,ipk,naggressive,ncandidates,nd0,nerased,nfail,n
   integer :: nft,nhard,nlow,nsec1,nsoft,ntest,ntotal,ntrials
   integer(c_int) :: ntry(1)
-  real :: base,qual,r00,rtt
+  real :: base,matched_power,qual,r00,rtt
   
 !          0  1  2  3  4  5  6  7  8  9 10 11
   data h0/41,42,43,43,44,45,46,47,48,48,49,49/
@@ -113,6 +150,7 @@ subroutine extract(s3,nadd,ncount,nhist,decoded,ltext,mrs,mrs2)
   rtt=0.001*param(4)
   ntotal=param(5)
   qual=0.001*param(7)
+  matched_power=0.001*param(8)
   nd0=81
   r00=0.87
   if(naggressive.eq.10) then
@@ -125,6 +163,7 @@ subroutine extract(s3,nadd,ncount,nhist,decoded,ltext,mrs,mrs2)
   if(nhard.gt.h0(n)) nft=0
   if(ntotal.gt.d0(n)) nft=0
   if(rtt.gt.r0(n)) nft=0
+  if(.not.jt65_candidate_is_consistent(nhard,ntotal,rtt,matched_power)) nft=0
 
   ncount=-1
   decoded='                      '
@@ -135,6 +174,10 @@ subroutine extract(s3,nadd,ncount,nhist,decoded,ltext,mrs,mrs2)
      do i=1,12
         dat4(i)=correct(13-i)
      enddo
+     if (.not. is_valid_jt65_codeword(dat4)) then
+        nft=0
+        go to 900
+     endif
      do i=1,63
        itmp(i)=correct(64-i)
      enddo

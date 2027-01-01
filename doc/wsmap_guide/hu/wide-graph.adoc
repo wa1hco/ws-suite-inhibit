@@ -1,0 +1,228 @@
+[[WIDE_GRAPH]]
+== Wide Graph
+
+A *Wideband Waterfall* ablak (menu:View[Wideband Waterfall]) a WS-MAP-pel
+együtt nyílik meg. Címe a sávval kezdődik, pl. _20m - Wideband Waterfall_,
+ezt követi a példány és a rádió.
+
+// CHECK: no real screenshot yet (Q65 and FT8-wide), see SCREENSHOTS-NEEDED.md
+
+Az ablak három részből áll:
+
+* felül a *széles vízesés*, MHz- és kHz-skálával, a dekódolt
+  hívójelekkel és az üzemmód-szegmensekkel;
+* alatta a *nagyított vízesés*: néhány kHz a kiválasztott frekvencia
+  körül, Hz-es felbontással, saját kHz-skálával;
+* alul a *kezelősor*.
+
+=== Kezelősor
+
+image::widegraph-controls.png[A Wide Graph kezelősora]
+
+[cols="2,5",options="header"]
+|===
+|Kezelőszerv |Funkció
+
+|*Span* és a kHz mező
+|A széles vízesés szélessége. A *Span Auto* a teljes IQ-adatfolyamot
+mutatja; a *Span 20* ... *Span 256* rögzített szélességek; a *Span User*
+szerkeszthetővé teszi a kHz mezőt (10-256 kHz). Az egérgörgő is
+módosítja (lásd lent). Minden sáv megtartja a saját szélességét.
+
+|*View:*
+|Az adatfolyam melyik részét mutassa a vízesés, ha a szélesség kisebb az
+adatfolyamnál. *View: stream centre*: az adatfolyam közepe. *View:
+decode window*: a széles üzemmódok dekódolási ablakának közepe (lásd
+<<FT8_WIDE_SETTINGS>>). *View: manual*: az MHz mezőben megadott közép.
+Maga az adatfolyam nem mozdul. Minden sáv megtartja a saját nézetét.
+
+|MHz mező
+|A nézet közepe. *View: manual* módban szerkeszthető, a nyilai 1 kHz-es
+lépésekben mozgatják a nézetet. Egyébként a használt középfrekvenciát
+mutatja.
+
+|Tartománycímke
+|A megjelenített frekvenciatartomány, pl. _14.068 - 14.089 MHz_.
+
+|*N Avg*
+|Vízesés-soronként átlagolt spektrumok száma (1-20, alapértelmezés 10).
+Nagyobb érték lassabb és simább vízesést ad.
+
+|*Gain*
+|A vízesés kontrasztja (-20 és 20 között).
+
+|*Zero*
+|A vízesés fényereje (-100 és 100 között). Minden sáv megtartja a saját
+Zero értékét.
+
+|*Auto Zero*
+|Egyszer beállítja a Zero értéket az utolsó sorok zajszintjéből, a
+zajnál kissé sötétebbre.
+
+|*Auto*
+|A WS-MAP maga állítja a Zero értéket: minden sávváltás után egyszer,
+amint az első sorok beérkeztek, majd 30 másodpercenként, ha a zajszint
+elmozdult. Amíg be van kapcsolva, a *Zero* és az *Auto Zero* szürke.
+Kikapcsolt állapotban az Ön által beállított Zero sávonként megmarad.
+
+|*2D Spec*
+|A nagyított vízesés helyén a széles nézet spektrumgrafikonja jelenik meg
+(zöld; az erős jelek pirosak).
+
+|*Center:*
+|A kiválasztott frekvencia MHz-ben: a széles vízesés zöld jelölője plusz
+a nagyított vízesés DF értéke.
+
+|*IQ rate:*
+|Az IQ-mintavételi sebesség és az, hogyan lett kiválasztva (_auto_,
+_manual_ ...). Sárga, ha a sebesség nem egyezik azzal, amit az SDR bridge
+bejelent (amíg a kettő nem egyezik, a dekódolások hibásak), vagy ha a
+WS-MAP induláskor nem tudta lekérdezni a bridge-et. Szürke _(no stream)_
+felirattal, ha 2 másodperce nem érkezett IQ-adat.
+
+|*Show callsigns*
+|Megjeleníti a dekódolt hívójeleket a vízesésen. Ugyanaz, mint a
+menu:View[Show callsigns on Waterfall].
+
+|*× TR*
+|Meddig marad egy hívójel a vízesésen az utolsó dekódolása után,
+periódusokban (1-5, alapértelmezés 5).
+
+|*Clear*
+|Minden hívójelet eltávolít a vízesésről. Újabb dekódoláskor
+visszakerülnek.
+|===
+
+Ha az IQ-sebesség *Auto* értékre van állítva (lásd <<SETTINGS_IO>>), a
+WS-MAP magától újraindul, amikor a bridge más sebességgel kezd küldeni.
+
+[[CALLSIGN_LABELS]]
+=== Hívójelek és szegmensek
+
+A dekódolt hívójelek a jelük fölött jelennek meg. Színeik:
+
+[cols="2,5",options="header"]
+|===
+|Címke |Jelentés
+
+|Fekete zöldön
+|Az állomás CQ-t hív.
+
+|Sárga feketén
+|Bármely más üzenet.
+
+|Fekete narancssárgán, kerettel
+|Fox: DXpedíció-stílusú üzeneteket küldő állomás (FT8 wide, bekapcsolt
+*Mark Fox-style stations* mellett).
+
+|Fehér pirosan
+|Az összeköttetésre kiválasztott állomás (a DX-hívójel a WS-MAP-ben és a
+WS-ben).
+|===
+
+A címkék átlátszóságát, betűméretét és helyzetét a *View* menüben lehet
+beállítani. Egy sáv hívójelei törlődnek, amikor az adatfolyam sávot vált.
+
+A széles üzemmódokban a frekvenciaskálán zárójelek jelölik a sáv
+üzemmód-szegmenseit: FT8, FT4, FT2, JTTY, RTTY és DX (az FT8
+DXpedíció-frekvencia). A JTTY és RTTY zárójelek azt a tartományt mutatják,
+amelyet a skimmer-szeletek ténylegesen vesznek. A
+menu:View[Mode segments (FT8/FT4-wide)] menüpont választja ki, melyek
+látszanak.
+
+[[WIDE_GRAPH_MOUSE]]
+=== Egér és billentyűk Q65-ben
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Kattintás a széles vízesésen
+|Kiválasztja azt a frekvenciát (zöld jelölő); a nagyított vízesés a
+környékét mutatja.
+
+|kbd:[Ctrl]+kattintás a széles vízesésen
+|A WS tárcsafrekvenciáját is erre a kHz-re állítja.
+
+|Dupla kattintás a széles vízesésen
+|Kiválasztja a frekvenciát, és körülötte 500 Hz-es tűréssel dekódol.
+
+|Kattintás a nagyított vízesésen
+|A dekódolási frekvenciát (DF, zöld jelölő) arra a pontra állítja.
+
+|Dupla kattintás a nagyított vízesésen
+|Beállítja a DF-et, és ott legfeljebb 100 Hz-es tűréssel dekódol.
+
+|Jobb kattintás egy vízesésen
+|Áthelyezi a piros Tx jelölőt.
+
+|Kattintás / dupla kattintás egy hívójelen
+|Átadja az állomást a WS-nek / az összeköttetést is elindítja (lásd
+<<CLICK_TO_WORK>>).
+|===
+
+[[WIDE_GRAPH_WIDE_MOUSE]]
+=== Egér és billentyűk a széles üzemmódokban
+
+FT8, FT4, FT2, JTTY és RTTY wide üzemmódban a vízesés nagyítható és
+mozgatható. Összefoglaló a menu:Help[FT8/FT4-wide: settings, mouse and keys]
+menüpontban is található.
+
+[cols="2,5",options="header"]
+|===
+|Művelet |Eredmény
+
+|Egérgörgő a széles vízesés fölött
+|Nagyít vagy kicsinyít a kurzor körül (*Span User* beállítást ad).
+
+|A frekvenciaskála húzása
+|Feljebb vagy lejjebb mozgatja a nézetet a sávban.
+
+|Dupla kattintás a frekvenciaskálán
+|A sáv alapnézete: az FT8 és FT4 szegmensekre középre igazítva, ha egy
+20 kHz-es nézetbe mindkettő belefér (20 m), egyébként az FT8-ra.
+
+|Kattintás a széles vízesésen
+|Csak a nagyított vízesést mozgatja oda. Nagy szélességnél egy képpont
+széles tartományt fed le, ezért egy sima kattintás nem hangolja a WS-t.
+
+|kbd:[Ctrl]+kattintás a széles vízesésen
+|A WS-t is oda hangolja: egy ±25 Hz-en belüli dekódolt állomásra, ha
+nincs ilyen, a puszta frekvenciára.
+
+|Kattintás egy hívójelen
+|Kiválasztja az állomást, és ráhangolja a WS-t.
+
+|Dupla kattintás egy hívójelen
+|... és elindítja az összeköttetést.
+
+|Kattintás a nagyított vízesésen
+|Hz-pontosan ráhangolja a WS-t az ott lévő állomásra (vagy a
+frekvenciára). Dupla kattintás elindítja az összeköttetést.
+|===
+
+Először kattintson a vízesésbe, ezután ezek a billentyűk mozgatják a
+nézetet:
+
+[cols="2,5",options="header"]
+|===
+|Billentyű |Eredmény
+
+|kbd:[→] / kbd:[↑], kbd:[←] / kbd:[↓]
+|Fel / le a sávban a nézet tizedével.
+
+|kbd:[Shift] / kbd:[Ctrl] billentyűvel
+|Fél nézettel / 1 kHz-cel.
+
+|kbd:[Page Up] / kbd:[Page Down]
+|Egy teljes nézettel.
+
+|kbd:[+] / kbd:[-]
+|Nagyítás / kicsinyítés.
+
+|kbd:[Home]
+|A sáv alapnézete.
+|===
+
+Minden sáv megtartja a saját nézetét, szélességét és Zero értékét. Saját
+nézet nélküli sáv az alapnézetével indul.

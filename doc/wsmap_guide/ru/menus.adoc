@@ -1,0 +1,213 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Меню File]
+
+[cols="2,5",options="header"]
+|===
+|Пункт меню |Назначение
+
+|*Open*
+|Открывает запись (`.qm`, `.iq`), см. <<PLAYBACK>>.
+
+|*Open next in directory* kbd:[F6]
+|Открывает следующую запись в той же папке.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Декодирует или воспроизводит все последующие записи в папке.
+
+|*Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir*
+|После подтверждения удаляет записи в Save Directory.
+
+|*Export .wav file at fQSO (60 s)*, *(30 s, first part)*, *(30 s, second part)*
+|Q65: записывает сигнал на выбранной частоте открытой записи в файл
+`.wav`, см. <<RECORDINGS>>.
+
+|*Settings ...* kbd:[F2]
+|Открывает Settings, см. <<SETTINGS>>.
+
+|*Open WS-MAP data directory*
+|Открывает папку данных WS-MAP (настройки, журналы) в файловом менеджере.
+
+|*Write log file*
+|Включено по умолчанию. Записывает диагностику (подключение радио, вход
+SDR, сводки декодера) в `wsmap.log`, см. <<FILES>>. Действует сразу.
+
+|*Exit*
+|Закрывает WS-MAP.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Меню View]
+
+[cols="2,5",options="header"]
+|===
+|Пункт меню |Назначение
+
+|*Astro Data* kbd:[Shift+F10]
+|Открывает окно Astro Data, см. <<ASTRO>>.
+
+|*Wideband Waterfall*
+|Открывает Wide Graph, см. <<WIDE_GRAPH>>.
+
+|*Band Map*
+|Открывает Band Map, см. <<BAND_MAP>>.
+
+a|*Band Map columns*
+
+image::menu-View-Band_Map_columns.png[Подменю Band Map columns]
+|*Single column*, *FT8 \| FT4*, *FT8 \| FT4 \| DX/JTTY* или *One column per
+mode*, см. <<BAND_MAP>>.
+
+|*JTTY Chat*, *RTTY Chat*
+|Открывают окна чата, см. <<CHAT_WINDOWS>>.
+
+|*Radio panel*
+|Открывает панель Radio встроенного FlexRadio или SDRplay, см.
+<<RADIO_PANEL>>.
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[Подменю Waterfall palette]
+|Цвета водопада: *Linrad* или *CuteSDR* (по умолчанию).
+
+a|*Wide-waterfall tick spacing*
+
+image::menu-View-Tick_spacing.png[Подменю Tick spacing]
+|Шаг подписанных делений на шкале широкого водопада: *5 kHz
+(default)*, *10 kHz*, *20 kHz* или *50 kHz*. В увеличенном виде шкала
+показывает каждый кГц.
+
+|*Continuous Waterfall*
+|Водопад продолжает работать, пока WS передаёт; заглушённый участок
+показывается тёмным. Выключено: водопад останавливается, см. <<TX_MUTE>>.
+
+|*Fadd controls*
+|Показывает в главном окне список *Fadd* и кнопки *Set* и *Add*,
+см. <<MAIN_CONTROLS>>.
+
+|*Show callsigns on Waterfall*
+|То же, что *Show callsigns* в Wide Graph.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[Подменю Callsign transparency]
+|Насколько водопад просвечивает сквозь метки позывных: *None*
+(по умолчанию), *Low*, *Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[Подменю Callsign font size]
+|*Small (7 pt)*, *Normal (8 pt)* (по умолчанию), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[Подменю Callsign position]
+|*Top of waterfall*; *A little lower* (по умолчанию) - самые новые сигналы
+вверху остаются видимыми; или *Bottom of waterfall (above divider)*.
+
+a|*Mode segments (FT8/FT4-wide)*
+
+image::menu-View-Mode_segments.png[Подменю Mode segments]
+|*Show segments* включает и выключает скобки на шкале Wide Graph;
+пункты ниже выбирают, какие именно: *FT8*, *FT4*, *FT2*, *JTTY*, *RTTY*
+(частота RTTY или, с *RTTY contest window*, контестовые участки) и *DX*
+(частота DX-экспедиций FT8). По умолчанию включены все.
+
+|*Click to synchronize WS*
+|Включено по умолчанию. Щелчки по позывным передают станцию в WS, двойной
+щелчок начинает QSO, а WS-MAP следует за позывным DX в WS. Выключено:
+щелчок по позывному ничего не делает. См. <<CLICK_TO_WORK>>.
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Меню Mode]
+
+[cols="2,5",options="header"]
+|===
+|Пункт меню |Назначение
+
+|*Q65-60A* ... *Q65-60E*
+|Декодирование Q65 по всему потоку с этим подрежимом (по умолчанию
+*Q65-60C*). Выключает широкополосные режимы.
+
+|*Also Q65-30x*
+|Включено по умолчанию. Дополнительно декодирует Q65-30 в обеих половинах
+минуты; пункт называет подрежим: *Also Q65-30A* с Q65-60A и B, *30B* с C,
+*30C* с D, *30D* с E. Неактивен в широкополосных режимах.
+
+|*FT8 wide (max. 48 kHz)*, *FT4 wide (max. 48 kHz)*, *FT2 wide (around the FT2 dial)*, *JTTY wide (around the JTTY dial)*, *RTTY wide (around the RTTY dial)*
+|Включают и выключают широкополосные режимы, см. <<WIDE_MODES>>.
+
+|*JTTY contest window*, *RTTY contest window*
+|JTTY или RTTY wide охватывает контестовый участок диапазона вместо
+окрестности рабочей частоты.
+
+|*FT8 wide settings...*
+|См. <<FT8_WIDE_SETTINGS>>.
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[Меню Frequency]
+
+Только для встроенного RTL-SDR или SDRplay либо FlexRadio на собственном
+панадаптере WS-MAP; в остальных случаях неактивно. См. <<SDR_FREQUENCY>>.
+
+[cols="2,5",options="header"]
+|===
+|Пункт меню |Назначение
+
+|*Follow WS*
+|Включено по умолчанию. Частота настройки WS перемещает окно приёмника.
+Выбор диапазона или ввод частоты выключает этот пункт.
+
+|*160m 1.840 MHz* ... *1296 1296.100 MHz*
+|Перемещает окно на цифровую частоту этого диапазона.
+
+|*Enter frequency ...*
+|Открывает Settings на поле *Frequency (MHz)* вкладки *SDR setup*.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Меню Save]
+
+*None* (по умолчанию), *Save decoded* или *Save all*, см. <<RECORDINGS>>.
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Меню Help]
+
+[cols="2,5",options="header"]
+|===
+|Пункт меню |Назначение
+
+|*Release Notes*
+|Открывает примечания к выпуску WS на wsjt-x-improved.sourceforge.io.
+
+|*WS-MAP User Guide*
+|Открывает это руководство на wsjt-x-improved.sourceforge.io.
+
+|*Quick-Start Guide to WSJT-X 2.7 and QMAP*
+|Открывает PDF K1JT о работе QMAP (программы, из которой вырос WS-MAP)
+вместе с основной программой.
+
+|*Quick-Start Guide to Q65*
+|Открывает PDF K1JT с кратким руководством по Q65.
+
+|*FT8/FT4-wide: settings, mouse and keys*
+|Краткая сводка о широкополосных режимах, настройках FT8 wide, требуемой
+производительности процессора, а также о мыши и клавишах Wide Graph.
+
+|*About WS-MAP* kbd:[Ctrl+F1]
+|Версия и благодарности.
+|===
+

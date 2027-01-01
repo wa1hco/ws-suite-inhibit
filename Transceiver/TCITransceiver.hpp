@@ -225,6 +225,8 @@ private:
   void mysleep6 (int ms = 1);
   void mysleep7 (int ms = 1);
   void mysleep8 (int ms = 1);
+  bool stop_must_wait () const override {return sleep_depth_ > 0;}
+  int sleep_depth_ {0};             // nested mysleep loops running
   QString mode_to_command (QString) const;
   std::unique_ptr<TransceiverBase> wrapped_; // may be null
   QString rx_;
@@ -289,6 +291,11 @@ private:
   bool stream_audio_;
   bool audio_;
   bool tx_audio_;
+  // Set when the TCI server dropped while we were running, so onConnected()
+  // knows this is a reconnect and must re-arm audio (see onDisconnected).
+  bool reconnected_ = false;
+  int  reconnect_tries_ = 0;
+  void scheduleReconnect ();
   bool requested_PTT_;
   bool PTT_;
   bool requested_split_;

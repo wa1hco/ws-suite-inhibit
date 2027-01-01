@@ -1,5 +1,9 @@
 #include "widegraph.h"
 #include <QSettings>
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <QMessageBox>
 #include <QTimer>
 #include <QDateTime>
@@ -16,12 +20,17 @@
 #include <QPushButton>
 #include <QCheckBox>
 #include <QLabel>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include "SettingsGroup.hpp"
 #include "ui_widegraph.h"
 #include "qmap_runtime_config.h"
 #include "soundin.h"   // soundinLastUdpPacketMs() for no-stream detector
+#include "ft8wide.h"    // Ft8Wide::bandOf for the per-band view
 
 namespace {
 // Re-runnable TCP handshake against the bridge's Linrad parameter
@@ -87,6 +96,8 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   // QObject members we control.
   connect(ui->widePlot, &CPlotter::callsignClicked,
           this,         &WideGraph::callsignClicked);
+  connect(ui->widePlot, &CPlotter::tuneClicked,
+          this,         &WideGraph::tuneClicked);
 
   //Restore user's settings
   QSettings settings {m_settings_filename, QSettings::IniFormat};
@@ -97,6 +108,8 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   SettingsGroup g {&settings, "WideGraph"};
   ui->widePlot->setPlotZero(settings.value("PlotZero", 20).toInt());
   ui->widePlot->setPlotGain(settings.value("PlotGain", 0).toInt());
+  m_lineMedDb.resize(20);
+  ui->autoZeroCheckBox->setChecked(settings.value("AutoZero", false).toBool());
   // Wide-waterfall tick spacing (KB2SA suggestion 2026-05-10).
   m_tickSpacingKhz = settings.value("TickSpacingKhz", 5).toInt();
   if (m_tickSpacingKhz != 5 && m_tickSpacingKhz != 10 &&
@@ -117,14 +130,11 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   const int legacy_span = settings.value("FreqSpan", -1).toInt();
   m_freqSpanUserValue   = settings.value("FreqSpanUserValue",
                                          legacy_span > 0 ? legacy_span : 96).toInt();
-  if (m_freqSpanUserValue < 90)  m_freqSpanUserValue = 90;
+  if (m_freqSpanUserValue < 10)  m_freqSpanUserValue = 10;
   if (m_freqSpanUserValue > 256) m_freqSpanUserValue = 256;
   const QString mode_str = settings.value("FreqSpanMode",
                                           legacy_span > 0 ? "user" : "auto").toString();
-  int mode_idx = SpanAuto;
-  if      (mode_str == "96")   mode_idx = Span96;
-  else if (mode_str == "256")  mode_idx = Span256;
-  else if (mode_str == "user") mode_idx = SpanUser;
+  const int mode_idx = spanModeFromLabel(mode_str);
   // Block signals during initial widget setup; applyFreqSpan() at the
   // end pushes the chosen state into the plotter explicitly.
   {
@@ -135,6 +145,77 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
     ui->freqSpanValueSpinBox->setEnabled(mode_idx == SpanUser);
   }
   applyFreqSpan();
+  {
+    const QString vm = settings.value("ViewMode", "decode").toString();
+    m_viewMode = (vm == "auto") ? ViewAuto : (vm == "manual") ? ViewManual : ViewDecode;
+    m_viewManualMHz = settings.value("ViewCentreMHz", 0.0).toDouble();
+    for (const QString& k : settings.childKeys()) {
+      if (!k.startsWith("ViewMode_")) continue;
+      const QString b = k.mid(9), v = settings.value(k).toString();
+      m_viewByBand[b] = qMakePair(v == "auto" ? int(ViewAuto) : v == "manual" ? int(ViewManual) : int(ViewDecode),
+                                  settings.value("ViewCentreMHz_" + b, 0.0).toDouble());
+    }
+    for (const QString& k : settings.childKeys()) {
+      if (k.startsWith("PlotZero_")) m_zeroByBand[k.mid(9)] = settings.value(k).toInt();
+    }
+    for (const QString& k : settings.childKeys()) {
+      if (!k.startsWith("SpanMode_")) continue;
+      const QString b = k.mid(9);
+      m_spanByBand[b] = qMakePair(spanModeFromLabel(settings.value(k).toString()),
+                                  std::max(10, std::min(256, settings.value("SpanUser_" + b, 96).toInt())));
+    }
+    m_viewModeCb = new QComboBox(this);
+    m_viewModeCb->setObjectName("viewModeCb");
+    m_viewModeCb->addItem("View: stream centre");
+    m_viewModeCb->addItem("View: decode window");
+    m_viewModeCb->addItem("View: manual");
+    m_viewModeCb->setToolTip("<html><head/><body><p>Which part of the IQ stream the waterfall shows. The stream "
+                             "centre itself is not changed.<br/>"
+                             "Mouse wheel = zoom around the cursor, drag the frequency "
+                             "scale = pan, double click on the scale = the band's default view "
+                             "(centred on FT8 + FT4, or on FT8 where FT4 is far away).<br/>"
+                             "Each band keeps its own view.<br/>"
+                             "Keys (click into the waterfall first): arrows = up / down the band "
+                             "(Shift: half a view, Ctrl: 1 kHz), Page Up / Down = a whole view, "
+                             "+ / - = zoom, Home = the band's default view.<br/>"
+                             "Click in the wide waterfall = move the zoom panel only; Ctrl+click = "
+                             "also tune WS there. A callsign, or a click in the zoomed waterfall, "
+                             "tunes WS to that station.</p></body></html>");
+    m_viewCentreSb = new QDoubleSpinBox(this);
+    m_viewCentreSb->setObjectName("viewCentreSb");
+    m_viewCentreSb->setRange(0.0, 30000.0);
+    m_viewCentreSb->setDecimals(3);
+    m_viewCentreSb->setSingleStep(0.001);
+    m_viewCentreSb->setSuffix(" MHz");
+    m_viewCentreSb->setToolTip("Centre of the view (manual mode).");
+    m_viewCentreSb->setKeyboardTracking(false);   // typed values apply on Enter, not per keystroke
+    m_viewLabel = new QLabel(this);
+    m_viewLabel->setObjectName("viewLabel");
+    connect(m_viewModeCb, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int idx) {
+      m_viewMode = idx;
+      if (m_viewMode == ViewManual && m_viewManualMHz <= 0.0)
+        m_viewManualMHz = std::floor(datcom_.fcenter) + 0.001*m_viewShownKhz;
+      syncViewControls();
+    });
+    // valueChanged, not editingFinished: the up/down arrows (and the wheel)
+    // never finish an edit, so they changed the number but not the view.
+    connect(m_viewCentreSb, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double mhz) {
+      m_viewManualMHz = mhz;
+      m_viewMode = ViewManual;
+      syncViewControls();
+    });
+    connect(ui->widePlot, &CPlotter::panRequested, this, &WideGraph::panView);
+    connect(ui->widePlot, &CPlotter::viewResetRequested, this, &WideGraph::resetView);
+    connect(ui->widePlot, &CPlotter::zoomRequested, this, &WideGraph::zoomView);
+    ui->widePlot->setFocusPolicy(Qt::ClickFocus);   // a click gives the waterfall the view keys
+    if (auto* row = findChild<QHBoxLayout*>("horizontalLayout_3")) {
+      const int at = row->indexOf(ui->freqSpanValueSpinBox) + 1;
+      row->insertWidget(at, m_viewModeCb);
+      row->insertWidget(at + 1, m_viewCentreSb);
+      row->insertWidget(at + 2, m_viewLabel);
+    }
+    syncViewControls();
+  }
   m_waterfallAvg = settings.value("WaterfallAvg",10).toInt();
   ui->waterfallAvgSpinBox->setValue(m_waterfallAvg);
 
@@ -194,20 +275,23 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
   }
   {
     const int pos = settings.value("decode_label_position",
-                                   static_cast<int>(DecodeLabelPosition::Top)).toInt();
-    m_decodeLabelPosition = (pos == static_cast<int>(DecodeLabelPosition::Bottom))
-        ? DecodeLabelPosition::Bottom
-        : DecodeLabelPosition::Top;
+                                   static_cast<int>(DecodeLabelPosition::BelowTop)).toInt();
+    if      (pos == static_cast<int>(DecodeLabelPosition::Bottom))
+      m_decodeLabelPosition = DecodeLabelPosition::Bottom;
+    else if (pos == static_cast<int>(DecodeLabelPosition::BelowTop))
+      m_decodeLabelPosition = DecodeLabelPosition::BelowTop;
+    else
+      m_decodeLabelPosition = DecodeLabelPosition::Top;
     ui->widePlot->setDecodeLabelPosition(m_decodeLabelPosition);
   }
   {
     auto* showCb = new QCheckBox("Show callsigns", this);
     showCb->setObjectName("decodeLabelShowCb");
     showCb->setChecked(m_decodeLabelsEnabled);
-    showCb->setToolTip("Overlay decoded callsigns on the waterfall at "
+    showCb->setToolTip("<html><head/><body><p>Overlay decoded callsigns on the waterfall at "
                        "their decoded frequency. Uncheck to hide all "
                        "labels (existing entries are kept and reappear "
-                       "when re-enabled).");
+                       "when re-enabled).</p></body></html>");
     connect(showCb, &QCheckBox::toggled, this, [this](bool on) {
         m_decodeLabelsEnabled = on;
         // Push current list (or empty) to the plotter so it repaints.
@@ -223,9 +307,9 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
     ageSpin->setRange(1, 5);
     ageSpin->setValue(m_decodeLabelPeriods);
     ageSpin->setSuffix(" × TR");
-    ageSpin->setToolTip("How many TR periods a decoded callsign label "
+    ageSpin->setToolTip("<html><head/><body><p>How many TR periods a decoded callsign label "
                         "stays on the waterfall after its last fresh "
-                        "decode. Default 5 = 5 minutes for Q65-60.");
+                        "decode. Default 5 = 5 minutes for Q65-60.</p></body></html>");
     connect(ageSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, [this](int v) {
                 m_decodeLabelPeriods = v;
@@ -234,13 +318,22 @@ WideGraph::WideGraph (QString const& settings_filename, QWidget * parent)
 
     auto* clearBtn = new QPushButton("Clear", this);
     clearBtn->setObjectName("decodeLabelClearBtn");
-    clearBtn->setToolTip("Remove all decoded callsign labels from the "
+    clearBtn->setToolTip("<html><head/><body><p>Remove all decoded callsign labels from the "
                          "waterfall. Existing decodes will re-appear "
-                         "if WS-MAP decodes them again.");
+                         "if WS-MAP decodes them again.</p></body></html>");
     connect(clearBtn, &QPushButton::clicked, this, [this]() {
         m_decodeLabels.clear();
         ui->widePlot->setDecodeLabels(m_decodeLabels);
     });
+
+    // Mode segment brackets (FT8/FT4-wide), switched from the View menu.
+    m_segShow = settings.value("mode_segments", true).toBool();
+    m_segFT8  = settings.value("mode_segments_ft8", true).toBool();
+    m_segFT4  = settings.value("mode_segments_ft4", true).toBool();
+    m_segDX   = settings.value("mode_segments_dx", true).toBool();
+    m_segFT2  = settings.value("mode_segments_ft2", true).toBool();
+    m_segJTTY = settings.value("mode_segments_jtty", true).toBool();
+    m_segRTTY = settings.value("mode_segments_rtty", true).toBool();
 
     // Insert into the existing controls row (horizontalLayout_3) just
     // before its trailing stretch, so the new widgets share the line
@@ -289,27 +382,47 @@ void WideGraph::saveSettings()
   SettingsGroup g {&settings, "WideGraph"};
   settings.setValue("PlotZero",ui->widePlot->m_plotZero);
   settings.setValue("PlotGain",ui->widePlot->m_plotGain);
+  settings.setValue("AutoZero",ui->autoZeroCheckBox->isChecked());
   settings.setValue("PlotWidth",ui->widePlot->plotWidth());
   // Persist mode + the User-mode value separately. Mode is what the
   // user picked (Auto/96/256/User); the User-mode kHz is preserved
   // even when not currently in User mode so toggling back to User
   // restores the prior choice. Range-clamp to 90..256 on save in
   // case some other path mutated it.
-  const char* mode_label = "auto";
-  switch (ui->cbFreqSpanMode->currentIndex()) {
-    case Span96:   mode_label = "96";   break;
-    case Span256:  mode_label = "256";  break;
-    case SpanUser: mode_label = "user"; break;
-    default:       mode_label = "auto"; break;
-  }
-  settings.setValue("FreqSpanMode", QString::fromLatin1(mode_label));
+  settings.setValue("FreqSpanMode", spanModeLabel(ui->cbFreqSpanMode->currentIndex()));
   int user_v = m_freqSpanUserValue;
-  if (user_v < 90)  user_v = 90;
+  if (user_v < 10)  user_v = 10;
   if (user_v > 256) user_v = 256;
   settings.setValue("FreqSpanUserValue", user_v);
   settings.remove("FreqSpan");   // legacy key superseded
   settings.setValue("WaterfallAvg",ui->waterfallAvgSpinBox->value());
+  settings.setValue("ViewMode", m_viewMode == ViewAuto ? "auto" : m_viewMode == ViewManual ? "manual" : "decode");
+  settings.setValue("ViewCentreMHz", m_viewManualMHz);
+  if (m_viewBandSet && !m_viewBand.isEmpty()) m_viewByBand[m_viewBand] = qMakePair(m_viewMode, m_viewManualMHz);
+  for (auto it = m_viewByBand.cbegin(); it != m_viewByBand.cend(); ++it) {
+    if (it.key().isEmpty()) continue;
+    const int vm = it.value().first;
+    settings.setValue("ViewMode_" + it.key(), vm == ViewAuto ? "auto" : vm == ViewManual ? "manual" : "decode");
+    settings.setValue("ViewCentreMHz_" + it.key(), it.value().second);
+  }
+  if (m_viewBandSet && !m_viewBand.isEmpty())
+    m_spanByBand[m_viewBand] = qMakePair(ui->cbFreqSpanMode->currentIndex(), int(m_freqSpanUserValue));
+  for (auto it = m_spanByBand.cbegin(); it != m_spanByBand.cend(); ++it) {
+    if (it.key().isEmpty()) continue;
+    settings.setValue("SpanMode_" + it.key(), spanModeLabel(it.value().first));
+    settings.setValue("SpanUser_" + it.key(), it.value().second);
+  }
+  if (m_viewBandSet && !m_viewBand.isEmpty()) m_zeroByBand[m_viewBand] = ui->widePlot->m_plotZero;
+  for (auto it = m_zeroByBand.cbegin(); it != m_zeroByBand.cend(); ++it)
+    if (!it.key().isEmpty()) settings.setValue("PlotZero_" + it.key(), it.value());
   settings.setValue("decode_label_periods", m_decodeLabelPeriods);
+  settings.setValue("mode_segments", m_segShow);
+  settings.setValue("mode_segments_ft8", m_segFT8);
+  settings.setValue("mode_segments_ft4", m_segFT4);
+  settings.setValue("mode_segments_dx", m_segDX);
+  settings.setValue("mode_segments_ft2", m_segFT2);
+  settings.setValue("mode_segments_jtty", m_segJTTY);
+  settings.setValue("mode_segments_rtty", m_segRTTY);
   settings.setValue("decode_labels_enabled", m_decodeLabelsEnabled);
   settings.setValue("decode_label_alpha",    m_decodeLabelAlpha);
   settings.setValue("decode_label_font_size", static_cast<int>(m_decodeFontSize));
@@ -358,7 +471,44 @@ void WideGraph::dataSink2(float s[], int nkhz, int ihsym, int ndiskdata,
     n=0;
 
     int w=ui->widePlot->plotWidth();
-    qint64 sf = nkhz - 0.5*w*nbpp*df/1000.0;
+    // First the band: its own view, before the clamp below could pull the old
+    // band's manual centre to this stream's edge.
+    setViewBand(Ft8Wide::bandOf(datcom_.fcenter*1.0e6, qmap_runtime::activeRateHz()));
+    nbpp = ui->widePlot->binsPerPixel();          // the new band's Span may differ
+    // The view: shift the shown centre inside the stream (Decode window /
+    // Manual), clamped so the picture never leaves the stream. The plotter
+    // takes it as its frequency offset, so labels and clicks follow.
+    {
+      const double span = w*nbpp*df/1000.0;
+      m_lastNkhz = nkhz;
+      const double centre = shownCentreKhz(span);
+      const qint64 off = qRound64(centre) - nkhz;
+      if (off != ui->widePlot->freqOffset()) {
+        ui->widePlot->SetFreqOffset(off);
+        ui->widePlot->SetCenterFreq(nkhz);
+        const int fq = ui->widePlot->fQSO();
+        if (fq < nkhz + off - 0.5*span || fq > nkhz + off + 0.5*span)
+          ui->widePlot->setFQSO(static_cast<int>(nkhz + off), true);   // zoom panel stays in view
+      }
+      if (m_zoomToView) {                           // new band: the zoom panel to the view's middle
+        ui->widePlot->setFQSO(static_cast<int>(nkhz + off), true);
+        m_zoomToView = false;
+      }
+      m_viewShownKhz = nkhz + off;
+      if (m_viewMode == ViewManual)                 // a clamped manual centre stays where it is shown
+        m_viewManualMHz = std::floor(datcom_.fcenter) + 0.001*m_viewShownKhz;
+      else if (m_viewCentreSb) {                    // the greyed box shows the centre in use
+        QSignalBlocker b(m_viewCentreSb);
+        m_viewCentreSb->setValue(std::floor(datcom_.fcenter) + 0.001*m_viewShownKhz);
+      }
+      if (m_viewLabel) {
+        const double base = std::floor(datcom_.fcenter);
+        m_viewLabel->setText(QString("%1 - %2 MHz")
+                             .arg(base + 0.001*(m_viewShownKhz - 0.5*span), 0, 'f', 3)
+                             .arg(base + 0.001*(m_viewShownKhz + 0.5*span), 0, 'f', 3));
+      }
+    }
+    qint64 sf = (nkhz + ui->widePlot->freqOffset()) - 0.5*w*nbpp*df/1000.0;
     // N6NU 2026-05-25: clamp sf to the actual FFT bin-0 frequency so
     // the i0 calc below never goes negative. When w*nbpp > nfft (the
     // common case after a window resize, because nbpp rounds up to
@@ -410,7 +560,9 @@ void WideGraph::dataSink2(float s[], int nkhz, int ihsym, int ndiskdata,
       }
     }
     ntrz=ntr;
+    if (splot[0] < 1.e29) noteLineMedian(splot, nfft_a);   // not a period marker
     ui->widePlot->draw(swide,i0,splot);
+    if (ui->autoZeroCheckBox->isChecked()) runAutoZero();
   }
 }
 
@@ -422,12 +574,235 @@ void WideGraph::on_waterfallAvgSpinBox_valueChanged(int n)
 int WideGraph::effectiveSpanKhz() const
 {
   switch (ui->cbFreqSpanMode->currentIndex()) {
+    case Span20:   return 20;
+    case Span30:   return 30;
+    case Span48:   return 48;
     case Span96:   return 96;
+    case Span192:  return 192;
     case Span256:  return 256;
     case SpanUser: return m_freqSpanUserValue;
     case SpanAuto:
     default:       return qmap_runtime::activeRateHz() / 1000;
   }
+}
+
+void WideGraph::panView(double delta_khz)
+{
+  // Steps add up on the manual centre: the shown centre only follows with
+  // the next spectrum line, after several mouse moves or key presses.
+  const double from = (m_viewMode == ViewManual && m_viewManualMHz > 0.0)
+      ? (m_viewManualMHz - std::floor(datcom_.fcenter)) * 1000.0 : m_viewShownKhz;
+  setViewManual(from + delta_khz);
+}
+
+void WideGraph::zoomView(double x_frac, int steps)
+{
+  // Zoom around x_frac (0..1 across the view): the frequency there stays put.
+  // Computed from the view as last set, not as last drawn (the waterfall only
+  // redraws after N Avg lines), so quick wheel steps build on each other.
+  const int rate_khz = qmap_runtime::activeRateHz() / 1000;
+  const double span0 = std::min<double>(effectiveSpanKhz(), rate_khz);
+  const double freq_khz = shownCentreKhz(span0) - 0.5*span0 + x_frac*span0;
+  int span = qRound(span0 * std::pow(0.8, steps));
+  span = std::max(10, std::min(rate_khz, span));
+  m_freqSpanUserValue = span;
+  {
+    QSignalBlocker bm(ui->cbFreqSpanMode);
+    QSignalBlocker bv(ui->freqSpanValueSpinBox);
+    ui->cbFreqSpanMode->setCurrentIndex(SpanUser);
+    ui->freqSpanValueSpinBox->setValue(span);
+    ui->freqSpanValueSpinBox->setEnabled(true);
+  }
+  applyFreqSpan();
+  setViewManual(freq_khz - (x_frac - 0.5)*span);
+}
+
+void WideGraph::resetView()
+{
+  // The band's default view: centred on FT8 + FT4 (a 20 kHz view holds both),
+  // or on FT8 where FT4 is far away (Ft8Wide::viewCentreHz). Off the bands:
+  // the decode window, else the stream centre.
+  const double c = Ft8Wide::viewCentreHz(m_viewBand);
+  if (c > 0.0) {
+    m_viewManualMHz = c / 1.0e6;
+    m_viewMode = ViewManual;
+  } else {
+    m_viewMode = (m_decodeCentreMHz > 0.0) ? ViewDecode : ViewAuto;
+  }
+  syncViewControls();
+}
+
+double WideGraph::shownCentreKhz(double span_khz) const
+{
+  const double half_rate = 0.5*m_fSample/1000.0;
+  if (span_khz >= 2.0*half_rate) return m_lastNkhz;
+  return std::max(m_lastNkhz - half_rate + 0.5*span_khz,
+                  std::min(m_lastNkhz + half_rate - 0.5*span_khz, viewCentreKhz(m_lastNkhz)));
+}
+
+double WideGraph::viewCentreKhz(int nkhz) const
+{
+  const double base_khz = std::floor(datcom_.fcenter) * 1000.0;
+  if (m_viewMode == ViewDecode && m_decodeCentreMHz > 0.0) return m_decodeCentreMHz*1000.0 - base_khz;
+  if (m_viewMode == ViewManual && m_viewManualMHz > 0.0)   return m_viewManualMHz*1000.0 - base_khz;
+  return nkhz;
+}
+
+void WideGraph::setViewManual(double centre_khz)
+{
+  m_viewManualMHz = std::floor(datcom_.fcenter) + 0.001*centre_khz;
+  m_viewMode = ViewManual;
+  syncViewControls();
+}
+
+void WideGraph::syncViewControls()
+{
+  if (!m_viewModeCb) return;
+  QSignalBlocker bm(m_viewModeCb);
+  QSignalBlocker bc(m_viewCentreSb);
+  m_viewModeCb->setCurrentIndex(m_viewMode);
+  m_viewCentreSb->setValue(m_viewMode == ViewManual ? m_viewManualMHz
+                           : std::floor(datcom_.fcenter) + 0.001*m_viewShownKhz);
+  m_viewCentreSb->setEnabled(m_viewMode == ViewManual);
+}
+
+void WideGraph::setDecodeWindow(double centre_mhz)
+{
+  m_decodeCentreMHz = centre_mhz;
+}
+
+void WideGraph::setViewBand(const QString& band)
+{
+  if (m_viewBandSet && band == m_viewBand) return;
+  if (m_viewBandSet) {
+    if (!m_viewBand.isEmpty()) {
+      m_viewByBand[m_viewBand] = qMakePair(m_viewMode, m_viewManualMHz);
+      m_spanByBand[m_viewBand] = qMakePair(ui->cbFreqSpanMode->currentIndex(), int(m_freqSpanUserValue));
+      m_zeroByBand[m_viewBand] = ui->widePlot->m_plotZero;
+    }
+    // The old band's callsigns: labels keep kHz within the MHz, so a 20 m
+    // 14.074386 would show at 7.074386 on 40 m. Clear them, and the Band Map.
+    clearDecodeLabels();
+  } else if (m_viewMode == ViewManual && m_viewManualMHz > 0.0) {
+    // Start-up: the last view (global keys) belongs to the band of its centre.
+    const QString b = Ft8Wide::bandOf(m_viewManualMHz*1.0e6, 1);
+    if (!b.isEmpty() && !m_viewByBand.contains(b)) m_viewByBand[b] = qMakePair(m_viewMode, m_viewManualMHz);
+  }
+  m_viewBandSet = true;
+  m_viewBand = band;
+  m_lineMedCount = 0;                           // the new band's noise floor starts afresh
+  m_lineMedNext = 0;
+  m_autoZeroPending = true;
+  m_zoomToView = true;
+  updateModeSegments();
+  const auto sp = m_spanByBand.constFind(band);       // a band without a Span of its own keeps the current one
+  if (sp != m_spanByBand.constEnd()) applySpanSetting(sp.value().first, sp.value().second);
+  const auto z = m_zeroByBand.constFind(band);       // likewise the Zero
+  if (z != m_zeroByBand.constEnd()) ui->zeroSpinBox->setValue(z.value());   // -> setPlotZero via valueChanged
+  const auto it = m_viewByBand.constFind(band);
+  if (it != m_viewByBand.constEnd()) {
+    m_viewMode = it.value().first;
+    m_viewManualMHz = it.value().second;
+    syncViewControls();
+  } else {
+    resetView();                                  // a band without a view yet: its default
+  }
+  updateWindowTitle();
+  // Emitted for the first band as well as for later changes, so a listener
+  // can show it without polling for the initial value. The early return
+  // above still means it only fires when the band really changed.
+  emit bandChanged(band);
+}
+
+bool WideGraph::modeSegmentOption(int i) const
+{
+  return i == 0 ? m_segShow : i == 1 ? m_segFT8 : i == 2 ? m_segFT4 : i == 3 ? m_segDX : i == 4 ? m_segFT2
+       : i == 5 ? m_segJTTY : m_segRTTY;
+}
+
+void WideGraph::setModeSegmentOption(int i, bool on)
+{
+  (i == 0 ? m_segShow : i == 1 ? m_segFT8 : i == 2 ? m_segFT4 : i == 3 ? m_segDX : i == 4 ? m_segFT2
+   : i == 5 ? m_segJTTY : m_segRTTY) = on;
+  updateModeSegments();
+}
+
+void WideGraph::setRttyContest(bool on)
+{
+  if (on == m_rttyContest) return;
+  m_rttyContest = on;
+  updateModeSegments();
+}
+
+void WideGraph::setJttyContest(bool on)
+{
+  if (on == m_jttyContest) return;
+  m_jttyContest = on;
+  updateModeSegments();
+}
+
+void WideGraph::updateModeSegments()
+{
+  // kHz in the plot's frame: within the MHz of the stream centre.
+  QList<CPlotter::ModeSegment> segs;
+  QList<QPair<double, double>> dx;
+  const double base = std::floor(datcom_.fcenter) * 1.0e6;
+  if (m_viewBandSet) {
+    for (const auto& s : Ft8Wide::modeSegments(m_viewBand, m_rttyContest, m_jttyContest)) {
+      // Band Map DX column: from the DXpedition dial up, with no upper
+      // limit (20 m: 14.090 and above) - FT8 found beyond the DX segment,
+      // e.g. a DXpedition at 14.108, belongs there, not with the regular
+      // FT8 segment.
+      if (s.label == "DX") dx.append(qMakePair((s.loHz - base) / 1000.0, 1.0e9));
+      if (!m_segShow || (s.label == "FT8" && !m_segFT8) || (s.label == "FT4" && !m_segFT4)
+          || (s.label == "FT2" && !m_segFT2) || (s.label == "JTTY" && !m_segJTTY) || (s.label == "DX" && !m_segDX)
+          || (s.label == "RTTY" && !m_segRTTY)) continue;
+      segs.append({(s.loHz - base) / 1000.0, (s.hiHz - base) / 1000.0, s.label, 0});
+    }
+  }
+  ui->widePlot->setModeSegments(segs);
+  emit dxRangesChanged(dx);
+}
+
+// FreqSpan mode <-> INI label ("auto", "20" ... "256", "user"), for
+// FreqSpanMode and the per-band SpanMode_<band>.
+int WideGraph::spanModeFromLabel(const QString& s)
+{
+  if (s == "20")   return Span20;
+  if (s == "30")   return Span30;
+  if (s == "48")   return Span48;
+  if (s == "96")   return Span96;
+  if (s == "192")  return Span192;
+  if (s == "256")  return Span256;
+  if (s == "user") return SpanUser;
+  return SpanAuto;
+}
+
+QString WideGraph::spanModeLabel(int idx)
+{
+  switch (idx) {
+    case Span20:   return "20";
+    case Span30:   return "30";
+    case Span48:   return "48";
+    case Span96:   return "96";
+    case Span192:  return "192";
+    case Span256:  return "256";
+    case SpanUser: return "user";
+    default:       return "auto";
+  }
+}
+
+void WideGraph::applySpanSetting(int mode_idx, int user_khz)
+{
+  m_freqSpanUserValue = user_khz;
+  {
+    QSignalBlocker bm(ui->cbFreqSpanMode);
+    QSignalBlocker bv(ui->freqSpanValueSpinBox);
+    ui->cbFreqSpanMode->setCurrentIndex(mode_idx);
+    ui->freqSpanValueSpinBox->setValue(effectiveSpanKhz());
+    ui->freqSpanValueSpinBox->setEnabled(mode_idx == SpanUser);
+  }
+  applyFreqSpan();
 }
 
 void WideGraph::applyFreqSpan()
@@ -442,6 +817,7 @@ void WideGraph::applyFreqSpan()
     ui->widePlot->setBinsPerPixel(nbpp);
   }
   ui->widePlot->update();
+  emit spanChanged();
 }
 
 void WideGraph::on_cbFreqSpanMode_currentIndexChanged(int idx)
@@ -463,7 +839,7 @@ void WideGraph::on_freqSpanValueSpinBox_valueChanged(int n)
   // Editable only when User mode is active; cache the value and
   // re-apply. Clamp defensively (UI already enforces min=90, max=256
   // but the cached value is also persisted).
-  if (n < 90)  n = 90;
+  if (n < 10)  n = 10;
   if (n > 256) n = 256;
   m_freqSpanUserValue = n;
   if (ui->cbFreqSpanMode->currentIndex() == SpanUser) {
@@ -482,7 +858,25 @@ void WideGraph::on_gainSpinBox_valueChanged(int value)
 }
 
 void WideGraph::keyPressEvent(QKeyEvent *e)
-{  
+{
+  if (m_wideTune) {
+    // View keys (FT8/FT4 wide, after a click into the waterfall): arrows move
+    // up / down the band by a tenth of the view (Shift: half, Ctrl: 1 kHz),
+    // Page Up / Down by a whole view, + / - zoom, Home = the band's default view.
+    const double span = std::min<double>(effectiveSpanKhz(), qmap_runtime::activeRateHz() / 1000);
+    const double step = (e->modifiers() & Qt::ControlModifier) ? 1.0
+                      : (e->modifiers() & Qt::ShiftModifier)   ? 0.5*span : 0.1*span;
+    switch (e->key()) {
+    case Qt::Key_Right: case Qt::Key_Up:   panView(step);  return;
+    case Qt::Key_Left:  case Qt::Key_Down: panView(-step); return;
+    case Qt::Key_PageUp:   panView(span);  return;
+    case Qt::Key_PageDown: panView(-span); return;
+    case Qt::Key_Plus: case Qt::Key_Equal: zoomView(0.5, 1);  return;
+    case Qt::Key_Minus:                    zoomView(0.5, -1); return;
+    case Qt::Key_Home:                     resetView();       return;
+    default: break;
+    }
+  }
   switch(e->key())
   {
   case Qt::Key_F11:
@@ -556,10 +950,59 @@ int WideGraph::DF()
   return ui->widePlot->m_DF;
 }
 
+// Auto Zero (button and Auto) sets the Zero a little darker than the noise
+// floor on pixel 28: +3 looked best on the air (N6NU + DG2YCB, 2026-10-20).
+static const int kAutoZeroBias = 3;
+
 void WideGraph::on_autoZeroPushButton_clicked()
 {
-   int nzero=ui->widePlot->autoZero();
-   ui->zeroSpinBox->setValue(nzero);
+   double db;                                   // the last lines' noise floor when there is one
+   int nzero = floorMedianDb(db) ? ui->widePlot->zeroForMedianDb(db) : ui->widePlot->autoZero();
+   ui->zeroSpinBox->setValue(nzero + kAutoZeroBias);
+}
+
+void WideGraph::on_autoZeroCheckBox_toggled(bool on)
+{
+  ui->zeroSpinBox->setEnabled(!on);            // Auto owns the Zero while it is on
+  ui->autoZeroPushButton->setEnabled(!on);
+  m_autoZeroPending = on;
+}
+
+void WideGraph::noteLineMedian(const float* splot, int n)
+{
+  if (n <= 0 || m_lineMedDb.isEmpty()) return;
+  m_medScratch.assign(splot, splot + n);
+  auto mid = m_medScratch.begin() + n/2;
+  std::nth_element(m_medScratch.begin(), mid, m_medScratch.end());
+  if (!(*mid > 0.0f) || *mid > 1.e29f) return;   // muted for TX (zeroed), or a marker
+  m_lineMedDb[m_lineMedNext] = 10.0*std::log10(*mid);
+  m_lineMedNext = (m_lineMedNext + 1) % m_lineMedDb.size();
+  if (m_lineMedCount < m_lineMedDb.size()) ++m_lineMedCount;
+}
+
+bool WideGraph::floorMedianDb(double& db) const
+{
+  if (m_lineMedCount < 3) return false;
+  std::vector<double> v(m_lineMedDb.begin(), m_lineMedDb.begin() + m_lineMedCount);
+  std::nth_element(v.begin(), v.begin() + v.size()/2, v.end());
+  db = v[v.size()/2];
+  return true;
+}
+
+void WideGraph::runAutoZero()
+{
+  const bool due = m_autoZeroPending ? m_lineMedCount >= 5
+                                     : (!m_autoZeroClock.isValid() || m_autoZeroClock.elapsed() >= 30000);
+  double db;
+  if (!due || !floorMedianDb(db)) return;
+  m_autoZeroClock.restart();
+  const int z = ui->widePlot->zeroForMedianDb(db) + kAutoZeroBias;
+  if (m_autoZeroPending || std::abs(z - ui->zeroSpinBox->value()) > 2) {
+    std::fprintf(stderr, "[wsmap] Auto Zero: %s noise floor %.1f dB -> Zero %d (was %d)\n",
+                 m_viewBand.toUtf8().constData(), db, z, ui->zeroSpinBox->value());
+    ui->zeroSpinBox->setValue(z);
+  }
+  m_autoZeroPending = false;
 }
 
 void WideGraph::setPalette(QString palette)
@@ -572,12 +1015,31 @@ void WideGraph::setFsample(int n)
   ui->widePlot->setFsample(n);
 }
 
+void WideGraph::setSourceLabel(const QString& source)
+{
+  m_titleSource = source;
+  updateWindowTitle();
+}
+
 void WideGraph::setInstanceLabel(int id, const QString& name)
 {
-  QString title = "Wideband Waterfall";
-  if (!name.isEmpty()) {
-    title += QString(" \xe2\x80\x94 %1  %2").arg(id).arg(name);   // em-dash
+  m_titleId = id;
+  m_titleName = name;
+  updateWindowTitle();
+}
+
+void WideGraph::updateWindowTitle()
+{
+  // Band first. With a Wideband Waterfall, a Band Map and a JTTY Chat open
+  // per instance, the leading characters are all the taskbar shows, and on
+  // two bands at once they were otherwise indistinguishable (N6NU).
+  QString title;
+  if (!m_viewBand.isEmpty()) title += m_viewBand + " \xe2\x80\x94 ";   // em-dash
+  title += "Wideband Waterfall";
+  if (!m_titleName.isEmpty()) {
+    title += QString(" \xe2\x80\x94 %1  %2").arg(m_titleId).arg(m_titleName);
   }
+  if (!m_titleSource.isEmpty()) title += " \xe2\x80\x94 " + m_titleSource;   // built-in radio
   setWindowTitle(title);
 }
 
@@ -716,6 +1178,9 @@ void WideGraph::checkStreamLive()
           if (!qmap_runtime::g_config_path.isEmpty()) {
             args << "--config" << qmap_runtime::g_config_path;
           }
+          if (!qmap_runtime::g_rig_name.isEmpty()) {
+            args << "--rig-name" << qmap_runtime::g_rig_name;   // the WS instance its guide follows
+          }
           QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
           // QApplication::quit() walks the event loop unwind so
           // top-level windows (MainWindow → its own saveSettings)
@@ -801,9 +1266,15 @@ void WideGraph::setDecodeLabelsEnabled(bool on)
   }
 }
 
+void WideGraph::setWideTune(bool on)
+{
+  m_wideTune = on;
+  ui->widePlot->setWideTune(on);
+}
+
 void WideGraph::addDecodeLabel(double freq_khz, const QString& callsign, bool is_cq,
                                 const QString& grid, bool is_active, const QString& mode,
-                                int even_period, double fsked_khz)
+                                int even_period, double fsked_khz, bool is_fox)
 {
   if (!m_decodeLabelsEnabled || callsign.isEmpty()) return;
   const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
@@ -835,6 +1306,7 @@ void WideGraph::addDecodeLabel(double freq_khz, const QString& callsign, bool is
         // Sticky fsked: refresh when this emit carries one (>=0); re-highlight
         // redraws pass -1 and must not clobber a real value.
         if (fsked_khz >= 0) it->fsked_khz = fsked_khz;
+        it->is_fox = is_fox;
         ui->widePlot->setDecodeLabels(m_decodeLabels);
         return;
       }
@@ -857,7 +1329,7 @@ void WideGraph::addDecodeLabel(double freq_khz, const QString& callsign, bool is
     }
     m_decodeLabels.removeAt(oldest_idx);
   }
-  m_decodeLabels.append(DecodeLabel(freq_khz, callsign, now_ms, 1, is_cq, grid, is_active, mode, even_period, fsked_khz));
+  m_decodeLabels.append(DecodeLabel(freq_khz, callsign, now_ms, 1, is_cq, grid, is_active, mode, even_period, fsked_khz, is_fox));
   ui->widePlot->setDecodeLabels(m_decodeLabels);
 }
 
@@ -891,12 +1363,19 @@ void WideGraph::ageDecodeLabels()
 {
   if (m_decodeLabels.isEmpty()) return;
   const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
+  // N x the decode period: in FT8/FT4-wide 15 s, not Q65's 60 s - labels hung
+  // on for 5 minutes (Uwe, 2026-10-04). The yellow lines stay on the minute.
+  const qint64 period_s = m_wideTune ? 15 : m_TRperiod;
   const qint64 lifetime_ms =
-      static_cast<qint64>(m_decodeLabelPeriods) * m_TRperiod * 1000;
+      static_cast<qint64>(m_decodeLabelPeriods) * period_s * 1000;
   bool changed = false;
   auto it = m_decodeLabels.begin();
   while (it != m_decodeLabels.end()) {
-    if (now_ms - it->last_seen_ms > lifetime_ms) {
+    // FT2 callers are sporadic (a CQ run, then silence) and 30 s made
+    // them easy to miss: an FT2 label lives four times the FT8 setting, so
+    // it follows the setting rather than a fixed value (Andreas).
+    const qint64 life = (it->mode == "FT2" || it->mode == "JTTY") ? 4 * lifetime_ms : lifetime_ms;   // sporadic, slow modes
+    if (now_ms - it->last_seen_ms > life) {
       it = m_decodeLabels.erase(it);
       changed = true;
     } else {
@@ -931,5 +1410,5 @@ void WideGraph::updateFreqLabel()
 {
   auto rxFreq = QString {"%1"}.arg (ui->widePlot->rxFreq (), 10, 'f', 6);
   rxFreq.insert (rxFreq.size () - 3, '.');
-  ui->labFreq->setText (QString {"Center freq:  %1"}.arg (rxFreq));
+  ui->labFreq->setText (QString {"Center: %1"}.arg (rxFreq));
 }

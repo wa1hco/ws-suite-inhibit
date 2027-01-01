@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/flexpanel">
+    <file alias="chevron-down-light.png">panel-icons/chevron-down-light.png</file>
+    <file alias="chevron-up-light.png">panel-icons/chevron-up-light.png</file>
+    <file alias="chevron-down-dark.png">panel-icons/chevron-down-dark.png</file>
+    <file alias="chevron-up-dark.png">panel-icons/chevron-up-dark.png</file>
+    <file alias="check.png">panel-icons/check.png</file>
+  </qresource>
+</RCC>

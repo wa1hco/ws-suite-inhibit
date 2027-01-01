@@ -7,8 +7,10 @@ Filtres ràpids per al panell Activitat a la banda. Les llistes que fan servir (
 d'ignorats, llista blanca, territoris) es configuren a menu:Arxiu[Configuració > Filtres],
 vegeu <<SETTINGS_FILTERS>>. Tots els filtres es poden combinar. La casella *BP*
 de la finestra principal els omet amb un sol clic. Mentre hi ha un filtre *Amaga*
-actiu, l'etiqueta d'estat es posa cian i mostra "Receiving, Filters On"
-(verd "Receiving, Filters bypassed" amb *BP*).
+actiu, l'etiqueta d'estat es torna cian i mostra "Receiving, Filters On"
+("Receiving, Filters bypassed" en verd amb *BP*). Els missatges amb
+l'indicatiu del quadre *Indicatiu DX* passen els elements *Amaga* per a estacions treballades abans a la
+banda, territoris i continents (vegeu <<MAIN_FILTERS>>).
 
 [cols="2,5",options="header"]
 |===
@@ -26,7 +28,7 @@ avui" tret que l'opció corresponent de la pestanya *Filtres* hi afegeixi ahir.
 a aquesta llista; esborra-la des del menú *Arxiu*.
 
 |*Ignora les estacions treballades abans a la banda*
-|Aquestes estacions continuen visibles, però WS no els respon automàticament
+|Aquestes estacions continuen visibles, però WS no les respon automàticament
 (CQ: First / Max Dist / Max dB / Min dB, Wait and Pounce, Wait and Reply).
 
 |*Ignora les estacions treballades avui o ahir*
@@ -37,11 +39,11 @@ a aquesta llista; esborra-la des del menú *Arxiu*.
 
 |*Amaga les estacions del territori 1* ... *4*
 |Amaga les estacions el nom de país de les quals conté el text introduït per a aquell
-territori. Un cop introdueixes un territori, l'element en mostra el nom
+territori. Un cop introduït un territori, l'element mostra el seu nom
 (p. ex. "Amaga les estacions de Italy").
 
-|*Amaga les estacions d'Europa*, *Amaga les estacions d'Amèrica del Nord*, *Amaga les estacions d'Amèrica del Sud*, *Amaga les estacions d'Àsia*,
-*Amaga les estacions d'Àfrica*, *Amaga les estacions d'Oceania*, *Amaga les estacions de l'Antàrtida*
+|*Amaga les estacions d'Europa*, *Amèrica del Nord*, *Amèrica del Sud*, *Àsia*,
+*Àfrica*, *Oceania*, *Antàrtida*
 |Amaga totes les estacions d'aquell continent. Pràctic per mostrar només DX.
 
 |*Ressalta els indicatius treballats abans a la banda*
@@ -81,18 +83,20 @@ WS mostra només els elements que s'apliquen al mode actual. Alguns necessiten
 
 |*Profunda*
 |Millor sensibilitat, més lenta, amb una probabilitat lleugerament més alta de descodificacions falses.
-Desactivada en Eco, FreqCal i JT65 amb les funcions de VHF.
+En gris en Eco, FreqCal i JT65 amb les funcions de VHF.
+
+En JTTY, RTTY, PSK i CW la profunditat no té cap efecte.
 
 |*Utilitza el descodificador FT8 multifil*
-|Només FT8. Executa diversos fils de descodificació en paral·lel. En una banda concorreguda
-normalment dona més descodificacions. Per al treball amb senyals extremadament febles, el
-descodificador *Profunda* d'un sol fil sovint és millor. Configura'l a *Paràmetres*.
+|Només FT8. Executa diversos fils de descodificació en paral·lel. En una banda concorreguda això
+sol donar més descodificacions. Per al treball amb senyals extremadament febles, el
+descodificador *Profunda* d'un sol fil sovint és millor. Es configura a *Paràmetres*.
 
 a|*Paràmetres*
 
 image::menu-Decode-Parameters.png["Submenú Descodificar, Paràmetres"]
-a|Ajust fi del descodificador FT8 multifil. No té cap efecte si
-*Utilitza el descodificador FT8 multifil* no està activat.
+a|Ajust fi del descodificador FT8 multifil. No té cap efecte tret que
+*Utilitza el descodificador FT8 multifil* estigui activat.
 
 [cols="2,5"]
 !===
@@ -104,42 +108,42 @@ o més en fa servir 12. De *1* a *12* fixen el nombre directament, limitat al no
 
 !*Cicles de descodificació* +
 image:menu-Decode-Parameters-Decoding_cycles.png[Cicles de descodificació]
-!*1*, *2* o *3* (per defecte) cicles de 3 passades cadascun, és a dir 3, 6 o 9 passades.
-Més cicles troben més senyals febles però triguen més. Les descodificacions anticipades (vegeu
+!*1*, *2* o *3* (per defecte) cicles de 3 passades cadascun, és a dir, 3, 6 o 9 passades.
+Més cicles troben més senyals febles, però triguen més. Les descodificacions anticipades (vegeu
 *Inici del descodificador*) sempre fan servir 2 cicles.
 
 !*Sensibilitat de freq. de RX del QSO* +
 image:menu-Decode-Parameters-QSO_RX_freq_sensitivity.png[Sensibilitat de freq. de RX del QSO]
 !*Baix*, *Mitjana* (per defecte), *Alt*. Llindar d'un descodificador especial
-que busca els missatges esperats de l'indicatiu DX a la teva freqüència de RX
-durant un QSO. Un valor més alt dona més descodificacions però també més de
+que cerca els missatges esperats de l'indicatiu DX a la teva freqüència de RX
+durant un QSO. Un valor més alt dona més descodificacions, però també més de
 falses. En mode Hound sempre es fa servir *Baix*.
 
 !*Sensibilitat del descodificador* +
 image:menu-Decode-Parameters-Decoder_sensitivity.png[Sensibilitat del descodificador]
-!*Mínima*: llindars de sincronisme normals. *Utilitza llindars baixos*: llindars de
-sincronisme més baixos, de manera que es proven més candidats. *Utilitza subpassada* (per defecte):
-llindars baixos més subpassades addicionals per a senyals febles. Més sensible també vol dir més càrrega de CPU.
+!*Mínima*: llindars de sincronisme normals. *Utilitza llindars baixos*: llindars de sincronisme
+més baixos, de manera que es proven més candidats. *Utilitza subpassada* (per defecte): llindars
+baixos més subpassades addicionals per a senyals febles. Més sensibilitat també vol dir més càrrega de CPU.
 
 !*Inici del descodificador* +
 image:menu-Decode-Parameters-Decoder_start.png[Inici del descodificador]
-!Quan comença la descodificació dins el període de 15 s.
-*2 etapes*: descodificació anticipada cap als 11,8 s, descodificació final als 14,1 s.
-*3 etapes*: cap als 11,8, 13,2 i 14,4 s.
-*Aviat*: una descodificació als 13,8 s. *Normal* (per defecte): 14,1 s.
+!Quan comença la descodificació dins del període de 15 s.
+*2 etapes*: descodificació anticipada a uns 11,8 s, descodificació final a 14,1 s.
+*3 etapes*: a uns 11,8, 13,2 i 14,4 s.
+*Aviat*: una descodificació a 13,8 s. *Normal* (per defecte): 14,1 s.
 *Tard*: 14,4 s. Els ajustos per etapes mostren abans els senyals forts.
 
 !*Cerca d'Indicatiu DX en banda ampla*
 !Activat (per defecte): cerca AP dels missatges de l'indicatiu DX a tota la
-banda passant. Desactivat: només en una finestra estreta al voltant de la freqüència de RX.
+banda de pas. Desactivat: només en una finestra estreta al voltant de la freqüència de RX.
 
 !*Amaga els missatges FT8 duplicats*
 !Activat (per defecte): si els fils descodifiquen el mateix missatge dues vegades en un
-període, es mostra una sola vegada, amb el report més fort.
+període, es mostra una sola vegada, amb l'informe més fort.
 
 !*Omet les descodificacions a8*
 !Desactiva l'intent "a8": una descodificació a la freqüència de RX del
-missatge esperat de l'indicatiu DX, construït a partir d'*Indicatiu DX* i *Locator DX*.
+missatge esperat de l'indicatiu DX, construït a partir dels quadres *Indicatiu DX* i *Locator DX*.
 !===
 
 |*Activa la mitjana*
@@ -155,57 +159,101 @@ DX, el locator DX i `CALL3.TXT`.
 |*Activa AP*
 |El primer dels dos elements. Només FT8: descodificació a priori (AP), que
 fa servir el teu indicatiu, l'indicatiu DX i l'estat del QSO per trobar missatges més febles.
-Les descodificacions AP es marquen amb `a1` ... `a8`.
+Les descodificacions AP es marquen amb `a1` ... `a8`. Els indicatius amb `/P` o `/R` reben tota
+l'ajuda AP (també en Q65). En FT8, FT4 i FST4, AP també reconeix el RR73
+que WSJT-X 3.3 envia en una forma interna diferent.
 
 |*Activa AP*
 |El segon element. Només JT65 amb les funcions de VHF: descodificació AP per a JT65.
 
 
 |*Esborra la mitjana automàticament després de la descodificació*
-|Després d'una descodificació correcta dins de *F Tol* de la freqüència de RX, esborra
-la mitjana perquè el següent missatge comenci de zero.
+|Després d'una descodificació correcta dins de *F Tol* al voltant de la freqüència de RX, esborra
+la mitjana perquè el missatge següent comenci net.
 
-|*Accepta els clics de WS-MAP/EME65*
-|Q65 i JT65 amb les funcions de VHF (activat per defecte). Un clic sobre una estació a
-WS-MAP o EME65 fixa a WS l'indicatiu DX, el locator, la freqüència i el període.
-Amb *Fes doble clic sobre els conjunts d'indicatius de TX habilitat* activat, un doble clic també inicia el QSO. També
-incorpora les descodificacions que reenvia EME65.
+|*Connecta WS amb WS-MAP/EME65*
+|Tots els modes (activat per defecte). Tot l'enllaç amb la instància de WS-MAP o EME65
+triada a *Origen WS-MAP/EME65*: el receptor de WS-MAP segueix el dial de WS,
+i un clic sobre una estació a WS-MAP o EME65 ajusta a WS l'indicatiu DX, el locator, la freqüència
+i el període (Q65 i JT65 amb les funcions de VHF; els clics de FT8/FT4-wide de WS-MAP
+en qualsevol mode). Amb *Fes doble clic sobre els conjunts d'indicatius de TX habilitat* activat, un
+doble clic també inicia el QSO. També incorpora les descodificacions que reenvien WS-MAP
+i EME65. Desactivat, aquesta instància de WS no intercanvia res amb WS-MAP ni amb
+EME65. Desactiva'l en una segona instància, per exemple una que salta de banda,
+perquè no pugui moure el receptor del WS-MAP amb què treballa la primera instància.
 
 |*Reclama WS-MAP*
-|Es mostra quan s'accepten els clics. Si diverses instàncies de WS vigilen
-la mateixa font WS-MAP/EME65, només la instància que té la reclamació actua
-amb els clics. Una reclamació s'abandona automàticament si la seva instància deixa de
-renovar-la durant 10 s. El botó *Reclama WS-MAP* de la finestra principal fa el mateix.
+|Es mostra quan hi ha connexió (Q65 i JT65 amb les funcions de VHF). Si diverses instàncies de WS vigilen
+la mateixa font WS-MAP/EME65, només la instància que té la reclamació reacciona
+als clics. Una reclamació s'allibera automàticament si la seva instància deixa
+de renovar-la durant 10 s. El botó *Reclama WS-MAP* de la finestra principal fa el mateix.
 
 a|*Origen WS-MAP/EME65*
 
 image::menu-Decode-QMAP_source.png[Submenú Origen WS-MAP/EME65]
 a|Quina instància de WS-MAP o EME65 escolta WS.
 
-* *Auto* (per defecte) i *1*: la instància per defecte (Instance ID 1 o
-sense definir als ajustos de WS-MAP). Fes servir aquesta opció amb un sol WS-MAP.
+El menú mostra què s'executa ara mateix a cada Instance ID, per exemple
+_EME65 - 144_, i quin altre WS ho fa servir.
+
+* *1* (per defecte): l'opció correcta per a un WS amb un sol WS-MAP o EME65.
 * *2*, *3*, *4*: només la instància amb aquell Instance ID.
 
-Canviar la font allibera qualsevol reclamació. El canvi s'aplica a l'instant;
+Canviar la font allibera qualsevol reclamació. El canvi té efecte de seguida;
 es recomana reiniciar WS després.
 
+|*Envia els dobles clics a les altres instàncies de WS*
+|Un doble clic en una descodificació d'aquest WS es passa també a les altres
+instàncies de WS d'aquest ordinador que accepten dobles clics. Útil amb una segona
+instància que només escolta, per exemple amb un SDR.
+
+|*Accepta els dobles clics d'altres instàncies de WS*
+|Un doble clic fet en una altra instància de WS d'aquest ordinador també funciona
+aquí, com si s'hagués fet aquí: dial, *Indicatiu DX*, *Locator DX*, període de TX i
+missatges (només en el mateix mode).
+
+|*Una sola transmissió alhora amb altres instàncies de WS*
+|Per a dues o més instàncies de WS que manipulen una sola ràdio, per exemple
+polarització H i V en EME. *Activar TX* en una d'elles desactiva *Activar TX*
+a totes les altres instàncies de WS que tenen això marcat, en aquest ordinador
+i a la xarxa local. Una transmissió que ja està en curs s'acaba. WS també
+comunica la seva pròpia TX als ponts SDR de N6NU, de manera que un pont amb
+*Pause RX when another bridge transmits* fa una pausa mentre WS transmet.
+
+|*Envia el meu dial a altres instàncies de WS*
+|Per a recepció H/V amb dues instàncies de WS (V segueix H). Marca això a la
+instància H, la que fa el seguiment de Doppler. WS envia llavors el dial de RX
+que informa l'equip, amb la correcció Doppler inclosa, a les altres instàncies
+de WS en aquest ordinador i a la xarxa local, a cada canvi i cada 2 s.
+
+|*Segueix el dial d'una altra instància de WS...*
+|Marca això a la instància V i tria la instància H de la llista d'instàncies que
+envien el seu dial. Aquest WS posa llavors l'equip al dial de la instància H
+cada vegada que canvia, amb la correcció Doppler inclosa. Desactiva aquí el
+seguiment de Doppler; la instància H el fa per a totes dues. Només segueix a la
+mateixa banda i no mentre aquest WS transmet. H i V poden funcionar en un
+ordinador o en dos ordinadors de la mateixa xarxa local.
+
 |*Desactiva els clics a la cascada*
-|JT65 i Q65 amb les funcions de VHF. Protegeix els desplaçaments de RX/TX de clics
+|JT65 i Q65 amb les funcions de VHF. Protegeix els desplaçaments de RX/TX dels clics
 accidentals a la cascada. Mantén premuda kbd:[Alt] per fer clic igualment.
 
 |*Amaga la informació AP*
-|Només FT8. Elimina les marques `a1` ... `a9` i `?` de les descodificacions mostrades.
+|Només FT8. Treu les marques `a1` ... `a8` i `?` de les descodificacions mostrades.
 
 |*Redueix les descodificacions falses*
-|FT8, no en modes especials d'operació. Descarta descodificacions febles que semblen
-inversemblants, per exemple combinacions estranyes de `/P`, `/R`, `R`, indicatius amb hash
-o intercanvis de concurs amb SNR baixa. Aquestes línies no s'escriuen a `ALL.TXT`.
+|FT8, no en els modes d'operació especial. Descarta les descodificacions febles que semblen
+inversemblants, per exemple combinacions estranyes de `/P`, `/R`, `R`, indicatius
+amb hash o intercanvis de concurs amb SNR baixa. Aquestes línies no s'escriuen a `ALL.TXT`.
 Amb el descodificador d'un sol fil, també s'amaguen les descodificacions per sota de -20 dB
 si els indicatius no són a `ALLCALL7.TXT` i no semblen indicatius vàlids.
 
 |*Mode dúplex complet*
 |Continua rebent i descodificant mentre transmets, p. ex. amb l'àudio d'un
 segon receptor o d'un WebSDR. Funciona en FT8, FT4, Q65, MSK144 i els altres modes.
+Aleshores WS enregistra amb una memòria intermèdia de la targeta de so més gran (aproximadament un segon), de manera que
+l'àudio rebut no s'interromp quan acaba una transmissió (per exemple
+el teu propi senyal que torna de QO-100).
 |===
 
 [[MENU_MODE]]
@@ -213,8 +261,9 @@ segon receptor o d'un WebSDR. Funciona en FT8, FT4, Q65, MSK144 i els altres mod
 
 image::menu-Mode.png[Menú Mode]
 
-Selecciona el mode d'operació. El menú queda bloquejat mentre transmets. Per als
-detalls de cada mode, vegeu la Guia d'usuari de WSJT-X.
+Selecciona el mode d'operació. El menú està bloquejat mentre transmets. Per als
+detalls dels modes de WSJT-X, vegeu la guia d'usuari de WSJT-X; RTTY, PSK i CW
+es descriuen a <<CONVERSATIONAL_MODES>>.
 
 [cols="2,5",options="header"]
 |===
@@ -227,7 +276,7 @@ detalls de cada mode, vegeu la Guia d'usuari de WSJT-X.
 |Mode de 77 bits molt ràpid amb períodes de 3,75 s (la meitat que FT4). Introduït per WSJT-X Improved 3.1.
 
 |*FT4*
-|Concursos i QSO ràpids d'HF, períodes de 7,5 s.
+|Concursos i QSO ràpids en HF, períodes de 7,5 s.
 
 |*FT8*
 |El mode de cada dia en HF/6 m, períodes de 15 s. També DXpedition (Fox/Hound) i SuperFox.
@@ -236,7 +285,7 @@ detalls de cada mode, vegeu la Guia d'usuari de WSJT-X.
 |EME en microones i trajectes terrestres amb dispersió Doppler.
 
 |*JT9*
-|Senyals febles d'HF/LF, períodes d'1 minut.
+|Senyals febles en HF/LF, períodes d'1 minut.
 
 |*JT65*
 |EME en VHF/UHF i el JT65 clàssic d'HF.
@@ -245,8 +294,31 @@ detalls de cada mode, vegeu la Guia d'usuari de WSJT-X.
 |EME, dispersió ionosfèrica i per pluja de VHF a microones. Submodes A-E,
 períodes de 15-300 s. S'utilitza amb WS-MAP.
 
+|*FSK441*
+|Mode clàssic de meteor scatter (períodes de 15 o 30 s), compatible amb MSHV.
+Fes clic dret al botó *MSK* per canviar-hi. Amb *Regió IARU* 1 o
+*Tot*, WS fa servir els missatges estàndard de la regió 1 (`26 26`, `R26 R26`,
+`RRRR RRRR`). Activitat a la banda mostra l'amplada de cada ping en ms i el seu
+informe a les columnes *Width* i *Rpt*; com en MSK144, la línia d'azimut
+sota *Locator DX* també mostra el millor punt calent (*A* o *B*) i
+l'elevació (*El*).
+
+|*JTTY*
+|Mode de teclat com RTTY, per a concursos i converses, sense períodes de T/R
+fixos. Prové de WSJT-X 3.2. Vegeu <<JTTY>>.
+
 |*MSK144*
-|Dispersió meteòrica a 6 m i 2 m.
+|Meteor scatter a 6 m i 2 m.
+
+|*PSK/QPSK*
+|PSK31 i els submodes PSK i QPSK més ràpids, el mode de teclat clàssic per a
+converses. Vegeu <<PSK_MODE,Modes de teclat: PSK>>.
+
+|*RTTY*
+|RTTY estàndard de 45,45 Bd, per a concursos i converses. Vegeu <<RTTY_MODE,Modes de teclat: RTTY>>.
+
+|*CW*
+|Morse, amb un descodificador de xarxa neuronal o un de clàssic. Vegeu <<CW_MODE,Modes de teclat: CW>>.
 
 |*FST4W*
 |Mode de balisa semblant a WSPR per a LF/MF, períodes de 2-30 min.
@@ -255,10 +327,14 @@ períodes de 15-300 s. S'utilitza amb WS-MAP.
 |Transmissions de balisa per a estudis de propagació. Els spots van a WSPRnet.
 
 |*Eco*
-|Proves d'eco EME: mesura els teus propis ecos a la Lluna.
+|Proves d'eco EME: mesura els teus propis ecos de la Lluna.
 
 |*FreqCal*
-|Calibració de freqüència de l'equip. Vegeu <<MENU_TOOLS>>.
+|Calibratge de freqüència de l'equip. Vegeu <<MENU_TOOLS>>.
+
+|*PI4*
+|Rep les balises de les Next Generation Beacons d'OZ2M, de 10 m en
+amunt (només recepció). Vegeu <<PI4_MODE>>.
 |===
 
 [[MENU_TOOLS]]
@@ -279,22 +355,22 @@ image::menu-Tools.png[Menú Eines]
 *Ref Espec* al Gràfic Ampli per aplanar l'àudio amb aquest filtre.
 
 |*Mesura la resposta en fase*
-|Activa o desactiva l'entrenament de fase d'MSK144. WS s'entrena amb les descodificacions de
+|Activa o desactiva l'entrenament de fase de MSK144. WS s'entrena amb les descodificacions de
 l'indicatiu DX i desa els coeficients d'equalització de fase en un arxiu del
-directori de dades. L'entrenament acaba sol quan té prou dades.
+directori de dades. L'entrenament s'acaba tot sol quan té prou dades.
 
 |*Eines d'equalització ...*
 |Obre una finestra que representa la fase i el retard de grup mesurats, proposats i actuals,
 a més de l'espectre de referència. Fes-la servir per carregar (*Fase ...*),
-actualitzar o descartar les dades d'equalització de fase.
+actualitzar o descartar dades d'equalització de fase.
 
 |*Executa el cicle de calibració de freqüència*
-|En mode FreqCal, torna a sintonitzar l'equip a la següent freqüència FreqCal de
-menu:Arxiu[Configuració > Freqüències] al final de cada període, perquè puguis
-mesurar per torns diverses estacions de freqüència coneguda.
+|En mode FreqCal, torna a sintonitzar l'equip a la següent freqüència de FreqCal de
+menu:Arxiu[Configuració > Freqüències] al final de cada període, de manera que pots
+mesurar successivament diverses estacions de freqüència coneguda.
 
 |*Resol els paràmetres de calibratge*
 |Ajusta el pendent (ppm) i la intercepció (Hz) a les mesures de `fmt.all`
-i mostra el resultat. *Apply* les desa com a calibratge a
+i mostra el resultat. *Apply* els desa com el teu calibratge a
 menu:Arxiu[Configuració > Freqüències]. Després es pot canviar el nom de `fmt.all` a `fmt.bak`.
 |===

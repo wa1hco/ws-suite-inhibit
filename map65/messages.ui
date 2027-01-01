@@ -67,6 +67,19 @@
          </property>
         </widget>
        </item>
+       <item>
+        <widget class="QCheckBox" name="cbLast3CQ">
+         <property name="toolTip">
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Shows only the newest 3 lines of the same CQ (same station, same message). The first of them ends in (+N): N older lines of it are not shown.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         </property>
+         <property name="text">
+          <string>Last 3 CQs</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
       </layout>
      </item>
      <item>

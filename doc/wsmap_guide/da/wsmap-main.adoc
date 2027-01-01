@@ -1,0 +1,81 @@
+= WS-MAP-brugervejledning
+:doctype: book
+:lang: da
+:toc: left
+:toc-title: Indhold
+:toclevels: 2
+:icons: font
+:imagesdir: ../en/images
+:experimental:
+:notitle:
+:note-caption: Bemærk
+
+image::../../../ws_guide/en/images/ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
+
+[discrete]
+== WS-MAP-brugervejledning
+
+[preface]
+== Om denne vejledning
+
+WS - Weak Signal Digital Mode Suite består af tre programmer: *WS*
+(hovedprogrammet), *WS-MAP* (den bredbåndsmonitor, der beskrives her) og
+*EME65* (bredbånds-JT65/Q65 til EME). WS-MAP udsprang af K1JT's _QMAP_ og
+læser stadig dets filer.
+
+WS-MAP modtager en IQ-strøm på op til 256 kHz og dekoder alt i
+den på én gang:
+
+* *Q65* (Q65-60A til E, eventuelt også Q65-30) over hele strømmen, den
+  klassiske anvendelse til EME og weak-signal-trafik på VHF/UHF/mikrobølger;
+* *wide-modes* FT8, FT4, FT2, JTTY og RTTY over et vindue af
+  båndet, til terrestrisk trafik på HF og 6 m.
+
+WS-MAP sender aldrig. Den arbejder sammen med WS: et klik på en station i
+WS-MAP gør WS klar til at kalde den, og WS kan flytte WS-MAP's modtager, når du
+skifter bånd.
+
+Denne vejledning er bevidst kort. Den forklarer hvert vindue, hver menu og
+hver indstilling i WS-MAP. Modes og betjeningsprocedurer er beskrevet i
+https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide],
+og hovedprogrammet i WS-brugervejledningen (menu:Hjælp[WS brugervejledning] i WS).
+Hold musen over en kontrol i WS-MAP for at se dens værktøjstip.
+
+NOTE: WS-MAP er (endnu) ikke oversat. Menuer, knapper og indstillinger
+står derfor her med deres engelske navne, sådan som WS-MAP viser dem.
+
+include::intro.adoc[]
+
+include::main-window.adoc[]
+
+include::wide-graph.adoc[]
+
+include::wide-modes.adoc[]
+
+include::other-windows.adoc[]
+
+include::working-with-ws.adoc[]
+
+include::iq-inputs.adoc[]
+
+include::recordings.adoc[]
+
+[[MENUS]]
+== Menuer
+
+image::menubar.png[Menulinjen i WS-MAP]
+
+include::menus.adoc[]
+
+[[SETTINGS]]
+== Indstillinger
+
+Vinduet *Settings* åbnes med menu:File[Settings ...] eller kbd:[F2]. Det har
+fire faner. Klik på *OK* for at anvende ændringerne. Nogle ændringer (markeret med _restart to apply_)
+træder først i kraft, når WS-MAP er genstartet; WS-MAP siger det i statuslinjen.
+
+include::settings.adoc[]
+
+include::files.adoc[]
+
+include::support.adoc[]

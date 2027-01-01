@@ -45,10 +45,17 @@ enum class DecodeLabelFontSize {
 // Anchor position for the callsign overlay on the upper waterfall.
 // Mirrors qmap/decode_label.h. Top = stack down from waterfall top
 // (legacy); Bottom = stack up from the divider so fresh signals at
-// the top of the waterfall stay visible.
+// the top of the waterfall stay visible; BelowTop = like Top, but
+// the stack starts kDecodeLabelBelowTopOffsetPx further down.
 enum class DecodeLabelPosition {
-  Top    = 0,
-  Bottom = 1,
+  Top      = 0,
+  Bottom   = 1,
+  BelowTop = 2,
 };
+
+// Pixel offset for DecodeLabelPosition::BelowTop: the first label row
+// starts this many pixels below the top of the waterfall (whose top
+// edge is y=30, below the frequency scale). Single tuning knob.
+constexpr int kDecodeLabelBelowTopOffsetPx = 18;
 
 #endif // MAP65_DECODE_LABEL_H

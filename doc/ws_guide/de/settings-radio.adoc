@@ -12,7 +12,10 @@ image::settings-radio.png["Einstellungen, Registerkarte Funkgerät",align="cente
 |*Funkgerät*
 |Ihr Funkgerätemodell oder ein Steuerprogramm, das das Funkgerät verwaltet (DX Lab Suite
 Commander, Flrig, Ham Radio Deluxe, Hamlib NET rigctl, OmniRig Rig 1/2,
-TCI Client). *Keine* bedeutet keine CAT-Steuerung.
+MultiRig Rig 1-4 (MultiRig.Net, der Nachfolger von OmniRig, nur Windows),
+TCI Client). *Keine* bedeutet keine CAT-Steuerung. *FlexRadio (direct)*
+steuert ein FlexRadio über das Netzwerk ohne Soundkarte, DAX oder
+CAT-Programm, siehe <<FLEXRADIO>>.
 
 |*Abfrageintervall*
 |Wie oft WS Frequenz und Modus vom Funkgerät liest. 1–3 s passen für die meisten
@@ -28,7 +31,8 @@ Geräte. Ausgegraut bei Funkgeräten, die Änderungen selbst melden.
 |*Port*
 |Die serielle Schnittstelle Ihres CAT-Interfaces (z. B. COM3 oder /dev/ttyUSB0). Bei einem
 Steuerprogramm wird daraus *Netzwerkserver* oder *TCI-Server*
-(`host:port`); leer lassen für den Standard auf diesem Computer. Bei einigen
+(`host:port`); leer lassen für den Standard auf diesem Computer (bei TCI
+`127.0.0.1:40001`, den die Liste anbietet). Bei einigen
 SDR-Bausätzen wird daraus *USB-Gerät*.
 
 |*Baudrate* / *Datenbits* / *Stoppbits*
@@ -43,7 +47,24 @@ für Ihr Modell kennt.
 |Hält DTR oder RTS dauerhaft auf *Hoch* oder *Niedrig*, z. B. um ein
 Interface zu versorgen. Leer lassen, sofern Sie es nicht sicher brauchen. Nicht verfügbar für eine
 Leitung, die auf demselben Port für PTT verwendet wird.
+
+|*Funkgerät an Port freigeben*
+|WS startet für Ihr Funkgerät einen Rig-Server (`rigctld-ws`) auf diesem Port
+(1024 bis 65535, Standard 4532), sodass andere Programme das Funkgerät gleichzeitig nutzen
+können: ein zweites WS oder ein Logprogramm wie Log4OM, N1MM Logger+ oder GridTracker. Sie
+verbinden sich mit dem Funkgerät *Hamlib NET rigctl* zu `127.0.0.1:<Port>`. Auch WS selbst
+spricht über den Server mit dem Funkgerät. Antwortet auf dem Port bereits ein Rig-Server (etwa
+der einer anderen WS-Instanz), verwendet WS diesen. Nur verfügbar für Funkgeräte, die Hamlib
+direkt über eine serielle, USB- oder Netzwerkschnittstelle steuert; ausgegraut für *Keine*,
+*Hamlib NET rigctl*, FLRig (das selbst mehrere Programme bedient), OmniRig, DX Lab Suite
+Commander, Ham Radio Deluxe und TCI.
 |===
+
+Mit *Funkgerät an Port freigeben* übernimmt der Rig-Server die PTT über *DTR* oder *RTS*, und
+WS tastet das Funkgerät über ihn. *TX-Sperre aktivieren* hält weiterhin die Aussendungen von WS
+selbst an; Programme, die das freigegebene Funkgerät selbst tasten, hält sie nicht an. Der Server endet, wenn Sie
+die Option abschalten oder WS schließen; Programme, die ihn nutzen, verlieren in diesem Moment
+das Funkgerät.
 
 ==== Hamlib aktualisieren
 
@@ -60,6 +81,7 @@ und zeigt nur die verwendete Version.
 
 |*Hamlib aktualisieren*
 |Lädt die neueste Hamlib-DLL herunter, die oft Unterstützung für Funkgeräte ergänzt oder korrigiert.
+Antwortet ein Server nicht, versucht WS es beim nächsten.
 Die bisherige DLL wird als Sicherung aufbewahrt. Starten Sie WS neu, um die neue zu verwenden.
 
 |*Update rückgängig*
@@ -137,9 +159,16 @@ den rückseitigen Audioeingang und ein breiteres Filter), sonst *USB*.
 
 Mit Split verschiebt WS die Tx-Skalenfrequenz in 500-Hz-Schritten, sodass die Tx-Audiofrequenz
 zwischen 1500 und 2000 Hz bleibt. Audio-Oberwellen fallen dann außerhalb des
-Filters des Funkgeräts, und Ihr Signal bleibt sauber. Das gilt in FT4, FT8 und
-FST4 sowie in allen Modi, wenn *VHF- und Submodus-Funktionen aktivieren* aus ist.
-Auch die Doppler-Nachführung benötigt Split.
+Filters des Funkgeräts, und Ihr Signal bleibt sauber. Unter 48 MHz gilt das in
+allen Modi. Ab 48 MHz gilt es ebenfalls in allen Modi, außer wenn
+*Dekodieren nach EME-Verzögerung* (Registerkarte *Allgemein*) an ist: Dann
+verschieben nur FT2, FT4, FT8 und FST4 die Skalenfrequenz, in allen anderen Modi
+bleibt sie, wo sie ist, wie bei EME üblich. Split bleibt trotzdem an, denn die
+Doppler-Nachführung benötigt es.
+
+WS richtet sich nach der angezeigten Frequenz. Mit einem Transverter tragen Sie
+dessen Offset auf der Registerkarte *Frequenzen* (*Stationsinformationen*) ein,
+damit WS das richtige Band anzeigt; sonst schalten Sie *Fake It* aus.
 
 ==== CAT testen und PTT testen
 
@@ -168,7 +197,8 @@ Diese Optionen stammen aus WSJT-X Improved und sind in WSJT-X nicht enthalten.
 |*PWR, SWR und ALC anzeigen*
 |Zeigt beim Senden die Ausgangsleistung (in Watt, neben dem Regler *Leist.*)
 sowie SWR und ALC in der Statusleiste. Bei SWR über 1,5 wird das Feld
-gelb, über 2,0 rot. Erfordert ein Funkgerät, das diese Werte meldet; nicht
+gelb, über 2,0 rot. Funktioniert auch mit *FlexRadio (direct)*. Erfordert ein
+Funkgerät, das diese Werte meldet; nicht
 verfügbar mit *Keine*, OmniRig, DX Lab Suite Commander, Ham Radio Deluxe
 oder den Kenwood TS-480/850/870.
 

@@ -25,7 +25,7 @@ subroutine recvpkt(nsam,nblock2,userx_no,k,buf4,buf8,ndb)
   if(nsam.eq.-1) then
 ! Move data from the UDP packet buffer into array dd().
      if(userx_no.eq.-1) then
-        do i=1,174                    !One RF channel, r*4 data
+        do i=1,iz_packet_active       !One RF channel, r*4 data; was 174 (legacy Linrad). soundin.cpp pushes the pair count (QmPlayer playback sends up to 512).
            k=k+1
            d8=buf8(i)
            dd(1,k)=yd(1)*gain

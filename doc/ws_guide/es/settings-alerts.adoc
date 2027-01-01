@@ -48,7 +48,7 @@ El estado se obtiene del indicativo, o del locator si este apunta a un solo esta
 |*Mi indicativo*
 |Un mensaje dirigido a usted.
 
-|*Indicativo DX o Locato DX en el mensaje*
+|*Indicativo DX o Locator DX en el mensaje*
 |El indicativo del cuadro *Indicativo DX*, o el locator del cuadro *Locator DX*, aparece en una decodificación.
 
 |*CQ en el mensaje*
@@ -68,7 +68,7 @@ disparan esta alerta, así que es poco frecuente.
 cuando está activado. En Windows, WS reproduce además un breve sonido de prueba al arrancar.
 |===
 
-Las categorías situadas por encima de la línea requieren *Mostrar DXCC, locator y estado
+Las categorías situadas por encima de la línea separadora requieren *Mostrar DXCC, locator y estado
 trabajado anteriormente* marcado en la pestaña *General*.
 
 Las alertas funcionan con independencia del resaltado de la pestaña *Colores*. Pero

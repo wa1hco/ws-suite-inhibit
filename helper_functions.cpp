@@ -26,8 +26,8 @@ double tx_duration(QString mode, double trPeriod, int nsps, bool bFast9)
     if(trPeriod==900) txt=1.0 + 160*66560/12000.0;
     if(trPeriod==1800) txt=1.0 + 160*134400/12000.0;
   }
-  if(mode=="MSK144" or bFast9) {
-    txt=trPeriod-0.25; // JT9-fast, MSK144
+  if(mode=="MSK144" or mode=="FSK441" or bFast9) {
+    txt=trPeriod-0.25; // JT9-fast, MSK144, FSK441
   }
   if(mode=="Echo") txt=2.6;
   return txt;

@@ -71,11 +71,13 @@ public:
   void setSkedFreq(double freqMHz);
   qint32 nfRIT();
   qint32 DopplerMethod();
+  qint32 cwQsy();
   qint32 largeOffset();
 
   Q_SLOT void nominal_frequency (Frequency rx, Frequency tx);
   Q_SIGNAL void tracking_update () const;
   Q_SIGNAL void skedFreq(double freqMHz) const;
+  Q_SIGNAL void cwQsyChanged () const;
 
 protected:
   void hideEvent (QHideEvent *) override;
@@ -86,6 +88,7 @@ private slots:
   void on_rbFullTrack_clicked(bool);
   void on_rbNoDoppler_clicked(bool);
   void on_rbOwnEcho_clicked(bool);
+  void on_rbOwnEchoCw_clicked(bool);
   void on_rbOnDxEcho_clicked(bool);
   void on_rbCallDx_clicked(bool);
   void on_cbDopplerTracking_toggled(bool);

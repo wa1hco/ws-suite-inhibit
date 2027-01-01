@@ -1,0 +1,288 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Menuen File]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Open*
+|Stopper monitoreringen og åbner en optaget periode: en `.iq`-fil, eller med
+*Xpol* en `.tf2`-fil. Den dekodes som live-data (se <<RECORDINGS>>).
+
+|*Open next in directory* kbd:[F6]
+|Åbner og dekoder den næste fil i samme mappe.
+
+|*Decode remaining files in directory* kbd:[Shift+F6]
+|Åbner og dekoder alle følgende filer i mappen, den ene efter den anden.
+
+|*Edit wsjt.log* kbd:[Alt+Shift+E]
+|Åbner din QSO-log `wsjt.log` med *Editor command* (<<SETTINGS_STATION>>).
+
+|*Delete all {asterisk}.tf2 and {asterisk}.iq files in SaveDir*
+|Sletter efter en bekræftelse optagelserne i *Save Directory*
+(filer med navne som `261114_1203.iq`).
+
+|*Erase Band Map and Messages*
+|Tømmer begge vinduer. Også to hurtige klik på *Erase*.
+
+|*Erase map65_rx.log*
+|Starter efter en bekræftelse `map65_rx.log`, registreringen af alle dekodninger,
+forfra.
+
+|*Erase map65_tx.log*
+|Sletter efter en bekræftelse `map65_tx.log`, registreringen af EME65's egne
+transmissioner.
+
+|*Open EME65 data directory*
+|Åbner datamappen (indstillinger, logfiler, optagelser) i din
+filhåndtering (se <<FILES>>).
+
+|*Exit*
+|Lukker EME65.
+|===
+
+[[MENU_SETUP]]
+=== Setup
+
+image::menu-Setup.png[Menuen Setup]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Options* kbd:[F2]
+|Åbner Settings (se <<SETTINGS>>).
+
+|*Adjust Rx I/Q Calibration*
+|Måler amplitude- og fasebalancen i I/Q-inputtet og skriver den i
+hovedvinduet (`Amp: ... Phase: ...`).
+
+|*Apply Rx I/Q Calibration*
+|Anvender den målte I/Q-korrektion (flueben).
+
+|*Find Delta Phi*
+|Kun med *Xpol*: finder faseforskydningen mellem de to kanaler (se
+<<XPOL>>).
+
+|*Tx Tune* kbd:[Alt+T]
+|Åbner vinduet *Tx Tune* (<<TX_TUNE>>).
+
+|*F4 sets Tx6*
+|kbd:[F4] vælger også Tx6 (CQ) efter at have ryddet *DX Call*.
+
+|*FUNcube Dongle Settings*
+|Starter programmet `qthid` til FUNcube Dongle-indstillinger fra EME65's
+programmappe, hvis det findes der.
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Menuen View]
+
+Åbne vinduer er markeret med et hak.
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Astro Data* kbd:[Shift+F10]
+|Åbner *Astronomical Data* (<<ASTRO>>).
+
+|*Band Map*
+|Åbner Band Map (<<BAND_MAP>>).
+
+|*Messages*
+|Åbner vinduet Messages (<<MESSAGES>>).
+
+|*Wide Waterfall*
+|Åbner Wide Graph (<<WIDE_GRAPH>>).
+
+|*Radio panel*
+|Åbner Radio panel for FlexRadio-inputtet (<<RADIO_PANEL>>).
+
+a|*Waterfall palette*
+
+image::menu-View-Waterfall_palette.png[Undermenuen Waterfall palette]
+|Vandfaldets farver: *Linrad* eller *CuteSDR* (standard).
+
+|*Show callsigns on Waterfall*
+|Dekodede kaldesignaler i Wide Graph (slået til som standard); samme som *Show
+callsigns* dér.
+
+a|*Callsign transparency*
+
+image::menu-View-Callsign_transparency.png[Undermenuen Callsign transparency]
+|Kaldesignaletiketternes gennemsigtighed: *None* (uigennemsigtig, standard), *Low*,
+*Medium*, *High*.
+
+a|*Callsign font size*
+
+image::menu-View-Callsign_font.png[Undermenuen Callsign font size]
+|*Small (7 pt)*, *Normal (8 pt)* (standard), *Medium (10 pt)*, *Large (12 pt)*.
+
+a|*Callsign position*
+
+image::menu-View-Callsign_position.png[Undermenuen Callsign position]
+|*Top of waterfall*; *A little lower* (standard), så de nyeste signaler
+øverst forbliver synlige; eller *Bottom of waterfall (above divider)*.
+
+|*Double-clicking activates Enable Tx*
+|Et dobbeltklik på en station slår også *Enable Tx* til (slået fra som standard).
+Uden dette gør et dobbeltklik ikke mere end et klik. Se
+<<CLICK_ACTIONS>> og <<WS_CLICKS>>.
+
+|*Assign callsign to sh messages (RO/RRR/73)*
+|Videresender DX-stationens JT65-kortformsmeddelelser til WS som en fuld meddelelse med de
+udledte kaldesignaler (slået fra som standard, se <<WS_FORWARD>>).
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Menuen Mode]
+
+To uafhængige valg: den JT65-submode og den Q65-60-submode, der skal
+dekodes. EME65 dekoder begge i samme periode.
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*No JT65*, *JT65A*, *JT65B*, *JT65C*
+|JT65-submode, der skal dekodes (standard JT65B), eller ingen JT65.
+
+|*No Q65*, *Q65A* ... *Q65E*
+|Q65-60-submode, der skal dekodes (standard Q65B), eller ingen Q65.
+|===
+
+Den mode, EME65 selv sender i, indstilles med knappen *Tx JT65 #* / *Tx Q65 :*
+(<<MAIN_CONTROLS>>).
+
+[[MENU_DECODE]]
+=== Decode
+
+image::menu-Decode.png[Menuen Decode]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Only EME calls*
+|JT65 deep search bruger kun de kaldesignaler, der er markeret som EME-stationer i
+`CALL3.TXT`.
+
+|*No shorthand decodes if Tx1*
+|Ikke implementeret: viser "Not yet implemented."
+
+|*No Deep Search*, *Normal Deep Search*, *Aggressive Deep Search*
+|JT65 deep search med kaldesignalerne fra `CALL3.TXT` (standard *No Deep
+Search*).
+
+|*Q65 Fast*, *Q65 Normal*, *Q65 Deep*
+|Q65-dekodningsdybde (standard Deep).
+
+|*Keep last period in RAM*
+|Beholder den senest dekodede periode i hukommelsen. Et dobbeltklik i det nederste
+vandfald dekoder så den periode igen ved den klikkede frekvens (±
+*Tol*) i stedet for live-dataene.
+
+|*Allow re-decoding of past 3 periods*
+|Beholder de seneste tre perioder på disken (mappen `ring` i *Save
+Directory*). Klik på en række fra en tidligere periode i det øverste vandfald: *Decode*
+viser så dens tidspunkt og dekoder den igen. En ny periode nulstiller *Decode*.
+
+|*Reduce false decodes*
+|Kasserer dekodninger, hvis meddelelse ikke indeholder noget gyldigt kaldesignal, eller
+indeholder et kaldesignal med et præfiks, som intet land bruger. JT65-dekodninger under
+-20 dB kasseres også, når deres DT ligger uden for -2,0 til 5,5 s. RO, RRR og 73
+slipper altid igennem.
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Menuen Save]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*None*
+|Ingen optagelser (standard).
+
+|*Save all*
+|Gemmer hver modtaget periode i *Save Directory*: `yyMMdd_hhmm.iq`, eller
+`.tf2` med *Xpol*. Perioder, hvor WS sendte, gemmes ikke. Ca.
+21 MB pr. periode ved 96 kHz (det dobbelte med *Xpol*).
+|===
+
+[[MENU_WS]]
+=== WS
+
+image::menu-WSJT_X.png[Menuen WS]
+
+Forbindelsen til WS (se <<WS_LINK>>).
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Send data to WS*
+|Slår hele forbindelsen til WS til (slået fra som standard): klik, videresendte
+dekodninger, *DX kaldesignal* fra WS og dæmpning, mens WS sender.
+
+|*Double-click keys WS (else EME65)*
+|WS sender efter et dobbeltklik; slået fra sender EME65 (slået fra som standard). Se
+<<WS_CLICKS>>.
+
+a|*Waterfall double-click tunes WS*
+
+image::menu-WSJT_X-WfTunesWs.png[Undermenuen Waterfall double-click tunes WS]
+|*Off*, *Upper waterfall*, *Lower waterfall* eller *Both waterfalls* (standard).
+Se <<WS_TUNE>>.
+
+|*Continuous Waterfall (keep Rx on while WS transmits)*
+|Fortsætter modtagelse, visning og dekodning, mens WS sender (slået fra som standard).
+Se <<WS_MUTE>>.
+
+a|*Instance ID*
+
+image::menu-WSJT_X-Instance_ID.png[Undermenuen Instance ID]
+|1 (standard) til 4. Træder i kraft efter genstart. Se <<INSTANCES>>.
+|===
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Menuen Help]
+
+[cols="2,5",options="header"]
+|===
+|Menupunkt |Funktion
+
+|*Release Notes*
+|Åbner WS' release notes på wsjt-x-improved.sourceforge.io.
+
+|*EME65 User Guide* kbd:[F1]
+|Åbner denne vejledning på wsjt-x-improved.sourceforge.io.
+
+|*Quick-Start Guide to Q65*
+|Åbner Q65-kvikstartvejledningen på wsjt.sourceforge.io (PDF).
+
+|*Quick-Start Guide to WSJT-X 2.5.0 and MAP65 3.0*
+|Åbner kvikstartvejledningen til WSJT-X 2.5.0 og MAP65 3.0 på
+wsjt.sourceforge.io (PDF).
+
+|*Q65 Sensitivity in MAP65 3.0*
+|Åbner artiklen om Q65-følsomhed i MAP65 på wsjt.sourceforge.io (PDF).
+
+|*Keyboard shortcuts*, *Special mouse commands*, *Available suffixes and add-on-prefixes*
+|Ikke implementeret: viser "Not yet implemented." Se i stedet <<KEYBOARD>> og
+<<WIDE_GRAPH_MOUSE>>.
+
+|*About EME65* kbd:[Ctrl+F1]
+|Version og copyright.
+|===

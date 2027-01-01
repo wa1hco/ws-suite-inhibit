@@ -50,6 +50,8 @@ stationer ville skjule dem.
 
 Hver liste har tolv felter, én post pr. felt. Posterne konverteres
 til store bogstaver. En liste virker kun, mens dens afkrydsningsfelt er markeret.
+Meddelelser, der indeholder kaldesignalet i *DX kaldesignal*, kommer altid igennem Blacklist
+og Whitelist (se <<MAIN_FILTERS>>).
 
 ==== Valgmuligheder
 

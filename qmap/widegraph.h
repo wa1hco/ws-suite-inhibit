@@ -2,12 +2,20 @@
 #define WIDEGRAPH_H
 
 #include <QDialog>
+#include <QElapsedTimer>
+#include <QHash>
 #include <QList>
+#include <QPair>
 #include <QString>
+#include <QVector>
+#include <vector>
 
 #include "decode_label.h"
 
 class QTimer;
+class QComboBox;
+class QDoubleSpinBox;
+class QLabel;
 
 namespace Ui {
   class WideGraph;
@@ -28,6 +36,9 @@ public:
   int    nStartFreq();
   float  fSpan();
   void   saveSettings();
+  // FT8/FT4-wide decode window centre (absolute MHz), 0 = none. The view
+  // mode "Decode window" centres the waterfall on it.
+  void   setDecodeWindow(double centre_mhz);
   void   setDF(int n);
   int    DF();
   int    Tol();
@@ -44,6 +55,11 @@ public:
   // dialog is accepted, so a changed config name updates immediately
   // rather than only on next launch.
   void   setInstanceLabel(int id, const QString& name);
+  // The built-in radio feeding WS-MAP ("FlexRadio FLEX-8600 "Garage""), empty
+  // for the network input; shown at the end of the title bar.
+  void   setSourceLabel(const QString& source);
+  // The band the stream is on, for the title bar ("40m - Wideband Waterfall").
+  QString viewBand() const { return m_viewBand; }
   void   setMode65(int n);
   void   setPeriod(int n);
   void   setDecodeFinished();
@@ -62,7 +78,7 @@ public:
   void   addDecodeLabel(double freq_khz, const QString& callsign, bool is_cq = false,
                         const QString& grid = QString{}, bool is_active = false,
                         const QString& mode = QString{}, int even_period = -1,
-                        double fsked_khz = -1.0);
+                        double fsked_khz = -1.0, bool is_fox = false);
   // Drop entries whose last_seen_ms is older than
   // m_decodeLabelPeriods * m_TRperiod seconds. Called every second
   // by the existing checkStreamLive timer. Default 5 periods (5 min
@@ -86,6 +102,11 @@ public:
   // Used by MainWindow to mirror the WideGraph row checkbox into the
   // View menu action so the two stay in sync.
   bool   decodeLabelsEnabled() const { return m_decodeLabelsEnabled; }
+  // FT8/FT4-wide segment brackets (View menu): 0 = show, 1 = FT8, 2 = FT4, 3 = DX.
+  bool   modeSegmentOption(int i) const;
+  void   setModeSegmentOption(int i, bool on);
+  void   setRttyContest(bool on);     // RTTY brackets: contest segments instead of the everyday ones
+  void   setJttyContest(bool on);     // JTTY bracket: the contest span instead of the dial window
   void   setDecodeLabelsEnabled(bool on);
 
   // Wide-waterfall tick spacing in kHz. MainWindow's View menu owns
@@ -100,6 +121,7 @@ public:
   // 255 (None / fully opaque), 200 (Medium), 175 (High).
   int    decodeLabelAlpha() const { return m_decodeLabelAlpha; }
   void   setDecodeLabelAlpha(int alpha);
+  void   setWideTune(bool on);         // FT8/FT4-wide: waterfall clicks also tune WS
 
   // Decoded-callsign overlay font size. View menu owns the picker;
   // this getter/setter lets it sync initial check state and route
@@ -119,6 +141,12 @@ public:
 
 signals:
   void freezeDecode2(int n);
+  // The span shown changed (Span box): an RTL-SDR / SDRplay window may have
+  // to move so the dial's segment stays in view (SM4GGC).
+  void spanChanged();
+  // The band's FT8 DXpedition segment(s), kHz in the decode frame, on each
+  // band change (for the Band Map's DX column; not tied to the brackets).
+  void dxRangesChanged(QList<QPair<double, double>> ranges);
   void f11f12(int n);
   // Emitted whenever the WideGraph-side "Show callsigns" checkbox is
   // toggled by the user, so MainWindow can update the View menu's
@@ -133,6 +161,8 @@ signals:
   void   callsignClicked(const QString& call, double freq_khz,
                          const QString& grid, const QString& mode, int even_period,
                          double fsked_khz, bool start_qso);
+  void   tuneClicked(double freq_khz);  // relayed from CPlotter::tuneClicked
+  void   bandChanged(const QString& band);   // the stream moved to another band (labels cleared)
 
 public slots:
   void wideFreezeDecode(int n);
@@ -148,11 +178,76 @@ private slots:
   void on_zeroSpinBox_valueChanged(int arg1);
   void on_gainSpinBox_valueChanged(int arg1);
   void on_autoZeroPushButton_clicked();
+  void on_autoZeroCheckBox_toggled(bool on);
   void on_cbSpec2d_toggled(bool checked);
   void checkStreamLive();
 
 private:
+  // Title bar: band first, so the window is identifiable at a glance in the
+  // taskbar when several instances are open on different bands.
+  void    updateWindowTitle();
+  int     m_titleId = 0;
+  QString m_titleName;
+  QString m_titleSource;
   void renderIqRateLabel();
+  // View: which part of the stream the wide waterfall shows. Auto = the
+  // stream centre (the bridge's, e.g. 14.128); Decode window = the
+  // FT8/FT4-wide window; Manual = a centre of its own. The stream itself is
+  // not touched: this only cuts and zooms the picture. Mouse: wheel = zoom
+  // around the cursor, drag the frequency scale = pan, double click on the
+  // scale = back to the mode's default.
+  enum ViewMode { ViewAuto = 0, ViewDecode = 1, ViewManual = 2 };
+  double viewCentreKhz(int nkhz) const;   // wanted centre, stream kHz frame
+  double shownCentreKhz(double span_khz) const;  // ... clamped into the stream
+  int    m_lastNkhz {0};                  // stream centre, kHz above its MHz
+  void   setViewManual(double centre_khz);
+  void   panView(double delta_khz);         // mouse drag and arrow keys
+  void   zoomView(double x_frac, int steps); // wheel and +/- keys
+  void   resetView();                        // double click on the scale, Home
+  bool   m_wideTune {false};                 // FT8/FT4-wide mode: view keys active
+  void   syncViewControls();
+  int    m_viewMode {ViewDecode};
+  double m_viewManualMHz {0.0};           // Manual centre, absolute MHz
+  // The view per band (INI ViewMode_<band>, ViewCentreMHz_<band>): a band
+  // change in the stream keeps the old band's view and recalls the new one's.
+  void   setViewBand(const QString& band);
+  bool   m_viewBandSet {false};
+  bool   m_zoomToView {false};            // band changed: centre the zoom panel on the new view
+  QString m_viewBand;
+  QHash<QString, QPair<int, double>> m_viewByBand;   // band -> (mode, manual centre MHz)
+  // The Span per band too (INI SpanMode_<band>, SpanUser_<band>): some bands
+  // want a wider view than others (Uwe, 2026-10-04).
+  QHash<QString, QPair<int, int>> m_spanByBand;      // band -> (FreqSpanMode index, User kHz)
+  // And the Zero per band (INI PlotZero_<band>): the noise floor differs from
+  // band to band, so what is set on a band comes back with it (DG2YCB 2026-10-20).
+  QHash<QString, int> m_zeroByBand;                  // band -> Zero
+  // Auto (checkbox next to Auto Zero, INI AutoZero): WS-MAP keeps the Zero right
+  // by itself - once a band's first lines are in, then every 30 s when it is off
+  // by more than 2. Every waterfall line's median (dB) goes into a ring; the
+  // median of the last 20 is the noise floor, so lines muted for TX or a burst
+  // of QRM do not move it. The result is the band's Zero like a manual one.
+  QVector<double> m_lineMedDb;                       // ring of per-line medians, dB
+  int    m_lineMedNext {0}, m_lineMedCount {0};
+  std::vector<float> m_medScratch;
+  bool   m_autoZeroPending {false};                  // set on a band change / switching Auto on
+  QElapsedTimer m_autoZeroClock;
+  void   noteLineMedian(const float* splot, int n);
+  bool   floorMedianDb(double& db) const;
+  void   runAutoZero();
+  void   applySpanSetting(int mode_idx, int user_khz);
+  // FT8/FT4-wide: the band's FT8 / FT4 / DX segments as brackets in the frequency
+  // scale (INI mode_segments, mode_segments_ft8/_ft4/_dx; View menu).
+  bool   m_segShow {true}, m_segFT8 {true}, m_segFT4 {true}, m_segDX {true}, m_segFT2 {true}, m_segJTTY {true}, m_segRTTY {true};
+  bool   m_rttyContest {false};
+  bool   m_jttyContest {false};
+  void   updateModeSegments();
+  static int     spanModeFromLabel(const QString& s);
+  static QString spanModeLabel(int idx);
+  double m_decodeCentreMHz {0.0};         // from MainWindow, 0 = none
+  double m_viewShownKhz {0.0};            // centre actually shown, stream kHz frame
+  QComboBox*      m_viewModeCb {nullptr};
+  QDoubleSpinBox* m_viewCentreSb {nullptr};
+  QLabel*         m_viewLabel {nullptr};
   // Push the current mode/value into the plotter (setNSpan +
   // setBinsPerPixel). Called from the constructor and from each of
   // the FreqSpan slots; centralises the kHz→nbpp arithmetic.
@@ -160,6 +255,9 @@ private:
   // Effective span in kHz given current mode + active rate. Auto =
   // active rate; 96/256 = the fixed value; User = the user spinbox.
   int  effectiveSpanKhz() const;
+public:
+  int  spanKhz() const { return effectiveSpanKhz(); }   // the span shown, kHz
+private:
 
   Ui::WideGraph * ui;
   QString m_settings_filename;
@@ -195,7 +293,7 @@ private:
   // auto-relaunches (range 90..256 kHz, regardless of active rate).
   // INI keys: WideGraph/FreqSpanMode = "auto"|"96"|"256"|"user";
   // WideGraph/FreqSpanUserValue = <int>.
-  enum FreqSpanMode { SpanAuto = 0, Span96 = 1, Span256 = 2, SpanUser = 3 };
+  enum FreqSpanMode { SpanAuto = 0, Span20 = 1, Span30 = 2, Span48 = 3, Span96 = 4, Span192 = 5, Span256 = 6, SpanUser = 7 };
   qint32 m_freqSpanUserValue {96};
 
   // Decoded-callsign overlay state. List grows on each tap from

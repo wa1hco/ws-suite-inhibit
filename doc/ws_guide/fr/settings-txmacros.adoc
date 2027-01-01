@@ -13,7 +13,7 @@ Elles apparaissent dans la liste déroulante du message *Tx5* de la fenêtre pri
 |Paramètre |Fonction
 
 |Champ de texte et *Ajouter*
-|Saisissez un message et cliquez sur *Ajouter* pour l'ajouter à la liste. Seuls les
+|Saisissez un message et cliquez sur *Ajouter* pour l'ajouter à la fin de la liste. Seuls les
 caractères autorisés dans les messages peuvent être saisis ; le texte est converti en majuscules.
 
 |*Supprimer*
@@ -28,7 +28,7 @@ kbd:[Ctrl]+clic sélectionnent plusieurs messages.
 
 NOTE: Un message en texte libre est limité à 13 caractères, espaces compris.
 
-TIP: Vous pouvez aussi saisir un message dans *Tx5* dans la fenêtre principale et appuyer sur
+TIP: Vous pouvez aussi saisir un message dans *Tx5* de la fenêtre principale et appuyer sur
 kbd:[Enter] ; il est ajouté à la liste. En FT8, FT4, FST4, MSK144 et Q65,
-dans un message commençant par `$DX` (ou `$DXCALL`), ce mot est remplacé par
-l'indicatif de base de *Indicatif DX* lors de l'émission.
+dans un message qui commence par `$DX` (ou `$DXCALL`), ce mot est remplacé à l'envoi par
+l'indicatif de base figurant dans *Indicatif DX*.

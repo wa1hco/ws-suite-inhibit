@@ -33,6 +33,11 @@ class Astro;
 class BandMap;
 class Messages;
 class WideGraph;
+class FlexXpolInput;
+class RtlInput;
+class SdrplayInput;
+class RadioPanel;
+class DisplayManual;
 extern QByteArray g_TxTuneGeometry;
 
 class MainWindow : public QMainWindow
@@ -57,6 +62,36 @@ public:
   void writeSettings();
 
   bool m_network;
+  bool m_flexInput = false;     // built-in FlexRadio input (H/V on the two SCUs)
+  QString m_flexHost;           // radio IP, empty = the first one found
+  QString m_flexAntH = QStringLiteral("ANT1");   // receiver 1, H (X)
+  QString m_flexAntV = QStringLiteral("ANT2");   // receiver 2, V (Y), with Xpol
+  bool m_flexCalOnTune = true;  // calibrate H against V after each retune
+  bool m_flexVFollowsH = true;  // attached: move SmartSDR's V panadapter onto H's center
+  bool m_flexAttach = false;    // SmartSDR's panadapters instead of our own
+  FlexXpolInput* m_flex = nullptr;
+  bool m_rtlInput = false;      // built-in RTL-SDR input (one receiver)
+  QString m_rtlSerial;          // dongle serial, empty = the first one found
+  int m_rtlGain = 297;          // fixed tuner gain in tenths of a dB
+  bool m_rtlAgc = false;        // the tuner's AGC instead
+  bool m_rtlBiasTee = false;    // power a masthead preamp over the coax
+  int m_rtlLevel = -40;         // output level in dB: Rx noise near 20 dB
+  double m_rtlPpm = 0.0;        // + when the dongle shows stations too low
+  RtlInput* m_rtl = nullptr;
+  bool m_sdrplayInput = false;  // built-in SDRplay input (one receiver)
+  QString m_sdrplaySerial;      // RSP serial, empty = the first one found
+  int m_sdrplayTuner = 1;       // RSPduo: 1 = A, 2 = B
+  int m_sdrplayLna = 2;         // LNA state
+  bool m_sdrplayAgc = false;    // the API's IF AGC instead of m_sdrplayGr
+  int m_sdrplayGr = 40;         // IF gain reduction, dB
+  bool m_sdrplayBiasTee = false;
+  int m_sdrplayLevel = -25;     // output level in dB: Rx noise near 20 dB
+  double m_sdrplayPpm = 0.0;
+  SdrplayInput* m_sdrplay = nullptr;
+  double  m_xvtrIf = 0.0;       // Setup > I/O Devices > Transverter: IF (MHz), fills the table
+  QString m_xvtrFadd;           // ... ticked bands, "144=116;432=404" (../qmap/xvtrbands.h)
+  quint64 sdrTuneHz(double centerMHz);  // RTL-SDR / SDRplay: where it tunes for the center; sets Fadd
+  void startBuiltInInput();     // FlexRadio, RTL-SDR, SDRplay or none; with soundInThread stopped
   int m_pttPortNumber = 0;
   
   QString m_pttPath;
@@ -86,7 +121,7 @@ public:
   
   bool    m_xpol;
   bool    m_xpolx;
-  int     m_fs96000;
+  int     m_fs96000;            // sample-rate code, sample_rates.h
   bool    m_IQswap;
   bool    m_initIQplus;
   bool    m_bIQxt;
@@ -174,12 +209,13 @@ private slots:
   void on_actionAstro_Data_triggered();
   void on_stopButton_clicked();
   void on_actionRelease_Notes_triggered();
-  void on_actionOnline_Users_Guide_triggered();
+  void on_actionUser_Guide_triggered();
   void on_actionQSG_Q65_triggered();
   void on_actionQSG_MAP65_v3_triggered();
   void on_actionQ65_Sensitivity_in_MAP65_3_0_triggered();
   void on_actionWide_Waterfall_triggered();
   void on_actionBand_Map_triggered();
+  void on_actionRadio_panel_triggered();
   void on_actionMessages_triggered();
   void on_actionOpen_MAP65_data_directory_triggered();
   void on_actionOpen_triggered();
@@ -248,14 +284,17 @@ private slots:
   void onSampleRateChanged(int newRate);
 
 private:
+  void showSampleRate(int rate);
   virtual void keyPressEvent (QKeyEvent *) override;
   virtual bool eventFilter (QObject *, QEvent *) override;
   virtual void closeEvent (QCloseEvent *) override;
 
+  DisplayManual* m_manual = nullptr;  // Help > User Guide (created on first use)
   QScopedPointer<Astro> m_astro_window;
   QScopedPointer<BandMap> m_band_map_window;
   QScopedPointer<Messages> m_messages_window;
   QScopedPointer<WideGraph> m_wide_graph_window;
+  QScopedPointer<RadioPanel> m_radio_panel_window;   // the FlexRadio input's panel
   QPointer<QTimer> m_gui_timer;
 
   // Open/closed state of the four satellite windows, persisted across
@@ -277,16 +316,25 @@ private:
   // Item 4: full decode-stream forward to WSJT-X (separate mem_qmap_fwd segment).
   QSharedMemory m_memFwd;
   QmapFwd*      m_fwdShm {nullptr};     // maps m_memFwd.data()
+  // Every decode for WS's Active Stations list (mem_eme65_list segment).
+  QSharedMemory m_memList;
+  Eme65List*    m_listShm {nullptr};    // maps m_memList.data()
   int   m_instanceId {1};
   bool  m_syncWsjtx  {false};          // relay clicks to WSJT-X when true
   bool  m_txViaWsjtx {false};          // double-click keys WSJT-X (true) vs MAP65 (false)
+  // Which waterfall double-click also tunes WS (WS > Waterfall double-click
+  // tunes WS): 0 off, 1 upper (wideband) graph, 2 lower (zoomed), 3 both.
+  int   m_wfTunesWs {3};
   // Rx mute while WSJT-X transmits (QMAP's model). WSJT-X publishes
   // nWTransmitting (= its T/R period) in the shared segment every tick while
   // it keys; MAP65 samples it once a second, blanks the samples captured
   // meanwhile, holds the waterfall, and skips the decode of a period that
   // was mostly Tx. "Continuous Waterfall" (WSJT-X menu) keeps Rx running for
   // test setups and RX-only stations beside another transmitter.
-  bool  m_bWTransmitting {false};      // WSJT-X is keyed right now
+  bool  m_bWTransmitting {false};      // WSJT-X (or the FlexRadio, m_flexKeyed) is keyed right now
+  // The FlexRadio input says the radio transmits, whoever keyed it: muted
+  // like WS's PTT, without the WS link (N1AV, 2026-11-22).
+  bool  m_flexKeyed {false};
   int   m_nWsjtxTxSec {0};             // seconds of WSJT-X Tx seen in this period
   // UTC start of the period the data in dataSink() belongs to, and the last
   // ihsym seen there (a smaller one starts the next period).
@@ -309,6 +357,10 @@ private:
   // the same station appears on more than one frequency (images/aliases).
   QHash<QString, QVector<double>> m_callFreqKHz;
   int   m_lastRxDxcallSeq {0};         // reverse-channel (WSJT-X->MAP65) edge detector
+  QLabel* m_wsLink {nullptr};          // "WS linked" / "WS not linked" (OK1DIX)
+  bool  m_wsLinked {false};
+  qint64 m_wsDxMs {0};                 // when WS last set a new DX Call here
+  void  updateWsLink();                // once a second from guiUpdate()
   // Write a click into the shared segment for WSJT-X to act on (gated by
   // m_syncWsjtx). start_qso routes Tx: only asserted to WSJT-X when the
   // Tx target is WSJT-X.
@@ -316,6 +368,8 @@ private:
   void relayClickToWsjtx(const QString& call, double freq_khz,
                          const QString& grid, const QString& mode,
                          int even_period, bool start_qso);
+  // A waterfall double-click: tune WS to it (kind 3, no call, no Tx).
+  void relayTuneToWsjtx(bool lower, double freq_khz);
   // Wire designator for click_mode: "JT65", or the Q65 "<period><letter>"
   // (e.g. "60A") from the current TR period + sub-mode. WSJT-X switches
   // mode to match. Empty if Q65 with no sub-mode selected.
@@ -345,11 +399,20 @@ private:
   // period (SM4GGC, 260908). Pruned when it grows; see fwdFirstTime().
   QHash<QString, int> m_fwdSentKeys;
   bool fwdFirstTime(const QString& hhmm, const QString& msg);
+  // Decodes already in the Active Stations ring, HHMM|message|kHz -> minute.
+  QHash<QString, int> m_listSentKeys;
+  void appendListLine(const QString& hhmm, int snr, double kHz, bool is_jt65,
+                      const QString& msg);
+  // WS's dial for a station at `freq_khz` (kHz within the MHz, as EME65
+  // shows it): the station lands on 1270 Hz in JT65, 1500 Hz in Q65.
+  qint64 wsDialHz(double freq_khz, bool is_jt65) const;
 
   qint64  m_msErase;
   qint32  m_waterfallAvg;
   qint32  m_DF;
   qint32  m_tol;
+  qint32  m_tolOperator {500};  // Tol the operator chose; double-clicks decode with it
+  bool    m_tolAuto {false};     // Tol being set by a double-click, not by the operator
   qint32  m_QSOfreq0;
   qint32  m_ntx;
   qint32  m_txFreq;
@@ -453,6 +516,8 @@ private:
   QLabel* lab6;
   QLabel* lab7;
   QLabel* lab8;
+  QLabel* labDecodes;                      // decodes of the last period
+  QLabel* labIn;                           // input status line in the footer
 
   QMessageBox msgBox0;
 

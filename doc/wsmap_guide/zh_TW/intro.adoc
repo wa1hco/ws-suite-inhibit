@@ -1,0 +1,54 @@
+[[INTRO]]
+== 入門
+
+=== 需要準備的項目
+
+* **IQ 訊號源**（請參閱 <<IQ_INPUTS>>），下列其中之一：
+** 以 Linrad UDP 資料包傳送給 WS-MAP 的 SDR 橋接程式或 Linrad
+   （96、128、192 或 256 kHz）；
+** 區域網路上的 FlexRadio，直接透過網路讀取；
+** RTL-SDR 接收棒（在 Windows 上，驅動程式庫會隨 WS 一起安裝）；
+** SDRplay RSP（需要 SDRplay API，請從 sdrplay.com 安裝）。
+* 同一部電腦上的 **WS**，用於點選通聯（click-to-work）與跟隨波段
+  （請參閱 <<WORKING_WITH_WS>>）。WS-MAP 也可以單獨作為接收機使用。
+* **CPU**：Q65 解碼每分鐘執行一次或數次。寬頻模式會使用
+  多個核心，請參閱 <<WIDE_CPU>>。
+
+=== 第一次啟動
+
+. 從開始功能表或桌面捷徑 **WS-MAP** 啟動 WS-MAP
+  （程式檔為 WS `bin` 資料夾中的 `wsmap.exe`）。
+. 開啟 menu:File[Settings ...]（kbd:[F2]）。在 **Station** 分頁輸入
+  **My Call** 與 **My Grid**。
+. 在 **SDR setup** 分頁選擇 **Input**。使用橋接程式或 Linrad 時，保留
+  **Network (SDR bridge or Linrad)**，並在 **I/O Devices** 分頁檢查連接埠。
+  按一下 **OK**，當狀態列要求時重新啟動 WS-MAP。
+. **Wideband Waterfall**（Wide Graph）會與主視窗一起開啟。請用
+  **Auto Zero** 設定它的亮度（請參閱 <<WIDE_GRAPH>>）。
+. 在 **Mode** 選單中選擇模式：EME 與 VHF 選擇 Q65 子模式，
+  HF 則選擇一個或多個寬頻模式。
+. 在 WS 中勾選 menu:解碼[連接 WS 與 WS-MAP/EME65]（預設為開啟）。
+
+主視窗顯示解碼結果，Wide Graph 顯示頻譜及已解碼的呼號。
+按一下呼號，即可讓 WS 設定好與該電臺通聯。
+
+[[MODES_OVERVIEW]]
+=== Q65 或寬頻模式
+
+WS-MAP 以兩種方式之一運作，在 **Mode** 選單中選擇：
+
+[cols="2,5",options="header"]
+|===
+|模式 |WS-MAP 的動作
+
+|**Q65-60A** ... **Q65-60E**
+|以一分鐘為週期，在整個 IQ 資料流中解碼 Q65（EME 與
+VHF/UHF/微波）。勾選 **Also Q65-30x** 時，還會在前後兩個半分鐘中
+解碼選單中列出的 Q65-30 子模式。寬頻模式執行期間，您選擇的 Q65 子模式
+會保留下來，關閉寬頻模式後就會恢復。
+
+|**FT8 wide**、**FT4 wide**、**FT2 wide**、**JTTY wide**、**RTTY wide**
+|在波段中的一個視窗範圍內解碼這些地面通訊模式，可任意組合同時執行。
+只要有任一寬頻模式開啟，Q65 解碼就會暫停。選擇 Q65
+子模式會關閉所有寬頻模式。請參閱 <<WIDE_MODES>>。
+|===

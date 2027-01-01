@@ -34,3 +34,4 @@ einer vorhandenen WSJT-X-Installation.
 
 Um mehrere Instanzen gleichzeitig zu betreiben, starten Sie jede mit einem eigenen
 `--rig-name=NAME`; jede Instanz hat dann ihre eigene Einstellungsdatei.
+Aufbauten für H/V, zwei Funkgeräte und zwei Bänder: <<HV_INSTANCES>>.

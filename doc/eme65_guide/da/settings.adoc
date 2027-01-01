@@ -1,0 +1,212 @@
+[[SETTINGS_STATION]]
+=== Station
+
+image::settings-station.png["Settings, fanen Station",align="center"]
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*My Call*
+|Dit kaldesignal.
+
+|*My Grid*
+|Din Maidenhead-locator, helst 6 tegn (f.eks. CM87ux). Doppler
+og Astro-data beregnes ud fra den; dekodning af optagede filer kræver
+alle 6 tegn.
+
+|*ID Interval (min)*
+|Bevaret fra MAP65; EME65 bruger den ikke.
+
+|*PTT Port*
+|Seriel port, som EME65 nøgler, når det selv sender, eller *NONE* (standard).
+
+|*Astro Font Size*
+|Skriftstørrelse i vinduet *Astronomical Data* (12 til 32, standard 20).
+
+|*DXCC*
+|Bevaret fra MAP65; EME65 bruger den ikke.
+
+|*Timeout (min)*
+|Hvor længe dekodninger bliver i *Messages* og *Band Map* (standard 20; 0
+betyder også 20). Bestemmer også alderfarverne (<<MESSAGES>>).
+
+|*Fcal (Hz)*
+|Frekvenskorrektion af modtagekæden i Hz, anvendt på
+frekvensskalaen og dekoderen.
+
+|*Fadd (MHz)*
+|Lægges til den centerfrekvens, inputtet melder, for eksempel offset
+for en transverter foran modtageren (standard 0.000). Med det indbyggede
+RTL-SDR- eller SDRplay-input bruges i stedet transvertertabellen på fanen
+*I/O Devices* (<<INPUT_XVTR>>).
+
+|*Xpol*
+|To polarisationer (se <<XPOL>>).
+
+|*+* / *x*
+|Med *Xpol*: antenner vandret/lodret (*+*) eller i 45° (*x*).
+
+|*Dphi*
+|Med *Xpol*: faseforskydning mellem de to kanaler i grader (se
+<<XPOL>>).
+
+|*Save Directory*
+|Hvor *Save all* og ringbufferen for tidligere perioder gemmer optagelser (standard:
+`save` i datamappen).
+
+|*AzEl Directory*
+|Hvor EME65 skriver `azel.dat` hvert sekund (standard:
+datamappen).
+
+|*CALL3.TXT file*
+|Kaldesignaldatabasen til *Lookup*, *Add* og JT65 deep search. Tom eller
+standardværdien: `CALL3.TXT` i datamappen. *...* vælger en anden fil;
+dens mappe skal findes.
+
+|*Editor command*
+|Program til menu:File[Edit wsjt.log] (standard `notepad`).
+|===
+
+[[SETTINGS_IO]]
+=== I/O Devices
+
+image::settings-io_devices.png["Settings, fanen I/O Devices",align="center"]
+
+Kontrollerne for de inputs, der ikke er valgt, er gråtonede. Se <<INPUTS>> for,
+hvordan hvert input indstilles; billederne dér viser fanen med
+inputtene FlexRadio, RTL-SDR og SDRplay valgt.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Input Source (Rx, Baseband)*
+|*SoundCard*, *Network* (standard), *FlexRadio*, *RTL-SDR* eller *SDRplay*.
+
+|*Radio*, *H (X)*, *V (Y)*, panadaptere, *Calibrate H/V after each retune*
+|FlexRadio-input (<<INPUT_FLEX>>).
+
+|*RTL-SDR:*, *Gain*, *Correction*, *AGC*, *Bias-T (LNA power)*, *Level*
+|RTL-SDR-input (<<INPUT_RTLSDR>>).
+
+|*SDRplay:*, *Tuner*, *Correction*, *LNA state*, *IF AGC*, *IF gain red.*, *Bias-T (LNA power)*, *Level*
+|SDRplay-input (<<INPUT_SDRPLAY>>).
+
+|*Transverter (RTL-SDR, SDRplay)*
+|*SDR IF (MHz)*, *Fill ticked bands* og båndtabellen: Fadd pr. bånd for
+RTL-SDR- og SDRplay-inputtet (<<INPUT_XVTR>>).
+
+|*Swap I/Q*
+|Kun SoundCard: bytter om på I og Q (spejler spektret).
+
+|*Gain*
+|Kun SoundCard: skalerer de digitale I/Q-data (-50 til +10 dB, standard 0).
+
+|*Port*
+|Kun Network: UDP-porten til Linrad-dataene (standard 50004).
+
+|Liste over inputenheder
+|Kun SoundCard: inputenheden (<<INPUT_SOUNDCARD>>).
+
+|*Sample Rate*
+|*256000 Hz*, *192000 Hz*, *128000 Hz*, *96000 Hz* (standard) eller *95238 Hz*
+(kun netværk). FlexRadio: kun 96000 og 192000 Hz. Skift til eller fra en
+rate over 96000 Hz kræver en genstart af EME65.
+
+|*Output Device (Tx Audio)*
+|Lydenhed til EME65's egen sendelyd.
+|===
+
+[[SETTINGS_COLORS]]
+=== Colors
+
+image::settings-colors.png["Settings, fanen Colors",align="center"]
+
+Farver i vinduerne *Band Map* og *Messages*.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Preset*
+|*Classic*, *Black on white*, *White on Blue* (standard) eller *Custom*. Teksten
+er fed undtagen i *Classic*.
+
+|*Background*, *Newest*, *2nd*, *3rd*, *Oldest*
+|Rød, grøn og blå (0 til 255) for baggrunden og de fire aldersniveauer,
+med en prøve. Ændring af en værdi skifter forvalget til *Custom*.
+
+|*Color Selector*
+|Klik først i feltet *R*, *G* eller *B* i en række, derefter på *Color Selector*:
+vælg en farve, og *OK* skriver den ind i den række (forvalget bliver
+*Custom*).
+|===
+
+[[SETTINGS_SI570]]
+=== Si570 Control
+
+image::settings-si570.png["Settings, fanen Si570 Control",align="center"]
+
+Til modtagere og sendere, der tunes af en Si570-oscillator (IQ+). Knappen
+*Set Rx Freq* i Wide Graph tuner den.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*LO Selection*
+|*IQ+, Generic Si570* (standard) eller *IQ+ Rx/XT*, som også tuner
+Si570 til sending.
+
+|*Rx frequency multiplier*
+|Si570-frekvens = multiplikator × modtagefrekvens (1 til 8, standard 2).
+
+|*Tx Offset (MHz)*, *Tx frequency multiplier*
+|Kun *IQ+ Rx/XT*: offset og multiplikator for sendefrekvensen
+(standard 130.900 MHz og 1).
+
+|*Frequency correction (ppm)*
+|Korrektion af Si570's frekvens.
+
+|*Initialize IQ+ on startup*
+|Initialiserer IQ+ og tuner dens Si570, når EME65 starter.
+|===
+
+[[SETTINGS_LIVECQ]]
+=== Reporting
+
+image::settings-livecq.png["Settings, fanen Reporting",align="center"]
+
+EME65 kan spotte det, det dekoder, til LiveCQ og til PSK Reporter. Begge kræver
+*My Call* og *My Grid*.
+
+[cols="2,5",options="header"]
+|===
+|Indstilling |Funktion
+
+|*Upload decodes to LiveCQ*
+|Hovedafbryder (slået til som standard). Hver CQ-dekodning uploades til hver aktiveret
+destination.
+
+|*W3SZ (w3sz.com)*
+|CQ-spots til LiveCQ på w3sz.com (slået fra som standard). Listen ved siden af er
+det programnavn, der rapporteres dér: *MAP65* (som før navneskiftet) eller
+*EME65*.
+
+|*N6NU (livecq.n6nu.org)*
+|CQ-spots til livecq.n6nu.org (slået til som standard). Denne destination modtager også
+de rettede meddelelser (kald, rapporter, RRR, 73) og, markeret som sådan,
+dekodningerne af optagede filer; de andre får kun live-CQ-spots.
+
+|*Custom:*
+|CQ-spots til din egen LiveCQ-adresse, den fulde URL i feltet (for
+eksempel `\http://localhost:3000/api/livecq_update`).
+
+|*Spot to PSK Reporter*
+|CQ-dekodninger til PSK Reporter (slået til som standard). Kun live-signaler: en optagelse,
+der afspilles, spottes aldrig.
+
+|*Use TCP/IP for PSK Reporter*
+|TCP/IP i stedet for UDP, for eksempel bag en firewall, der blokerer UDP.
+|===

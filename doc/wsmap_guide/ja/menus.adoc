@@ -1,0 +1,215 @@
+[[MENU_FILE]]
+=== File
+
+image::menu-File.png[Fileメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Open**
+|録音（`.qm`、`.iq`）を開きます。<<PLAYBACK>> を参照してください。
+
+|**Open next in directory** kbd:[F6]
+|同じフォルダー内の次の録音を開きます。
+
+|**Decode remaining files in directory** kbd:[Shift+F6]
+|フォルダー内の以降のすべての録音をデコードまたは再生します。
+
+|**Delete all {asterisk}.iq and {asterisk}.qm files in SaveDir**
+|確認の後、Save Directory内の録音を削除します。
+
+|**Export .wav file at fQSO (60 s)**、**(30 s, first part)**、**(30 s, second part)**
+|Q65: 開いた録音の選択した周波数の信号を `.wav` ファイルとして書き出します。
+<<RECORDINGS>> を参照してください。
+
+|**Settings ...** kbd:[F2]
+|Settingsを開きます。<<SETTINGS>> を参照してください。
+
+|**Open WS-MAP data directory**
+|WS-MAPのデータフォルダー（設定、ログ）をファイルマネージャーで開きます。
+
+|**Write log file**
+|既定でオン。診断情報（無線機との接続、SDR入力、デコーダーの概要）を
+`wsmap.log` に書き込みます。<<FILES>> を参照してください。すぐに有効になります。
+
+|**Exit**
+|WS-MAPを終了します。
+|===
+
+[[MENU_VIEW]]
+=== View
+
+image::menu-View.png[Viewメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Astro Data** kbd:[Shift+F10]
+|Astro Dataウィンドウを開きます。<<ASTRO>> を参照してください。
+
+|**Wideband Waterfall**
+|Wide Graphを開きます。<<WIDE_GRAPH>> を参照してください。
+
+|**Band Map**
+|Band Mapを開きます。<<BAND_MAP>> を参照してください。
+
+a|**Band Map columns**
+
+image::menu-View-Band_Map_columns.png[Band Map columnsサブメニュー]
+|**Single column**、**FT8 \| FT4**、**FT8 \| FT4 \| DX/JTTY**、**One column per
+mode**。<<BAND_MAP>> を参照してください。
+
+|**JTTY Chat**、**RTTY Chat**
+|チャットウィンドウを開きます。<<CHAT_WINDOWS>> を参照してください。
+
+|**Radio panel**
+|内蔵のFlexRadioまたはSDRplayのRadio panelを開きます。<<RADIO_PANEL>> を
+参照してください。
+
+a|**Waterfall palette**
+
+image::menu-View-Waterfall_palette.png[Waterfall paletteサブメニュー]
+|ウォーターフォールの配色: **Linrad** または **CuteSDR**（既定値）。
+
+a|**Wide-waterfall tick spacing**
+
+image::menu-View-Tick_spacing.png[Tick spacingサブメニュー]
+|ワイドウォーターフォールの目盛りで、ラベル付きの目盛りの間隔: **5 kHz
+(default)**、**10 kHz**、**20 kHz**、**50 kHz**。ズームインした表示では
+目盛りは1 kHzごとになります。
+
+|**Continuous Waterfall**
+|WSの送信中もウォーターフォールが動き続けます。ミュートされた区間は暗く
+表示されます。オフ: 停止します。<<TX_MUTE>> を参照してください。
+
+|**Fadd controls**
+|メインウィンドウに **Fadd** の一覧と **Set**、**Add** ボタンを表示します。
+<<MAIN_CONTROLS>> を参照してください。
+
+|**Show callsigns on Waterfall**
+|Wide Graphの **Show callsigns** と同じです。
+
+a|**Callsign transparency**
+
+image::menu-View-Callsign_transparency.png[Callsign transparencyサブメニュー]
+|コールサインのラベル越しにウォーターフォールがどの程度透けて見えるか: **None**
+（既定値）、**Low**、**Medium**、**High**。
+
+a|**Callsign font size**
+
+image::menu-View-Callsign_font.png[Callsign font sizeサブメニュー]
+|**Small (7 pt)**、**Normal (8 pt)**（既定値）、**Medium (10 pt)**、**Large (12 pt)**。
+
+a|**Callsign position**
+
+image::menu-View-Callsign_position.png[Callsign positionサブメニュー]
+|**Top of waterfall**、**A little lower**（既定値：上端の最新の信号が隠れません）、
+または **Bottom of waterfall (above divider)**。
+
+a|**Mode segments (FT8/FT4-wide)**
+
+image::menu-View-Mode_segments.png[Mode segmentsサブメニュー]
+|**Show segments** でWide Graphの目盛り上の括弧のオン・オフを切り替えます。
+その下の項目で表示するものを選びます: **FT8**、**FT4**、**FT2**、**JTTY**、**RTTY**
+（RTTYのダイヤル周波数、または **RTTY contest window** の場合はコンテスト範囲）、
+**DX**（FT8のDXペディション周波数）。既定ではすべてオンです。
+
+|**Click to synchronize WS**
+|既定でオン。コールサインをクリックするとその局がWSに転送され、
+ダブルクリックするとQSOが始まり、WS-MAPはWSのDXコールに追従します。
+オフ: コールサインをクリックしても何も起こりません。<<CLICK_TO_WORK>> を
+参照してください。
+|===
+
+[[MENU_MODE]]
+=== Mode
+
+image::menu-Mode.png[Modeメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Q65-60A** ... **Q65-60E**
+|そのサブモードでストリーム全体のQ65をデコードします（既定値
+**Q65-60C**）。ワイドモードはオフになります。
+
+|**Also Q65-30x**
+|既定でオン。前後両方の30秒でQ65-30もデコードします。項目名にはサブモードが
+表示されます: Q65-60AとBでは **Also Q65-30A**、Cでは **30B**、Dでは **30C**、
+Eでは **30D**。ワイドモードではグレー表示になります。
+
+|**FT8 wide (max. 48 kHz)**、**FT4 wide (max. 48 kHz)**、**FT2 wide (around the FT2 dial)**、**JTTY wide (around the JTTY dial)**、**RTTY wide (around the RTTY dial)**
+|ワイドモードのオン・オフを切り替えます。<<WIDE_MODES>> を参照してください。
+
+|**JTTY contest window**、**RTTY contest window**
+|JTTYまたはRTTY wideが、ダイヤル周波数の代わりにバンドのコンテスト範囲を
+カバーします。
+
+|**FT8 wide settings...**
+|<<FT8_WIDE_SETTINGS>> を参照してください。
+|===
+
+[[MENU_FREQUENCY]]
+=== Frequency
+
+image::menu-Frequency.png[Frequencyメニュー]
+
+内蔵のRTL-SDRまたはSDRplay、あるいはWS-MAP独自のパンアダプターを使う
+FlexRadioの場合のみ。それ以外ではグレー表示です。<<SDR_FREQUENCY>> を
+参照してください。
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Follow WS**
+|既定でオン。WSのダイヤル周波数で受信ウィンドウが移動します。バンドを選ぶか
+周波数を入力するとオフになります。
+
+|**160m 1.840 MHz** ... **1296 1296.100 MHz**
+|ウィンドウをそのバンドのデジタル周波数へ移動します。
+
+|**Enter frequency ...**
+|Settingsを **SDR setup** タブの **Frequency (MHz)** 欄で開きます。
+|===
+
+[[MENU_SAVE]]
+=== Save
+
+image::menu-Save.png[Saveメニュー]
+
+**None**（既定値）、**Save decoded**、**Save all**。<<RECORDINGS>> を参照してください。
+
+[[MENU_HELP]]
+=== Help
+
+image::menu-Help.png[Helpメニュー]
+
+[cols="2,5",options="header"]
+|===
+|メニュー項目 |機能
+
+|**Release Notes**
+|wsjt-x-improved.sourceforge.ioでWSのリリースノートを開きます。
+
+|**WS-MAP User Guide**
+|wsjt-x-improved.sourceforge.ioでこのガイドを開きます。
+
+|**Quick-Start Guide to WSJT-X 2.7 and QMAP**
+|メインプログラムとQMAP（WS-MAPの元になったプログラム）の併用についての
+K1JTのPDFを開きます。
+
+|**Quick-Start Guide to Q65**
+|K1JTのQ65クイックスタートPDFを開きます。
+
+|**FT8/FT4-wide: settings, mouse and keys**
+|ワイドモード、FT8 wide settings、必要なCPU、Wide Graphのマウスとキー操作の
+簡単な概要。
+
+|**About WS-MAP** kbd:[Ctrl+F1]
+|バージョンとクレジット。
+|===
+

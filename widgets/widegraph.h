@@ -13,7 +13,7 @@
 #include "WFPalette.hpp"
 #include "decode_label.h"
 
-#define MAX_SCREENSIZE 2048
+#define MAX_SCREENSIZE 8192   // as in plotter.cpp: 2.5k/4k monitors (DM7AK)
 
 namespace Ui {
   class WideGraph;
@@ -42,6 +42,8 @@ public:
   void   setPeriod(double trperiod, int nsps);
   void   setTxFreq(int n);
   void   setMode(QString mode);
+  void   setPskBaud(double baud);
+  void   setCwWpm(int wpm);
   void   setSubMode(int n);
   bool   flatten();
   bool   useRef();
@@ -61,18 +63,38 @@ public:
   void	 setDarkStyle(bool b);
 
   // Decoded-callsign overlay (N6NU port from QMAP 2026-05-11).
-  // DisplayText emits decodedCallsign(freq_hz, callsign, is_cq, time, grid)
+  // DisplayText emits decodedCallsign(freq_hz, callsign, is_cq, time, grid, to_me)
   // on every decode line; MainWindow connects that to addDecodeLabel here.
   // We dedupe by callsign, age out after m_decodeLabelPeriods × TR
   // period, and push the live list to the plotter for rendering.
   // `grid` may be empty (e.g. reply messages); the stored value is only
   // overwritten on dedup when the new emit carries a non-empty grid, so
   // the CQ→reply sequence keeps the grid from the CQ line.
+  // worked: the call is in the log on this band; shown (gray instead of
+  // CQ green) only while setHighlightWorkedB4(true).
   void   addDecodeLabel(double freq_hz, const QString& callsign,
                         bool is_cq, int time_sec,
-                        QString const& grid);
+                        QString const& grid, bool to_me, bool worked = false);
+  // SNR-aware variant for keyboard modes: the side-wave phantom rule
+  // compares decode SNRs of fragment-related labels and keeps only the
+  // stronger one. FT8-family/WSPR keep calling the 6-arg version above.
+  void   addDecodeLabelWithSnr(double freq_hz, const QString& callsign,
+                                bool is_cq, int time_sec,
+                                QString const& grid, bool to_me, int snr,
+                                bool worked = false);
+  // Mirror of Filters > "Highlight callsigns worked before on band".
+  void   setHighlightWorkedB4(bool on);
   bool   decodeLabelsEnabled() const { return m_decodeLabelsEnabled; }
   void   setDecodeLabelsEnabled(bool on);
+  // Transient busy-band suspension, orthogonal to the user-visible
+  // enable state above: while suspended every addDecodeLabel*() is
+  // dropped and the existing label list is wiped once. MainWindow sets
+  // this when the "Max N decodes" View-menu guard trips (more than N
+  // decodes in the current decode cycle) and clears it on mode/band
+  // change. Never persisted and no signal - the "Show decoded
+  // callsigns" action keeps its own check state by design.
+  bool   decodeLabelsSuspended() const { return m_decodeLabelsSuspended; }
+  void   setDecodeLabelsSuspended(bool on);
   int    decodeLabelPeriods() const { return m_decodeLabelPeriods; }
   void   setDecodeLabelPeriods(int n);
   // Wipe overlay when operator switches mode (FT8→FT4 etc.) -
@@ -88,6 +110,12 @@ public:
   // on their waterfall label. Empty set clears all markers.
   void   setHeardMeCalls(const QSet<QString>& calls);
   void   setHeardMeRfCalls(const QSet<QString>& calls);
+  // Double-click correction: the operator confirmed a callsign by putting
+  // it in the DX Call box. Rewrite any overlay label near freq_hz that
+  // shows a garbled fragment of that call (DeepCW decodes "T1GND" where
+  // the real call is "CT1GND"); drop it if the full call already has its
+  // own label nearby. Returns true if a label was corrected.
+  bool   correctDecodeLabelFragment(double freq_hz, const QString& callsign);
   DecodeLabelFontSize decodeLabelFontSize() const { return m_decodeFontSize; }
   void   setDecodeLabelFontSize(DecodeLabelFontSize sz);
   // Overlay anchor position. View menu offers Top (legacy) / Bottom
@@ -103,6 +131,7 @@ public:
 signals:
   void freezeDecode2(int n);
   void f11f12(int n);
+  void keyboardModeKey(int key);   // F1-F8 or Esc in JTTY/RTTY/PSK31/CW
   void setXIT2(int n);
   void setFreq3(int rxFreq, int txFreq);
   void jttyDecodeAgainAt2(float secondsAgo);
@@ -196,6 +225,8 @@ private:
   QSet<QString> m_heardMeRfCalls; // uppercase; see setHeardMeRfCalls()
   QString m_activeCallsign;       // mirror of WSJT-X DX Call entry
   bool   m_decodeLabelsEnabled {true};
+  bool   m_highlightWorkedB4 {false};  // Filters > Highlight ... worked before
+  bool   m_decodeLabelsSuspended {false};
   int    m_decodeLabelPeriods  {1};   // default 1 = vanish after one TR period
   DecodeLabelFontSize m_decodeFontSize {DecodeLabelFontSize::Normal};
   DecodeLabelPosition m_decodeLabelPosition {DecodeLabelPosition::Top};

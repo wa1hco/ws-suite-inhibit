@@ -34,3 +34,4 @@ fra en eksisterende WSJT-X-installation.
 
 For at køre flere instanser samtidig skal hver instans startes med sit eget
 `--rig-name=NAME`; hver instans har så sin egen indstillingsfil.
+Opsætninger til H/V, to radioer og to bånd: <<HV_INSTANCES>>.

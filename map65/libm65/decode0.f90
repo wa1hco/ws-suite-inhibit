@@ -34,7 +34,8 @@ contains
       
       !  call dbg('decode0 START: nhsym=' // itoa(nhsym))
 
-      nkeep = 20
+      nkeep = ntimeout       !Settings > Timeout (min): age limit for Messages and Band Map
+      if(nkeep < 1) nkeep = 20   !(was hard-wired to 20, so the setting did nothing)
 
       call sec0(0, tquick)
       call timer('decode0 ', 0)
@@ -60,6 +61,7 @@ contains
       endif
       ndphi = 0
       if (iand(nrxlog, 8) .ne. 0) ndphi = 1
+      nrxlog = iand(nrxlog, 1)          !dPhi request consumed (1 = date header, see m65c)
 
       if (mycall .ne. mycall0 .or. hiscall .ne. hiscall0 .or. &
           hisgrid .ne. hisgrid0 .or. mcall3 .ne. 0 .or. neme .ne. neme0) mcall3b = 1

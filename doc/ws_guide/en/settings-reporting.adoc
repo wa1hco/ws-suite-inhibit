@@ -14,6 +14,13 @@ image::settings-reporting.png["Settings, Reporting tab",align="center"]
 WS data directory. *Select* picks an existing `.adi` file or names a new one.
 After *OK*, WS switches to that file and re-reads it for worked-before status.
 
+|*Share logbook*
+|Several WS instances, or PCs on a network drive, log into one ADIF file and
+see each other's QSOs within a few seconds (worked before, Active
+Stations). Checked, *Logbook location* shows the shared log, by default the
+log of the WS started without `--rig-name`; set the same file in every
+instance. Unchecked, this instance uses its own log again.
+
 |*Prompt me to log QSO*
 |Opens the partly filled-in *Log QSO* window when you send 73 or a free-text
 message. Turns *Log automatically* off.
@@ -68,7 +75,8 @@ TIP: Uploads to Cloudlog or Wavelog are set up on the *Advanced* tab.
 |Sends your station details and the stations you decode to
 https://pskreporter.info[PSK Reporter]. The antenna text comes from
 *Station Information* on the *Frequencies* tab for the current band.
-Decodes from recorded files are not spotted.
+Decodes from recorded files are not spotted. In RTTY, PSK and CW, WS spots
+the callsigns it reads in the received text (see <<CONVERSATIONAL_MODES>>).
 
 |*Use TCP/IP connection*
 |Uses TCP instead of UDP. Only needed if your UDP reports get lost on the way.
@@ -101,6 +109,12 @@ of the green checks and is required for *Q65 Pileup* operation (*Advanced* tab).
 |Sends CQ-type messages only to your own LiveCQ server, e.g.
 `\http://localhost:3000/api/livecq_update`. Does nothing while the URL is empty.
 With *N6NU* off, the green checks are fetched from this server.
+
+|*Rx polarization:*
+|For H/V EME with one WS instance per polarization: the polarization
+this WS instance receives, `H` or `V` (`--` = not set). The N6NU LiveCQ
+shows it with your decodes, so your H and V reports of the same station
+can be told apart. Set it once in each instance.
 |===
 
 NOTE: Decodes from recorded files go to the N6NU server only, marked so the
@@ -141,7 +155,7 @@ depends on the operating system.
 
 |*WSJT-X compatibility mode*
 |Identifies WS as "WSJT-X" instead of "WS" (e.g. "WSJT-X - rig"), for
-programs that only recognise WSJT-X. Takes effect at once.
+programs that only recognize WSJT-X. Takes effect at once.
 |===
 
 ==== Secondary UDP Server

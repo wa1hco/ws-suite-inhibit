@@ -1,6 +1,8 @@
 //---------------------------------------------------------- MainWindow
 #include "mainwindow.h"
+#include "lib/cw/cw_modem.hpp"
 
+#include <atomic>
 #include <QAudio>
 #include <QAudioOutput>
 #include <QSound>
@@ -9,6 +11,8 @@
 #include <cstdio>
 #include <cstring>
 #include <cmath>
+#include <cstddef>
+#include <cstdlib>
 #include <limits>
 #include <functional>
 #include <fstream>
@@ -18,8 +22,10 @@
 #include <thread> // TCI
 #include <QApplication>
 #include <QStringListModel>
+#include <QStringList>
 #include <QSettings>
 #include <QKeyEvent>
+#include <QSignalBlocker>
 #include <QWheelEvent>
 #include <QProcessEnvironment>
 #include <QSharedMemory>
@@ -32,6 +38,7 @@
 #include <QRegExp>
 #include <QRegularExpression>
 #include <QDesktopServices>
+#include <QMenu>
 #include <QNetworkAccessManager> // TCI
 #include <QNetworkRequest> // TCI
 #include <QNetworkReply> // TCI
@@ -55,8 +62,10 @@
 #include <QUdpSocket>
 #include <QAbstractItemView>
 #include <QInputDialog>
+#include <QEventLoop>
 #include <QSound> // TCI
 #include <QtMath> // TCI
+#include <QElapsedTimer>  // BandPower settle timer in the Flex band-power relay
 #if QT_VERSION >= QT_VERSION_CHECK (5, 15, 0)
 #include <QRandomGenerator>
 #endif
@@ -89,6 +98,10 @@
 #include "Radio.hpp"
 #include "models/Bands.hpp"
 #include "Transceiver/TransceiverFactory.hpp"
+#include "radiopanel.h"        // FlexRadio rig: View > Radio panel
+#include "FlexPanelRelay.h"
+#include "widgets/HeardByWindow.h"   // View > Heard by (PSK Reporter live feed)
+#include "widgets/LogBookWindow.hpp"   // View > Logbook
 #include "models/StationList.hpp"
 #include "validators/LiveFrequencyValidator.hpp"
 #include "Network/MessageClient.hpp"
@@ -109,7 +122,12 @@
 #include "FoxLogWindow.hpp"
 #include "CabrilloLogWindow.hpp"
 #include "ExportCabrillo.h"
+#include "EmeCabrilloDialog.hpp"
+#include "SettingsGroup.hpp"
 #include "Network/Cloudlog.hpp"
+#include "Network/WsTxLink.hpp"
+#include "Network/WsDialLink.hpp"
+#include "Network/SourcePresence.hpp"
 #include "ui_mainwindow.h"
 #include "moc_mainwindow.cpp"
 #include "Logger.hpp"
@@ -117,6 +135,8 @@
 #include "widgets/QSYMessageCreator.h"
 #include "widgets/qsymonitor.h"
 #include "widgets/LanguageMenu.hpp"
+#include "lib/fsk441/fsk441.hpp"
+#include "lib/pi4/pi4_decoder.hpp"
 #include "Network/eqsl.h"
 #include "logbook/USStates.hpp"
 
@@ -265,14 +285,31 @@ bool msk144qsy = false;
 bool keep_last_tx_label = false;
 bool message_shown = false;
 bool DXcall_only = false;
-bool QRG1FT2 = false;
-bool QRG2FT2 = false;
-bool QRG3FT2 = false;
-bool QRG4FT2 = false;
-bool QRG5FT2 = false;
-bool QRG6FT2 = false;
-bool QRG7FT2 = false;
-bool QRG8FT2 = false;
+// Mode of each of the 8 free band-hopping frequencies (Band Hopping tab,
+// meant for DXpeditions): a right-click on the frequency picks it. FT8 is
+// the default and keeps the spin box plain; any other mode colours the spin
+// box like the mode label.
+QString QRGmode[9];                                  // index 1..8
+static const char* const bhQrgModes[] = {"FT8", "FT4", "FT2", "FSK441", "JTTY", "MSK144", "PSK31",
+                                         "RTTY", "CW", "Q65", "JT65", "JT9", "FST4", "PI4"};
+// Mode label background of a mode (as in MainWindow::displayWidgets), empty for FT8.
+static QString bhModeColor(QString const& mode)
+{
+  if (mode == "FT4")    return "#ff0099";
+  if (mode == "FT2")    return "#ffacda";
+  if (mode == "FSK441") return "#ffb266";
+  if (mode == "JTTY")   return "#9999ff";
+  if (mode == "MSK144") return "#ff6666";
+  if (mode == "PSK31")  return "#fffa88";
+  if (mode == "RTTY")   return "#66cccc";
+  if (mode == "CW")     return "#ffefbf";
+  if (mode == "Q65")    return "#99ff33";
+  if (mode == "JT65")   return "#66ff66";
+  if (mode == "JT9")    return "#ff6ec7";
+  if (mode == "FST4")   return "#99ff66";
+  if (mode == "PI4")    return "#b3ffcc";
+  return QString {};
+}
 int m_Nslots0 {1};
 int m_TxFreqFox {300};
 bool not_erase = false;
@@ -299,6 +336,12 @@ bool m_muted = false;
 bool no_decodes_to_UDP = false;
 bool rigFailed = false;
 bool programStart = true;
+// "Max 10 decodes" callsign-overlay guard (Uwe's experimental "8 max",
+// BBnightly 2252fe2): once the current decode cycle carries more than
+// this many decodes, the overlay is suspended until the mode or band
+// changes - sticky, so a per-period counter reset cannot make the
+// labels flicker back on mid-session.
+static constexpr int kOverlayMaxDecodes = 10;
 int m_msk144_tr {15};
 int m_msk144_tr2 {30};
 int m_msk144_tr6 {15};
@@ -337,9 +380,162 @@ struct {
   int dxcall_seq;
   char dxcall[16];
   char dxgrid[8];
+  // Click extension from WS-MAP's FT8/FT4-wide mode (qmap's QmapClickExt,
+  // written right after the reverse channel). Valid only while
+  // click_ext_seq == click_seq: MAP65 and older WS-MAP builds never write it.
+  int click_ext_seq;
+  int click_kind;        // 1 = FT8/FT4 station, click_rf_hz = its RF; 2 = tune only, no call;
+                         // 3 = EME65 waterfall double-click: Q65/JT65 tune only, click_rf_hz = sync tone RF
+  int click_offset_hz;   // put the station at 1500 or 500 Hz; 0 = Auto
+  int click_fox;         // 1 = a Fox: click_rf_hz is its lowest stream
+  // WS -> WS-MAP: the dial in kHz, for an SDR input that knows none (RTL-SDR).
+  int dial_khz;
+  // WS -> WS-MAP: the FlexRadio slice WS works, "A@RYZEN" / "A@WS"; empty
+  // when none. WS-MAP following SmartSDR streams that slice's panadapter.
+  char flex_slice[32];
+  // WS -> EME65 (map65/qmap_shared.h): the DX Call's mode and Tx period,
+  // valid while dx_ext_seq == dxcall_seq, and both sides' clocks for EME65's
+  // link check (OK1DIX).
+  int dx_ext_seq;
+  int dx_tx_first;
+  char dx_mode[8];
+  int ws_alive;
+  int eme65_alive;
 } qmapcom;
+static_assert(offsetof(decltype(qmapcom), click_ext_seq) ==
+              offsetof(decltype(qmapcom), dxgrid) + sizeof(qmapcom.dxgrid),
+              "click extension must follow the reverse channel without padding (qmap QmapClickExt)");
+static_assert(offsetof(decltype(qmapcom), dial_khz) ==
+              offsetof(decltype(qmapcom), click_fox) + sizeof(qmapcom.click_fox),
+              "the dial must follow the click extension without padding (qmap QmapDial)");
+static_assert(offsetof(decltype(qmapcom), flex_slice) ==
+              offsetof(decltype(qmapcom), dial_khz) + sizeof(qmapcom.dial_khz),
+              "the Flex slice must follow the dial without padding (qmap QmapFlexSlice)");
+static_assert(offsetof(decltype(qmapcom), dx_ext_seq) ==
+              offsetof(decltype(qmapcom), flex_slice) + sizeof(qmapcom.flex_slice),
+              "the DX extension must follow the Flex slice without padding (map65 QmapShared)");
+static_assert(sizeof(qmapcom) <= 4096, "qmapcom must fit the 4096-byte mem_qmap segment");
 int* ipc_qmap;
 int m_lastQmapClickSeq = 0;  // QMAP click-to-work edge detector
+// The last clicks acted on, as "seq|call|rf|grid|mode|even|kind". A changed
+// click_seq alone does not make a click new: every WS that attaches to the
+// segment or quits zeroes it, and a second WS-MAP/EME65 writing the same
+// segment re-pushes its own struct each period. Either way the sequence
+// moves and WS-MAP's last click, long acted on, came back each period:
+// a logged station refilled DX Call and grid (N1AV, 432 H/V, 2026-12-27).
+// A real click always carries a new sequence number.
+static QStringList s_actedQmapClicks;
+static QString qmapClickKey (decltype(qmapcom) const& q)
+{
+  return QString {"%1|%2|%3|%4|%5|%6|%7"}
+    .arg (q.click_seq)
+    .arg (QString::fromUtf8 (q.click_callsign, qstrnlen (q.click_callsign, sizeof (q.click_callsign))))
+    .arg (q.click_rf_hz)
+    .arg (QString::fromUtf8 (q.click_grid, qstrnlen (q.click_grid, sizeof (q.click_grid))))
+    .arg (QString::fromUtf8 (q.click_mode, qstrnlen (q.click_mode, sizeof (q.click_mode))))
+    .arg (q.click_even_period)
+    .arg (q.click_ext_seq == q.click_seq ? q.click_kind : 0);
+}
+static bool qmapClickActedBefore (decltype(qmapcom) const& q)
+{
+  QString const key = qmapClickKey (q);
+  if (s_actedQmapClicks.contains (key)) return true;
+  s_actedQmapClicks.append (key);
+  while (s_actedQmapClicks.size () > 8) s_actedQmapClicks.removeFirst ();
+  return false;
+}
+
+// JT65 with OOO / shorthand: the reports of the QSO are OOO and RO, not a
+// number. Returns "OOO" for a message between the two calls with
+// OOO, "RO" for the RO shorthand, else empty. Takes our Tx message or a
+// decode line ("0714 -15  4.4 1266 #  RO"). The Log QSO dialog got nothing
+// for them (N1AV, 2026-12-28).
+// Every decode with calls has a flag behind the message ("... KP20 OOO   f",
+// "d72", "a13"), so OOO is not the last word there.
+static QString jt65ShReport (QString const& text, QString const& myCall, QString const& hisBase)
+{
+  QString const m = text.simplified ();
+  QStringList const w = m.split (' ');
+  if (w.size () == 1 && w.at (0) == "RO") return "RO";                 // our Tx
+  for (int i = 0; i + 1 < w.size (); ++i)                               // a decode: "#  RO", flag allowed
+    if (w.at (i).startsWith ('#')) {
+      if (w.at (i + 1) == "RO" && w.size () - i <= 3) return "RO";
+      break;
+    }
+  if (w.contains ("OOO") && !hisBase.isEmpty () && m.contains (myCall) && m.contains (hisBase)) return "OOO";
+  return QString {};
+}
+static bool hasNumericReport (QString const& rpt)
+{
+  static QRegularExpression const digit {"\\d"};
+  return rpt.contains (digit);
+}
+
+// WS -> WS double-click relay (DL1SUZ 2026-12-15). One WS (say an SWL
+// instance on an SDR bridge) hands a double-clicked decode line, with its
+// dial, to the other WS instances on this PC; one that accepts replays it as
+// its own double-click: dial, DX Call, Grid, Tx period, messages, "CQ nnn"
+// QSY - in its own mode only. A segment of its own: mem_qmap belongs to the
+// WS-MAP/EME65 link, which zeroes and claims it.
+QSharedMemory mem_ws_relay("mem_ws_relay");
+struct WsRelayClick {
+  int    magic;            // kWsRelayMagic once written
+  int    seq;              // bumped per click
+  char   sender[64];       // the sending instance's application name
+  char   mode[16];
+  qint64 dial_hz;          // the sender's dial when the line was decoded
+  qint64 msk144_base_hz;   // its MSK144 QSY base (Ctrl+double-click)
+  int    modifiers;        // 1 Ctrl, 2 Alt, 4 Shift
+  int    text2;            // 1 = clicked in the Band Activity window
+  char   line[256];        // the decode line as shown
+};
+static_assert(sizeof(WsRelayClick) <= 1024, "WsRelayClick must fit the 1024-byte mem_ws_relay segment");
+constexpr int kWsRelayMagic = 0x31525357;   // "WSR1"
+static int s_lastWsRelaySeq = 0;
+// Keep the dial in mem_qmap equal to ours. Rewritten whenever the segment
+// disagrees, so a WS-MAP that zeroes the segment at its start has it back
+// within a tick (qmap QmapDial).
+static void publishDialToQmap (Radio::Frequency dial)
+{
+  if (!ipc_qmap || !mem_qmap.isAttached()) return;
+  const int khz = int(dial / 1000);
+  char* const at = static_cast<char*>(mem_qmap.data()) + offsetof(decltype(qmapcom), dial_khz);
+  mem_qmap.lock();
+  int now = 0;
+  std::memcpy(&now, at, sizeof(now));
+  if (now != khz) std::memcpy(at, &khz, sizeof(khz));
+  mem_qmap.unlock();
+}
+
+// Our clock in mem_qmap once a second: EME65 shows "WS linked" while it
+// moves (OK1DIX).
+static source_presence::Publisher sourcePresence;   // we, on the source we are connected to
+static void publishAliveToQmap ()
+{
+  if (!ipc_qmap || !mem_qmap.isAttached()) return;
+  static int last = 0;
+  const int now = int (QDateTime::currentSecsSinceEpoch () & 0x7fffffff);
+  if (now == last) return;
+  last = now;
+  char* const at = static_cast<char*>(mem_qmap.data()) + offsetof(decltype(qmapcom), ws_alive);
+  mem_qmap.lock();
+  std::memcpy(at, &now, sizeof(now));
+  mem_qmap.unlock();
+}
+
+// The FlexRadio slice WS works, as the rig last reported it (main thread),
+// kept in mem_qmap the same way as the dial (qmap QmapFlexSlice).
+static QByteArray flexSliceForQmap;
+static void publishFlexSliceToQmap (bool flex)
+{
+  if (!ipc_qmap || !mem_qmap.isAttached()) return;
+  char want[sizeof(qmapcom.flex_slice)] = {};
+  if (flex) std::strncpy(want, flexSliceForQmap.constData(), sizeof(want) - 1);
+  char* const at = static_cast<char*>(mem_qmap.data()) + offsetof(decltype(qmapcom), flex_slice);
+  mem_qmap.lock();
+  if (std::memcmp(at, want, sizeof(want)) != 0) std::memcpy(at, want, sizeof(want));
+  mem_qmap.unlock();
+}
 
 // Item 4: MAP65's full decode-stream forward. Separate segment "mem_qmap_fwd"[_N];
 // layout hand-mirrored from map65/qmap_shared.h (QmapFwd). Each entry is a
@@ -353,6 +549,50 @@ struct QmapFwd {
 QSharedMemory mem_qmap_fwd("mem_qmap_fwd");
 QmapFwd* ipc_fwd = nullptr;
 int m_lastFwdSeq = 0;        // forward-decode read cursor
+// QMAP's FT8-wide decodes: "mem_qmap_ft8"[_N], layout mirrored from
+// qmap/ft8fwd.h (struct QmapFt8Fwd). Lines "HHMMSS SNR DT RF_HZ FT8 MSG".
+// They feed the Active Stations table only, never the sequencer, PSK
+// Reporter (WS-MAP spots its own decodes) or LiveCQ.
+static constexpr int QMAPFT8_CAP  = 512;
+static constexpr int QMAPFT8_LINE = 96;
+struct QmapFt8Fwd {
+  int  write_seq;
+  char lines[QMAPFT8_CAP][QMAPFT8_LINE];
+};
+QSharedMemory mem_qmap_ft8("mem_qmap_ft8");
+QmapFt8Fwd* ipc_ft8 = nullptr;
+int m_lastFt8Seq = 0;
+// EME65's decodes, all of them: "mem_eme65_list"[_N], layout mirrored from
+// map65/qmap_shared.h (struct Eme65List). Lines "HHMMSS SNR DT DIAL_HZ MODE
+// MSG", MODE = "JT65B" / "60A", DIAL_HZ = our dial for the station. They feed
+// the Active Stations table only (JT65 too), never the sequencer.
+static constexpr int EME65LIST_CAP  = 256;
+static constexpr int EME65LIST_LINE = 96;
+struct Eme65List {
+  int  write_seq;
+  char lines[EME65LIST_CAP][EME65LIST_LINE];
+};
+QSharedMemory mem_eme65_list("mem_eme65_list");
+Eme65List* ipc_eme = nullptr;
+int m_lastEmeSeq = 0;
+// While QMAP's FT8/FT4-wide lines keep arriving, the Active Stations table
+// shows the wideband list (Frx/Fsked/Mode layout, "FT-wide") instead of the
+// narrowband FT list built from WSJT-X's own decodes; the two used to
+// overwrite each other every period. Native display resumes when the feed
+// has been quiet for two minutes.
+qint64 m_lastWideIngestMs = 0;
+bool   m_activeListWide = false;
+static bool wideIngestActive() {
+  return m_lastWideIngestMs > 0 && QDateTime::currentMSecsSinceEpoch() - m_lastWideIngestMs < 120000;
+}
+// The same for EME65's list in JT65: while its lines keep arriving, the table
+// shows EME65's stations (JT65 and Q65 rows) instead of WS's own JT65 list.
+// A one-minute mode, so it is held for five minutes.
+qint64 m_lastEmeIngestMs = 0;
+bool   m_activeListEme = false;
+static bool emeIngestActive() {
+  return m_lastEmeIngestMs > 0 && QDateTime::currentMSecsSinceEpoch() - m_lastEmeIngestMs < 300000;
+}
 // De-dupe: keys (HHMM|message) processed this period, from BOTH WSJT-X's own
 // decodes and MAP65's forwarded ones, so a decode heard by both paths drives
 // the QSO state machine only once. UTC is in the key, so cross-period false
@@ -360,6 +600,26 @@ int m_lastFwdSeq = 0;        // forward-decode read cursor
 QSet<QString> m_fwdSeen;
 QList<qint64> m_txMinutes;   // UTC minutes (since epoch) we transmitted in, newest last
 QString m_fwdSeenUtc;
+// Our own JT65/Q65 decodes listed in Band Activity (HHMM|message -> when):
+// EME65's forwarded copy of the same decode is not listed a second time, with
+// DT 0.0 (SM4GGC, OK1DIX). Kept 5 minutes; a forwarded line is at most 2 old.
+QHash<QString, qint64> m_ownShown;
+static QString ownShownKey (DecodedText const& d)
+{
+  QStringList w = d.messageWords ();
+  // our decoder may append a quality / AP tag ("q3", "a2", "?", "*") that a
+  // forwarded line has not
+  static QRegularExpression const tag {"^(q[0-9]|a[0-9]|\\?|\\*)$"};
+  while (w.size () > 1 && tag.match (w.last ()).hasMatch ()) w.removeLast ();
+  return d.string ().left (4) + "|" + w.join (" ");
+}
+static void noteOwnShown (DecodedText const& d)
+{
+  qint64 const now = QDateTime::currentSecsSinceEpoch ();
+  for (auto it = m_ownShown.begin (); it != m_ownShown.end (); )
+    it = (now - it.value () > 300) ? m_ownShown.erase (it) : std::next (it);
+  m_ownShown.insert (ownShownKey (d), now);
+}
 
 struct QmapMetaLayout {
   char config_name[32];
@@ -372,6 +632,7 @@ QString m_qmapConfigName;   // cached, only setWindowTitle() when it changes
 namespace
 {
   Radio::Frequency constexpr default_frequency {14074000};
+  Radio::Frequency constexpr kMaxDialHz {1000000000000ull};   // 1 THz: above it a dial is bogus
   // Bit 7 is unused by the legacy nexp_decode contest packing.
   int constexpr q65PileupDecodeFlag = 1 << 7;
   QRegExp message_alphabet {"[- @A-Za-z0-9+./?#<>;$]*"};
@@ -655,6 +916,17 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   m_useDarkStyle {false}
 {
   ui->setupUi(this);
+  {
+    // File > Export ARRL EME Cabrillo log (G3WDG, WSJT-X 3.3.0-beta8), made
+    // here rather than in the .ui so that every GUI variant gets it, right
+    // after Export Cabrillo log
+    auto eme_cabrillo = new QAction {tr ("Export ARRL EME Cabrillo log ..."), this};
+    eme_cabrillo->setToolTip (tr ("<html><head/><body><p>Cabrillo log for the ARRL EME contest from the ADIF log (or several logs, merged): the QSOs on the chosen days, with both grid squares on every line.</p></body></html>"));
+    auto const actions = ui->menuFile->actions ();
+    auto const i = actions.indexOf (ui->actionExport_Cabrillo_log);
+    ui->menuFile->insertAction (i >= 0 && i + 1 < actions.size () ? actions[i + 1] : nullptr, eme_cabrillo);
+    connect (eme_cabrillo, &QAction::triggered, this, &MainWindow::exportEmeCabrillo);
+  }
   setUnifiedTitleAndToolBarOnMac (true);
   createStatusBar();
   add_child_to_event_filter (this);
@@ -669,63 +941,17 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   m_optimizingProgress.setAutoReset (false);
   m_optimizingProgress.setMinimumDuration (15000); // only show after 15s delay
 
-  //Attach or create a memory segment to be shared with QMAP.
-  int memSize=4096;
+  //Attach or create the memory segments shared with QMAP (WS-MAP/EME65),
+  //unless Decode > Connect WS with WS-MAP/EME65 is off.
   {
     m_settings->beginGroup("Common");
-    m_qmapSubscribeId = m_settings->value("QmapSubscribeId", 0).toInt();
+    m_qmapSubscribeId = m_settings->value("QmapSubscribeId", 1).toInt();
+    m_qmapConnected = m_settings->value("AcceptQMAPclickEvents", true).toBool();
     m_settings->endGroup();
-    if (m_qmapSubscribeId < 0 || m_qmapSubscribeId > 4) m_qmapSubscribeId = 0;
-    const QString key = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_qmap")
-                                                  : QString("mem_qmap_%1").arg(m_qmapSubscribeId);
-    mem_qmap.setKey(key);
-    std::fprintf(stderr, "[wsjtx] mem_qmap key: %s (QMAP source %d)\n",
-                 key.toUtf8().constData(), m_qmapSubscribeId);
+    if (m_qmapSubscribeId < 1 || m_qmapSubscribeId > 4) m_qmapSubscribeId = 1;   // 0 was "Auto", the same as 1
   }
-  if(!mem_qmap.attach()) mem_qmap.create(memSize);
-  ipc_qmap = (int*)mem_qmap.data();
-  mem_qmap.lock();
-  // Start the click cursor at whatever click_seq the segment already holds,
-  // read BEFORE the memset below. Zeroing the segment does not retire an
-  // old click: a running QMAP re-pushes its own copy of the struct on its
-  // next period, sequence and click_start_qso included. A cursor of 0 would
-  // then see that restored sequence as a fresh click and act on it.
-  std::memcpy(&qmapcom, static_cast<char*>(mem_qmap.data()), sizeof(qmapcom));
-  m_lastQmapClickSeq = qmapcom.click_seq;
-  memset(ipc_qmap,0,memSize);         //Zero all of QMAP shared memory
-  mem_qmap.unlock();
-
-  // Item 4: attach/create the forward-decode segment MAP65 pushes its decode
-  // stream into. Start the read cursor at the current head so we don't replay
-  // whatever was already in the ring at launch.
-  {
-    const QString fkey = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_qmap_fwd")
-                                                  : QString("mem_qmap_fwd_%1").arg(m_qmapSubscribeId);
-    mem_qmap_fwd.setKey(fkey);
-    if (!mem_qmap_fwd.attach()) {
-      if (mem_qmap_fwd.create(sizeof(QmapFwd))) {
-        mem_qmap_fwd.lock(); memset(mem_qmap_fwd.data(), 0, sizeof(QmapFwd)); mem_qmap_fwd.unlock();
-      }
-    }
-    if (mem_qmap_fwd.isAttached()) {
-      ipc_fwd = (QmapFwd*)mem_qmap_fwd.data();
-      m_lastFwdSeq = ipc_fwd->write_seq;
-    }
-    std::fprintf(stderr, "[wsjtx] mem_qmap_fwd key: %s attached=%d\n",
-                 fkey.toUtf8().constData(), mem_qmap_fwd.isAttached());
-  }
-
-  {
-    const int metaId = (m_qmapSubscribeId <= 1) ? 1 : m_qmapSubscribeId;
-    mem_qmap_meta.setKey(QString("mem_qmap_meta_%1").arg(metaId));
-    if (!mem_qmap_meta.attach()) {
-      if (mem_qmap_meta.create(sizeof(QmapMetaLayout))) {
-        mem_qmap_meta.lock();
-        memset(mem_qmap_meta.data(), 0, sizeof(QmapMetaLayout));
-        mem_qmap_meta.unlock();
-      }
-    }
-  }
+  if (m_qmapConnected) attachQmap();
+  else std::fprintf(stderr, "[wsjtx] not connected to WS-MAP/EME65 (Decode menu)\n");
 
   // Closedown.
   connect (ui->actionExit, &QAction::triggered, this, &QMainWindow::close);
@@ -743,7 +969,8 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   m_detector->moveToThread (&m_audioThread);
   bool ok;
   auto buffer_size = env.value ("WSJT_RX_AUDIO_BUFFER_FRAMES", "0").toInt (&ok);
-  m_rx_audio_buffer_frames = ok && buffer_size ? buffer_size : default_rx_audio_buffer_frames;
+  // WSJT_RX_AUDIO_BUFFER_FRAMES, 0 when unset; see rxAudioBufferFrames ()
+  m_rx_audio_buffer_frames = ok ? buffer_size : 0;
   buffer_size = env.value ("WSJT_TX_AUDIO_BUFFER_FRAMES", "0").toInt (&ok);
   m_tx_audio_buffer_frames = ok && buffer_size ? buffer_size : default_tx_audio_buffer_frames;
 
@@ -784,6 +1011,13 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   connect(m_wideGraph.data (), SIGNAL(freezeDecode2(int)),this,SLOT(freezeDecode(int)));
   setupJtty();
   connect(m_wideGraph.data (), SIGNAL(f11f12(int)),this,SLOT(bumpFqso(int)));
+  // F1-F8 pressed in the Wide Graph in the keyboard modes, and Esc in all
+  // modes: Esc stops Tx as in the main window (DM7AK)
+  connect(m_wideGraph.data (), &WideGraph::keyboardModeKey, this, [this] (int key) {
+    QKeyEvent e {QEvent::KeyPress, key, Qt::NoModifier};
+    if (conversationalMode ()) jtty_key_struck (&e);
+    else if (Qt::Key_Escape == key) keyPressEvent (&e);
+  });
   connect(m_wideGraph.data (), SIGNAL(setXIT2(int)),this,SLOT(setXIT(int)));
 
   // Left-click on a callsign overlay rect populates DX Call and moves
@@ -801,6 +1035,11 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   // entry (dedupe by callsign in addDecodeLabel).
   connect(ui->decodedTextBrowser2, &DisplayText::decodedCallsign,
           m_wideGraph.data (), &WideGraph::addDecodeLabel);
+  // Worked-before CQ callers turn gray on the waterfall too, with the
+  // same Filters menu item that grays them in the decode window.
+  m_wideGraph->setHighlightWorkedB4 (ui->actionHighlightB4->isChecked ());
+  connect(ui->actionHighlightB4, &QAction::toggled,
+          m_wideGraph.data (), &WideGraph::setHighlightWorkedB4);
 
   // View menu wiring for the overlay toggle + persistence selector.
   // Mirror WideGraph's persisted state on startup; route menu clicks
@@ -811,6 +1050,18 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
           m_wideGraph.data (), &WideGraph::setDecodeLabelsEnabled);
   connect(m_wideGraph.data (), &WideGraph::decodeLabelsEnabledChanged,
           ui->actionCallsign_overlay_enabled, &QAction::setChecked);
+  // "Max 10 decodes" guard: suspends/resumes the overlay through
+  // WideGraph::setDecodeLabelsSuspended WITHOUT touching this action's
+  // check state. Un-checking resumes at once; checking while the decode
+  // counter is already over the limit trips immediately.
+  connect(ui->actionCallsign_overlay_max, &QAction::toggled,
+          this, [this](bool on) {
+    if (!on) {
+      m_wideGraph->setDecodeLabelsSuspended(false);
+    } else if (m_nDecodes > kOverlayMaxDecodes) {
+      m_wideGraph->setDecodeLabelsSuspended(true);
+    }
+  });
   {
     QActionGroup* persistGroup = new QActionGroup(this);
     persistGroup->setExclusive(true);
@@ -899,21 +1150,32 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
     connect(ui->actionCallsign_transparency_High,   &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelAlpha(175); });
 
-    // Callsign-overlay anchor position: Top (legacy) or Bottom (sit
-    // just above the divider so fresh signals at the top of the
-    // waterfall remain visible). Persisted via WideGraph as
+    // Callsign-overlay anchor position: Top (legacy), BelowTop (like
+    // Top but kDecodeLabelBelowTopOffsetPx further down, so the
+    // freshest waterfall traces stay visible) or Bottom (sit just
+    // above the divider so fresh signals at the top of the waterfall
+    // remain visible). Persisted via WideGraph as
     // [WideGraph]/DecodeLabelPosition.
     QActionGroup* positionGroup = new QActionGroup(this);
     positionGroup->setExclusive(true);
-    ui->actionCallsign_position_top   ->setActionGroup(positionGroup);
-    ui->actionCallsign_position_bottom->setActionGroup(positionGroup);
-    if (m_wideGraph->decodeLabelPosition() == DecodeLabelPosition::Bottom) {
+    ui->actionCallsign_position_top      ->setActionGroup(positionGroup);
+    ui->actionCallsign_position_below_top->setActionGroup(positionGroup);
+    ui->actionCallsign_position_bottom   ->setActionGroup(positionGroup);
+    switch (m_wideGraph->decodeLabelPosition()) {
+    case DecodeLabelPosition::Bottom:
       ui->actionCallsign_position_bottom->setChecked(true);
-    } else {
-      ui->actionCallsign_position_top   ->setChecked(true);
+      break;
+    case DecodeLabelPosition::BelowTop:
+      ui->actionCallsign_position_below_top->setChecked(true);
+      break;
+    default:
+      ui->actionCallsign_position_top->setChecked(true);
+      break;
     }
     connect(ui->actionCallsign_position_top,    &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::Top);    });
+    connect(ui->actionCallsign_position_below_top, &QAction::triggered,
+            wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::BelowTop); });
     connect(ui->actionCallsign_position_bottom, &QAction::triggered,
             wg, [wg]{ wg->setDecodeLabelPosition(DecodeLabelPosition::Bottom); });
 
@@ -943,6 +1205,7 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
           m_config.set_CTY_DAT_version(cty_version);
           showStatusMessage (tr ("Scanned ADIF log, %1 worked-before records created. CTY: %2").arg (record_count).arg (cty_version));
         }
+      showQ65QsoCount ();
     });
 
   // Network message handlers
@@ -1020,8 +1283,13 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   ui->actionWSPR->setActionGroup(modeGroup);
   ui->actionEcho->setActionGroup(modeGroup);
   ui->actionMSK144->setActionGroup(modeGroup);
+  ui->actionFSK441->setActionGroup(modeGroup);
   ui->actionQ65->setActionGroup(modeGroup);
   ui->actionJTTY->setActionGroup(modeGroup);
+  ui->actionRTTY->setActionGroup(modeGroup);
+  ui->actionPSK31->setActionGroup(modeGroup);
+  ui->actionCW->setActionGroup(modeGroup);
+  ui->actionPI4->setActionGroup(modeGroup);
   ui->actionFreqCal->setActionGroup(modeGroup);
 
   QActionGroup* saveGroup = new QActionGroup(this);
@@ -1070,11 +1338,11 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   ui->claimQmapToolButton->setDefaultAction(ui->actionClaimQmapClicks);
 
   QActionGroup* QmapSourceGroup = new QActionGroup(this);
-  ui->actionQmapSourceAuto->setActionGroup(QmapSourceGroup);
   ui->actionQmapSource1->setActionGroup(QmapSourceGroup);
   ui->actionQmapSource2->setActionGroup(QmapSourceGroup);
   ui->actionQmapSource3->setActionGroup(QmapSourceGroup);
   ui->actionQmapSource4->setActionGroup(QmapSourceGroup);
+  connect (ui->menuQMAP_source, &QMenu::aboutToShow, this, [this] {listQmapSources ();});
 
   QActionGroup* FT8threadsGroup = new QActionGroup(this);
   ui->actionMTAuto->setActionGroup(FT8threadsGroup);
@@ -1392,13 +1660,37 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   auto t = "UTC   dB   DT Freq    " + tr ("Message");
   ui->lh_decodes_headings_label->setText(t);
   ui->rh_decodes_headings_label->setText(t);
-  readSettings();            //Restore user's setup parameters
-  if(m_mode=="Q65") {
-    m_score=0;
-    read_log();
+  // Band Hopping tab: a right-click on one of the 8 free frequencies picks its mode.
+  {
+    QSpinBox* const sbQRG[9] = {nullptr, ui->sbQRG1, ui->sbQRG2, ui->sbQRG3, ui->sbQRG4,
+                                ui->sbQRG5, ui->sbQRG6, ui->sbQRG7, ui->sbQRG8};
+    for (int n = 1; n <= 8; ++n) {
+      QSpinBox* const sb = sbQRG[n];
+      sb->setToolTip (tr ("Right-click to choose the mode for this frequency (FT8 unless coloured)."));
+      sb->setContextMenuPolicy (Qt::CustomContextMenu);
+      connect (sb, &QWidget::customContextMenuRequested, this, [this, sb, n] (QPoint const& pos) {
+        QMenu menu {this};
+        for (auto const* m : bhQrgModes) {
+          QAction* a = menu.addAction (m);
+          a->setCheckable (true);
+          a->setChecked (QRGmode[n] == m);
+        }
+        if (QAction* a = menu.exec (sb->mapToGlobal (pos))) {
+          QRGmode[n] = a->text ();
+          check_button_color ();
+        }
+      });
+    }
   }
+  setupWsRelayActions();     // before readSettings: it restores their state
+  readSettings();            //Restore user's setup parameters
   m_audioThread.start (m_audioThreadPriority);
 
+  // No killbyname("jt9.exe") here any more: on Windows an instance started
+  // without --rig-name ended every jt9.exe, also the decoders of the other
+  // (named) instances. main() already ends an orphaned jt9 of this instance
+  // through its own shared memory (WSJT-X 3.3.0-beta6, 75a69c7).
+/*
 #ifdef WIN32
   if (!m_multiple)
     {
@@ -1413,7 +1705,7 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
         }
     }
 #endif
-
+*/
   {
     //delete any .quit file that might have been left lying around
     //since its presence will cause jt9 to exit a soon as we start it
@@ -1468,14 +1760,164 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   connect(&watcher3, SIGNAL(finished()),this,SLOT(fast_decode_done()));
   
   m_tci = m_config.is_tci();
-  m_tci_audio = (m_config.tci_audio() && m_config.is_tci());
+  m_tci_audio = m_config.radio_audio();   // TCI audio, or the FlexRadio rig
 
+  // View > Radio panel: the FlexRadio rig's window, the same one WS-MAP and
+  // EME65 have. The rig sends its snapshots through FlexPanelRelay.
+  {
+    auto * panel = new RadioPanel {m_settings->fileName ()};
+    panel->setInstanceLabel (QStringLiteral ("WS"));
+    panel->findAntennaGenius ();   // the AG announces itself on the LAN: nothing to set up
+    if (!m_config.is_flex ())
+      panel->setNoRadio (tr ("The rig is not FlexRadio (direct) (File > Settings > Radio)"));
+    auto * relay = FlexPanelRelay::instance ();
+    connect (relay, &FlexPanelRelay::state_changed, panel, &RadioPanel::setState);
+    connect (relay, &FlexPanelRelay::state_changed, this, [] (FlexPanelState const& s) {flexSliceForQmap = s.wsSlice.toLatin1 ();});
+    connect (relay, &FlexPanelRelay::no_radio, panel, &RadioPanel::setNoRadio);
+    // Step 2: what the operator changes in the panel goes to the rig
+    connect (panel, &RadioPanel::antennaRequested, relay, [relay] (QString const& a) {relay->request ("antenna", a);});
+    // the slice's receive filter: remembered, the rig sets it on WS's own slice
+    // and widens a narrower SmartSDR slice to it
+    relay->setFilterHz (m_settings->value ("FlexFilterHz", 3100).toInt () == 6000 ? 6000 : 3100);
+    connect (panel, &RadioPanel::filterRequested, relay, [this, relay] (int hz) {
+        relay->setFilterHz (hz);
+        m_settings->setValue ("FlexFilterHz", hz);
+        relay->request ("filter", hz);
+      });
+    connect (panel, &RadioPanel::rfPowerRequested, relay, [relay] (int p) {relay->request ("rfpower", p);});
+    connect (panel, &RadioPanel::tunePowerRequested, relay, [relay] (int p) {relay->request ("tunepower", p);});
+    connect (panel, &RadioPanel::tuneRequested, relay, [relay] (bool on) {relay->request ("tune", on);});
+    // Transmit and tune power per band: what is set on a band (here or in
+    // SmartSDR) is kept in the ini and set again when WS comes back to that
+    // band, after the radio has settled there (it may apply its own first).
+    {
+      struct BandPower {QString band; QElapsedTimer settled; bool restoring = false;};
+      auto bp = std::make_shared<BandPower> ();
+      connect (relay, &FlexPanelRelay::state_changed, this, [this, relay, bp] (FlexPanelState const& s) {
+          if (!s.connected || s.rfPower < 0 || m_transmitting || s.tuning) return;
+          QString const band = m_config.bands ()->find (m_freqNominal);
+          if (band.isEmpty ()) return;
+          if (band != bp->band)
+            {
+              bp->band = band;
+              bp->restoring = true;
+              bp->settled.start ();
+              return;
+            }
+          if (bp->restoring)
+            {
+              if (bp->settled.elapsed () < 1500) return;
+              bp->restoring = false;
+              bp->settled.start ();       // keep our own echo out of the next 2 s
+              auto const rf = m_settings->value ("FlexBandPower/RfPower_" + band, -1).toInt ();
+              auto const tune = m_settings->value ("FlexBandPower/TunePower_" + band, -1).toInt ();
+              if (rf >= 0 && rf != s.rfPower) relay->request ("rfpower", rf);
+              if (tune >= 0 && s.tunePower >= 0 && tune != s.tunePower) relay->request ("tunepower", tune);
+              return;
+            }
+          if (bp->settled.isValid () && bp->settled.elapsed () < 2000) return;
+          if (m_settings->value ("FlexBandPower/RfPower_" + band, -1).toInt () != s.rfPower)
+            m_settings->setValue ("FlexBandPower/RfPower_" + band, s.rfPower);
+          if (s.tunePower >= 0 && m_settings->value ("FlexBandPower/TunePower_" + band, -1).toInt () != s.tunePower)
+            m_settings->setValue ("FlexBandPower/TunePower_" + band, s.tunePower);
+        });
+    }
+    connect (panel, &RadioPanel::ampOperateRequested, relay, [relay] (bool on) {relay->request ("amp_operate", on);});
+    connect (panel, &RadioPanel::tunerBypassRequested, relay, [relay] (bool on) {relay->request ("tuner_bypass", on);});
+    connect (panel, &RadioPanel::tunerAutotuneRequested, relay, [relay] {relay->request ("tuner_autotune");});
+    // the slice picked is also the one WS comes back on (Settings keeps the radio only)
+    connect (panel, &RadioPanel::sliceChoiceRequested, relay, [this, relay] (QString const& k) {relay->request ("slice", k); m_config.flex_slice (k);});
+    connect (panel, &RadioPanel::createOwnSliceRequested, relay, [this, relay] {relay->request ("slice", QStringLiteral ("own")); m_config.flex_slice (QStringLiteral ("own"));});
+    connect (panel, &RadioPanel::makeTxRequested, relay, [relay] {relay->request ("tx_slice");});
+    QAction * action = ui->actionRadio_panel;   // defined in the .ui file
+    // One View item; Full / Compact / Mini is picked in the panel (Uwe)
+    connect (action, &QAction::triggered, panel, [panel] {
+        panel->show ();
+        panel->raise ();
+        panel->activateWindow ();
+      });
+    connect (qApp, &QCoreApplication::aboutToQuit, panel, [panel] {
+        panel->markShutdown ();   // keeps "was open" for the next start
+        panel->saveSettings ();
+        panel->close ();
+        panel->deleteLater ();
+      });
+  }
+
+  // View > Heard by: who reports hearing you on PSK Reporter, live. Made on
+  // first use; listens only while it is open.
+  {
+    QAction * action = ui->actionHeard_by;   // defined in the .ui file
+    auto heard_by = std::make_shared<QPointer<HeardByWindow>> ();
+    connect (action, &QAction::triggered, this, [this, heard_by] {
+        auto& w = *heard_by;
+        if (!w)
+          {
+            w = new HeardByWindow {m_settings};
+            w->setCountryLookup ([this] (QString const& call) {
+                auto const * cty = m_logBook.countries ();
+                return cty ? cty->lookup (call).entity_name : QString {};
+              });
+            // The DX station's rows turn green when it reports hearing me
+            connect (ui->dxCallEntry, &QLineEdit::textChanged, w.data (), &HeardByWindow::setDxCall);
+            connect (this, &MainWindow::dxRespondedToMe, w.data (), &HeardByWindow::dxResponded);
+            connect (this, &MainWindow::qsoLoggedWith, w.data (), &HeardByWindow::qsoLogged);
+            // Tx6 (CQ) next: the bar shows the CQ instead of the DX station
+            auto * cq_poll = new QTimer {w.data ()};
+            connect (cq_poll, &QTimer::timeout, w.data (), [this, heard_by] {
+                if (*heard_by) (*heard_by)->setCq (ui->txrb6->isChecked (), ui->tx6->text ().trimmed (), ui->txrb1->isChecked ());
+              });
+            cq_poll->start (1000);
+            connect (qApp, &QCoreApplication::aboutToQuit, w.data (), [heard_by] {
+                if (*heard_by) {(*heard_by)->close (); (*heard_by)->deleteLater ();}
+              });
+          }
+        w->setStation (m_config.my_callsign (), m_config.my_grid (), m_config.miles ());
+        w->setDxCall (ui->dxCallEntry->text ());
+        w->show ();
+        w->raise ();
+        w->activateWindow ();
+      });
+  }
+
+  // View > Logbook: browse, find, edit, delete, import and export the QSOs
+  // of the ADIF log. Made on first use. The menu entry is the .ui action
+  // actionLog_Book ("Logbook").
+  {
+    QAction * const action = ui->actionLog_Book;
+    auto log_book = std::make_shared<QPointer<LogBookWindow>> ();
+    connect (action, &QAction::triggered, this, [this, log_book] {
+        auto& w = *log_book;
+        if (!w)
+          {
+            w = new LogBookWindow {m_settings, [this] {return m_logBook.path ();},
+                                   [this] {return m_config.share_log ();}, version (),
+                                   [this] (QString const& call) {   // DXCC entity, for Stats
+                                     auto const * countries = m_logBook.countries ();
+                                     return countries ? countries->lookup (call).entity_name : QString {};
+                                   }};
+            // edited QSOs count for "worked before" at once
+            connect (w.data (), &LogBookWindow::logSaved, this, [this] {m_logBook.rescan ();});
+            connect (this, &MainWindow::finished, w.data (), &LogBookWindow::closeForQuit);
+            connect (qApp, &QCoreApplication::aboutToQuit, w.data (), [log_book] {
+                if (*log_book) (*log_book)->deleteLater ();
+              });
+          }
+        w->showLog ();
+      });
+    // open again if WS was closed with the Logbook open
+    if (m_settings->value ("LogBook/WasOpen", false).toBool ())
+      QTimer::singleShot (0, action, &QAction::trigger);
+  }
+
+  // Full Duplex needs a bigger capture buffer; connected only now so that
+  // readSettings () restoring the menu state does not restart the stream.
+  connect (ui->actionFull_Duplex_Mode, &QAction::toggled, this,
+           [this] (bool) {applyRxAudioBufferSize ();});
   if (!m_tci_audio) {
     if (!m_config.audio_input_device ().isNull ())
       {
-        Q_EMIT startAudioInputStream (m_config.audio_input_device ()
-                                      , m_rx_audio_buffer_frames
-                                      , m_detector, m_downSampleFactor, m_config.audio_input_channel ());
+        startSoundcardInputStream ();
       }
     if (!m_config.audio_output_device ().isNull ())
       {
@@ -1490,6 +1932,7 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
 
   // this must be done before initializing the mode as some modes need
   // to turn off split on the rig e.g. WSPR
+  m_config.flex_start_frequency (m_lastMonitoredFrequency);   // WS's own Flex slice: not 14.074
   m_config.transceiver_online ();
   bool vhf {m_config.enable_VHF_features ()};
 
@@ -1565,7 +2008,6 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
   m_fCPUmskrtd=0.0;
   m_bFastDone=false;
   m_bAltV=false;
-  m_bNoMoreFiles=false;
   m_bDoubleClicked=false;
   m_bCallingCQ=false;
   m_bCheckedContest=false;
@@ -1653,7 +2095,10 @@ MainWindow::MainWindow(QDir const& temp_directory, bool multiple,
 #endif
 
   ui->sbToneSpacing->values({10, 15, 20, 25, 30});
-  QTimer::singleShot (4000, [=] {programStart=false;});
+  QTimer::singleShot (4000, [=] {
+    programStart=false;
+    if (m_mode=="PSK31") mode_label.setText (ui->comboBoxSubmode->currentText());
+  });
 
   QtConcurrent::run([=](){
     USStates::ensureBinaryUpToDate();   // regenerate .bin if needed
@@ -1721,7 +2166,7 @@ void MainWindow::on_the_minute ()
         }
     }
 
-  if (m_config.watchdog () && m_mode!="WSPR" && m_mode!="FST4W") {
+  if (m_config.watchdog () && m_mode!="WSPR" && m_mode!="FST4W" && m_mode!="PI4") {
     if (m_idleMinutes < m_config.watchdog ()) ++m_idleMinutes;
     update_watchdog_label ();
   } else {
@@ -1746,7 +2191,7 @@ MainWindow::~MainWindow()
   m_audioThread.quit ();
   m_audioThread.wait ();
   remove_child_from_event_filter (this);
-  memset(ipc_qmap,0,4096);         //Zero all of QMAP shared memory
+  if (ipc_qmap && mem_qmap.isAttached()) memset(ipc_qmap,0,4096);   //Zero all of QMAP shared memory
 }
 
 //-------------------------------------------------------- writeSettings()
@@ -1818,7 +2263,9 @@ void MainWindow::writeSettings()
 
   m_settings->beginGroup("Common");
   m_settings->setValue("Mode",m_mode);
-  m_settings->setValue("JTTY_FTol",ui->sbFtol_2->value());
+  m_settings->setValue("JTTY_FTol",m_jttyFtol);
+  m_settings->setValue("RTTY_FTol",m_rttyFtol);
+  m_settings->setValue("PSK_FTol",m_pskFtol);
   m_settings->setValue("SaveNone",ui->actionNone->isChecked());
   m_settings->setValue("SaveDecoded",ui->actionSave_decoded->isChecked());
   m_settings->setValue("SaveAll",ui->actionSave_all->isChecked());
@@ -1942,15 +2389,17 @@ void MainWindow::writeSettings()
   m_settings->setValue ("QRG6", ui->sbQRG6->value ());
   m_settings->setValue ("QRG7", ui->sbQRG7->value ());
   m_settings->setValue ("QRG8", ui->sbQRG8->value ());
-  m_settings->setValue ("QRG1FT2", QRG1FT2);
-  m_settings->setValue ("QRG2FT2", QRG2FT2);
-  m_settings->setValue ("QRG3FT2", QRG3FT2);
-  m_settings->setValue ("QRG4FT2", QRG4FT2);
-  m_settings->setValue ("QRG5FT2", QRG5FT2);
-  m_settings->setValue ("QRG6FT2", QRG6FT2);
-  m_settings->setValue ("QRG7FT2", QRG7FT2);
-  m_settings->setValue ("QRG8FT2", QRG8FT2);
+  for (int n = 1; n <= 8; ++n) {
+    m_settings->setValue (QString {"QRG%1Mode"}.arg (n), QRGmode[n]);
+    m_settings->setValue (QString {"QRG%1FT2"}.arg (n), QRGmode[n] == "FT2");   // for older builds
+  }
   m_settings->setValue ("AcceptQMAPclickEvents", ui->actionAccept_QMAP_click_events->isChecked() );
+  if (m_actionWsRelaySend) m_settings->setValue ("WsRelaySend", m_actionWsRelaySend->isChecked ());
+  if (m_actionWsRelayAccept) m_settings->setValue ("WsRelayAccept", m_actionWsRelayAccept->isChecked ());
+  if (m_actionTxLink) m_settings->setValue ("TxLinkOneTx", m_actionTxLink->isChecked ());
+  if (m_actionDialLinkSend) m_settings->setValue ("DialLinkSend", m_actionDialLinkSend->isChecked ());
+  if (m_actionDialLinkFollow) m_settings->setValue ("DialLinkFollow", m_actionDialLinkFollow->isChecked ());
+  m_settings->setValue ("DialLinkFollowName", m_dialFollowName);
   m_settings->setValue ("reduceFalseDecodes", ui->actionReduce_false_decodes->isChecked() );
   m_settings->setValue ("HideAPInfo", ui->actionHide_AP_info->isChecked() );
   m_settings->setValue ("NoMTDa8Decodes", ui->actionNo_MTD_a8_decodes->isChecked() );
@@ -1963,7 +2412,8 @@ void MainWindow::writeSettings()
   m_settings->setValue ("DarkStyle", ui->actionUse_Dark_Style->isChecked() );
   m_settings->setValue ("BandButtons", ui->actionBand_Buttons->isChecked() );
   m_settings->setValue ("VHFUHFButtons", ui->actionVHF_UHF_Buttons->isChecked() );
-  m_settings->setValue ("tx1State", ui->tx1->isEnabled() );
+  m_settings->setValue ("PskButton", ui->actionShow_PSK_button->isChecked() );
+  m_settings->setValue ("tx1State", m_tx1Wanted);   // user intent, never the contest/pileup forced state
   m_settings->setValue ("DXcallOnly", DXcall_only);
   m_settings->setValue ("HighlightB4", ui->actionHighlightB4->isChecked() );
   m_settings->setValue ("HighlightToday", ui->actionHighlightToday->isChecked() );
@@ -1990,6 +2440,7 @@ void MainWindow::writeSettings()
   m_settings->setValue ("HideOC", ui->actionHideOC->isChecked() );
   m_settings->setValue ("HideAN", ui->actionHideAN->isChecked() );
   m_settings->setValue ("HighlightWhitelistEntries", ui->actionHighlight_Whitelist_entries->isChecked() );
+  m_settings->setValue ("OverlayMaxDecodes", ui->actionCallsign_overlay_max->isChecked() );
   m_settings->endGroup();
 }
 
@@ -2069,7 +2520,10 @@ void MainWindow::readSettings()
 
   m_settings->beginGroup("Common");
   m_mode=m_settings->value("Mode","FT8").toString();
-  ui->sbFtol_2->setValue(m_settings->value("JTTY_FTol",20).toInt());
+  m_jttyFtol = m_settings->value("JTTY_FTol",20).toInt();
+  m_rttyFtol = m_settings->value("RTTY_FTol",50).toInt();
+  m_pskFtol = m_settings->value("PSK_FTol",20).toInt();
+  ui->sbFtol_2->setValue(conversationalFtol());
   m_settings->endGroup();
 
   // do this outside of settings group because it uses groups internally
@@ -2118,6 +2572,8 @@ void MainWindow::readSettings()
     }
     QTimer::singleShot (3000, [=] {check_msk144_TRperiod();});
   }
+  if (m_mode=="FSK441") ui->sbFtol->setValue (m_settings->value("Ftol_FSK441",400).toInt());
+  if (m_mode=="PI4") ui->sbFtol->setValue (m_settings->value("Ftol_PI4",350).toInt());
   if (m_mode=="MSK144") m_bShMsgs=m_settings->value("ShMsgs_MSK144",false).toBool();
   if (m_mode=="Q65") m_bShMsgs=m_settings->value("ShMsgs_Q65",false).toBool();
   if (m_mode=="JT65") m_bShMsgs=m_settings->value("ShMsgs_JT65",false).toBool();
@@ -2163,15 +2619,18 @@ void MainWindow::readSettings()
   ui->sbQRG6->setValue(m_settings->value ("QRG6", 21091).toInt());
   ui->sbQRG7->setValue(m_settings->value ("QRG7", 24911).toInt());
   ui->sbQRG8->setValue(m_settings->value ("QRG8", 28091).toInt());
-  QRG1FT2=m_settings->value("QRG1FT2", false).toBool();
-  QRG2FT2=m_settings->value("QRG2FT2", false).toBool();
-  QRG3FT2=m_settings->value("QRG3FT2", false).toBool();
-  QRG4FT2=m_settings->value("QRG4FT2", false).toBool();
-  QRG5FT2=m_settings->value("QRG5FT2", false).toBool();
-  QRG6FT2=m_settings->value("QRG6FT2", false).toBool();
-  QRG7FT2=m_settings->value("QRG7FT2", false).toBool();
-  QRG8FT2=m_settings->value("QRG8FT2", false).toBool();
+  for (int n = 1; n <= 8; ++n) {
+    bool const ft2 = m_settings->value (QString {"QRG%1FT2"}.arg (n), false).toBool ();
+    QRGmode[n] = m_settings->value (QString {"QRG%1Mode"}.arg (n), ft2 ? "FT2" : "FT8").toString ();
+  }
   ui->actionAccept_QMAP_click_events->setChecked(m_settings->value("AcceptQMAPclickEvents", true).toBool());
+  if (m_actionWsRelaySend) m_actionWsRelaySend->setChecked(m_settings->value("WsRelaySend", false).toBool());
+  if (m_actionWsRelayAccept) m_actionWsRelayAccept->setChecked(m_settings->value("WsRelayAccept", false).toBool());
+  if (m_actionTxLink) m_actionTxLink->setChecked(m_settings->value("TxLinkOneTx", false).toBool());
+  m_dialFollowName = m_settings->value("DialLinkFollowName").toString();
+  if (m_actionDialLinkSend) m_actionDialLinkSend->setChecked(m_settings->value("DialLinkSend", false).toBool());
+  if (m_actionDialLinkFollow) m_actionDialLinkFollow->setChecked(m_settings->value("DialLinkFollow", false).toBool()
+                                                                 && !m_dialFollowName.isEmpty());
   ui->actionReduce_false_decodes->setChecked(m_settings->value("reduceFalseDecodes", false).toBool());
   ui->actionHide_AP_info->setChecked(m_settings->value("HideAPInfo", false).toBool());
   ui->actionNo_MTD_a8_decodes->setChecked(m_settings->value("NoMTDa8Decodes", false).toBool());
@@ -2191,7 +2650,10 @@ void MainWindow::readSettings()
   }
   ui->actionBand_Buttons->setChecked(m_settings->value("BandButtons", true).toBool());
   ui->actionVHF_UHF_Buttons->setChecked(m_settings->value("VHFUHFButtons", false).toBool());
-  ui->tx1->setEnabled(m_settings->value("tx1State", true).toBool());
+  ui->actionShow_PSK_button->setChecked(m_settings->value("PskButton", false).toBool());
+  ui->pskButton->setVisible(ui->actionShow_PSK_button->isChecked());
+  m_tx1Wanted=m_settings->value ("tx1State", true).toBool();
+  ui->tx1->setEnabled(m_tx1Wanted);
   DXcall_only=m_settings->value ("DXcallOnly", false).toBool();
   ui->actionHighlightB4->setChecked(m_settings->value("HighlightB4", false).toBool());
   ui->actionHighlightToday->setChecked(m_settings->value("HighlightToday", false).toBool());
@@ -2218,6 +2680,7 @@ void MainWindow::readSettings()
   ui->actionHideOC->setChecked(m_settings->value("HideOC", false).toBool());
   ui->actionHideAN->setChecked(m_settings->value("HideAN", false).toBool());
   ui->actionHighlight_Whitelist_entries->setChecked(m_settings->value("HighlightWhitelistEntries", false).toBool());
+  ui->actionCallsign_overlay_max->setChecked(m_settings->value("OverlayMaxDecodes", false).toBool());
 //  m_mode=m_settings->value("Mode","FT8").toString();
   ui->actionNone->setChecked(m_settings->value("SaveNone",true).toBool());
   ui->actionSave_decoded->setChecked(m_settings->value("SaveDecoded",false).toBool());
@@ -2248,7 +2711,10 @@ void MainWindow::readSettings()
   ui->sbTR_FST4W->setValue (m_settings->value ("TRPeriod_FST4W", 15).toInt());
   m_lastMonitoredFrequency = m_settings->value ("DialFreq",
     QVariant::fromValue<Frequency> (default_frequency)).value<Frequency> ();
+  // A runaway dial (~9.2e18 Hz, SM4GGC) saved by an older version: start clean.
+  if (m_lastMonitoredFrequency > kMaxDialHz) m_lastMonitoredFrequency = default_frequency;
   m_skedFreq=m_settings->value("SkedFreq",1296.065).toDouble();
+  if (!(m_skedFreq > 0.0 && m_skedFreq < kMaxDialHz / 1.0e6)) m_skedFreq = 1296.065;
   QTimer::singleShot (1000, [=] {if (m_astroWidget) m_astroWidget->setSkedFreq(m_skedFreq);});
   if(m_mode=="MSK144") m_msk144basefreq = m_lastMonitoredFrequency;  // MSK144 QSY
   ui->WSPRfreqSpinBox->setValue(0); // ensure a change is signaled
@@ -2276,8 +2742,7 @@ void MainWindow::readSettings()
 
   m_qmapClaimTimeoutSec = m_settings->value("QmapClaimTimeoutSec", 10).toInt();
   if (m_qmapClaimTimeoutSec < 1) m_qmapClaimTimeoutSec = 10;
-  if(m_qmapSubscribeId==0) ui->actionQmapSourceAuto->setChecked(true);
-  else if(m_qmapSubscribeId==1) ui->actionQmapSource1->setChecked(true);
+  if(m_qmapSubscribeId==1) ui->actionQmapSource1->setChecked(true);
   else if(m_qmapSubscribeId==2) ui->actionQmapSource2->setChecked(true);
   else if(m_qmapSubscribeId==3) ui->actionQmapSource3->setChecked(true);
   else if(m_qmapSubscribeId==4) ui->actionQmapSource4->setChecked(true);
@@ -2350,10 +2815,12 @@ void MainWindow::readSettings()
     ui->tabWidget->setCurrentIndex(1);
     ui->tabWidget->setCurrentIndex(n);
   }
-  if (m_mode=="JTTY") {
-    // We need this to initialize the height of the right pane correctly
+  if (conversationalMode()) {
+    // We need this to initialize the height of the right pane correctly.
+    // Restore the mode that was actually saved.
+    QString const convMode = m_mode;
     on_actionFT8_triggered();
-    QTimer::singleShot (2500, [=] {on_actionJTTY_triggered();});
+    QTimer::singleShot (2500, [=] { set_mode(convMode); });
   }
   outBufSize=m_settings->value("OutBufSize",4096).toInt();
   ui->cbHoldTxFreq->setChecked (m_settings->value ("HoldTxFreq", false).toBool ());
@@ -2483,23 +2950,23 @@ void MainWindow::set_application_font (QFont const& font)
           ui->houndButton->setMinimumWidth(50);                       // UR for normal + widescreen
           ui->ft8Button->setMinimumWidth(50);                         // UR for normal + widescreen
           ui->ft4Button->setMinimumWidth(50);                         // UR for normal + widescreen
-          ui->ft2Button->setMinimumWidth(50);                         // UR for normal + widescreen
+          ui->jttyButton->setMinimumWidth(50);                        // UR for normal + widescreen
           ui->msk144Button->setMinimumWidth(50);                      // UR for normal + widescreen
           ui->q65Button->setMinimumWidth(50);                         // UR for normal + widescreen
           ui->jt65Button->setMinimumWidth(50);                        // UR for normal + widescreen
       } else {
-//          ui->tabWidget->setMaximumHeight(225);                       // UR for normal + widescreen
+//          ui->tabWidget->setMaximumHeight(225);                     // UR for normal + widescreen
           ui->houndButton->setMaximumWidth(40);                       // UR for normal + widescreen
           ui->ft8Button->setMaximumWidth(40);                         // UR for normal + widescreen
           ui->ft4Button->setMaximumWidth(40);                         // UR for normal + widescreen
-          ui->ft2Button->setMaximumWidth(40);                         // UR for normal + widescreen
+          ui->jttyButton->setMaximumWidth(40);                        // UR for normal + widescreen
           ui->msk144Button->setMaximumWidth(40);                      // UR for normal + widescreen
           ui->q65Button->setMaximumWidth(40);                         // UR for normal + widescreen
           ui->jt65Button->setMaximumWidth(40);                        // UR for normal + widescreen
           ui->houndButton->setMinimumWidth(0);                        // UR for normal + widescreen
           ui->ft8Button->setMinimumWidth(0);                          // UR for normal + widescreen
           ui->ft4Button->setMinimumWidth(0);                          // UR for normal + widescreen
-          ui->ft2Button->setMinimumWidth(0);                          // UR for normal + widescreen
+          ui->jttyButton->setMinimumWidth(0);                          // UR for normal + widescreen
           ui->msk144Button->setMinimumWidth(0);                       // UR for normal + widescreen
           ui->q65Button->setMinimumWidth(0);                          // UR for normal + widescreen
           ui->jt65Button->setMinimumWidth(0);                         // UR for normal + widescreen
@@ -2510,7 +2977,7 @@ void MainWindow::set_application_font (QFont const& font)
       ui->houndButton->setMinimumWidth(50);                           // UR for normal + widescreen
       ui->ft8Button->setMinimumWidth(50);                             // UR for normal + widescreen
       ui->ft4Button->setMinimumWidth(50);                             // UR for normal + widescreen
-      ui->ft2Button->setMinimumWidth(50);                             // UR for normal + widescreen
+      ui->jttyButton->setMinimumWidth(50);                            // UR for normal + widescreen
       ui->msk144Button->setMinimumWidth(50);                          // UR for normal + widescreen
       ui->q65Button->setMinimumWidth(50);                             // UR for normal + widescreen
       ui->jt65Button->setMinimumWidth(50);                            // UR for normal + widescreen
@@ -2615,7 +3082,7 @@ void MainWindow::fixStop()
     } else {
       m_hsymStop=stop[i];
     }
-  } else if(m_mode=="JTTY") {
+  } else if(conversationalMode()) {
     m_hsymStop=620;
   }
 }
@@ -2633,6 +3100,7 @@ void MainWindow::dataSink(qint64 frames)
   } else {
     dec_data.params.ndiskdat=0;
     m_wideGraph->setDiskUTC(-1);
+    m_msLastDataSink=QDateTime::currentMSecsSinceEpoch();
   }
 
   m_bUseRef=m_wideGraph->useRef();
@@ -2642,12 +3110,15 @@ void MainWindow::dataSink(qint64 frames)
   }
   m_bClearRefSpec=false;
 
-  if(m_mode=="MSK144" or m_bFast9) {
+  if(m_mode=="MSK144" or m_mode=="FSK441" or m_mode=="PI4" or m_bFast9) {
     fastSink(frames);
-    if(m_bFastMode) return;
+    // PI4: fastSink does the 30 s accumulation and decode, but the wide
+    // graph below is the PI4 display now (DG2YCB 2026-11-21), so fall
+    // through like RTTY/JTTY conversational mode does.
+    if(m_bFastMode and m_mode!="PI4") return;
   }
 
-  if(m_mode=="JTTY") fastSink(frames);
+  if(conversationalMode()) fastSink(frames);
 
 // Get power, spectrum, and ihsym
   dec_data.params.nfa=m_wideGraph->nStartFreq();
@@ -2657,7 +3128,12 @@ void MainWindow::dataSink(qint64 frames)
     dec_data.params.nfb=ui->sbF_High->value();
   }
   int nsps=m_nsps;
-  if(m_bFastMode) nsps=6912;
+  if(m_bFastMode and m_mode!="PI4") nsps=6912;
+  if(m_mode=="PI4") nsps=2*m_FFTSize;  // symspec_ advances its 16384-pt FFT window
+                                       // by nsps/2 samples per call; the fast engine
+                                       // delivers m_FFTSize (3584) samples per call,
+                                       // so nsps/2 must equal m_FFTSize or the window
+                                       // lags the data and every row is zeros (black)
   int nsmo=m_wideGraph->smoothYellow()-1;
   bool bLowSidelobes=m_config.lowSidelobes();
   int npct=0;
@@ -2671,11 +3147,24 @@ void MainWindow::dataSink(qint64 frames)
     m_wideGraph->dataSink2(s,m_df3,m_ihsym,m_diskData,m_px);
   }
   if(m_mode=="MSK144") return;
-  if(m_mode=="JTTY") {
-    if(m_ihsym >= m_hsymStop and (m_saveAll or m_saveDecoded)) {
-      monitor(false);
-      jtty_save_wav();
-      if(!m_diskData) monitor(true);
+  if(conversationalMode()) {
+    // Save at the end of each period by the clock (the last 1.4 s, where
+    // m_hsymStop used to be), not by the samples received: a period that
+    // got less than 178.6 s of audio (Monitor off/on, a sound card a little
+    // slow, PipeWire) was never saved (DG2YCB). Once per period.
+    // No Monitor off/on around it: that stopped and restarted the sound card
+    // (and reset the Detector) 1.4 s before every period end, and the audio
+    // of the restart was lost; RTTY lost characters there. The file is
+    // written from d2[0, k) in the background while the audio goes on
+    // behind k.
+    if(!m_diskData and (m_saveAll or m_saveDecoded)) {
+      qint64 const periodMs = qMax<qint64> (1000, qRound64 (m_TRperiod * 1000.0));
+      qint64 const nowMs = QDateTime::currentMSecsSinceEpoch ();
+      qint64 const period = nowMs / periodMs;
+      if(nowMs % periodMs >= periodMs - 1400 and period != m_jttyLastSavedPeriod) {
+        m_jttyLastSavedPeriod = period;
+        jtty_save_wav();
+      }
     }
     return;
   }
@@ -3017,10 +3506,16 @@ void MainWindow::fastSink(qint64 frames)
     memcpy(fast_green2,fast_green,4*703);        //Copy fast_green[] to fast_green2[]
     memcpy(fast_s2,fast_s,4*703*64);             //Copy fast_s[] into fast_s2[]
     fast_jh2=fast_jh;
-    if(!m_diskData && m_mode!="JTTY") memset(dec_data.d2,0,2*30*12000);   //Zero the d2[] array
+    if(m_mode=="PI4") {                          // PI4: keep the last 2 s of the previous period
+      m_pi4_prerollValid = !m_diskData and m_pi4_lastSinkMs>0 and
+        QDateTime::currentMSecsSinceEpoch()-m_pi4_lastSinkMs < 2000;
+      if(m_pi4_prerollValid) memcpy(m_pi4_preroll,&dec_data.d2[28*12000],sizeof m_pi4_preroll);
+    }
+    if(!m_diskData && !conversationalMode()) memset(dec_data.d2,0,2*30*12000);   //Zero the d2[] array
     m_bFastDecodeCalled=false;
     m_bDecoded=false;
   }
+  if(m_mode=="PI4") m_pi4_lastSinkMs=QDateTime::currentMSecsSinceEpoch();
 
   QDateTime tnow=QDateTime::currentDateTimeUtc();
   int ihr=tnow.toString("hh").toInt();
@@ -3039,7 +3534,12 @@ void MainWindow::fastSink(qint64 frames)
 //  ::memcpy(dec_data.params.mycall, (m_baseCall+"            ").toLatin1(),sizeof dec_data.params.mycall);
   ::memcpy(dec_data.params.mycall,(m_config.my_callsign () + "            ").toLatin1(),sizeof dec_data.params.mycall);
   QString hisCall {ui->dxCallEntry->text ()};
-  bool bshmsg=ui->cbShMsgs->isChecked();
+  // MSK144 always tries short (Sh) messages on receive; the Sh box only
+  // decides what this station sends. A partner may answer with Sh while ours
+  // is off (DL1SUZ 2026-12-15: LZ2SQ's Sh R-report decoded only with Sh on).
+  // msk40 decodes need the <MyCall DXCall> hash, so nothing new is decoded
+  // without a DX call.
+  bool bshmsg=ui->cbShMsgs->isChecked() || m_mode=="MSK144";
   bool bswl=ui->cbSWL->isChecked();
 //  ::memcpy(dec_data.params.hiscall,(Radio::base_callsign (hisCall) +  "            ").toLatin1 ().constData (), sizeof dec_data.params.hiscall);
   ::memcpy(dec_data.params.hiscall,(hisCall + "            ").toLatin1 ().constData (), sizeof dec_data.params.hiscall);
@@ -3059,7 +3559,7 @@ void MainWindow::fastSink(qint64 frames)
   ui->signal_meter_widget->setValue(rmsNoGain,pxmax); // Update thermometer
   m_fastGraph->plotSpec(m_diskData,m_UTCdisk);
 
-  if(m_mode=="JTTY") {
+  if(conversationalMode()) {
     m_k0 = k;
     jtty_decode(k);
     if(dec_data.params.kin - k < 10240) fast_decode_done();
@@ -3119,8 +3619,8 @@ void MainWindow::fastSink(qint64 frames)
                  || (text2.startsWith(m_config.Blacklist11()) && (m_config.Blacklist11()!=""))
                  || (text2.startsWith(m_config.Blacklist12()) && (m_config.Blacklist12()!=""))
                  )) {
-          if (!ui->cbBypass->isChecked()) filtered = true;
-          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+          if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
           // reset dB score when filtered
           if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                           or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -3148,8 +3648,8 @@ void MainWindow::fastSink(qint64 frames)
                    && !(text2.startsWith(m_config.Whitelist11()) && (m_config.Whitelist11()!=""))
                    && !(text2.startsWith(m_config.Whitelist12()) && (m_config.Whitelist12()!=""))
           ) {
-          if (!ui->cbBypass->isChecked()) filtered = true;
-          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+          if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
           // reset dB score when filtered
           if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                           or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -3198,13 +3698,13 @@ void MainWindow::fastSink(qint64 frames)
             countryName.replace ("European", "EU");
             countryName.replace ("African", "AF");
             if (ui->actionHideTerritory1->isChecked() && countryName.contains(m_config.Territory1())
-                && (m_config.Territory1()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory1()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory2->isChecked() && countryName.contains(m_config.Territory2())
-                && (m_config.Territory2()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory2()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory3->isChecked() && countryName.contains(m_config.Territory3())
-                && (m_config.Territory3()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory3()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory4->isChecked() && countryName.contains(m_config.Territory4())
-                && (m_config.Territory4()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory4()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
           // search for callsigns worked B4 on band
           if (ui->actionHideB4->isChecked()) {
@@ -3217,7 +3717,7 @@ void MainWindow::fastSink(qint64 frames)
             auto const& looked_up = m_logBook.countries ()->lookup (deCall);
             m_logBook.match (deCall, m_mode, deGrid, looked_up, callB4onBand, countryB4onBand, gridB4onBand,
               continentB4onBand, CQZoneB4onBand, ITUZoneB4onBand, m_currentBand);
-            if (callB4onBand && ui->actionHideB4->isChecked() && !ui->cbBypass->isChecked()) filtered = true;
+            if (callB4onBand && ui->actionHideB4->isChecked() && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
           // search for continents
           if (ui->actionHideEU->isChecked() or ui->actionHideAS->isChecked() or ui->actionHideNA->isChecked()
@@ -3225,13 +3725,13 @@ void MainWindow::fastSink(qint64 frames)
               or ui->actionHideAN->isChecked()) {
             auto const& looked_up = m_logBook.countries ()->lookup (deCall);
             QString continent = AD1CCty::continent (looked_up.continent);
-            if (ui->actionHideEU->isChecked() && continent == "EU" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAS->isChecked() && continent == "AS" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideNA->isChecked() && continent == "NA" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideSA->isChecked() && continent == "SA" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAF->isChecked() && continent == "AF" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideOC->isChecked() && continent == "OC" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAN->isChecked() && continent == "AN" && !ui->cbBypass->isChecked()) filtered = true;
+            if (ui->actionHideEU->isChecked() && continent == "EU" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAS->isChecked() && continent == "AS" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideNA->isChecked() && continent == "NA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideSA->isChecked() && continent == "SA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAF->isChecked() && continent == "AF" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideOC->isChecked() && continent == "OC" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAN->isChecked() && continent == "AN" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
         }
       }
@@ -3268,8 +3768,8 @@ void MainWindow::fastSink(qint64 frames)
                  || (text.contains(m_config.Blacklist11()) && (m_config.Blacklist11()!=""))
                  || (text.contains(m_config.Blacklist12()) && (m_config.Blacklist12()!=""))
                  )) {
-          if (!ui->cbBypass->isChecked()) filtered = true;
-          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+          if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
           // reset dB score when filtered
           if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                           or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -3297,8 +3797,8 @@ void MainWindow::fastSink(qint64 frames)
                    && !(text.contains(m_config.Whitelist11()) && (m_config.Whitelist11()!=""))
                    && !(text.contains(m_config.Whitelist12()) && (m_config.Whitelist12()!=""))
           ) {
-          if (!ui->cbBypass->isChecked()) filtered = true;
-          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+          if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+          if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
           // reset dB score when filtered
           if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                           or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -3347,13 +3847,13 @@ void MainWindow::fastSink(qint64 frames)
             countryName.replace ("European", "EU");
             countryName.replace ("African", "AF");
             if (ui->actionHideTerritory1->isChecked() && countryName.contains(m_config.Territory1())
-                && (m_config.Territory1()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory1()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory2->isChecked() && countryName.contains(m_config.Territory2())
-                && (m_config.Territory2()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory2()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory3->isChecked() && countryName.contains(m_config.Territory3())
-                && (m_config.Territory3()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory3()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
             if (ui->actionHideTerritory4->isChecked() && countryName.contains(m_config.Territory4())
-                && (m_config.Territory4()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                && (m_config.Territory4()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
           // search for callsigns worked B4 on band
           if (ui->actionHideB4->isChecked()) {
@@ -3366,7 +3866,7 @@ void MainWindow::fastSink(qint64 frames)
             auto const& looked_up = m_logBook.countries ()->lookup (deCall);
             m_logBook.match (deCall, m_mode, deGrid, looked_up, callB4onBand, countryB4onBand, gridB4onBand,
               continentB4onBand, CQZoneB4onBand, ITUZoneB4onBand, m_currentBand);
-            if (callB4onBand && ui->actionHideB4->isChecked() && !ui->cbBypass->isChecked()) filtered = true;
+            if (callB4onBand && ui->actionHideB4->isChecked() && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
           // search for continents
           if (ui->actionHideEU->isChecked() or ui->actionHideAS->isChecked() or ui->actionHideNA->isChecked()
@@ -3374,13 +3874,13 @@ void MainWindow::fastSink(qint64 frames)
               or ui->actionHideAN->isChecked()) {
             auto const& looked_up = m_logBook.countries ()->lookup (deCall);
             QString continent = AD1CCty::continent (looked_up.continent);
-            if (ui->actionHideEU->isChecked() && continent == "EU" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAS->isChecked() && continent == "AS" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideNA->isChecked() && continent == "NA" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideSA->isChecked() && continent == "SA" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAF->isChecked() && continent == "AF" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideOC->isChecked() && continent == "OC" && !ui->cbBypass->isChecked()) filtered = true;
-            if (ui->actionHideAN->isChecked() && continent == "AN" && !ui->cbBypass->isChecked()) filtered = true;
+            if (ui->actionHideEU->isChecked() && continent == "EU" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAS->isChecked() && continent == "AS" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideNA->isChecked() && continent == "NA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideSA->isChecked() && continent == "SA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAF->isChecked() && continent == "AF" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideOC->isChecked() && continent == "OC" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+            if (ui->actionHideAN->isChecked() && continent == "AN" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
           }
         }
       }
@@ -3393,8 +3893,8 @@ void MainWindow::fastSink(qint64 frames)
         QString deCall;
         QString deGrid;
         decodedtext.deCallAndGrid(/*out*/deCall,deGrid);
-        if (ui->actionHideIgnored->isChecked() && !ui->cbBypass->isChecked() && ignoreList.contains(deCall + ",")) filtered = true;
-        if (ui->actionHideToday->isChecked() && !ui->cbBypass->isChecked() && (
+        if (ui->actionHideIgnored->isChecked() && !(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")) && ignoreList.contains(deCall + ",")) filtered = true;
+        if (ui->actionHideToday->isChecked() && !(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")) && (
               txLog.contains(QRegularExpression{today + ",[0-9][0-9]:[0-9][0-9]:[0-9][0-9]," + (deCall + ",")})
               or (m_config.twoDays() && txLog.contains(QRegularExpression{yesterday + ",[0-9][0-9]:[0-9][0-9]:[0-9][0-9]," + (deCall + ",")})))) {
            filtered = true;
@@ -3437,7 +3937,7 @@ void MainWindow::fastSink(qint64 frames)
 
     // Wait & Reply for MSK144
     if (text.contains(" " + m_config.my_callsign() + " " + m_hisCall) && m_hisCall!="" &&
-        !text.contains("73 ") && m_mode=="MSK144" && m_config.Wait_features_enabled() && ui->cbAutoSeq->isChecked()
+        !text.contains("73 ") && (m_mode=="MSK144" or m_mode=="FSK441") && m_config.Wait_features_enabled() && ui->cbAutoSeq->isChecked()
         && !ui->autoButton->isChecked()
         && (!(ui->actionFull_Duplex_Mode->isChecked() && m_txing))) {
                   tx_watchdog (false);
@@ -3448,7 +3948,7 @@ void MainWindow::fastSink(qint64 frames)
     }
 
     // Wait & Call for MSK144
-    if (m_mode=="MSK144" && wait_and_call && m_specOp!=SpecOp::FOX && ui->cbAutoSeq->isChecked() &&
+    if ((m_mode=="MSK144" or m_mode=="FSK441") && wait_and_call && m_specOp!=SpecOp::FOX && ui->cbAutoSeq->isChecked() &&
         m_hisCall!="" && (text.contains("CQ " + m_hisCall) or text.contains("CQ DX " + m_hisCall) or text.contains(m_hisCall + " RR73")
         or text.contains(m_hisCall + " RRR") or text.contains(m_hisCall + " 73")) && m_config.Wait_features_enabled()
         && (!(ui->actionFull_Duplex_Mode->isChecked() && m_txing))) {
@@ -3463,6 +3963,9 @@ void MainWindow::fastSink(qint64 frames)
     if(((pounce && text.contains(" CQ ") && m_config.Wait_features_enabled())
         or (m_auto && m_bCallingCQ && text.contains(" " + m_config.my_callsign() + " "))) && !ignored
         && !filtered && !selected && ui->respondComboBox->isVisible() && ui->respondComboBox->currentText()=="CQ: First"
+        // a final 73 needs no reply, so it must not use up the selection and
+        // keep us from answering a new caller decoded after it
+        && !decodedtext.messageWords ().contains ("73")
         && (!(ui->actionFull_Duplex_Mode->isChecked() && m_txing))) {
                   m_bDoubleClicked=true;
                   selected = true;
@@ -3659,7 +4162,8 @@ void MainWindow::fastSink(qint64 frames)
 
         ui->decodedTextBrowser->displayDecodedText (decodedtext, m_config.my_callsign (), m_mode, m_config.DXCC (),
           m_logBook, m_currentBandPeriod, m_config.ppfx (),
-          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked()),
+          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked())
+          && !(text.contains(" " + m_hisCall + " ") && m_hisCall!=""),
           haveFSpread, fSpread, bDisplayPoints, m_points, distance, m_muted, QSOgrid);
         if(m_position != 0) ui->decodedTextBrowser->horizontalScrollBar()->setValue(m_position);
 
@@ -3964,7 +4468,9 @@ void MainWindow::showQSYMessage(QString message)
         }
       }
     }
-    else if (((the_line.mid(22).contains(qDXCall + QString(".") + "OKQSY") || the_line.mid(22).contains(qDXCall +QString(".") + "NOQSY"))) && ui->actionEnable_QSY_Popups->isChecked()) {
+    // Only a reply from the DX station: with no DX Call this looked for ".OKQSY",
+    // matched any such free text and built "$  OKQSY" (OH2GQC 2026-10-21).
+    else if (!qDXCall.isEmpty() && ((the_line.mid(22).contains(qDXCall + QString(".") + "OKQSY") || the_line.mid(22).contains(qDXCall +QString(".") + "NOQSY"))) && ui->actionEnable_QSY_Popups->isChecked()) {
       QString yesOrNo = " ";
       if (the_line.contains("OKQSY")) {
         yesOrNo = QString(" OKQSY");
@@ -4019,15 +4525,12 @@ void MainWindow::on_actionSettings_triggered()           // Setup Dialog (Settin
         m_psk_Reporter.sendReport (true);
       }
 
-    m_tci_audio = (m_config.tci_audio() && m_config.is_tci());  // update m_tci_audio
+    m_tci_audio = m_config.radio_audio();  // update m_tci_audio (TCI audio or the FlexRadio rig)
     bool was_monitoring = m_monitoring;
     if (m_monitoring && (m_config.restart_tci () or !m_tci_audio)) on_monitorButton_clicked (false);
     if (!m_tci_audio) {
       if(m_config.restart_audio_input () && !m_config.audio_input_device ().isNull ()) {
-        Q_EMIT startAudioInputStream (m_config.audio_input_device ()
-                                      , m_rx_audio_buffer_frames
-                                      , m_detector, m_downSampleFactor
-                                      , m_config.audio_input_channel ());
+        startSoundcardInputStream ();
       }
 
       if(m_config.restart_audio_output () && !m_config.audio_output_device ().isNull ()) {
@@ -4067,6 +4570,7 @@ void MainWindow::on_actionSettings_triggered()           // Setup Dialog (Settin
       VHF_features_enabled(b);
     }
 
+    m_config.flex_start_frequency (m_freqNominal ? m_freqNominal : m_lastMonitoredFrequency);
     m_config.transceiver_online ();
     if(!m_bFastMode) setXIT (ui->TxFreqSpinBox->value ());
     if ((m_config.single_decode () && !m_mode.startsWith ("FST4")) || m_mode=="JT4") {
@@ -4194,6 +4698,11 @@ void MainWindow::on_actionAbout_triggered()                  //Display "About"
 
 void MainWindow::on_autoButton_clicked (bool checked)
 {
+  bool const wasAuto = m_auto;
+  if (checked && m_mode=="PI4") {  // PI4 is receive only
+    ui->autoButton->setChecked (false);
+    return;
+  }
   if (ui->DX_Call_Button->isChecked() && m_specOp==SpecOp::HOUND && m_config.superFox() && !m_bDoubleClicked) return;  // for Wait & Call
   m_config.transceiver_tune (false);  // reset rig tuning
   if (checked && ui->tuneButton->isChecked() && !(m_mode=="WSPR" || m_mode=="FST4W")) return; // not allowed while tuning
@@ -4238,6 +4747,7 @@ void MainWindow::on_autoButton_clicked (bool checked)
   m_tAutoOn=QDateTime::currentMSecsSinceEpoch()/1000;
   if(m_mode=="Echo") m_echoRunning=false;
   check_button_color();
+  if (m_txLink && checked && m_auto && !wasAuto) m_txLink->arm ();   // other WS: Enable Tx off
 }
 
 void MainWindow::on_sbTxPercent_valueChanged (int n)
@@ -4272,7 +4782,7 @@ void MainWindow::keyPressEvent (QKeyEvent * e)
     }
     QMainWindow::keyPressEvent (e);
   }
-  if(m_mode=="JTTY") {
+  if(conversationalMode()) {
     bool handled = jtty_key_struck(e);
     if(handled) return;
   }
@@ -4761,15 +5271,15 @@ void MainWindow::statusChanged()
   } else {
     ui->actionVHF_UHF_Buttons->setVisible(false);
   }
+  // Connect WS with WS-MAP/EME65 shows in every mode: the dial goes to WS-MAP in all of them
   if ((m_mode=="Q65" || m_mode=="JT65") && m_config.enable_VHF_features()) {
-    ui->actionAccept_QMAP_click_events->setVisible(true);
     ui->actionClaimQmapClicks->setVisible(ui->actionAccept_QMAP_click_events->isChecked());
     ui->claimQmapToolButton->setVisible(ui->actionAccept_QMAP_click_events->isChecked());
   } else {
-    ui->actionAccept_QMAP_click_events->setVisible(false);
     ui->actionClaimQmapClicks->setVisible(false);
     ui->claimQmapToolButton->setVisible(false);
   }
+  ui->menuQMAP_source->menuAction()->setVisible(ui->actionAccept_QMAP_click_events->isChecked());
   check_button_color();
 }
 
@@ -4943,8 +5453,12 @@ void MainWindow::setup_status_bar (bool vhf)
     if(m_mode=="Q65") t=m_mode + "-" + QString::number(m_TRperiod) + submode;
     mode_label.setText (t);
   } else {
-    mode_label.setText (m_mode);
-  } 
+    if ("PSK31" == m_mode) {
+      mode_label.setText (ui->comboBoxSubmode->currentText());
+    } else {
+      mode_label.setText (m_mode);
+    }
+  }
   if ("JT9" == m_mode) {
     mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #ff6ec7}");
   } else if ("JT4" == m_mode) {
@@ -4957,6 +5471,16 @@ void MainWindow::setup_status_bar (bool vhf)
     mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #99ff33}");
   } else if ("JTTY" == m_mode) {
     mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #9999ff}");
+  } else if ("RTTY" == m_mode) {
+    mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #66cccc}");
+  } else if ("PSK31" == m_mode) {
+    mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #fffa88}");
+  } else if ("CW" == m_mode) {
+    mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #ffefbf}");
+  } else if ("FSK441" == m_mode) {
+    mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #ffb266}");
+  } else if ("PI4" == m_mode) {
+    mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #b3ffcc}");
   } else if ("MSK144" == m_mode) {
     mode_label.setStyleSheet ("QLabel{color: #000000; background-color: #ff6666}");
   } else if ("FT2" == m_mode) {
@@ -5033,6 +5557,14 @@ void MainWindow::subProcessError (QProcess * process, QProcess::ProcessError)
 void MainWindow::closeEvent(QCloseEvent * e)
 {
   m_valid = false;              // suppresses subprocess errors
+  if (m_cwRadioActive)
+    {
+      // Leave "Own Echo (CW with radio)" before the rig goes offline and the
+      // settings are saved: the shifted dial and CW were saved, and the next
+      // start added the audio frequency once more. The option itself stays set.
+      updateRadioCwMode (true);
+      m_lastMonitoredFrequency = m_freqNominal;
+    }
   m_config.transceiver_offline ();
   writeSettings ();
   if(m_astroWidget) m_astroWidget.reset ();
@@ -5073,7 +5605,7 @@ void MainWindow::on_stopButton_clicked()                       //stopButton
 {
   ui->pbBandHopping->setChecked(false); // disable band hopping
   monitor (false);
-  if(m_mode=="JTTY" and m_saveAll and !m_diskData) {
+  if(conversationalMode() and m_saveAll and !m_diskData) {
     jtty_save_wav();
   }
   m_loopall=false;
@@ -5114,10 +5646,15 @@ void MainWindow::on_pbBandHopping_clicked()
 
 void MainWindow::on_actionAccept_QMAP_click_events_triggered ()
 {
+  m_qmapConnected = ui->actionAccept_QMAP_click_events->isChecked();
+  if (m_qmapConnected) attachQmap();
+  else detachQmap();
+  std::fprintf(stderr, "[wsjtx] %s WS-MAP/EME65 (Decode menu)\n", m_qmapConnected ? "connected to" : "disconnected from");
   ui->actionClaimQmapClicks->setVisible(ui->actionAccept_QMAP_click_events->isChecked() &&
                                         m_mode=="Q65" && m_config.enable_VHF_features());
   ui->claimQmapToolButton->setVisible(ui->actionAccept_QMAP_click_events->isChecked() &&
                                       m_mode=="Q65" && m_config.enable_VHF_features());
+  ui->menuQMAP_source->menuAction()->setVisible(ui->actionAccept_QMAP_click_events->isChecked());
 }
 
 void MainWindow::on_actionRelease_Notes_triggered ()
@@ -5129,6 +5666,14 @@ void MainWindow::on_actionRelease_Notes_triggered ()
 void MainWindow::on_actionWS_Home_Page_triggered()
 {
   QDesktopServices::openUrl (QUrl {"https://wsjt-x-improved.sourceforge.io/"});
+}
+
+void MainWindow::on_actionHV_Instances_Guide_triggered()   //WS User Guide at its H/V chapter
+{
+  QUrl url {PROJECT_MANUAL_DIRECTORY_URL};
+  url.setFragment ("HV_INSTANCES");
+  m_manual.display_html_url (url, PROJECT_MANUAL
+                             , m_multi_settings->common_value (LanguageMenu::settings_key, "en").toString ());
 }
 
 /*
@@ -5286,7 +5831,7 @@ void MainWindow::on_actionCopyright_Notice_triggered()
                            "\"The algorithms, source code, look-and-feel of WSJT-X and related "
                            "programs, and protocol specifications for the modes FSK441, FST4, FT8, "
                            "JT4, JT6M, JT9, JT65, JTMS, QRA64, Q65, MSK144 are Copyright (C) "
-                           "2001-2025 by one or more of the following authors: Joseph Taylor, "
+                           "2001-2027 by one or more of the following authors: Joseph Taylor, "
                            "K1JT; Bill Somerville, G4WJS; Steven Franke, K9AN; Nico Palermo, "
                            "IV3NWV; Greg Beam, KI7MT; Michael Black, W9MDB; Edson Pereira, PY2SDR; "
                            "Philip Karn, KA9Q; Uwe Risse, DG2YCB; Brian Moran, N9ADG; Roger Rehr, "
@@ -5370,20 +5915,45 @@ void MainWindow::on_actionAstronomical_data_toggled (bool checked)
       // hook up termination signal
       connect (this, &MainWindow::finished, m_astroWidget.data (), &Astro::close);
       connect (m_astroWidget.data (), &Astro::tracking_update, [this] {
+          updateRadioCwMode ();
           m_astroCorrection = {};
           setRig ();
           setXIT (ui->TxFreqSpinBox->value ());
           displayDialFrequency ();
         });
       connect (m_astroWidget.data (), &Astro::skedFreq, this, &MainWindow::skedFreq);
+      // Offset spin box changes apply immediately while "Own Echo (CW with radio)" is
+      // active, so the operator can dial in the value that keeps the frequency continuous.
+      connect (m_astroWidget.data (), &Astro::cwQsyChanged, [this] {
+          if (!m_cwRadioActive) return;
+          qint32 const audio = conversationalMode () ? ui->RxFreqSpinBox_2->value ()
+                                                     : ui->RxFreqSpinBox->value ();
+          qint32 const new_offset = audio + m_astroWidget->cwQsy ();
+          qint32 const delta = new_offset - m_cwRadioOffsetHz;
+          if (delta == 0) return;
+          m_cwRadioOffsetHz = new_offset;
+          m_freqNominal += delta;
+          setRig (m_freqNominal);
+          displayDialFrequency ();
+        });
 
       m_astroWidget->showNormal();
       m_astroWidget->raise ();
       m_astroWidget->activateWindow ();
       m_astroWidget->nominal_frequency (m_freqNominal, m_freqTxNominal);
       if (!programStart) m_astroWidget->setSkedFreq(m_skedFreq);
+      updateRadioCwMode ();
   } else
     {
+      if (m_cwRadioActive)
+        {
+          // Closing the window ends "Own Echo (CW with radio)": otherwise the rig
+          // stays in CW in every mode and the dial stays shifted. Going back to
+          // Q65/JT65 may open this window again (auto_astro), so block that.
+          QSignalBlocker const block {ui->actionAstronomical_data};
+          updateRadioCwMode (true);
+          ui->actionAstronomical_data->setChecked (false);
+        }
       m_astroWidget.reset ();
     }
 }
@@ -5460,6 +6030,8 @@ void MainWindow::on_contest_log_action_triggered()
   // connect signal from m_logBook.contest_log to m_contestLogWindow
   connect(m_logBook.contest_log(), &CabrilloLog::qso_count_changed, m_contestLogWindow.data (), &CabrilloLogWindow::set_nQSO);
   m_contestLogWindow->set_nQSO(m_logBook.contest_log()->n_qso());
+  // No Log QSO flash here: this only opens the window. Contest QSOs go through
+  // LogQSO -> acceptQSO like all others, and flash there (Uwe, 2026-11-15).
 }
 
 void MainWindow::on_actionColors_triggered()
@@ -5503,7 +6075,7 @@ void MainWindow::on_actionActiveStations_triggered()
   connect(m_ActiveStationsWidget.data(), SIGNAL(queueActiveWindowHound(QString)),this,SLOT(queueActiveWindowHound2(QString)),static_cast<Qt::ConnectionType>(Qt::UniqueConnection));
   connect(m_ActiveStationsWidget.data(), SIGNAL(activeStationsDisplay()),this,SLOT(ARRL_Digi_Display()));
   m_ActiveStationsWidget->setScore(m_score);
-  if(m_mode=="Q65") m_ActiveStationsWidget->setRate(m_score);
+  showQ65QsoCount();
   QString as_mode = m_mode;
   if(m_mode=="FT8" && SpecOp::FOX==m_specOp) as_mode="Fox Mode"; // TODO - active stations for hound mode?
   m_ActiveStationsWidget->setupUi(as_mode);
@@ -5549,6 +6121,23 @@ void MainWindow::read_wav_file (QString const& fname)
   QString baseName=fname.mid(i3+1);
   int i4=baseName.indexOf(".wav");
   m_nutc0=m_UTCdisk;
+  if (m_mode=="PI4") {         // PI4 disk rolling state: fresh start per import;
+    m_pi4_hist.clear();        // slices cut by lib/pi4/pi4_file ("_sliceNNNs.wav")
+    m_pi4_fileSec=0.0;         // hold the beacon slot at second 3 of the file,
+    m_pi4_slotDone=-1;         // regardless of the embedded original timestamp
+    m_pi4_slot0=-1;
+    QRegularExpression reSlice("_slice0*(\\d+)s\\.wav$");
+    if (reSlice.match(baseName).hasMatch()) m_pi4_slot0=3;
+    // file start from the name, with milliseconds: yymmdd_hhmmss.wav (WS),
+    // band_yymmdd_hhmmss_mmm.wav (OZ2M's PI-RX recorder), and a slice of it
+    // cut by pi4_file (..._mmm.wav_sliceNNNs.wav, NNN s into the recording).
+    // Any other name: start unknown, the whole file is searched.
+    m_pi4_file.clear ();
+    m_pi4_fileSod=-1.0;
+    QRegularExpressionMatch const st=QRegularExpression("\\d{6}_(\\d\\d)(\\d\\d)(\\d\\d)(?:_(\\d{3}))?\\.wav(?:_slice0*(\\d+)s\\.wav)?$").match(baseName);
+    if (st.hasMatch()) m_pi4_fileSod=3600*st.captured(1).toInt()+60*st.captured(2).toInt()
+                         +st.captured(3).toInt()+st.captured(4).toInt()/1000.0+st.captured(5).toInt();
+  }
   if (i1-i3 > 13) {
     m_UTCdisk=baseName.mid(7, 6).toInt();
     if (i4-i3 > 6) {
@@ -5564,6 +6153,14 @@ void MainWindow::read_wav_file (QString const& fname)
       m_UTCdiskDateTime = QDateTime{};
     }
   }
+  if (m_UTCdisk < 100000 or m_UTCdisk > 235959) {
+    // Not a WS-native name (yyMMdd_hhmmss). Beacon recorder names such as
+    // "432M_130815_190310_964.wav" (MMDDYY_HHMMSS, OZ2M) carry the start
+    // time as the SECOND 6-digit field: use it before the fallback to 0.
+    QRegularExpression reHM("_(\\d{6})_(\\d{6})");
+    QRegularExpressionMatch mmHM = reHM.match(baseName);
+    if (mmHM.hasMatch()) m_UTCdisk = mmHM.captured(2).toInt();
+  }
 
   if (m_config.insert_blank() && !(ui->actionInclude_averaging->isVisible() && ui->actionInclude_averaging->isChecked())) {   // insert blank line
     if(!fname.isEmpty ()) {
@@ -5575,7 +6172,8 @@ void MainWindow::read_wav_file (QString const& fname)
     }
   }
 
-  m_wav_future_watcher.setFuture (QtConcurrent::run ([this, fname] {
+  bool const pi4=m_mode=="PI4";
+  m_wav_future_watcher.setFuture (QtConcurrent::run ([this, fname, pi4] {
     auto basename = fname.mid (fname.lastIndexOf ('/') + 1);
     auto pos = fname.indexOf (".wav", 0, Qt::CaseInsensitive);
     int i1=fname.indexOf(".wav");
@@ -5601,6 +6199,11 @@ void MainWindow::read_wav_file (QString const& fname)
     if(ok) {
       auto bytes_per_frame = file.format ().bytesPerFrame ();
       int nsamples=m_TRperiod * RX_SAMPLE_RATE;
+      // an 11025 Hz file (WSJT 10, MSHV) becomes 12000 Hz in wav12_ below:
+      // read one period of it, not 12000/11025 of one, or the fast modes
+      // never reach their decode trigger (FSK441: a file > 31.6 s did not
+      // decode at all)
+      if (11025 == file.format ().sampleRate ()) nsamples=int(m_TRperiod * 11025);
       qint64 max_bytes = std::min (std::size_t (nsamples),
           sizeof (dec_data.d2) / sizeof (dec_data.d2[0]))* bytes_per_frame;
       auto n = file.read (reinterpret_cast<char *> (dec_data.d2),
@@ -5614,6 +6217,27 @@ void MainWindow::read_wav_file (QString const& fname)
       }
       dec_data.params.kin = frames_read;
       dec_data.params.newdat = 1;
+      int const sr=file.format ().sampleRate ();
+      if (pi4 and 2 == bytes_per_frame and (6000 == sr or 12000 == sr) and file.seek (0)) {
+        // PI4: keep the whole file at 12 kHz. OZ2M's PI-RX recorder writes
+        // 6 kHz files of 90 to 180 s, which WS would play at twice the speed:
+        // upsample them linearly (as lib/pi4/pi4_file does) and refill d2.
+        std::vector<short> s (std::min<qint64> (file.size (), 10*60*sr*2) / 2);
+        s.resize (file.read (reinterpret_cast<char *> (s.data ()), 2*qint64 (s.size ())) / 2);
+        if (6000 == sr and !s.empty ()) {
+          m_pi4_file.resize (2*s.size ());
+          for (size_t i=0; i<s.size (); i++) {
+            m_pi4_file[2*i]=s[i];
+            m_pi4_file[2*i+1]=short ((s[i] + s[std::min (i+1,s.size ()-1)])/2);
+          }
+          frames_read=int(std::min (m_pi4_file.size (),size_t(nsamples)));
+          std::copy (m_pi4_file.begin (),m_pi4_file.begin ()+frames_read,dec_data.d2);
+          std::memset (&dec_data.d2[frames_read],0,2*(nsamples-frames_read));
+          dec_data.params.kin = frames_read;
+        } else {
+          m_pi4_file.swap (s);
+        }
+      }
     } else {
       dec_data.params.kin = 0;
       dec_data.params.newdat = 0;
@@ -5683,6 +6307,10 @@ void MainWindow::diskDat()                                   //diskDat()
       dec_data.params.npts8=k/8;
       dataSink(k);
       qApp->processEvents();                                //Update the waterfall
+    }
+    if (m_mode == "CW") {                                   // the whole file at once
+      cwDecodeRecording (0, dec_data.params.kin, false);
+      flushJttyDecodeLines ();
     }
   } else {
     MessageBox::information_message(this, tr("No data read from disk. Wrong file format?"));
@@ -5824,7 +6452,8 @@ void MainWindow::on_actionSpecial_mouse_commands_triggered()
         and Tx frequency to decoded signal's frequency, and generate standard messages.<br/>
         Hold down <b>Alt</b> to prevent Tx from being enabled on <b>double-click</b>.<br/>
         If <b>Hold Tx Freq</b> is checked or first callsign in message is your<br/>
-        own call, Tx frequency is not changed unless <b>Ctrl</b> is held down.
+        own call, Tx frequency is not changed unless <b>Ctrl</b> is held down.<br/>
+        <b>Shift+double-click</b> copies the callsign to Call Next instead.
     </td>
   </tr>
   <tr>
@@ -5916,7 +6545,12 @@ void MainWindow::on_actionSpecial_mouse_commands_triggered()
       <b>Right-click</b> to toggle FT8 DXpedition frequencies.
     </td>
   </tr>
-</table>)"), font});
+</table>)")
+                                                // One line of its own, so the table above
+                                                // keeps its translations (Uwe, 2026-11-15)
+                                                + tr ("<p><b>Right-click</b> on <b>FT4</b>, <b>MSK</b>, "
+                                                      "<b>JTTY</b> or <b>PSK</b>: FT2, FSK441, RTTY or CW.</p>"),
+                                                font});
     }
   m_mouseCmnds->showNormal ();
   m_mouseCmnds->raise ();
@@ -5926,7 +6560,7 @@ void MainWindow::on_DecodeButton_clicked (bool /* checked */) //Decode request
 {
   if(m_mode=="MSK144") {
     ui->DecodeButton->setChecked(false);
-  } else if(m_mode=="JTTY") {
+  } else if(conversationalMode()) {
     jtty_again();
   } else {
     if(m_mode!="WSPR" && !m_decoderBusy) {
@@ -5974,6 +6608,91 @@ void MainWindow::overlayCallsignClicked(QString call, int freq_hz, bool decoded_
   }
 }
 
+// The band's preferred FT8/FT4 dial from the frequency list. When the station
+// would not land at 200-2800 Hz there, the dial steps in 3 kHz from it so the
+// station lands nearest target (1500 or 500 Hz), never below 200 Hz.
+qint64 MainWindow::wideClickDial(qint64 rf_hz, QString const& mode, int target)
+{
+  const Modes::Mode m = (mode == "FT4") ? Modes::FT4 : (mode == "FT2") ? Modes::FT2 : (mode == "JTTY") ? Modes::JTTY
+    : (mode == "RTTY") ? Modes::RTTY : Modes::FT8;
+  const QString band = m_config.bands ()->find (rf_hz);
+  qint64 d0 = -1;
+  for (auto const& item : m_config.frequencies ()->frequency_list ()) {
+    if (item.mode_ != m || !item.preferred_) continue;
+    if (item.region_ != IARURegions::ALL && m_config.region () != IARURegions::ALL
+        && item.region_ != m_config.region ()) continue;
+    if (band.isEmpty () || m_config.bands ()->find (item.frequency_) != band) continue;
+    const qint64 f = static_cast<qint64>(item.frequency_);
+    if (d0 < 0 || std::llabs (f - rf_hz) < std::llabs (d0 - rf_hz)) d0 = f;
+  }
+  if (d0 < 0) return (rf_hz - target + 500) / 1000 * 1000;      // no standard dial: whole kHz
+  const qint64 a = rf_hz - d0;
+  if (a >= 200 && a <= 2800) return d0;
+  qint64 k = std::llround (double (a - target) / 3000.0);
+  if (a - 3000*k < 200) --k;
+  return d0 + 3000*k;
+}
+
+// A click in WS-MAP's FT8/FT4-wide Wide Graph (QmapClickExt kind 1, or 2 =
+// tune only with no call): the raster dial above. With Hound mode switched on
+// by hand (SuperFox off) and Auto: dial = the station - 500, Rx 500, Tx 1500.
+// WS's mode switch re-tunes to the band's standard dial and resets Rx/Tx
+// about 50 ms later, so the dial and offsets are applied after that.
+void MainWindow::applyWideClick(QString const& call, qint64 rf_hz, bool even, QString const& grid,
+                                QString const& mode, int offset_hz, bool /*fox*/, bool start_qso)
+{
+  const QString md = (mode == "FT4") ? "FT4" : (mode == "FT2") ? "FT2" : (mode == "JTTY") ? "JTTY"
+    : (mode == "RTTY") ? "RTTY" : "FT8";
+  if (md == "JTTY" || md == "RTTY") {
+    // A JTTY or RTTY station from WS-MAP's skimmer: that mode, the station near
+    // 1500 Hz on the JTTY page's Rx/Tx, the call in DX Call (no sequencer).
+    // An RTTY station comes as its lower tone, the same as WS's RTTY Rx/Tx.
+    if (m_mode != md) {
+      if (md == "RTTY") on_actionRTTY_triggered ();
+      else on_actionJTTY_triggered ();
+    }
+    const qint64 rf = rf_hz;
+    const qint64 dial = wideClickDial (rf, md, 1500);
+    const int rx = static_cast<int> (rf - dial);
+    QTimer::singleShot (120, this, [=] {
+      if (dial != static_cast<qint64> (m_freqNominal)) setRig (static_cast<Frequency> (dial));
+      ui->RxFreqSpinBox_2->setValue (rx);
+      ui->TxFreqSpinBox_2->setValue (rx);
+      if (call.size () >= 3) ui->dxCallEntry->setText (call);
+    });
+    return;
+  }
+  // WS-MAP's Fox flag does not switch Hound on: a "Fox" in the normal FT8
+  // segment is mostly MSHV multi-answer (DXpedition-style messages, callers
+  // on its frequency), worked in normal mode - Hound would call it wrongly.
+  // Hound mode stays the operator's choice.
+  const bool hound = md == "FT8" && offset_hz == 0 && m_specOp == SpecOp::HOUND && !m_config.superFox ();
+  if (!hound && m_mode != md) {
+    if (md == "FT4") on_actionFT4_triggered ();
+    else if (md == "FT2") on_actionFT2_triggered ();
+    else on_actionFT8_triggered ();
+  }
+  const qint64 dial = hound ? rf_hz - 500 : wideClickDial (rf_hz, md, offset_hz == 500 ? 500 : 1500);
+  const int rx = static_cast<int> (rf_hz - dial);
+  const int tx = hound ? 1500 : rx;
+  QTimer::singleShot (120, this, [=] {
+    if (dial != static_cast<qint64> (m_freqNominal)) setRig (static_cast<Frequency> (dial));
+    ui->RxFreqSpinBox->setValue (rx);
+    if (hound || !ui->cbHoldTxFreq->isChecked ()) ui->TxFreqSpinBox->setValue (tx);
+    if (call.size () >= 3) {
+      if (hound) {                 // overlayCallsignClicked stays out of Hound mode
+        ui->dxCallEntry->setText (call);
+        if (!grid.isEmpty ()) ui->dxGridEntry->setText (grid);
+        on_dxCallEntry_editingFinished ();
+        on_genStdMsgsPushButton_clicked ();
+      } else {
+        overlayCallsignClicked (call, rx, even, grid);
+      }
+      if (start_qso && m_config.quick_call () && !m_auto) ui->autoButton->click ();
+    }
+  });
+}
+
 void MainWindow::applyQmapClickMode(QString mode)
 {
   // Transfer the clicked decode's mode to WSJT-X so a reply uses the same
@@ -5983,8 +6702,17 @@ void MainWindow::applyQmapClickMode(QString mode)
   // the click to bring WSJT-X along), then set the sub-mode/period.
   if (mode.isEmpty() || (m_mode != "Q65" && m_mode != "JT65")) return;
   const QString md = mode.trimmed ().toUpper ();
+  // A mode switch retunes to the band's default frequency for the new mode;
+  // the click has set (or is about to set) the station's dial, so keep it.
+  // Without this a click on a Q65 station while WS was in JT65 (or the other
+  // way round) landed on e.g. 144.180 instead of the station.
+  bool const kf = keep_frequency;
   if (md.startsWith ("JT65")) {
-    if (m_mode != "JT65") on_actionJT65_triggered();   // switch first: it reloads the saved sub-mode
+    if (m_mode != "JT65") {                         // switch first: it reloads the saved sub-mode
+      keep_frequency = true;
+      on_actionJT65_triggered();
+      keep_frequency = kf;
+    }
     // The trailing letter is the decode's JT65 sub-mode -> sbSubmode A=0..C=2.
     // A bare "JT65" (older MAP65/QMAP, or a decode with no cmode marker)
     // leaves the sub-mode untouched.
@@ -6005,7 +6733,11 @@ void MainWindow::applyQmapClickMode(QString mode)
   // malformed line can't push the spinboxes to a bogus value.
   static const QList<int> kPeriods {15, 30, 60, 120, 300};
   if (!kPeriods.contains (period) || submode < 0 || submode > 4) return;
-  if (m_mode != "Q65") on_actionQ65_triggered();   // switch into Q65 to match the clicked decode
+  if (m_mode != "Q65") {                            // switch into Q65 to match the clicked decode
+    keep_frequency = true;
+    on_actionQ65_triggered();
+    keep_frequency = kf;
+  }
   // setValue fires on_sbTR_valueChanged / on_sbSubmode_valueChanged via
   // Qt auto-connection when the value actually changes; no manual call
   // needed (and no-op when already matching).
@@ -6027,6 +6759,7 @@ void MainWindow::setQmapClickAudioFreq (int hz)
 void MainWindow::on_ClrAvgButton_clicked()
 {
   m_nclearave=1;
+  if(m_mode=="PI4") m_pi4_clearAvg.storeRelease (1);
   if(m_mode=="Echo") {
     echocom_.nsum=0;
     m_echoGraph->clearAvg();
@@ -6062,6 +6795,7 @@ void MainWindow::decode()                                       //decode()
     dec_data.params.yymmdd=-1;
   }
   if(!m_dataAvailable or m_TRperiod==0.0) return;
+  m_msLastDecode=QDateTime::currentMSecsSinceEpoch();
   ui->DecodeButton->setChecked (true);
   if(!dec_data.params.nagain && m_diskData && m_TRperiod >= 60.) {
     dec_data.params.nutc=dec_data.params.nutc/100;
@@ -6280,7 +7014,154 @@ void MainWindow::decode()                                       //decode()
         from += noffset;
         size -= noffset;
       }
-      if(m_mode=="MSK144" or m_bFast9) {
+      if(m_mode=="PI4") {
+        // PI4 beacon decoder from lib/pi4 (faithful MSHV port). Live: one
+        // decode per minute at :30, the period that started on the full
+        // minute, with the last 2 s of the previous minute in front. MSHV's
+        // sync search accepts a frame start only up to ~6.6 s into the
+        // buffer; the frame sits at ~3 s there, so 2 s pre-roll is the largest
+        // that still leaves margin for beacons starting late (3 s fails).
+        // The :30 period (CW ID + carrier) is skipped, so it cannot feed the
+        // averaging.
+        // Disk files are NOT aligned to the slot: their import UTC is the
+        // file's start time (constant during the import), so the slot lies at
+        // file second (60 - ss%60)%60 + k*60, and files cut out with
+        // lib/pi4/pi4_file ("..._sliceNNNs.wav") hold the slot at second 3.
+        // We keep a rolling 60 s history and decode each slot exactly once,
+        // in the period where its 24.4 s frame has completed, from the window
+        // [slot - 3 s, + 33 s].
+        qApp->processEvents();                                //Update the fast graph
+        // The fast path does not set m_decoderBusy. While the previous PI4
+        // decode still runs (weak signal + Fano 20000 on a slow PC or a Pi),
+        // it reads d2pi4 and fills m_msg: overwriting the buffer would tear
+        // its audio, and a new setFuture() would drop its finished() report.
+        // Skip this trigger instead; the running decode owns both.
+        if(watcher3.isRunning()) return;
+        static short int d2pi4[33*12000];
+        int kdone=m_kdone;                                    // dec_data.d2 holds
+        if(kdone>30*12000) kdone=30*12000;                    // exactly 30 s @12 kHz
+        // files: m_UTCdisk also reads recorder names such as 432M_130815_190310_964.wav
+        int const nutc=(m_diskData and m_UTCdisk>0) ? m_UTCdisk : dec_data.params.nutc;
+        int const ftol=ui->sbFtol->value ();
+        int const nfqso=ui->RxFreqSpinBox->value ();
+        int npts=0;
+        int pad=0;                                           // zeros in front of a file
+        float dtCorr=0.0;
+        bool skip=false;
+        // Files (12 or 6 kHz mono): WS read only the first 30 s, so the whole
+        // file is decoded instead, every complete frame in it (see the worker).
+        bool const wholeFile=m_diskData and !m_pi4_file.empty ();
+        if(wholeFile) {
+          m_pi4_work=m_pi4_file;
+          m_pi4_workSod=m_pi4_fileSod;
+        } else if(m_diskData) {
+            if(!m_pi4_diskPrev) {          // import started: reset rolling state
+                m_pi4_hist.clear(); m_pi4_fileSec=0.0; m_pi4_slotDone=-1;
+            }
+            m_pi4_diskPrev=true;
+            m_pi4_hist.insert(m_pi4_hist.end(),&dec_data.d2[0],&dec_data.d2[kdone]);
+            if(m_pi4_hist.size() > size_t(60*12000))
+                m_pi4_hist.erase(m_pi4_hist.begin(),m_pi4_hist.end()-60*12000);
+            double const tend = m_pi4_fileSec + kdone/12000.0;  // file time at block end
+            m_pi4_fileSec = tend;
+            int slot0 = m_pi4_slot0;
+            if (slot0 < 0) slot0 = (60 - (nutc % 100 + 100) % 100 % 60) % 60; // from import UTC
+            int slot=-1;
+            for (int k=0; ; k++) {                  // newest slot whose frame completed
+                int s1 = slot0 + 60*k;
+                if (s1 > tend - 24.5) break;
+                if (s1 > m_pi4_slotDone) slot = s1;
+            }
+            double const bufStart = tend - double(m_pi4_hist.size())/12000.0;
+            if (slot >= 0 and slot + 3.0 >= bufStart) {
+                int a = std::max(0,(int)((slot - 3.0 - bufStart)*12000.0));
+                int avail = int(m_pi4_hist.size()) - a;
+                if (avail >= 25*12000) {           // the 24.4 s frame must fit
+                    // MSHV decodes from 3 s before the slot and puts zeros (or
+                    // the previous file's end) in front of a file that starts
+                    // on the slot. Same here: without them DT reads -3 s and
+                    // a frame that starts early (OZ7IGY 0.6 s) does not sync.
+                    pad = std::min(3*12000,std::max(0,(int)((bufStart - (slot - 3.0))*12000.0)));
+                    memset(d2pi4,0,2*pad);
+                    int const n = std::min(33*12000 - pad,avail);
+                    memcpy(d2pi4+pad,m_pi4_hist.data()+a,2*n);
+                    npts = pad + n;
+                }
+                m_pi4_slotDone = slot;             // once, even if it does not sync
+            }
+        } else {
+            m_pi4_diskPrev=false;
+            skip = (nutc % 100) != 0;              // live period starting at :30
+            if(m_pi4_prerollValid) memcpy(d2pi4,m_pi4_preroll,sizeof m_pi4_preroll);
+            else memset(d2pi4,0,sizeof m_pi4_preroll);
+            memcpy(&d2pi4[2*12000],dec_data.d2,2*kdone);
+            npts=2*12000+kdone;
+            dtCorr=1.0;                            // decoder reports DT for a 3 s pre-roll
+        }
+        // Whole file: if the name gives the start time, decode each minute of
+        // it from 3 s before the minute like MSHV (zeros before the file
+        // start). If that finds nothing, or the start is unknown (a cut whose
+        // name still holds the time of the original recording), search the
+        // file: windows 6 s apart cover every frame start, since the sync
+        // search covers ~7 s; after a decode jump to the next minute.
+        if(wholeFile) watcher3.setFuture (QtConcurrent::run (&m_pi4_pool, [this, ftol, nfqso] {
+              std::vector<short> const& f=m_pi4_work;
+              int const len=int(f.size ());
+              double const sod=m_pi4_workSod;
+              std::vector<short> buf;
+              m_msg[0][0]=0;
+              int n=0;
+              auto const utc=[sod] (double t) {          // UTC of file second t, HHMM00
+                if (sod < 0.0) return 0;
+                int const m=int(std::lround ((sod + t)/60.0)) % 1440;
+                return 10000*(m/60) + 100*(m%60);
+              };
+              auto const window=[&] (double w) {         // [w, w + 33 s] of the file
+                int const a0=int(std::lround (w*12000.0));
+                int const pad=std::min (3*12000,std::max (0,-a0));
+                int const a=std::max (0,a0);
+                int const cnt=std::min (33*12000 - pad,len - a);
+                if (cnt < 25*12000) return;               // no complete frame in it
+                buf.assign (pad,0);
+                buf.insert (buf.end (),f.begin () + a,f.begin () + a + cnt);
+                pi4_decode (buf.data (), int(buf.size ()), utc (w + 3.0), ftol, nfqso, false, pad, 0.0, &n);
+              };
+              if (sod >= 0.0)
+                for (double t=std::fmod (60.0 - std::fmod (sod,60.0),60.0); (t + 24.5)*12000.0 <= len; t+=60.0)
+                  window (t - 3.0);
+              if (n == 0)
+                for (double w=-3.0; w <= len/12000.0 - 24.0; ) {
+                  int const n0=n;
+                  window (w);
+                  w+=(n > n0) ? 54.0 : 6.0;
+                }
+            }));
+        else watcher3.setFuture (QtConcurrent::run (&m_pi4_pool, [this, npts, nutc, ftol, nfqso, skip, pad, dtCorr] {
+              pi4_decode (d2pi4, npts, nutc, ftol, nfqso, skip, pad, dtCorr);
+            }));
+      } else if(m_mode=="FSK441") {
+        // ping decoder from lib/fsk441 (MSHV's port of WSJT 10); whole
+        // period, or the picked window, like the fast JT9 path below
+        float t0=m_t0;
+        float t1=m_t1;
+        qApp->processEvents();                                //Update the fast graph
+        if(m_nPick > 0) {
+          t0=m_t0Pick;
+          t1=m_t1Pick;
+        }
+        static short int d2fsk[360000];
+        if(m_kdone>int(12000.0*m_TRperiod)) {
+          m_kdone=int(12000.0*m_TRperiod);
+        }
+        int const kdone=m_kdone;
+        int const nutc=dec_data.params.nutc;
+        bool const pick=m_nPick > 0;
+        int const ftol=ui->sbFtol->value ();
+        memcpy(d2fsk,dec_data.d2,2*360000);
+        watcher3.setFuture (QtConcurrent::run ([this, kdone, nutc, pick, t0, t1, ftol] {
+              fsk441_decode (d2fsk, kdone, nutc, pick, t0, t1, ftol);
+            }));
+      } else if(m_mode=="MSK144" or m_bFast9) {
         float t0=m_t0;
         float t1=m_t1;
         qApp->processEvents();                                //Update the waterfall
@@ -6332,7 +7213,7 @@ void::MainWindow::fast_decode_done()
   float t,tmax=-99.0;
   dec_data.params.nagain=false;
   dec_data.params.ndiskdat=false;
-  if(m_mode=="JTTY" && m_diskData) flushJttyDecodeLines();
+  if(conversationalMode() && m_diskData) flushJttyDecodeLines();
 //  if(m_msg[0][0]==0) m_bDecoded=false;
   for(int i=0; i<100 && m_msg[i][0]; i++) {
     QString message=QString::fromLatin1(m_msg[i]);
@@ -6372,7 +7253,8 @@ void::MainWindow::fast_decode_done()
 // extract details and send to PSKreporter
       if (stdMsg) pskPost (decodedtext);
     }
-    if (tmax >= 0.0) auto_sequence (decodedtext, ui->sbFtol->value (), ui->sbFtol->value ());
+    if (m_mode=="FSK441") fsk441_autoseq (message);
+    else if (m_mode!="PI4" and tmax >= 0.0) auto_sequence (decodedtext, ui->sbFtol->value (), ui->sbFtol->value ());
   }
   m_startAnother=m_loopall;
   m_nPick=0;
@@ -6435,8 +7317,8 @@ void MainWindow::decodeDone ()
 
   m_startAnother=m_loopall;
   if(m_bNoMoreFiles) {
-    MessageBox::information_message(this, tr("No more files to open."));
     m_bNoMoreFiles=false;
+    MessageBox::information_message(this, tr("No more files to open."));
   }
 
   if(m_mode.startsWith ("FT") and m_latestDecodeTime>=0 and m_ActiveStationsWidget!=NULL) {
@@ -6445,7 +7327,8 @@ void MainWindow::decodeDone ()
       m_latestDecodeTime =  int(m_latestDecodeTime/m_TRperiod);
       m_latestDecodeTime =  int(m_latestDecodeTime*m_TRperiod);
     }
-    ARRL_Digi_Display();  // Update the ARRL_DIGI display
+    // QMAP's wide feed owns the table while it is live (see wideIngestActive).
+    if(!wideIngestActive()) ARRL_Digi_Display();  // Update the ARRL_DIGI display
   }
 
   if(m_mode!="FT8" or dec_data.params.nzhsym==50 or (m_mode=="FT8" and m_multithreadFT8 and (m_hsymStop==dec_data.params.nzhsym))) m_nDecodes=0; //ft8md
@@ -6589,29 +7472,6 @@ void MainWindow::logChanged()
   else m_qsoLogged=false;
 }
 
-void MainWindow::read_log()
-{
-  static QFile f {QDir {QStandardPaths::writableLocation (QStandardPaths::DataLocation)}.absoluteFilePath ("wsjtx.log")};
-  f.open(QIODevice::ReadOnly);
-  if(f.isOpen()) {
-    QTextStream in(&f);
-    QString line,callsign;
-    for(int i=0; i<99999; i++) {
-      line=in.readLine();
-      if(line.length()<=0) break;
-      callsign=line.mid(40,6);
-      int n=callsign.indexOf(",");
-      if(n>0) callsign=callsign.left(n);
-      m_EMEworked[callsign]=true;
-      m_score++;
-    }
-    f.close();
-  }
-  if(m_ActiveStationsWidget!=NULL) {
-    m_ActiveStationsWidget->setScore(m_score);
-    if(m_mode=="Q65") m_ActiveStationsWidget->setRate(m_score);
-  }
-}
 
 void MainWindow::ARRL_Digi_Update(DecodedText dt)
 {
@@ -6685,6 +7545,10 @@ void MainWindow::ARRL_Digi_Display()
 {
   if(m_mode=="Q65") {
     m_fetched=0;
+    readWidebandDecodes();
+    return;
+  }
+  if(m_activeListWide || m_activeListEme) {   // WS-MAP's FT-wide / EME65's list: redraw it (on days, Wanted only)
     readWidebandDecodes();
     return;
   }
@@ -6765,7 +7629,10 @@ void MainWindow::ARRL_Digi_Display()
     if(i>=maxRecent) break;
   }
   bool is_fox_mode = (m_mode=="FT8" && m_specOp == SpecOp::FOX);
-  if(m_ActiveStationsWidget!=NULL && !is_fox_mode) m_ActiveStationsWidget->displayRecentStations(m_mode,t);
+  if(m_ActiveStationsWidget!=NULL && !is_fox_mode) {
+    m_activeListWide = false;
+    m_ActiveStationsWidget->displayRecentStations(m_mode,t);
+  }
   m_ActiveStationsWidget->setClickOK(true);
 }
 
@@ -6823,6 +7690,7 @@ void MainWindow::callSandP2(int n)
   m_specOp=m_config.special_op_id();
   bool bCtrl = (n<0);
   n=qAbs(n)-1;
+  if(n<0 or n>=kMaxActiveRows) return;
   if(m_mode!="Q65" and m_ready2call[n]=="") return;
   QStringList w=m_ready2call[n].split(' ', SkipEmptyParts);
   if(m_mode=="Q65" and m_specOp==SpecOp::Q65_PILEUP and n < 40) {
@@ -6848,6 +7716,11 @@ void MainWindow::callSandP2(int n)
     return;
   }
 
+  // A row of QMAP's wide list while WSJT-X is in FT8/FT4 (see readWidebandDecodes):
+  // "frx fsked snr mode call grid tx age".
+  const bool wideRow = (m_mode!="Q65") && m_activeListWide && w.size()>=7;
+  // A row of EME65's list while WS is in JT65 (same columns, JT65 and Q65 rows).
+  const bool emeRow = (m_mode!="Q65") && m_activeListEme && w.size()>=7;
   if(m_mode=="Q65") {
     if(!bCtrl) {                          //Do not reset m_freqNominal if CTRL was down
       double kHz=w[1].toDouble();
@@ -6858,6 +7731,43 @@ void MainWindow::callSandP2(int n)
     m_deGrid=w[5];
     m_txFirst=(w[6]=="0");
 //    ui->TxFreqSpinBox->setValue(1500);
+  } else if(emeRow) {
+    // The same as clicking the station in EME65: the dial that puts it on the
+    // mode's nominal audio frequency (exact, the list shows it to 100 Hz), its
+    // mode and sub-mode (a Q65 row switches WS to Q65), Tx 1st opposite to its
+    // period. CTRL keeps the dial.
+    if(!bCtrl) {
+      const auto it=m_EMECall.constFind(w[4]);
+      const qint64 dial=(it!=m_EMECall.constEnd() && it->dial_hz>0 && it->submode==w[3]) ? it->dial_hz
+          : qint64(m_freqNominal/1000000)*1000000 + std::llround(w[1].toDouble()*1000.0);
+      if(dial>1000000 && dial!=static_cast<qint64>(m_freqNominal)) setRig(static_cast<Frequency>(dial));
+    }
+    applyQmapClickMode(w[3]);
+    m_deCall=w[4];
+    m_deGrid=w[5].startsWith(".") ? QString() : w[5];
+    m_txFirst=(w[6]=="0");
+  } else if(wideRow) {
+    // Same policy as a QMAP click: switch to the row's mode, keep the dial
+    // when the station fits the passband and just set the audio offset,
+    // otherwise retune so the station lands at 1500 Hz (not with CTRL).
+    const QString rowMode=w[3];
+    if(rowMode=="FT8" and m_mode!="FT8") on_actionFT8_triggered();
+    if(rowMode=="FT4" and m_mode!="FT4") on_actionFT4_triggered();
+    const qint64 station_hz = qint64(m_freqNominal/1000000)*1000000
+                              + qint64(std::llround(w[1].toDouble()*1000.0)) + 1500;
+    qint64 dial=static_cast<qint64>(m_freqNominal);
+    int audio=int(station_hz-dial);
+    if(!bCtrl and (audio<200 or audio>4900)) {
+      dial=station_hz-1500; audio=1500;
+      setRig(static_cast<Frequency>(dial));
+    }
+    if(audio>=200 and audio<=4900) {
+      ui->RxFreqSpinBox->setValue(audio);
+      if(!ui->cbHoldTxFreq->isChecked()) ui->TxFreqSpinBox->setValue(audio);
+    }
+    m_deCall=w[4];
+    m_deGrid=w[5].startsWith(".") ? QString() : w[5];
+    m_txFirst=(w[6]=="0");
   } else {
     m_deCall=w[0];
     m_deGrid=w[1];
@@ -6880,7 +7790,7 @@ void MainWindow::callSandP2(int n)
   m_bDoubleClicked=true;               //### needed?
   ui->dxCallEntry->setText(m_deCall);
   ui->dxGridEntry->setText(m_deGrid);
-  if(m_mode=="Q65") {
+  if(m_mode=="Q65" or wideRow or emeRow) {
     ui->rptSpinBox->setValue(w[2].toInt());
     genStdMsgs(w[2]);
   } else {
@@ -6896,7 +7806,7 @@ void MainWindow::callSandP2(int n)
     } else if((ms-ms0)<=500) {
       ui->autoButton->click(); // Enable Tx again, on double click
     }
-    if(m_mode=="Q65" && m_ActiveStationsWidget!=NULL) {
+    if((m_mode=="Q65" || emeRow) && m_ActiveStationsWidget!=NULL) {
       setRig (m_freqNominal);
       setXIT (ui->TxFreqSpinBox->value ());
     }
@@ -7061,6 +7971,17 @@ void MainWindow::readFromStdout()                             //readFromStdout
         if(navg>=2) bAvgMsg=true;
       }
       write_all("Rx", line_read.trimmed());
+      // "Max 10 decodes" guard: busy FT8/FT4 cycles carry more than
+      // kOverlayMaxDecodes decodes and their labels flatten the
+      // waterfall. Suspend the overlay for the rest of this mode/band
+      // session (switch_mode/band_changed clear it again). The View
+      // menu action's check state stays untouched - m_nDecodes resets
+      // per decode cycle, but the suspension is sticky on purpose so
+      // the labels do not flicker back on between periods.
+      if (ui->actionCallsign_overlay_max->isChecked()
+          && m_nDecodes > kOverlayMaxDecodes) {
+        m_wideGraph->setDecodeLabelsSuspended(true);
+      }
     }   // Filtering out some false decodes, and don't write all.txt for such
 
       if (m_mode=="Q65" && m_specOp==SpecOp::Q65_PILEUP) {
@@ -7353,8 +8274,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
                            || (text2.startsWith(m_config.Blacklist11()) && (m_config.Blacklist11()!=""))
                            || (text2.startsWith(m_config.Blacklist12()) && (m_config.Blacklist12()!=""))
                            )) {
-                    if (!ui->cbBypass->isChecked()) filtered = true;
-                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+                    if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
                     // reset dB score when filtered
                     if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                                     or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -7382,8 +8303,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
                              && !(text2.startsWith(m_config.Whitelist11()) && (m_config.Whitelist11()!=""))
                              && !(text2.startsWith(m_config.Whitelist12()) && (m_config.Whitelist12()!=""))
                     ) {
-                    if (!ui->cbBypass->isChecked()) filtered = true;
-                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+                    if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
                     // reset dB score when filtered
                     if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                                     or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -7432,13 +8353,13 @@ void MainWindow::readFromStdout()                             //readFromStdout
                       countryName.replace ("European", "EU");
                       countryName.replace ("African", "AF");
                       if (ui->actionHideTerritory1->isChecked() && countryName.contains(m_config.Territory1())
-                          && (m_config.Territory1()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory1()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory2->isChecked() && countryName.contains(m_config.Territory2())
-                          && (m_config.Territory2()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory2()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory3->isChecked() && countryName.contains(m_config.Territory3())
-                          && (m_config.Territory3()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory3()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory4->isChecked() && countryName.contains(m_config.Territory4())
-                          && (m_config.Territory4()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory4()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                     // search for callsigns worked B4 on band
                     if (ui->actionHideB4->isChecked()) {
@@ -7451,7 +8372,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
                       auto const& looked_up = m_logBook.countries ()->lookup (deCall);
                       m_logBook.match (deCall, m_mode, deGrid, looked_up, callB4onBand, countryB4onBand, gridB4onBand,
                         continentB4onBand, CQZoneB4onBand, ITUZoneB4onBand, m_currentBand);
-                      if (callB4onBand && ui->actionHideB4->isChecked() && !ui->cbBypass->isChecked()) filtered = true;
+                      if (callB4onBand && ui->actionHideB4->isChecked() && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                     // search for continents
                     if (ui->actionHideEU->isChecked() or ui->actionHideAS->isChecked() or ui->actionHideNA->isChecked()
@@ -7459,13 +8380,13 @@ void MainWindow::readFromStdout()                             //readFromStdout
                         or ui->actionHideAN->isChecked()) {
                       auto const& looked_up = m_logBook.countries ()->lookup (deCall);
                       QString continent = AD1CCty::continent (looked_up.continent);
-                      if (ui->actionHideEU->isChecked() && continent == "EU" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAS->isChecked() && continent == "AS" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideNA->isChecked() && continent == "NA" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideSA->isChecked() && continent == "SA" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAF->isChecked() && continent == "AF" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideOC->isChecked() && continent == "OC" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAN->isChecked() && continent == "AN" && !ui->cbBypass->isChecked()) filtered = true;
+                      if (ui->actionHideEU->isChecked() && continent == "EU" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAS->isChecked() && continent == "AS" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideNA->isChecked() && continent == "NA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideSA->isChecked() && continent == "SA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAF->isChecked() && continent == "AF" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideOC->isChecked() && continent == "OC" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAN->isChecked() && continent == "AN" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                   }
               }
@@ -7502,8 +8423,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
                            || (text.contains(m_config.Blacklist11()) && (m_config.Blacklist11()!=""))
                            || (text.contains(m_config.Blacklist12()) && (m_config.Blacklist12()!=""))
                            )) {
-                    if (!ui->cbBypass->isChecked()) filtered = true;
-                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+                    if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
                     // reset dB score when filtered
                     if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                                     or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -7531,8 +8452,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
                              && !(text.contains(m_config.Whitelist11()) && (m_config.Whitelist11()!=""))
                              && !(text.contains(m_config.Whitelist12()) && (m_config.Whitelist12()!=""))
                     ) {
-                    if (!ui->cbBypass->isChecked()) filtered = true;
-                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked()))  return;
+                    if (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!=""))) filtered = true;
+                    if (!(m_config.filters_for_Wait_and_Pounce_only() or ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))  return;
                     // reset dB score when filtered
                     if (pounce && (ui->respondComboBox->currentText()=="CQ: Max Dist"
                                     or ui->respondComboBox->currentText()=="CQ: Max dB"
@@ -7581,13 +8502,13 @@ void MainWindow::readFromStdout()                             //readFromStdout
                       countryName.replace ("European", "EU");
                       countryName.replace ("African", "AF");
                       if (ui->actionHideTerritory1->isChecked() && countryName.contains(m_config.Territory1())
-                          && (m_config.Territory1()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory1()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory2->isChecked() && countryName.contains(m_config.Territory2())
-                          && (m_config.Territory2()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory2()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory3->isChecked() && countryName.contains(m_config.Territory3())
-                          && (m_config.Territory3()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory3()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                       if (ui->actionHideTerritory4->isChecked() && countryName.contains(m_config.Territory4())
-                          && (m_config.Territory4()!="") && !ui->cbBypass->isChecked()) filtered = true;
+                          && (m_config.Territory4()!="") && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                     // search for callsigns worked B4 on band
                     if (ui->actionHideB4->isChecked()) {
@@ -7600,7 +8521,7 @@ void MainWindow::readFromStdout()                             //readFromStdout
                       auto const& looked_up = m_logBook.countries ()->lookup (deCall);
                       m_logBook.match (deCall, m_mode, deGrid, looked_up, callB4onBand, countryB4onBand, gridB4onBand,
                         continentB4onBand, CQZoneB4onBand, ITUZoneB4onBand, m_currentBand);
-                      if (callB4onBand && ui->actionHideB4->isChecked() && !ui->cbBypass->isChecked()) filtered = true;
+                      if (callB4onBand && ui->actionHideB4->isChecked() && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                     // search for continents
                     if (ui->actionHideEU->isChecked() or ui->actionHideAS->isChecked() or ui->actionHideNA->isChecked()
@@ -7608,13 +8529,13 @@ void MainWindow::readFromStdout()                             //readFromStdout
                         or ui->actionHideAN->isChecked()) {
                       auto const& looked_up = m_logBook.countries ()->lookup (deCall);
                       QString continent = AD1CCty::continent (looked_up.continent);
-                      if (ui->actionHideEU->isChecked() && continent == "EU" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAS->isChecked() && continent == "AS" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideNA->isChecked() && continent == "NA" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideSA->isChecked() && continent == "SA" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAF->isChecked() && continent == "AF" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideOC->isChecked() && continent == "OC" && !ui->cbBypass->isChecked()) filtered = true;
-                      if (ui->actionHideAN->isChecked() && continent == "AN" && !ui->cbBypass->isChecked()) filtered = true;
+                      if (ui->actionHideEU->isChecked() && continent == "EU" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAS->isChecked() && continent == "AS" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideNA->isChecked() && continent == "NA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideSA->isChecked() && continent == "SA" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAF->isChecked() && continent == "AF" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideOC->isChecked() && continent == "OC" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
+                      if (ui->actionHideAN->isChecked() && continent == "AN" && (!(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")))) filtered = true;
                     }
                   }
               }
@@ -7635,8 +8556,8 @@ void MainWindow::readFromStdout()                             //readFromStdout
             QString deCall;
             QString deGrid;
             decodedtext.deCallAndGrid(/*out*/deCall,deGrid);
-            if (ui->actionHideIgnored->isChecked() && !ui->cbBypass->isChecked() && ignoreList.contains(deCall + ",")) filtered = true;
-            if (ui->actionHideToday->isChecked() && !ui->cbBypass->isChecked() && (
+            if (ui->actionHideIgnored->isChecked() && !(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")) && ignoreList.contains(deCall + ",")) filtered = true;
+            if (ui->actionHideToday->isChecked() && !(ui->cbBypass->isChecked() or (text.contains(" " + m_hisCall + " ") && m_hisCall!="")) && (
                   txLog.contains(QRegularExpression{today + ",[0-9][0-9]:[0-9][0-9]:[0-9][0-9]," + (deCall + ",")})
                   or (m_config.twoDays() && txLog.contains(QRegularExpression{yesterday + ",[0-9][0-9]:[0-9][0-9]:[0-9][0-9]," + (deCall + ",")})))) {
                filtered = true;
@@ -7762,12 +8683,15 @@ void MainWindow::readFromStdout()                             //readFromStdout
             QSOgrid = "";
           }
 
+          if (m_mode == "JT65" || m_mode == "Q65") noteOwnShown (decodedtext0);   // see m_ownShown
+
           // display country names for JT65 and JT9 like for FT8
           if ((m_mode == "JT65" or m_mode == "JT9" or m_mode == "JT4") && m_config.DXCC()) {
             DecodedText decodedtextJT {((QString::fromUtf8(line_read.left(44).constData())) + (QString::fromUtf8(line_read.mid(62, 2).constData())))};
             ui->decodedTextBrowser->displayDecodedText (decodedtextJT, m_config.my_callsign (), m_mode, m_config.DXCC (),
                                                         m_logBook, m_currentBandPeriod, m_config.ppfx (),
-                                                        ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked()),
+                                                        ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked())
+                                                        && !(text.contains(" " + m_hisCall + " ") && m_hisCall!=""),
                                                         haveFSpread, fSpread, bDisplayPoints, m_points, distance, m_muted, QSOgrid);
           } else {
             if (ui->actionHide_AP_info->isVisible() && ui->actionHide_AP_info->isChecked()) {
@@ -7776,12 +8700,14 @@ void MainWindow::readFromStdout()                             //readFromStdout
                                          .replace("a5","").replace("a6","").replace("a7","").replace("a8","").replace("a9","").replace("?","")))};
               ui->decodedTextBrowser->displayDecodedText (decodedtext2, m_config.my_callsign (), m_mode, m_config.DXCC (),
                                                           m_logBook, m_currentBandPeriod, m_config.ppfx (),
-                                                          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked()),
+                                                          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked())
+                                                          && !(text.contains(" " + m_hisCall + " ") && m_hisCall!=""),
                                                           haveFSpread, fSpread, bDisplayPoints, m_points, distance, m_muted, QSOgrid);
             } else {
               ui->decodedTextBrowser->displayDecodedText (decodedtext1, m_config.my_callsign (), m_mode, m_config.DXCC (),
                                                           m_logBook, m_currentBandPeriod, m_config.ppfx (),
-                                                          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked()),
+                                                          ui->cbCQonly->isVisible() && ui->cbCQonly->isChecked() && !(DXcall_only && !ui->cbBypass->isChecked())
+                                                          && !(text.contains(" " + m_hisCall + " ") && m_hisCall!=""),
                                                           haveFSpread, fSpread, bDisplayPoints, m_points, distance, m_muted, QSOgrid);
             }
           }
@@ -7866,6 +8792,9 @@ void MainWindow::readFromStdout()                             //readFromStdout
         if(((pounce && text.contains(" CQ ") && m_config.Wait_features_enabled())
               or (m_auto && m_bCallingCQ && text.contains(" " + m_config.my_callsign() + " "))) && !ignored
             && !filtered && !selected && ui->respondComboBox->isVisible() && ui->respondComboBox->currentText()=="CQ: First"
+            // a final 73 needs no reply, so it must not use up the selection and
+            // keep us from answering a new caller decoded after it
+            && !decodedtext.messageWords ().contains ("73")
             && (!(ui->actionFull_Duplex_Mode->isChecked() && m_txing))) {
           m_bDoubleClicked=true;
           selected = true;
@@ -8157,6 +9086,9 @@ void MainWindow::readFromStdout()                             //readFromStdout
           }
 
           if(SpecOp::FOX==m_specOp and decodedtext.string().contains(" DE ")) for_us=true; //Hound with compound callsign
+          // View > Heard by: the station in DX Call sends to me ("responding")
+          if (for_us && !m_diskData && !m_hisCall.isEmpty ()
+              && Radio::base_callsign (parts[6]) == Radio::base_callsign (m_hisCall)) Q_EMIT dxRespondedToMe (parts[6]);
           if(SpecOp::FOX==m_specOp and for_us and decodedtext.string().contains(QRegularExpression{" R\\W\\d"})) bDisplayRight=true;
           if(SpecOp::FOX!=m_specOp and (for_us or (abs(audioFreq - m_wideGraph->rxFreq()) <= 10))) bDisplayRight=true;
           if(SpecOp::HOUND==m_specOp and !for_us) bDisplayRight=false;
@@ -8210,6 +9142,14 @@ void MainWindow::readFromStdout()                             //readFromStdout
         if (decodedtext.string().contains(" 73")) {
           setTxMsg(5);
         }
+      }
+
+      // JT65 OOO / RO received from the QSO partner: the report to log
+      if (m_mode=="JT65" && !m_hisCall.isEmpty () && !hasNumericReport (m_rptRcvd)
+          && (abs(audioFreq - m_wideGraph->rxFreq()) <= 15)) {
+        QString const r = jt65ShReport (decodedtext.string (), m_config.my_callsign (),
+                                        Radio::base_callsign (m_hisCall));
+        if (!r.isEmpty ()) m_rptRcvd = r;
       }
 
       if (bDisplayRight && !block_right_display) {
@@ -8632,6 +9572,12 @@ void MainWindow::liveCQPost (DecodedText const& decodedtext)
   for (auto const& u : urls) {
     // Directed messages are full-feature traffic: N6NU only.
     if ("DIR" == msgtype && !u.contains ("livecq.n6nu.org")) continue;
+    // This instance's Rx polarization (Settings > Reporting), for H/V
+    // stations running one WS per polarization: N6NU only, so the other
+    // destinations keep receiving "--" as before (N1AV 2026-12-28).
+    QString const rpolPost = (u.contains ("livecq.n6nu.org") && "--" != m_config.livecq_rx_pol ())
+        ? QString {postString}.replace ("&rpol=--", "&rpol=" + m_config.livecq_rx_pol ())
+        : postString;
     // Disk/file decodes likewise: only the N6NU server understands the disk
     // flag and hides them; anywhere else they would read as live spots.
     if (m_diskData && !u.contains ("livecq.n6nu.org")) continue;
@@ -8642,7 +9588,7 @@ void MainWindow::liveCQPost (DecodedText const& decodedtext)
     bool const legacyW3sz = u.contains ("w3sz.com") && "WSJTX" == m_config.livecq_w3sz_app_id ();
     // The flags field is part of the N6NU protocol only: other destinations
     // receive requests byte-identical to the pre-flag client.
-    QByteArray const body = (postString
+    QByteArray const body = (rpolPost
         + (u.contains ("livecq.n6nu.org") ? flagsParam : QString {})
         + "&apptype="
         + (legacyW3sz ? "WSJTX" : "WS")).toUtf8 ();
@@ -8857,6 +9803,12 @@ void MainWindow::on_EraseButton_clicked ()
 void MainWindow::band_activity_cleared ()
 {
   m_messageClient->decodes_cleared ();
+  // decodedTextBrowser's document just lost every block: drop the JTTY
+  // handle of the growing group with it, as rx_frequency_activity_cleared
+  // does for the QSO pane. A stale handle pointed into the new document,
+  // and the next live line removed the wrong text or went nowhere.
+  m_jttyAllFreqLines.clear();
+  m_jttyAllFreqsGroupStart = QTextBlock();
   QFile f(m_config.temp_dir ().absoluteFilePath ("decoded.txt"));
   if(f.exists()) f.remove();
 }
@@ -8891,6 +9843,11 @@ void MainWindow::guiUpdate()
   static char message[38];
   static char msgsent[38];
   double txDuration;
+
+  publishDialToQmap(m_freqNominal);   // WS-MAP's RTL-SDR input follows our dial
+  publishFlexSliceToQmap(m_config.is_flex ());   // and its Flex input our slice
+  publishAliveToQmap();                          // and EME65 that we are here
+  if (m_qmapConnected) sourcePresence.publish (m_qmapSubscribeId, source_presence::Ws, QCoreApplication::applicationName ());
 
   if(m_TRperiod==0) m_TRperiod=60.0;
   txDuration=tx_duration(m_mode,m_TRperiod,m_nsps,m_bFast9);
@@ -9028,9 +9985,21 @@ void MainWindow::guiUpdate()
     if(m_ntx == 5) txMsg=ui->tx5->currentText();
     if(m_ntx == 6) txMsg=ui->tx6->text();
     int msgLength=txMsg.trimmed().length();
-    if(msgLength==0 and !m_tune and m_mode!="JTTY") on_stopTxButton_clicked();
+    if(msgLength==0 and !m_tune and !conversationalMode()) on_stopTxButton_clicked();
 
-    if(g_iptt==0 and ((m_bTxTime and (fTR < 0.75) and (msgLength>0)) or m_tune or m_mode=="JTTY")) {
+    // One Tx at a time (TxLink): no new transmission while another WS or a
+    // bridge on the same link reports TX; it starts in the next Tx period.
+    bool txLinkHold = false;
+    if (m_txLink && g_iptt==0 && m_bTxTime && !m_tune && !conversationalMode()) {
+      QString const peer = m_txLink->keyedPeer ();
+      if (!peer.isEmpty ()) {
+        txLinkHold = true;
+        QString name {peer};
+        name.replace ("_-_", " - ");
+        showStatusMessage (tr ("Tx waits: %1 is transmitting").arg (name));
+      }
+    }
+    if(g_iptt==0 and !txLinkHold and ((m_bTxTime and (fTR < 0.75) and (msgLength>0)) or m_tune or conversationalMode())) {
       //### Allow late starts
       icw[0]=m_ncw;
       g_iptt = 1;
@@ -9084,7 +10053,7 @@ void MainWindow::guiUpdate()
       m_tx_when_ready = true;
     }
 //    if(!m_bTxTime and !m_tune and m_mode!="FT4" and m_mode!="FT2") m_btxok=false;       //Time to stop transmitting
-    if(!m_bTxTime and !m_tune and m_mode != "JTTY") m_btxok=false;       //Time to stop transmitting
+    if(!m_bTxTime and !m_tune and !conversationalMode()) m_btxok=false;       //Time to stop transmitting
   }
 
   if((m_mode=="WSPR" or m_mode=="FST4W") and
@@ -9168,6 +10137,19 @@ void MainWindow::guiUpdate()
                                   &m_currentMessageType);
       if(m_mode=="WSPR") genwspr_(message, msgsent, const_cast<int *> (itone),
                                     (FCL)22, (FCL)22);
+      if(m_mode=="FSK441") {
+        fsk441_tones (QString::fromLatin1 (message, 37));
+        ::memcpy (msgsent, message, 37);
+        if(m_restart) {
+          // A receiver (ours or MSHV) decodes a ping from its start, so a
+          // message switched mid-transmission gets 150 ms of silence first
+          // and arrives as a ping of its own.
+          if (QString::fromLatin1 (message, 37).trimmed () != m_currentMessage.trimmed ()) {
+            QMetaObject::invokeMethod (m_modulator, "gap", Qt::QueuedConnection, Q_ARG (unsigned, 150));
+          }
+          m_modulator->set_nsym(m_fsk441_nsym);
+        }
+      }
       if(m_mode=="MSK144" or m_mode.startsWith ("FT")
          or m_mode=="FST4" or m_mode=="FST4W" || "Q65" == m_mode) {
         if(m_mode=="MSK144") {
@@ -9293,13 +10275,13 @@ void MainWindow::guiUpdate()
       }
       msgsent[37]=0;
     }
-    if(m_mode=="JTTY") {                  // JTTY text is not generated from Tx1-Tx6
+    if(conversationalMode()) {                  // JTTY/RTTY text is not generated from Tx1-Tx6
       std::fill_n(msgsent, 37, ' ');
       msgsent[37]=0;
     }
 
-    {
-      auto temp = m_currentMessage;
+    {                                           // also for JTTY/RTTY/PSK: the blank message keeps
+      auto temp = m_currentMessage;              // the FT8 73/auto-log logic below quiet
       m_currentMessage = QString::fromLatin1(msgsent);
       if (m_currentMessage != temp) // check if tx message changed
       {
@@ -9315,8 +10297,8 @@ void MainWindow::guiUpdate()
       m_currentMessageType = -1;
     }
     if(m_restart) {
-      if(m_mode!="JTTY") write_all("Tx",m_currentMessage);
-      if (m_config.TX_messages () and m_mode!="Echo" and m_mode!="JTTY") {
+      if(!conversationalMode()) write_all("Tx",m_currentMessage);
+      if (m_config.TX_messages () and m_mode!="Echo" and !conversationalMode()) {
         ui->decodedTextBrowser2->displayTransmittedText(m_currentMessage.trimmed(),m_mode,
                      ui->TxFreqSpinBox->value(),m_bFastMode,m_TRperiod,m_config.superFox());
         }
@@ -9401,6 +10383,11 @@ void MainWindow::guiUpdate()
         }
       }
     }
+    // JT65: OOO or the RO shorthand sent is the report to log
+    if (m_mode == "JT65" && !m_hisCall.isEmpty () && !hasNumericReport (m_rptSent)) {
+      QString const r = jt65ShReport (m_currentMessage, m_config.my_callsign (), Radio::base_callsign (m_hisCall));
+      if (!r.isEmpty ()) m_rptSent = r;
+    }
     m_restart=false;
 //----------------------------------------------------------------------
   } else {
@@ -9419,8 +10406,8 @@ void MainWindow::guiUpdate()
 
     if (m_mode != "FST4W" && m_mode != "WSPR" && m_mode!="Echo")
       {
-        if(!m_tune && m_mode!="JTTY") write_all("Tx",m_currentMessage);
-        if (m_config.TX_messages () && !m_tune && SpecOp::FOX!=m_specOp && m_mode != "JTTY")
+        if(!m_tune && !conversationalMode()) write_all("Tx",m_currentMessage);
+        if (m_config.TX_messages () && !m_tune && SpecOp::FOX!=m_specOp && !conversationalMode())
           {
             ui->decodedTextBrowser2->displayTransmittedText(current_message.trimmed(),
                   m_mode,ui->TxFreqSpinBox->value(),m_bFastMode,m_TRperiod,m_config.superFox());
@@ -9438,6 +10425,7 @@ void MainWindow::guiUpdate()
       default: break;             // determined elsewhere
     }
     m_transmitting = true;
+    if (m_txLink) m_txLink->setLocalTx (true);
     transmitDisplay (true);
     statusUpdate ();
   }
@@ -9454,7 +10442,9 @@ void MainWindow::guiUpdate()
     if(m_mode=="MSK144") {
       m_wait++;
     }
-    if(m_mode!="MSK144" or m_wait>=4) {
+    // PI4 decodes in the background (watcher3): wait for it, or the next
+    // file's decode() finds it running and the file is skipped
+    if((m_mode!="MSK144" or m_wait>=4) and !(m_mode=="PI4" and watcher3.isRunning())) {
       m_wait=0;
       m_startAnother=false;
       on_actionOpen_next_in_directory_triggered();
@@ -9462,22 +10452,9 @@ void MainWindow::guiUpdate()
   }
 
   if(m_mode.startsWith ("FT") or m_mode=="MSK144" or m_mode=="Q65") {
-    if(ui->txrb1->isEnabled() and
-       (SpecOp::NA_VHF==m_specOp or
-        SpecOp::FIELD_DAY==m_specOp or
-        SpecOp::RTTY==m_specOp or
-        SpecOp::WW_DIGI==m_specOp or
-        SpecOp::ARRL_DIGI==m_specOp or
-        SpecOp::Q65_PILEUP==m_specOp)) {
-      //We're in a contest-like mode other than EU_VHF: start QSO with Tx2.
-      ui->tx1->setEnabled(false);
-      ui->txb1->setEnabled(false);
-    }
-    if(!ui->tx1->isEnabled() and SpecOp::EU_VHF==m_specOp) {
-      //We're in EU_VHF mode: start QSO with Tx1.
-      ui->tx1->setEnabled(true);
-      ui->txb1->setEnabled(true);
-    }
+    // Tx1 enable/disable is fully derived from m_tx1Wanted + the forced
+    // (contest/pileup) state -- see apply_tx1_state().
+    apply_tx1_state();
   }
   if(m_mode=="Echo" and !m_monitoring and !m_auto and !m_diskData) m_echoRunning=false;
 
@@ -9485,7 +10462,7 @@ void MainWindow::guiUpdate()
   // gate below -- purely informational) and Phase 4 claim bookkeeping.
   // Runs BEFORE the click-accept poll so m_qmapClaimOk is fresh for
   // this same tick's gating decision, not one tick stale.
-  {
+  if (mem_qmap_meta.isAttached()) {
     QmapMetaLayout meta;
     mem_qmap_meta.lock();
     std::memcpy(&meta, static_cast<char*>(mem_qmap_meta.data()), sizeof(meta));
@@ -9567,6 +10544,8 @@ void MainWindow::guiUpdate()
     setWindowTitle (title);
   }
 
+  pollWsRelay();   // a double-click handed over by another WS instance
+
   // QMAP/MAP65 click-to-work poll. Refresh qmapcom from shared memory.
   // Accept clicks in JT65 as well as Q65 -- MAP65 (a JT65+Q65 wideband
   // decoder) can now feed clicks through the same segment as QMAP.
@@ -9580,7 +10559,8 @@ void MainWindow::guiUpdate()
   // itself cannot be cleared from here: QMAP re-pushes its whole struct
   // every period, so only the cursor can retire it. Same cause as the
   // message flush in the forward stream below.
-  const bool clickGateOpen = (m_mode=="Q65" || m_mode=="JT65") && m_config.enable_VHF_features()
+  const bool clickModeQ65 = (m_mode=="Q65" || m_mode=="JT65") && m_config.enable_VHF_features();
+  const bool clickGateOpen = (clickModeQ65 || m_mode=="FT8" || m_mode=="FT4")
                              && ui->actionAccept_QMAP_click_events->isChecked() && m_qmapClaimOk;
   if (mem_qmap.isAttached()) {
     QString click_call;
@@ -9589,10 +10569,23 @@ void MainWindow::guiUpdate()
     QString click_grid;
     QString click_mode;
     bool   click_start_qso = false;
+    int    click_kind = 0, click_offset = 0;
+    bool   click_fox = false;
     mem_qmap.lock();
     std::memcpy(&qmapcom, static_cast<char*>(mem_qmap.data()), sizeof(qmapcom));
-    if (!clickGateOpen) {
+    // A WS-MAP FT8/FT4-wide click (extension block, kind 1/2) names its own
+    // mode and applyWideClick switches to it, so it is acted on from any mode
+    // (JTTY, Q65, ...) - not while transmitting. Stale clicks stay retired.
+    const bool wideClick = qmapcom.click_ext_seq == qmapcom.click_seq
+                           && (qmapcom.click_kind == 1 || qmapcom.click_kind == 2);
+    const bool gateOpen = clickGateOpen
+        || (wideClick && !m_transmitting
+            && ui->actionAccept_QMAP_click_events->isChecked() && m_qmapClaimOk);
+    if (!gateOpen) {
       m_lastQmapClickSeq = qmapcom.click_seq;   // seen, not ours to act on
+      qmapClickActedBefore (qmapcom);           // nor later, when it comes back
+    } else if (qmapcom.click_seq != m_lastQmapClickSeq && qmapClickActedBefore (qmapcom)) {
+      m_lastQmapClickSeq = qmapcom.click_seq;   // an old click come back, not a new one
     } else if (qmapcom.click_seq != m_lastQmapClickSeq) {
       if (m_ActiveStationsWidget) m_ActiveStationsWidget->setClickOK(false);
       m_lastQmapClickSeq = qmapcom.click_seq;
@@ -9605,12 +10598,54 @@ void MainWindow::guiUpdate()
       click_grid  = QString::fromUtf8(qmapcom.click_grid);
       click_mode  = QString::fromUtf8(qmapcom.click_mode);
       click_start_qso = qmapcom.click_start_qso != 0;
+      if (qmapcom.click_ext_seq == qmapcom.click_seq) {
+        click_kind   = qmapcom.click_kind;
+        click_offset = qmapcom.click_offset_hz;
+        click_fox    = qmapcom.click_fox != 0;
+      }
     }
     mem_qmap.unlock();
-    if (!click_call.isEmpty()) {
+    const QString clickModeWide = click_mode.trimmed().toUpper();
+    if (click_kind == 1 || click_kind == 2) {
+      if (click_rf_hz > 0 && click_rf_hz < 999000000000)
+        applyWideClick(click_kind == 1 ? click_call : QString(), click_rf_hz, click_even, click_grid,
+                       clickModeWide, click_offset, click_fox, click_start_qso);
+    } else if (click_kind == 3) {
+      // EME65 waterfall double-click (G8EOH): a signal EME65 may not decode,
+      // handed to our narrowband decoder. Tune only: the dial goes where the
+      // sync tone lands on this mode's nominal audio frequency, and mode, DX
+      // Call and Tx stay as they are. Only in Q65/JT65, never while sending.
+      if (clickModeQ65 && !m_transmitting && click_rf_hz > 0 && click_rf_hz < 999000000000) {
+        const int nominal = (m_mode == "JT65") ? 1270 : 1500;
+        const qint64 dial = click_rf_hz - nominal;
+        if (dial != static_cast<qint64>(m_freqNominal)) setRig(static_cast<Frequency>(dial));
+        setQmapClickAudioFreq(nominal);
+      }
+    } else if (!click_call.isEmpty() && (clickModeWide=="FT8" || clickModeWide=="FT4")) {
+      // A click on one of QMAP's FT8/FT4-wide decodes. click_rf_hz is the dial
+      // QMAP proposes (station at 1500 Hz). FT8 operators keep the dial on
+      // the band's FT8 frequency, so: if the station's RF fits the current
+      // passband, keep the dial and set the audio offset; else retune.
+      if (click_rf_hz <= 0 || click_rf_hz > 999000000000) return;
+      if (m_mode != clickModeWide) {
+        if (clickModeWide=="FT4") on_actionFT4_triggered(); else on_actionFT8_triggered();
+      }
+      const qint64 station_hz = click_rf_hz + 1500;
+      qint64 dial = static_cast<qint64>(m_freqNominal);
+      int audio = static_cast<int>(station_hz - dial);
+      if (audio < 200 || audio > 4900) {
+        dial = click_rf_hz; audio = 1500;
+        if (dial != static_cast<qint64>(m_freqNominal)) setRig(static_cast<Frequency>(dial));
+      }
+      overlayCallsignClicked(click_call, audio, click_even, click_grid);
+      if (!ui->cbHoldTxFreq->isChecked()) ui->TxFreqSpinBox->setValue(audio);
+      if (click_start_qso && m_config.quick_call() && !m_auto) ui->autoButton->click();
+    } else if (!click_call.isEmpty() && !clickModeQ65) {
+      // A Q65/JT65 click while WSJT-X is in FT8: not ours to act on.
+    } else if (!click_call.isEmpty()) {
       // Set frequency, callsign, TRperiod, grid, submode
       const qint64 sked_dial_hz = click_rf_hz;
-      if (sked_dial_hz > 999000000000) return; // guard against wrong QMAP polls
+      if (sked_dial_hz <= 0 || sked_dial_hz > 999000000000) return; // guard against wrong QMAP polls
       if (sked_dial_hz != static_cast<qint64>(m_freqNominal)) {
         setRig(static_cast<Frequency>(sked_dial_hz));
       }
@@ -9689,6 +10724,7 @@ void MainWindow::guiUpdate()
       DecodedText d {l};
       const QString key = d.mid(0,4) + "|" + d.messageWords().join(" ");
       if (m_fwdSeen.contains(key)) continue;      // already heard this period (own or fwd)
+      if (m_ownShown.contains (ownShownKey (d))) continue;   // our own decoder listed it already
       // Show it in Band Activity (processMessage only runs QSO logic, it does
       // not display) then run the auto-sequence.
       if (inferred) {
@@ -9726,6 +10762,12 @@ void MainWindow::guiUpdate()
         if (ui->RxFreqSpinBox->value () != rx0) ui->RxFreqSpinBox->setValue (rx0);
         if (ui->TxFreqSpinBox->value () != tx0) ui->TxFreqSpinBox->setValue (tx0);
       }
+      // EME65's OOO to us, or its RO shorthand it gave to our DX Call: the report to log
+      if (m_mode=="JT65" && !ourTxMinute && !m_hisCall.isEmpty () && !hasNumericReport (m_rptRcvd)) {
+        QString const r = jt65ShReport (d.string (), m_config.my_callsign (),
+                                        Radio::base_callsign (m_hisCall));
+        if (r == "OOO" || (r == "RO" && inferred)) m_rptRcvd = r;
+      }
 //      QTimer::singleShot (0, [=] {MessageBox::warning_message (this, tr ("From MAP65:"), l);});   // debug
       if (m_mode=="JT65" && ui->cbShMsgs->isChecked() && ui->cbAutoSeq->isChecked() && m_hisCall != "" && m_auto) {
         if (m_ntx==2 && l.contains("1270 #  RO")) QTimer::singleShot (250, [=] {ui->txb4->click();});
@@ -9740,7 +10782,142 @@ void MainWindow::guiUpdate()
     mem_qmap_fwd.unlock();
   }
 
-  {
+  // QMAP's FT8-wide decodes -> Active Stations. Independent of WSJT-X's own
+  // mode: a station monitoring a 48 kHz FT8 window in QMAP wants the table
+  // whatever WSJT-X itself is doing. Never the sequencer (these are not
+  // addressed to us), never PSK Reporter (WS-MAP spots them) or LiveCQ.
+  if (ipc_ft8 && mem_qmap_ft8.isAttached()) {
+    QStringList fresh;
+    // No lock: QMAP is the single writer and publishes each slot by bumping
+    // write_seq behind a release fence; a reader that only touches slots below
+    // the counter it saw needs no semaphore. The old lock() deadlocked QMAP for
+    // good when WSJT-X died while holding it (2026-09-09).
+    const int head = *reinterpret_cast<volatile int*>(&ipc_ft8->write_seq);
+    std::atomic_thread_fence(std::memory_order_acquire);
+    if (m_lastFt8Seq > head) m_lastFt8Seq = head;                            // writer restarted
+    if (head - m_lastFt8Seq > QMAPFT8_CAP) m_lastFt8Seq = head - QMAPFT8_CAP; // overrun: skip oldest
+    while (m_lastFt8Seq < head) {
+      const int idx = ((m_lastFt8Seq % QMAPFT8_CAP) + QMAPFT8_CAP) % QMAPFT8_CAP;
+      char buf[QMAPFT8_LINE];
+      std::memcpy(buf, ipc_ft8->lines[idx], QMAPFT8_LINE);
+      buf[QMAPFT8_LINE-1] = 0;
+      fresh << QString::fromLatin1(buf);
+      m_lastFt8Seq++;
+    }
+    static const QRegularExpression callre("^([A-Z0-9]{1,4}/)?[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,3}[A-Z](/[A-Z0-9]+)?$");
+    int ingested = 0;
+    for (const QString& l : fresh) {
+      const QStringList c = l.simplified().split(' ');
+      if (c.size() < 6 || (c[4] != "FT8" && c[4] != "FT4" && c[4] != "FT2" && c[4] != "JTTY" && c[4] != "RTTY")) continue;
+      const QString wideMode = c[4];
+      const int nhr = c[0].mid(0,2).toInt(), nmin = c[0].mid(2,2).toInt(), nsec = c[0].mid(4,2).toInt();
+      const int snr = c[1].toInt();
+      const qint64 rf_hz = c[3].toLongLong();
+      // A line from another band than the stations collected so far: the
+      // stream moved (WS-MAP follows the bridge, the bridge follows WS). Their
+      // frx is kHz within the MHz, so the old band's stations would show at
+      // wrong frequencies - start the list afresh.
+      static QString wideBand;
+      const QString lineBand = m_config.bands ()->find (rf_hz);
+      if (lineBand != wideBand) {
+        if (!wideBand.isEmpty ()) m_EMECall.clear ();
+        wideBand = lineBand;
+      }
+      const QStringList w = c.mid(5);
+      QString sender, grid;
+      bool is_cq = false;
+      if (w.size() >= 2 && (w[0] == "CQ" || w[0] == "QRZ" || w[0] == "DE")) {
+        is_cq = (w[0] == "CQ");
+        for (int i = 1; i < w.size(); ++i) if (callre.match(w[i]).hasMatch()) { sender = w[i]; break; }
+      } else if (w.size() >= 2 && callre.match(w[1]).hasMatch()) {
+        sender = w[1];
+      }
+      if (sender.isEmpty() || !stdCall(sender)) continue;
+      if (!w.isEmpty() && w.last().contains(grid_regexp)) grid = w.last();
+      const double frx = (rf_hz - (rf_hz / 1000000) * 1000000) / 1000.0;   // kHz above the decode's own MHz
+      m_EMECall[sender].frx = frx;
+      m_EMECall[sender].fsked = frx - 1.5;
+      m_EMECall[sender].nsnr = snr;
+      m_EMECall[sender].t = 3600*nhr + 60*nmin + nsec;
+      m_EMECall[sender].submode = wideMode;
+      if (!grid.isEmpty()) m_EMECall[sender].grid4 = grid;
+      m_EMECall[sender].ready2call = is_cq;
+      ++ingested;
+    }
+    if (ingested > 0) {
+      std::fprintf(stderr, "[wsjtx] ft8-wide: ingested %d of %d lines, %d stations\n", ingested, int(fresh.size()), int(m_EMECall.size()));
+      m_lastWideIngestMs = QDateTime::currentMSecsSinceEpoch();
+      readWidebandDecodes();      // refreshes the Active Stations table from m_EMECall
+    }
+  }
+
+  // EME65's decodes -> Active Stations (Q65 rows in Q65, all rows in JT65).
+  // Same gate as its forwarded lines and clicks; the cursor always moves on,
+  // so nothing old floods in when the gate opens. No lock: one writer, which
+  // publishes a slot by bumping write_seq behind a release fence.
+  if (ipc_eme && mem_eme65_list.isAttached()) {
+    const int head = *reinterpret_cast<volatile int*>(&ipc_eme->write_seq);
+    std::atomic_thread_fence(std::memory_order_acquire);
+    if (m_lastEmeSeq > head) m_lastEmeSeq = head;                                 // writer restarted
+    if (head - m_lastEmeSeq > EME65LIST_CAP) m_lastEmeSeq = head - EME65LIST_CAP;  // overrun: skip oldest
+    QStringList fresh;
+    while (m_lastEmeSeq < head) {
+      const int idx = ((m_lastEmeSeq % EME65LIST_CAP) + EME65LIST_CAP) % EME65LIST_CAP;
+      char buf[EME65LIST_LINE];
+      std::memcpy(buf, ipc_eme->lines[idx], EME65LIST_LINE);
+      buf[EME65LIST_LINE-1] = 0;
+      fresh << QString::fromLatin1(buf);
+      m_lastEmeSeq++;
+    }
+    const bool gate = (m_mode=="Q65" || m_mode=="JT65") && m_config.enable_VHF_features()
+        && ui->actionAccept_QMAP_click_events->isChecked() && m_qmapClaimOk;
+    static const QRegularExpression callre("^([A-Z0-9]{1,4}/)?[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,3}[A-Z](/[A-Z0-9]+)?$");
+    static const QRegularExpression q65re("^\\d+[A-E]$");
+    int ingested = 0;
+    for (const QString& l : (gate ? fresh : QStringList {})) {
+      const QStringList c = l.simplified().split(' ');
+      if (c.size() < 7) continue;
+      const QString mode = c[4];
+      const bool jt65 = mode.startsWith("JT65");
+      if (!jt65 && !q65re.match(mode).hasMatch()) continue;
+      bool okd = false;
+      const qint64 dial_hz = c[3].toLongLong(&okd);
+      if (!okd || dial_hz < 1000000 || dial_hz > 999000000000LL) continue;
+      const int nhr = c[0].mid(0,2).toInt(), nmin = c[0].mid(2,2).toInt(), nsec = c[0].mid(4,2).toInt();
+      const QStringList w = c.mid(5);
+      QString sender, grid;
+      bool is_cq = false;
+      if (w[0] == "CQ" || w[0] == "QRZ" || w[0] == "DE") {
+        is_cq = (w[0] == "CQ");
+        for (int i = 1; i < w.size(); ++i) if (callre.match(w[i]).hasMatch()) { sender = w[i]; break; }
+      } else if (callre.match(w[1]).hasMatch()) {
+        sender = w[1];
+      }
+      if (sender.isEmpty() || !stdCall(sender)) continue;
+      if (w.last().contains(grid_regexp)) grid = w.last();
+      // Fsked = the dial in kHz above its MHz, Frx = where the signal sits
+      // (the mode's nominal audio frequency above the dial).
+      const double fsked = (dial_hz - (dial_hz / 1000000) * 1000000) / 1000.0;
+      m_EMECall[sender].fsked = fsked;
+      m_EMECall[sender].frx = fsked + (jt65 ? 1.27046 : 1.5);
+      m_EMECall[sender].dial_hz = dial_hz;
+      m_EMECall[sender].nsnr = c[1].toInt();
+      m_EMECall[sender].t = 3600*nhr + 60*nmin + nsec;
+      m_EMECall[sender].submode = mode;
+      if (!grid.isEmpty()) m_EMECall[sender].grid4 = grid;
+      m_EMECall[sender].ready2call = is_cq;
+      ++ingested;
+    }
+    if (!fresh.isEmpty())
+      std::fprintf(stderr, "[wsjtx] eme65-list: %d new lines, gate %d, ingested %d, %d stations\n",
+                   int(fresh.size()), int(gate), ingested, int(m_EMECall.size()));
+    if (ingested > 0) {
+      m_lastEmeIngestMs = QDateTime::currentMSecsSinceEpoch();
+      readWidebandDecodes();
+    }
+  }
+
+  if (mem_qmap_meta.isAttached()) {
     QmapMetaLayout meta;
     mem_qmap_meta.lock();
     std::memcpy(&meta, static_cast<char*>(mem_qmap_meta.data()), sizeof(meta));
@@ -9755,16 +10932,17 @@ void MainWindow::guiUpdate()
     setWindowTitle (title);
   }
 
-  // MAP65 (JT65 as well as Q65) mutes its receiver on nWTransmitting; the
-  // full QMAP exchange below stays Q65-only, but the Tx flag must be kept
-  // current in JT65 too, or MAP65 would decode our own JT65 transmissions.
-  if(m_mode=="JT65" && ipc_qmap && mem_qmap.isAttached()) {
+  // MAP65 (JT65 as well as Q65) and QMAP's FT8-wide mode mute their receiver
+  // on nWTransmitting; the full QMAP exchange below stays Q65-only, but the
+  // Tx flag must be kept current in JT65/FT8/FT4 too, or they would decode
+  // our own transmissions.
+  if((m_mode=="JT65" || m_mode=="FT8" || m_mode=="FT4" || m_mode=="FT2") && ipc_qmap && mem_qmap.isAttached()) {
     mem_qmap.lock();
     ipc_qmap[4] = (m_transmitting || g_iptt==1) ? m_TRperiod : 0;
     mem_qmap.unlock();
   }
 
-  if(m_mode=="Q65") {
+  if(m_mode=="Q65" && ipc_qmap && mem_qmap.isAttached()) {
     mem_qmap.lock();
     int n=0;
     if(m_decoderBusy) n=1;
@@ -9792,6 +10970,7 @@ void MainWindow::guiUpdate()
 
 //Once per second (onesec)
   if(nsec != m_sec0) {
+    checkDecodeStall();
     if(!m_heardMeRf.isEmpty() || !m_q65FlagHeardMe.isEmpty()) updateHeardMeRf();
 
     // reset earlyDecodes for 2-stage or 3-stage decoding, or if QRG > 45 MHz
@@ -9834,7 +11013,14 @@ void MainWindow::guiUpdate()
     }
 
     if(m_mode=="FST4") chk_FST4_freq_range();
-    m_currentBand=m_config.bands()->find(m_freqNominal);
+    {
+      auto const band=m_config.bands()->find(m_freqNominal);
+      // Q65 / FT-wide Active Stations: #, Wanted only and QSOs are per band,
+      // so a band change redraws them at once
+      bool const changed=!m_currentBand.isEmpty() && band!=m_currentBand;
+      m_currentBand=band;
+      if(changed && m_ActiveStationsWidget && (m_mode=="Q65" || m_activeListWide || m_activeListEme)) readWidebandDecodes();
+    }
     if( SpecOp::HOUND == m_specOp ) {
       qint32 tHound=QDateTime::currentMSecsSinceEpoch()/1000 - m_tAutoOn;
       //To keep calling Fox, Hound must reactivate Enable Tx at least once every 2 minutes
@@ -9950,7 +11136,7 @@ void MainWindow::guiUpdate()
           if(SpecOp::FOX==m_specOp and ui->tabWidget->currentIndex()==1 and foxcom_.nslots==1) {
               t=m_fm1.trimmed();
           }
-          if(m_mode=="FT4" or m_mode=="FT2" or m_mode == "JTTY") t="Tx: "+ m_currentMessage;
+          if(m_mode=="FT4" or m_mode=="FT2" or conversationalMode()) t="Tx: "+ m_currentMessage;
           tx_status_label.setText(t.trimmed());
         }
       }
@@ -10047,7 +11233,7 @@ void MainWindow::useNextCall()
 
 void MainWindow::startTx2()
 {
-  if (m_mode == "JTTY" && !m_tune
+  if (conversationalMode() && !m_tune
       && (!m_jttyTxActive || jttyTxCommittedSamples () <= 0)) {
     return;
   }
@@ -10089,16 +11275,17 @@ void MainWindow::startTx2()
 
 void MainWindow::stopTx()
 {
-  if (m_mode == "JTTY" && m_jttyTxActive) {
+  if (conversationalMode() && m_jttyTxActive) {
     interruptJttyTx();
   }
   if (m_tci_audio) Q_EMIT m_config.transceiver_modulator_stop();
   else Q_EMIT endTransmitMessage ();
-  if (m_mode == "JTTY" && !m_tci_audio) {
+  if (conversationalMode() && !m_tci_audio) {
     Q_EMIT endJttyStream ();
   }
   m_btxok = false;
   m_transmitting = false;
+  if (m_txLink) m_txLink->setLocalTx (false);
   g_iptt=0;
   if (!m_tx_watchdog) {
     tx_status_label.setStyleSheet("");
@@ -10108,7 +11295,7 @@ void MainWindow::stopTx()
     ptt0Timer.start(0);
   } else {
     // JTTY stops only once its stream has drained, so it needs no tail
-    ptt0Timer.start(m_mode == "JTTY" ? 0 : 200);   //end-of-transmission sequencer delay
+    ptt0Timer.start(conversationalMode() ? 0 : 200);   //end-of-transmission sequencer delay
     monitor (true);
     statusUpdate ();
   }
@@ -10136,6 +11323,49 @@ void MainWindow::stopTx2()
   }
   keep_last_tx_label = true;
   last_tx_label.setText(tr ("Last Tx: %1").arg (m_currentMessage.trimmed()));
+  if (m_rx_audio_buffer_restart_pending) applyRxAudioBufferSize ();
+}
+
+// Full Duplex keeps the capture stream running while transmitting. When a
+// transmission ends, stopping the output stream stalls the audio thread that
+// also services capture, and with Qt's default buffer the capture overflows
+// and drops 30-60 ms -- the end of a satellite/QO-100 station's own returning
+// signal. About one second of buffer rides through it (WSJT-X 3.3.0-beta5,
+// G3WDG). Only in Full Duplex, because a bigger buffer also delivers input in
+// bigger chunks. WSJT_RX_AUDIO_BUFFER_FRAMES still overrides.
+int MainWindow::rxAudioBufferFrames () const
+{
+  if (m_rx_audio_buffer_frames) return m_rx_audio_buffer_frames;
+  return ui->actionFull_Duplex_Mode->isChecked () ? 48000 : default_rx_audio_buffer_frames;
+}
+
+void MainWindow::startSoundcardInputStream ()
+{
+  m_rx_audio_buffer_frames_active = rxAudioBufferFrames ();
+  m_rx_audio_buffer_restart_pending = false;
+  Q_EMIT startAudioInputStream (m_config.audio_input_device ()
+                                , m_rx_audio_buffer_frames_active
+                                , m_detector, m_downSampleFactor
+                                , m_config.audio_input_channel ());
+}
+
+// Full Duplex was toggled: reopen the capture stream if it needs another
+// buffer size. Never while transmitting -- stopTx2 () does it afterwards.
+void MainWindow::applyRxAudioBufferSize ()
+{
+  if (m_tci_audio || m_config.audio_input_device ().isNull ()) return;
+  if (rxAudioBufferFrames () == m_rx_audio_buffer_frames_active)
+    {
+      m_rx_audio_buffer_restart_pending = false;
+      return;
+    }
+  if (m_transmitting || g_iptt == 1)
+    {
+      m_rx_audio_buffer_restart_pending = true;
+      return;
+    }
+  startSoundcardInputStream ();
+  if (!m_monitoring) Q_EMIT suspendAudioInputStream ();
 }
 
 void MainWindow::ba2msg(QByteArray ba, char message[])             //ba2msg()
@@ -10154,6 +11384,7 @@ void MainWindow::ba2msg(QByteArray ba, char message[])             //ba2msg()
 
 void MainWindow::on_txFirstCheckBox_stateChanged(int nstate)        //TxFirst
 {
+  publishDxToQmap();   // EME65 takes the Tx period with a new DX Call (OK1DIX)
   m_txFirst = (nstate==2);
 }
 
@@ -10207,9 +11438,31 @@ bool MainWindow::elide_tx1_not_allowed () const
     || (my_callsign != m_baseCall && !shortList (my_callsign));
 }
 
+// The single authority for the tx1/txb1 enabled state.
+// m_tx1Wanted holds the user's intent (double-click toggle, persisted in
+// "tx1State"); contest-like special operations (including Q65 Pileup) force
+// Tx1 off for the duration ("start QSO with Tx2"), and modes that require
+// Tx1 (elide rule, EU_VHF) force it on. Nothing else needs to remember or
+// restore anything: leaving the forced state automatically restores intent.
+void MainWindow::apply_tx1_state ()
+{
+  bool const forced =
+    (m_mode.startsWith ("FT") || "MSK144" == m_mode || "Q65" == m_mode)
+    && (SpecOp::NA_VHF==m_specOp || SpecOp::FIELD_DAY==m_specOp
+        || SpecOp::RTTY==m_specOp || SpecOp::WW_DIGI==m_specOp
+        || SpecOp::ARRL_DIGI==m_specOp || SpecOp::Q65_PILEUP==m_specOp);
+  ui->txb1->setEnabled (!forced);   // txb1 never follows the double-click toggle
+  // Tx1 cannot be toggled off in Fox-and-Hound or EU_VHF operation:
+  // the elide rule already covers FT8/HOUND, FOX needs its own clause.
+  bool const requireTx1 = elide_tx1_not_allowed ()
+      || SpecOp::FOX==m_specOp || SpecOp::EU_VHF==m_specOp;
+  ui->tx1->setEnabled (!forced && (m_tx1Wanted || requireTx1));
+}
+
 void MainWindow::on_txrb1_doubleClicked ()
 {
-  ui->tx1->setEnabled (elide_tx1_not_allowed () || !ui->tx1->isEnabled ());
+  m_tx1Wanted = !m_tx1Wanted;
+  apply_tx1_state ();
   if (!ui->tx1->isEnabled ()) {
     // leave time for clicks to complete before setting txrb2
     QTimer::singleShot (500, ui->txrb2, SLOT (click ()));
@@ -10290,7 +11543,8 @@ void MainWindow::on_txb1_clicked()
 
 void MainWindow::on_txb1_doubleClicked()
 {
-  ui->tx1->setEnabled (elide_tx1_not_allowed () || !ui->tx1->isEnabled ());
+  m_tx1Wanted = !m_tx1Wanted;
+  apply_tx1_state ();
 }
 
 void MainWindow::on_txb2_clicked()
@@ -10353,6 +11607,37 @@ void MainWindow::on_txb6_clicked()
     }
 }
 
+// The sender callsign of the message the cursor sits in, when the message
+// text identifies one reliably (Conversational::CallsignReporter — the same
+// validated extractor behind the callsign overlay and the PSK Reporter
+// spots); empty when the text is free form or names no sender. The decode
+// line is "[hhmmss ]FFFF SSS  message"; wrapped messages continue in
+// blocks without the frequency column.
+static QString conversationalMessageSender (QTextCursor const& cursor,
+                                            QString const& myCall, QString const& mode)
+{
+  static QRegularExpression const head {R"(^(?:\d{6} )? ?(\d{3,4}) +-?\d+(?:  |$))"};
+  QTextBlock block = cursor.block ();
+  for (int i = 0; i < 50 && block.isValid (); ++i, block = block.previous ()) {
+    if (head.match (block.text ()).hasMatch ()) break;
+  }
+  if (!block.isValid ()) return {};
+  QString const headText = block.text ();
+  auto const headMatch = head.match (headText);
+  QStringList parts;
+  parts << (headMatch.hasMatch () ? headText.mid (headMatch.capturedEnd (0)) : headText);
+  for (int i = 0; i < 30; ++i) {                    // wrapped continuations
+    QTextBlock const next = block.next ();
+    if (!next.isValid () || head.match (next.text ()).hasMatch ()) break;
+    parts << next.text ();
+    block = next;
+  }
+  auto const observations = Conversational::CallsignReporter::extractObservations (
+    parts.join (QLatin1Char {' '}).simplified (), 0.f, 0,
+    QDateTime::currentDateTimeUtc (), myCall, mode);
+  return observations.isEmpty () ? QString {} : observations.first ().raw;
+}
+
 void MainWindow::doubleClickOnCall2(Qt::KeyboardModifiers modifiers)
 {
 //Confusing: come here after double-click on left text window, not right window.
@@ -10377,14 +11662,94 @@ void MainWindow::doubleClickOnCall(Qt::KeyboardModifiers modifiers)
   } else {
     cursor=ui->decodedTextBrowser2->textCursor();
   }
-  if(m_mode=="JTTY") {
+  if(conversationalMode()) {
     cursor.select(QTextCursor::WordUnderCursor);
     m_deCall = cursor.selectedText();
-    ui->dxCallEntry->setText(m_deCall);  // resets m_jttyHisCallSnr via on_dxCallEntry_textChanged
+    // Double-click on a word that is no callsign: aim at the message's
+    // sender when the text identifies one reliably (the validated
+    // CallsignReporter extractor behind the callsign overlay and the PSK
+    // Reporter spots). A clicked callsign keeps priority, so double-clicking
+    // a named station still selects exactly that one.
+    if (!Conversational::CallsignReporter::isValidCallsign (m_deCall.trimmed ())) {
+      QString const sender = conversationalMessageSender (cursor, m_baseCall, m_mode);
+      if (!sender.isEmpty ()) m_deCall = sender;
+    }
+    // Shift+double-click queues the call in the "Call Next" box instead of
+    // the DX Call box.
+    if (modifiers.testFlag (Qt::ShiftModifier)) {
+      ui->lineEdit->setText (m_deCall.trimmed ());
+      return;
+    }
+    // Hand the call to the DX Call box and make sure the full DX-call
+    // processing runs (m_hisCall, active waterfall highlight, QSO timer
+    // reset, report clearing, status refresh, ...). setText() only emits
+    // textChanged when the text actually changed — when the box already
+    // shows this call, trigger the slot explicitly so its side effects are
+    // not skipped. The slot runs exactly once either way.
+    QString const prevDxCall = ui->dxCallEntry->text();
+    ui->dxCallEntry->setText(m_deCall);
+    if (prevDxCall == m_deCall) on_dxCallEntry_textChanged (m_deCall);
     m_jttyHisCallSnr = jttySnrForSelectedWord(m_deCall, m_decodedText2);  // the decode actually clicked
+    // Grid lookup too — the same one Return triggers after a manual entry
+    // (on_dxCallEntry_returnPressed -> on_lookupButton_clicked -> lookup in
+    // CALL3.TXT); without it the DX Call box updates but the Grid box stays
+    // empty. Runs after textChanged so the grid is filled, not cleared.
+    on_lookupButton_clicked();
+    // Rx to the clicked line's frequency, so the QSO window follows that
+    // station (DG2YCB). A wrapped message goes on in blocks without the
+    // frequency column ("  " + text): walk back to the line's first block,
+    // "[hhmmss ]ffff sss  text" with ffff right-aligned in 4.
+    int lineFreqHz = -1;
+    {
+      static QRegularExpression const head {R"(^(?:\d{6} )? ?(\d{3,4}) +-?\d+(?:  |$))"};
+      QTextBlock block = cursor.block();
+      for (int i = 0; i < 50 && block.isValid(); ++i, block = block.previous()) {
+        auto const m = head.match(block.text());
+        if (m.hasMatch()) {
+          ui->RxFreqSpinBox_2->setValue(m.captured(1).toInt());
+          // Tx follows Rx, so the transmit tone lands on the clicked station too.
+          ui->TxFreqSpinBox_2->setValue(ui->RxFreqSpinBox_2->value());
+          lineFreqHz = m.captured(1).toInt();
+          break;
+        }
+      }
+    }
+    // Overlay follows the confirmation: the DX Call box now holds a valid
+    // callsign taken from this line. If the waterfall still shows a garbled
+    // fragment of it at this line's frequency (DeepCW decoded "T1GND" where
+    // the real call is "CT1GND"), correct that label - the side-wave
+    // phantom rule can never promote it, because the callsign extractor
+    // only ever picked the fragment as the source.
+    if (lineFreqHz > 0 && m_wideGraph
+        && Conversational::CallsignReporter::isValidCallsign (m_deCall.trimmed ())) {
+      m_wideGraph->correctDecodeLabelFragment (lineFreqHz, m_deCall.trimmed ());
+    }
+    if (m_mode == "CW") {
+      int const wpm = jttyWpmForSelectedWord(m_deCall, m_decodedText2);
+      if (wpm > 0) {
+        int const nearest = qBound(5, ((wpm + 2) / 5) * 5, 40);
+        int const index = nearest / 5 - 1;
+        if (ui->comboBoxSubmode && ui->comboBoxSubmode->currentIndex() != index) {
+          ui->comboBoxSubmode->setCurrentIndex(index);
+        } else {
+          m_cwWpm = nearest;
+          m_cwSubmode = QString("CW-%1").arg(nearest);
+          if (m_cwTxModem) m_cwTxModem->setWpm(m_cwWpm);
+          if (m_wideGraph) m_wideGraph->setCwWpm(m_cwWpm);
+        }
+      }
+    }
     return;
   }
-  DecodedText message {cursor.block().text().trimmed().left(61).remove("TU; ")};
+  // A relayed double-click (pollWsRelay) brings its line; else the clicked one.
+  QString const blockText = m_wsRelayLine.isEmpty () ? cursor.block().text() : m_wsRelayLine;
+  if (m_wsRelayLine.isEmpty ()) sendWsRelayClick (blockText, modifiers);
+  DecodedText message {blockText.trimmed().left(61).remove("TU; ")};
+  if(m_mode=="FSK441") {
+    fsk441_click (blockText);
+    if (modifiers!=Qt::AltModifier and !m_auto) auto_tx_mode (true);
+    return;
+  }
   if(SpecOp::HOUND==m_specOp && (message.string().mid(4,2).contains("15") or message.string().mid(4,2).contains("45"))) return;  // ignore stations calling in the wrong time slot
 //  if(message.string().contains(";") && message.string().contains("<")) {
 //    QVector<qint32> Freq = {1840000,3573000,7074000,10136000,14074000,18100000,21074000,24915000,28074000,50313000,70154000,3575000,7047500,10140000,14080000,18104000,21140000,24919000,28180000,50318000};
@@ -10411,7 +11776,7 @@ void MainWindow::doubleClickOnCall(Qt::KeyboardModifiers modifiers)
   }
   if(SpecOp::FOX==m_specOp and m_decodedText2) {
     if(m_houndQueue.count()<10 and m_nSortedHounds>0) {
-      QString t=cursor.block().text();
+      QString t=blockText;
       selectHound(t, modifiers==(Qt::AltModifier));  // alt double-click gets put at top of queue
     }
     return;
@@ -10462,6 +11827,180 @@ void MainWindow::doubleClickOnCall(Qt::KeyboardModifiers modifiers)
   // Set Tx freq for FT2, FT4, FT8 and FST4 when double-clicking on a message and Hold Tx Freq is not checked
   int frequency = message.frequencyOffset();
   if((m_mode.startsWith("FT") or m_mode=="FST4") and !ui->cbHoldTxFreq->isChecked ()) ui->TxFreqSpinBox->setValue(frequency);
+}
+
+// FSK441 has no message framing: a decode is the raw character stream, the
+// message repeated, with stray characters at the ping edges
+// ("22YCB CQ DG2YCB JO42 CQ DG2YCB JO"). Pick the QSO partner out of it the
+// way MSHV does - the callsign-shaped word that occurs most often, a CQ in
+// front of it counting double - take his grid, report the ping class we
+// received (that is the meteor-scatter report), regenerate the standard
+// messages and select the reply the procedure calls for.
+MainWindow::Fsk441Line MainWindow::fsk441_parse (QString const& line) const
+{
+  static QRegularExpression const callre {"^([A-Z0-9]{1,4}/)?[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,3}[A-Z](/[A-Z0-9]+)?$"};
+  static QRegularExpression const gridre {"^[A-R]{2}[0-9]{2}$"};
+  static QRegularExpression const rptre {"^R?[2-5][0-9]$"};
+  static QRegularExpression const tailre {"^\\s*\\d{1,5}\\s+([2-5][0-9])(?!\\d)"};
+  Fsk441Line p;
+  // the line as displayed: message text (28 characters), then the ping
+  // width in ms and the ping report (26..59), then the country name appended
+  // by the display, straight after the report with a no-break space
+  // (DecodedText: text starts at column 22, plus 2 for the six-digit UTC)
+  QString const field=line.trimmed ().mid (24);
+  QStringList w;
+  auto const tail=tailre.match (field.mid (29));
+  if (tail.hasMatch ()) {
+    // by position: a width of 40 ms looks like a report
+    p.ping_rpt=tail.captured (1).toInt ();
+    w=field.left (29).split (' ', SkipEmptyParts);
+  } else {
+    // no width (a Tx line): the last report-shaped word
+    w=field.split (' ', SkipEmptyParts);
+    for (int i=w.size ()-1; i>=0; --i) {
+      if (w.at (i).size ()==2 and rptre.match (w.at (i)).hasMatch ()) {
+        p.ping_rpt=w.at (i).toInt ();
+        w=w.mid (0, i);
+        break;
+      }
+    }
+  }
+  QMap<QString, int> votes;
+  for (int i=0; i<w.size (); ++i) {
+    QString const& t=w.at (i);
+    if (t=="CQ") { p.cq=true; continue; }
+    if (t==m_baseCall) { p.mine=true; continue; }
+    if (t=="RRR" or t=="RRRR") { p.rrrr=true; continue; }
+    if (t=="73") { p.s73=true; continue; }
+    if (rptre.match (t).hasMatch ()) {
+      if (t.startsWith ('R')) p.r_report=true; else p.report=true;
+      p.his_rpt=t.mid (t.startsWith ('R') ? 1 : 0).toInt ();
+      continue;
+    }
+    if (gridre.match (t).hasMatch ()) { p.grid=t; continue; }
+    if (callre.match (t).hasMatch ()) {
+      // the first and the last word are usually cut by the ping or the
+      // field ("9 09 CQ DG2YCB JO42 CQ DG2YC"): one vote, no CQ bonus
+      bool const edge=(i==0 or i==w.size ()-1);
+      votes[t]+=(!edge and i>0 and w.at (i-1)=="CQ") ? 2 : 1;
+    }
+  }
+  // a candidate that is the beginning of a longer one is that call,
+  // truncated: DG2YC counts for DG2YCB
+  for (auto it=votes.begin (); it!=votes.end ();) {
+    QString longer;
+    for (auto jt=votes.cbegin (); jt!=votes.cend (); ++jt) {
+      if (jt.key ().size ()>it.key ().size () and jt.key ().startsWith (it.key ())) longer=jt.key ();
+    }
+    if (!longer.isEmpty ()) { votes[longer]+=it.value (); it=votes.erase (it); }
+    else ++it;
+  }
+  int best=0;
+  for (auto it=votes.cbegin (); it!=votes.cend (); ++it) {
+    if (it.value ()>best or (it.value ()==best and it.key ().size ()>p.call.size ())) {
+      best=it.value (); p.call=it.key (); p.call_votes=best;
+    }
+  }
+  p.calls=votes.keys ();
+  return p;
+}
+
+void MainWindow::fsk441_select_tx (int ntx)
+{
+  m_ntx=ntx;
+  if (ntx==1) ui->txrb1->setChecked (true);
+  if (ntx==2) ui->txrb2->setChecked (true);
+  if (ntx==3) ui->txrb3->setChecked (true);
+  if (ntx==4) ui->txrb4->setChecked (true);
+  if (ntx==5) ui->txrb5->setChecked (true);
+  if (ntx==6) ui->txrb6->setChecked (true);
+}
+
+void MainWindow::fsk441_click (QString const& line)
+{
+  Fsk441Line const p=fsk441_parse (line);
+  if (p.call.isEmpty ()) return;
+  ui->dxCallEntry->setText (p.call);
+  if (!p.grid.isEmpty ()) ui->dxGridEntry->setText (p.grid);
+  if (p.ping_rpt>=26) ui->rptSpinBox->setValue (p.ping_rpt);
+  genStdMsgs (QString::number (ui->rptSpinBox->value ()), true);
+  // a new QSO: forget what was received from the previous partner
+  m_fsk441_partner=p.call;
+  m_fsk441_gotHis=true;
+  m_fsk441_gotMine=p.mine;
+  m_fsk441_gotReport=p.mine and p.report;
+  m_fsk441_gotR=p.mine and p.r_report;
+  m_fsk441_gotRRRR=p.mine and p.rrrr;
+  m_fsk441_done=false;
+  if (p.report or p.r_report) m_rptRcvd=QString::number (p.his_rpt);
+  int ntx=1;                                   // he called CQ, or we just want him: both calls
+  if (p.mine and !p.cq) {
+    ntx=2;                                     // he sent our call: the report
+    if (p.report) ntx=3;                       // he sent a report: R + report
+    if (p.r_report) ntx=4;                     // he confirmed ours: RRRR
+    if (p.rrrr) ntx=5;                         // he sent RRRR: 73
+  }
+  fsk441_select_tx (ntx);
+}
+
+// Auto Seq for FSK441, one decoded line at a time. Meteor pings are
+// partial, so the IARU Region 1 procedure lets a station advance once it
+// has received both calls, the report, R + report or RRRR - collected over
+// any number of pings, not necessarily in one. Advance only on what the
+// partner sent (a line with his call or ours in it), never on fragments
+// from third parties.
+void MainWindow::fsk441_autoseq (QString const& line)
+{
+  if (!ui->cbAutoSeq->isChecked ()) return;
+  Fsk441Line const p=fsk441_parse (line);
+  QString const his=Radio::base_callsign (ui->dxCallEntry->text ());
+  if (his.isEmpty ()) {
+    // calling CQ: the first station that answers with both calls is our
+    // partner - if his call is in the line more than once (the message
+    // repeats); a single occurrence is what a false decode looks like
+    if (m_ntx==6 and p.mine and !p.call.isEmpty () and p.call_votes>=2) fsk441_click (line);
+    return;
+  }
+  if (his!=m_fsk441_partner) {                 // partner typed or looked up by hand
+    m_fsk441_partner=his;
+    m_fsk441_gotHis=m_fsk441_gotMine=m_fsk441_gotReport=m_fsk441_gotR=m_fsk441_gotRRRR=false;
+    m_fsk441_done=false;
+  }
+  if (m_fsk441_done) return;                   // QSO complete: later pings change nothing
+  bool const from_him=p.calls.contains (his) or p.mine;
+  if (!from_him) return;
+  if (p.calls.contains (his)) m_fsk441_gotHis=true;
+  if (p.mine) m_fsk441_gotMine=true;
+  if (p.report) { m_fsk441_gotReport=true; m_rptRcvd=QString::number (p.his_rpt); }
+  if (p.r_report) { m_fsk441_gotR=true; m_fsk441_gotReport=true; m_rptRcvd=QString::number (p.his_rpt); }
+  if (p.rrrr) m_fsk441_gotRRRR=true;
+  bool const calls=m_fsk441_gotHis and m_fsk441_gotMine;
+  switch (m_ntx) {
+    case 6:                                     // our CQ answered
+      if (calls) fsk441_select_tx (2);
+      break;
+    case 1:                                     // we sent both calls; his report arrives
+      if (calls and m_fsk441_gotReport) fsk441_select_tx (3);
+      break;
+    case 2:                                     // we sent the report; his R + report
+      if (calls and m_fsk441_gotR) fsk441_select_tx (4);
+      break;
+    case 3:
+      // Logging and Enable Tx off follow when the 73 has gone out, through
+      // the "first 73 sent" logic in guiUpdate () like in every other mode.
+      if (m_fsk441_gotRRRR) fsk441_select_tx (5);
+      break;
+    case 4:                                     // we sent RRRR; his 73 completes the QSO:
+      // answer with 73 once; logging and Enable Tx off follow from the
+      // "first 73 sent" logic in guiUpdate () like on the other side
+      if (p.s73) {
+        m_fsk441_done=true;                     // every further 73 ping is ignored
+        fsk441_select_tx (5);
+      }
+      break;
+    default:
+      break;
+  }
 }
 
 void MainWindow::processMessage (DecodedText const& message, Qt::KeyboardModifiers modifiers,
@@ -10605,6 +12144,7 @@ void MainWindow::processMessage (DecodedText const& message, Qt::KeyboardModifie
 
   QString firstcall = message.call();
   if(firstcall.length()>=4 and firstcall.mid(0,3)=="CQ ") firstcall="CQ";
+  else if(firstcall.startsWith("QRZ ")) firstcall="QRZ";   // directional QRZ (WSJT-X 3.3.0-beta13)
   if(!m_bFastMode and (!m_config.enable_VHF_features() or m_mode.startsWith ("FT") or m_mode=="FST4")) {
     // Don't change Tx freq if in a fast mode, or VHF features enabled; also not if a
     // station is calling me, unless CTRL or SHIFT is held down.
@@ -11162,7 +12702,10 @@ void MainWindow::genStdMsgs(QString rpt, bool unconditional)
     ui->tx2->clear ();
     ui->tx3->clear ();
     ui->tx4->clear ();
-    if(unconditional && !keepTx5) ui->tx5->lineEdit ()->clear ();   //Test if it needs sending again
+    if (unconditional && !keepTx5) {
+      ui->tx5->lineEdit ()->clear ();   //Test if it needs sending again
+      m_lastCallsign.clear ();
+    }
     m_gen_message_is_cq = false;
     return;
   }
@@ -11186,6 +12729,31 @@ void MainWindow::genStdMsgs(QString rpt, bool unconditional)
   if (is77BitMode () && bHisCall && bMyCall) t0=hisCall + " " + my_callsign + " ";
   t0a="<"+hisCall + "> " + my_callsign + " ";
   t0b=hisCall + " <" + my_callsign + "> ";
+
+  if (m_mode=="FSK441") {
+    // The MSHV meteor-scatter sets, so both programs speak the same
+    // procedure: IARU Region 1 sends the report twice and the calls in
+    // every message (RRRR RRRR <call>, 73 <call>); Regions 2 and 3 use the
+    // short WSJT forms. Region "All" (the default) gets the Region 1 set.
+    // genCQMsg () has filled Tx6 ("CQ 095 <call>" with the Tx CQ box,
+    // like MSHV's CQ %QRG %M).
+    int n=rpt.toInt ();
+    if (n < 26) n=26;
+    QString const calls=hisBase + " " + m_baseCall;
+    msgtype (calls, ui->tx1);
+    if (m_config.region () <= 1) {
+      msgtype (calls + QString {" %1 %1"}.arg (n), ui->tx2);
+      msgtype (calls + QString {" R%1 R%1"}.arg (n), ui->tx3);
+      msgtype ("RRRR RRRR " + m_baseCall, ui->tx4);
+      msgtype ("73 " + m_baseCall, ui->tx5->lineEdit ());
+    } else {
+      msgtype (calls + QString {" %1"}.arg (n), ui->tx2);
+      msgtype (QString {"R%1"}.arg (n), ui->tx3);
+      msgtype ("RRR", ui->tx4);
+      msgtype ("73", ui->tx5->lineEdit ());
+    }
+    return;
+  }
 
   QString t00=t0;
   QString t {t0 + my_grid};
@@ -11594,7 +13162,14 @@ void MainWindow::on_addButton_clicked()                       //Add button
     if (f0.exists ()) f0.remove ();
     f1.copy (old_path);                       // copying as we want to
                                               // preserve symlinks
-    f1.open (QFile::WriteOnly | QFile::Text); // truncates
+    if (!f1.open (QFile::WriteOnly | QFile::Text)) { // truncates
+      // keep the prepared temporary file (WSJT-X 3.3.0-beta13)
+      m_call3Modified = false;
+      MessageBox::warning_message (this, tr ("Add to CALL3.TXT")
+                                   , tr ("Cannot open \"%1\" for writing: %2")
+                                   .arg (f1.fileName ()).arg (f1.errorString ()));
+      return;
+    }
     f2.seek (0);
     QByteArray tmp = f2.readAll();
     if (tmp != (const char*)NULL) f1.write (tmp);                 // copy contents
@@ -11763,16 +13338,16 @@ void MainWindow::mousePressEvent(QMouseEvent *event)    // mouse press events
     blocked=true;
     m_config.transceiver_tune (true);        // toggle rig tuning
     blocked=false;
-    if(ui->tuneButton->text()=="Tuning") {   // reset Tune button by another right-click
+    if(ui->tuneButton->text()==tr("Tuning")) {   // reset Tune button by another right-click
       ui->tuneButton->setChecked(false);
-      ui->tuneButton->setText("Tune");
+      ui->tuneButton->setText(tr("&Tune"));   // same as the .ui text, so it stays translated
       m_config.transceiver_tune (false);     // reset rig tuning
     } else {
       ui->tuneButton->setChecked(true);
-      ui->tuneButton->setText("Tuning");
+      ui->tuneButton->setText(tr("Tuning"));
       QTimer::singleShot (6000, [=] {        // reset Tune button after 6 seconds
         ui->tuneButton->setChecked(false);
-        ui->tuneButton->setText("Tune");
+        ui->tuneButton->setText(tr("&Tune"));
       });
     }
     ui->tuneButton->clearFocus();
@@ -11800,9 +13375,16 @@ void MainWindow::mousePressEvent(QMouseEvent *event)    // mouse press events
       ui->txFirstCheckBox->clearFocus();
   }
   if(ui->msk144Button->hasFocus() && (event->button() & Qt::RightButton)) {
-      ui->txFirstCheckBox->setEnabled(true);  // unfreeze txFirstCheckBox
-      ui->ft8Button->clearFocus();
+      on_actionFSK441_triggered();                                             // switch to FSK441 mode
       ui->msk144Button->clearFocus();
+  }
+  if(ui->jttyButton->hasFocus() && (event->button() & Qt::RightButton)) {
+      on_actionRTTY_triggered();                                               // switch to RTTY mode
+      ui->jttyButton->clearFocus();
+  }
+  if(ui->ft4Button->hasFocus() && (event->button() & Qt::RightButton)) {
+      on_actionFT2_triggered();                                                // switch to FT2 mode
+      ui->ft4Button->clearFocus();
   }
   if(ui->q65Button->hasFocus() && (event->button() & Qt::RightButton)) {       // switch to Q65_Pileup mode
       if (m_specOp != SpecOp::Q65_PILEUP) {
@@ -11817,6 +13399,10 @@ void MainWindow::mousePressEvent(QMouseEvent *event)    // mouse press events
   if(ui->jt65Button->hasFocus() && (event->button() & Qt::RightButton)) {      // switch to JT9 mode
       on_actionJT9_triggered();
       ui->jt65Button->clearFocus();
+  }
+  if(ui->pskButton->hasFocus() && (event->button() & Qt::RightButton)) {       // switch to CW mode
+      on_actionCW_triggered();
+      ui->pskButton->clearFocus();
   }
   if(ui->houndButton->hasFocus() && (event->button() & Qt::RightButton)) {     // toggle SuperFox mode
       keep_frequency = true;
@@ -11843,71 +13429,6 @@ void MainWindow::mousePressEvent(QMouseEvent *event)    // mouse press events
     }
     ui->cbCQonly->clearFocus();
     check_button_color();
-  }
-  // Toggle between FT8 and FT2 mode for the 8 selectable band hopping frequencies
-  if(ui->cbQRG1->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG1FT2) {
-      QRG1FT2 = false;
-    } else {
-      QRG1FT2 = true;
-    }
-    ui->cbQRG1->clearFocus();
-  }
-  if(ui->cbQRG2->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG2FT2) {
-      QRG2FT2 = false;
-    } else {
-      QRG2FT2 = true;
-    }
-    ui->cbQRG2->clearFocus();
-  }
-  if(ui->cbQRG3->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG3FT2) {
-      QRG3FT2 = false;
-    } else {
-      QRG3FT2 = true;
-    }
-    ui->cbQRG3->clearFocus();
-  }
-  if(ui->cbQRG4->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG4FT2) {
-      QRG4FT2 = false;
-    } else {
-      QRG4FT2 = true;
-    }
-    ui->cbQRG4->clearFocus();
-  }
-  if(ui->cbQRG5->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG5FT2) {
-      QRG5FT2 = false;
-    } else {
-      QRG5FT2 = true;
-    }
-    ui->cbQRG5->clearFocus();
-  }
-  if(ui->cbQRG6->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG6FT2) {
-      QRG6FT2 = false;
-    } else {
-      QRG6FT2 = true;
-    }
-    ui->cbQRG6->clearFocus();
-  }
-  if(ui->cbQRG7->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG7FT2) {
-      QRG7FT2 = false;
-    } else {
-      QRG7FT2 = true;
-    }
-    ui->cbQRG7->clearFocus();
-  }
-  if(ui->cbQRG8->hasFocus() && (event->button() & Qt::RightButton)) {
-    if (QRG8FT2) {
-      QRG8FT2 = false;
-    } else {
-      QRG8FT2 = true;
-    }
-    ui->cbQRG8->clearFocus();
   }
   // Search callsign on qrz.com, qrzcq.com or hamqth.com
   if(ui->lookupButton->hasFocus() && (event->button() & Qt::RightButton)) {   // search callsign on QRZ.com
@@ -12148,6 +13669,13 @@ void MainWindow::publishDxToQmap ()
   std::memcpy(qmapcom.dxgrid, gb.constData(),
               std::min<size_t>(gb.size(), sizeof(qmapcom.dxgrid) - 1));
   qmapcom.dxcall_seq += 1;
+  // the station's mode and our Tx period with it, so EME65 can work it too
+  qmapcom.dx_ext_seq = qmapcom.dxcall_seq;
+  qmapcom.dx_tx_first = ui->txFirstCheckBox->isChecked () ? 1 : 0;
+  const QByteArray mb = m_mode.toUtf8();
+  std::memset(qmapcom.dx_mode, 0, sizeof(qmapcom.dx_mode));
+  std::memcpy(qmapcom.dx_mode, mb.constData(),
+              std::min<size_t>(mb.size(), sizeof(qmapcom.dx_mode) - 1));
   std::memcpy(mem_qmap.data(), &qmapcom, sizeof(qmapcom));
   mem_qmap.unlock();
 }
@@ -12161,7 +13689,15 @@ void MainWindow::on_dxCallEntry_textChanged (QString const& call)
     return;
   }
   set_dateTimeQSO (-1);  // reset the QSO start time when DXCall changes
-  if (m_mode=="JTTY") m_jttyHisCallSnr = -10;  // the stale report belonged to the previous DX call
+  if (conversationalMode()) m_jttyHisCallSnr = -10;  // the stale report belonged to the previous DX call
+  // Another station: the reports belonged to the previous one. A JT65
+  // shorthand QSO (OOO, RO) never sets them, so the log took the last
+  // station's -19 / -19 (SM4GGC, 2026-11-28).
+  if (!m_hisCall.isEmpty () && !call.isEmpty ()
+      && Radio::base_callsign (call) != Radio::base_callsign (m_hisCall)) {
+    m_rptSent.clear ();
+    m_rptRcvd.clear ();
+  }
   m_hisCall = call;
   // DG2YCB 2026-05-12: mirror DX Call entry into WideGraph so the
   // matching waterfall label gets the bright-green active highlight.
@@ -12204,7 +13740,7 @@ void MainWindow::on_dxGridEntry_textChanged (QString const& grid)
     QString t;
     int nd=nDkm;
     if(m_config.miles()) nd=nDmiles;
-    if(m_mode=="MSK144") {
+    if(m_mode=="MSK144" or m_mode=="FSK441") {   // meteor scatter: hot spot A/B and elevation
       if(nHotABetter==0)t = t.asprintf("Az: %d   B: %d   El: %d   %d",nAz,nHotAz,nEl,nd);
       if(nHotABetter!=0)t = t.asprintf("Az: %d   A: %d   El: %d   %d",nAz,nHotAz,nEl,nd);
     } else {
@@ -12315,12 +13851,15 @@ void MainWindow::on_logQSOButton_clicked()                 //Log QSO button
       default: break;
     }
 
+  QString log_mode = m_mode;
+  if (m_mode == "PSK31" && !m_pskSubmode.isEmpty ()) log_mode = m_pskSubmode;
+
   if (m_config.logDialFrequency()) {
-    m_logDlg->initLogQSO (m_hisCall, grid, m_mode, m_rptSent, m_rptRcvd,
+    m_logDlg->initLogQSO (m_hisCall, grid, log_mode, m_rptSent, m_rptRcvd,
                           m_dateTimeQSOOn, dateTimeQSOOff, m_freqNominal,
                           m_noSuffix, m_xSent, m_xRcvd);
   } else {
-    m_logDlg->initLogQSO (m_hisCall, grid, m_mode, m_rptSent, m_rptRcvd,
+    m_logDlg->initLogQSO (m_hisCall, grid, log_mode, m_rptSent, m_rptRcvd,
                           m_dateTimeQSOOn, dateTimeQSOOff, m_freqNominal +
                           ui->TxFreqSpinBox->value(), m_noSuffix, m_xSent, m_xRcvd);
   }
@@ -12359,6 +13898,7 @@ void MainWindow::acceptQSO (QDateTime const& QSO_date_off, QString const& call, 
 {
   QString date = QSO_date_on.toString("yyyyMMdd");
   m_lastloggedcall=call; //ft8md
+  Q_EMIT qsoLoggedWith (call);   // View > Heard by: clear the bar
   if (!m_logBook.add (call, grid, m_config.bands()->find(dial_freq), mode, ADIF))
     {
       MessageBox::warning_message (this, tr ("Log file error"),
@@ -12369,6 +13909,10 @@ void MainWindow::acceptQSO (QDateTime const& QSO_date_off, QString const& call, 
                                , tx_power, comments, name, QSO_date_on, operator_call, my_call, my_grid
                                , exchange_sent, exchange_rcvd, propmode, satellite, satmode, freqRx);
   m_messageClient->logged_ADIF (ADIF);
+
+  // LogQSO button lights up when a QSO was logged
+  ui->logQSOButton->setStyleSheet("QPushButton {background-color: #00ffff; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
+  QTimer::singleShot (500, [=] {ui->logQSOButton->setStyleSheet("");});
 
   // Log to N1MM Logger
   if (m_config.broadcast_to_n1mm () && m_config.valid_n1mm_info ())
@@ -12403,13 +13947,11 @@ void MainWindow::acceptQSO (QDateTime const& QSO_date_off, QString const& call, 
 
   if(m_ActiveStationsWidget!=NULL) {
     if(m_mode=="Q65") {
-      m_score++;
-      m_EMEworked[call]=true;
       if(m_specOp==SpecOp::Q65_PILEUP) {
         rm_q3list_(const_cast<char *> (m_deCall.toLatin1().constData()), m_deCall.size());
         refreshPileupList();
       }
-      m_ActiveStationsWidget->setRate(m_score);
+      showQ65QsoCount();
     } else if (m_specOp==SpecOp::ARRL_DIGI) {
       QString band=m_config.bands()->find(dial_freq);
       activeWorked(call,band);
@@ -12769,6 +14311,9 @@ void MainWindow::on_actionFT8_triggered()
   QTimer::singleShot (50, [=] {
     if(m_specOp!=SpecOp::FOX) ui->TxFreqSpinBox->setValue(m_settings->value("TxFreq_old",1500).toInt());
     if(m_specOp==SpecOp::FOX && !m_config.superFox()) ui->TxFreqSpinBox->setValue(m_TxFreqFox);
+    // Restore Rx too (as in the original 2022 design); FOX and SuperFox Hound set their own frequencies.
+    if(m_specOp!=SpecOp::FOX && !(SpecOp::HOUND==m_specOp && m_config.superFox()))
+      ui->RxFreqSpinBox->setValue(m_settings->value("RxFreq_old",1500).toInt());
     if(SpecOp::HOUND == m_specOp && m_config.superFox()) {
       clearDX();
       ui->decodedTextBrowser->erase ();
@@ -13166,8 +14711,10 @@ void MainWindow::on_actionJT65_triggered()
     ui->cbAutoSeq->setChecked(false);
     ui->respondComboBox->setVisible(false);
   }
-  ui->TxFreqSpinBox->setValue(1270);
-  ui->RxFreqSpinBox->setValue(1270);
+  if (!keep_frequency) {
+    ui->TxFreqSpinBox->setValue(1270);
+    ui->RxFreqSpinBox->setValue(1270);
+  }
   statusChanged();
 }
 
@@ -13250,9 +14797,327 @@ void MainWindow::on_actionQ65_triggered()
   if (m_config.decode_at_52s() && m_config.auto_astro() && !ui->actionAstronomical_data->isChecked())
     ui->actionAstronomical_data->setChecked (true);
   ui->txFirstCheckBox->setEnabled(true);
+  if (!keep_frequency) {
+    ui->TxFreqSpinBox->setValue(1500);
+    ui->RxFreqSpinBox->setValue(1500);
+  }
+  statusChanged();
+}
+
+// FSK441: K1JT's WSJT 10 meteor-scatter mode, decoder from MSHV (lib/fsk441).
+// Fill itone with the FSK441 tones of a message: free text, three tones per
+// character; the fast Modulator repeats the pattern until the period ends.
+// The trailing blank (tones 0 3 3) is what lets the receiver find the
+// character phase, as in MSHV's generator. Returns the number of tones.
+int MainWindow::fsk441_tones (QString const& message)
+{
+  auto const text=message.trimmed ().left (fsk441::max_message_length);
+  auto const tones=fsk441::encode_tones (text.toStdString () + " ", fsk441::Mode::FSK441);
+  m_fsk441_nsym=0;
+  for (auto const tone : tones) {
+    if (m_fsk441_nsym >= MAX_NUM_SYMBOLS) break;
+    itone[m_fsk441_nsym++]=tone;
+  }
+  return m_fsk441_nsym;
+}
+
+// A fast mode like MSK144, but the pings decode in-process at the end of
+// each period and on mouse picks, and the QSO is run by hand with Tx1-Tx6.
+void MainWindow::on_actionFSK441_triggered()
+{
+  m_hsymStop=105;
+  if(SpecOp::EU_VHF < m_specOp) {
+// We are rejecting the requested mode change, so re-check the old mode
+    if("FT8"==m_mode) ui->actionFT8->setChecked(true);
+    if("JT4"==m_mode) ui->actionJT4->setChecked(true);
+    if("JT9"==m_mode) ui->actionJT9->setChecked(true);
+    if("JT65"==m_mode) ui->actionJT65->setChecked(true);
+    if("Q65"==m_mode) ui->actionQ65->setChecked(true);
+    if("MSK144"==m_mode) ui->actionMSK144->setChecked(true);
+    if("WSPR"==m_mode) ui->actionWSPR->setChecked(true);
+    if("Echo"==m_mode) ui->actionEcho->setChecked(true);
+    if("FreqCal"==m_mode) ui->actionFreqCal->setChecked(true);
+    if("FST4"==m_mode) ui->actionFST4->setChecked(true);
+    if("FST4W"==m_mode) ui->actionFST4W->setChecked(true);
+    ui->actionFSK441->setChecked(false);
+    MessageBox::warning_message (this, tr ("Improper mode"),
+       "FSK441 not available if Fox, Hound, Field Day, FT Roundup, WW Digi. or ARRL Digi contest is selected.");
+    return;
+  }
+  m_mode="FSK441";
+  if(m_specOp==SpecOp::HOUND) {
+    m_config.setSpecial_None();
+    m_specOp=m_config.special_op_id();
+  }
+  ui->actionFSK441->setChecked(true);
+  switch_mode (Modes::FSK441);
+  m_nsps=6;
+  m_FFTSize = 7 * 512;
+  if (m_tci_audio) Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+  else Q_EMIT FFTSize (m_FFTSize);
+  setup_status_bar (true);
+  m_toneSpacing=0.0;
+  WSPR_config(false);
+  VHF_features_enabled(true);
+  m_bFastMode=true;
+  m_bFast9=false;
+  ui->sbTR->values ({15, 30});
+  ui->sbTR->setValue (m_settings->value ("TRPeriod_FSK441", 30).toInt ());
+  m_TRperiod=ui->sbTR->value();
+  ui->txFirstCheckBox->setEnabled(true);
+  ui->sbFtol->values ({100, 200, 300, 400});
+  ui->sbFtol->setValue (m_settings->value ("Ftol_FSK441", 400).toInt());
+  m_bShMsgs=false;
+  ui->cbShMsgs->setChecked(false);
+  m_wideGraph->hide();
+  m_fastGraph->showNormal();
   ui->TxFreqSpinBox->setValue(1500);
   ui->RxFreqSpinBox->setValue(1500);
+  ui->RxFreqSpinBox->setMinimum(1300);
+  ui->RxFreqSpinBox->setMaximum(1700);
+  ui->RxFreqSpinBox->setSingleStep(10);
+  // behind the 28 characters of text: the width of the ping in ms and its
+  // report, as in WSJT 10 and MSHV (see fsk441_decode)
+  ui->lh_decodes_headings_label->setText("  UTC   dB    T   DF    " + tr ("Message").leftJustified (30) + "Width Rpt");
+  ui->rh_decodes_headings_label->setText("  UTC   dB    T   DF    " + tr ("Message"));
+  if (m_tci_audio && ui->bandComboBox->currentText()!="OOB")
+    Q_EMIT m_config.transceiver_period(m_TRperiod);
+  if (!m_tci_audio) {
+    m_modulator->setTRPeriod(m_TRperiod); // TODO - not thread safe
+    m_detector->setTRPeriod(m_TRperiod); // TODO - not thread safe
+  }
+  m_fastGraph->setTRPeriod(m_TRperiod);
+  ui->lh_decodes_title_label->setText(tr ("Band Activity"));
+  ui->rh_decodes_title_label->setText(tr ("Tx Messages"));
+  // the report is the two-digit MS code: ping length (2-5) and strength (6-9)
+  ui->rptSpinBox->setMinimum(26);
+  ui->rptSpinBox->setMaximum(59);
+  ui->rptSpinBox->setValue(26);
+  ui->rptSpinBox->setSingleStep(1);
+  //                       01234567890123456789012345678901234567
+  displayWidgets(nWidgets("10111111010000000001000100011000000000"));
+  fast_config(m_bFastMode);
   statusChanged();
+  ui->labDXped->setVisible(false);
+  check_button_color();
+}
+
+// Runs on a worker thread (watcher3 -> fast_decode_done). Lines use the
+// fast-mode layout, i6.6,i4,f5.1,i5,a4,a37: UTC, peak dB, ping start,
+// DF, then the text (28 characters) with the width of the ping in ms and
+// the MS report appended. The width of the first burst decides the report
+// to send, WSJT 10 and MSHV show it (SM4GGC).
+void MainWindow::fsk441_decode (short const * d2, int kdone, int nutc, bool pick, float t0, float t1, int ftol)
+{
+  auto const audio=fsk441::resample_12000_to_11025 (d2, kdone);
+  fsk441::Params params;
+  params.mode=fsk441::Mode::FSK441;
+  params.df_tolerance_hz=ftol;
+  params.min_sig_db=1;
+  params.pick=pick;
+  params.t0_s=t0;
+  params.t1_s=t1;
+  auto const decodes=fsk441::decode (audio.data (), int (audio.size ()), params);
+  int n=0;
+  for (auto const& d : decodes) {
+    if (n >= 99) break;
+    snprintf (m_msg[n], sizeof m_msg[n], "%06d%4d%5.1f%5d !   %-28.28s %5d %3d",
+              nutc, d.peak_db, d.t_start_s, d.df_hz, d.text.c_str (), d.width_ms, d.report);
+    ++n;
+  }
+  m_msg[n][0]=0;
+}
+
+// PI4: the beacon mode of OZ2M's Next Generation Beacons (PI4 frame
+// 0-24.33 s, CW ID from 25 s, carrier to 59.5 s of every minute), decoder
+// ported from MSHV to lib/pi4. RX only: Enable Tx is refused. The fast 12 kHz
+// engine still runs underneath for the 30 s capture/decode, but the normal
+// wide graph is the PI4 display (dataSink() falls through to symspec_, see
+// there). The Rx spin box IS the lowest tone of the signal (MSHV anchor
+// tx_nfqsopi4 = 682.8 Hz), WS convention like FT8: goal post, guard rails and
+// decode Freq column all show that tone, and the value passes to the decoder
+// unchanged; Ftol is the +/- search window around it.
+// TR period is 30 s and not selectable: the fast capture engine (hspec_,
+// dec_data.d2, FastGraph) is built for captures up to 30 s. Only the period
+// that starts on the full minute is decoded, with the last 2 s of the
+// previous period in front, as MSHV does (see decode()).
+void MainWindow::on_actionPI4_triggered()
+{
+  m_hsymStop=105;
+  if(SpecOp::EU_VHF < m_specOp) {
+// We are rejecting the requested mode change, so re-check the old mode
+    if("FT8"==m_mode) ui->actionFT8->setChecked(true);
+    if("JT4"==m_mode) ui->actionJT4->setChecked(true);
+    if("JT9"==m_mode) ui->actionJT9->setChecked(true);
+    if("JT65"==m_mode) ui->actionJT65->setChecked(true);
+    if("Q65"==m_mode) ui->actionQ65->setChecked(true);
+    if("MSK144"==m_mode) ui->actionMSK144->setChecked(true);
+    if("WSPR"==m_mode) ui->actionWSPR->setChecked(true);
+    if("Echo"==m_mode) ui->actionEcho->setChecked(true);
+    if("FreqCal"==m_mode) ui->actionFreqCal->setChecked(true);
+    if("FST4"==m_mode) ui->actionFST4->setChecked(true);
+    if("FST4W"==m_mode) ui->actionFST4W->setChecked(true);
+    ui->actionPI4->setChecked(false);
+    MessageBox::warning_message (this, tr ("Improper mode"),
+       "PI4 not available if Fox, Hound, Field Day, FT Roundup, WW Digi. or ARRL Digi contest is selected.");
+    return;
+  }
+  clearDX();                      // clear dxCallEntry
+  ui->dxGridEntry->clear ();      // clear dxGridEntry
+  ui->tx5->setCurrentText("");    // clear tx5
+  m_mode="PI4";
+  if (m_auto) auto_tx_mode (false); // PI4 is receive only
+  if(m_specOp==SpecOp::HOUND) {
+    m_config.setSpecial_None();
+    m_specOp=m_config.special_op_id();
+  }
+  ui->actionPI4->setChecked(true);
+  switch_mode (Modes::PI4);
+  m_pi4_pool.setMaxThreadCount(1);    // the ported decoder keeps per-thread
+                                      // averaging/FFT state; pin it to one thread
+  m_pi4_pool.setExpiryTimeout(-1);    // and keep that thread: QThreadPool ends an
+                                      // idle thread after 30 s, which would destroy
+                                      // the thread_local decoder and its averaging
+  m_nsps=6;
+  m_FFTSize = 7 * 512;
+  if (m_tci_audio) Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+  else Q_EMIT FFTSize (m_FFTSize);
+  setup_status_bar (false);
+  m_toneSpacing=0.0;
+  WSPR_config(false);
+  ui->rh_decodes_widget->setVisible(false);   // beacon mode like WSPR/FST4W; disable this line for AL and widescreen
+  VHF_features_enabled(false);
+  m_bFastMode=true;
+  m_bFast9=false;
+  ui->sbTR->values ({30});                                  // fast engine + decoder cap at 30 s; a slot repeats per minute, so 60 gains nothing
+  ui->sbTR->setValue (30);
+  m_TRperiod=ui->sbTR->value();
+  ui->txFirstCheckBox->setEnabled(false);
+  // Ftol feeds the decoder's ntol: the sync search window is
+  // Rx (lowest tone) +/- ntol audio Hz. The Rx spin box shows the lowest
+  // tone like FT8 shows the signal's lower edge (was: MSHV centre box 1008).
+  // The small steps are for fine-tuning on a beacon already in the waterfall
+  // (DG2YCB 2026-11-21).
+  ui->sbFtol->values ({5, 10, 20, 50, 100, 150, 200, 250, 300, 350, 400});
+  // PI4 is RX-only, so the Tol display should sit inside the signal: 350+350
+  // Hz matches the 703 Hz tone span (DG2YCB 2026-11-21)
+  ui->sbFtol->setValue (m_settings->value ("Ftol_PI4", 350).toInt());
+  m_bShMsgs=false;
+  ui->cbShMsgs->setChecked(false);
+  // PI4 shows the normal wide graph: fastSink still decodes the 30 s
+  // periods, but dataSink() falls through and feeds the wide waterfall
+  // (one row per fastSink block, 0.299 s). setPeriod sizes the scroll history.
+  m_wideGraph->setPeriod (m_TRperiod,m_nsps);
+  m_wideGraph->showNormal();
+  m_fastGraph->hide();
+  ui->TxFreqSpinBox->setValue(682);   // MSHV default anchor tx_nfqsopi4 = 682.8,
+  ui->RxFreqSpinBox->setMinimum(500); // (range first, so a restored value clamps)
+  ui->RxFreqSpinBox->setMaximum(1500);
+  ui->RxFreqSpinBox->setSingleStep(1);   // like the other modes: 1 Hz steps
+  // Rx remembers its last PI4 frequency (like FST4W_RxFreq): a monitored
+  // beacon should not need re-tuning at every mode switch (DG2YCB 2026-11-21).
+  ui->RxFreqSpinBox->setValue (m_settings->value ("PI4_RxFreq", 682).toInt());
+  // Hand the plotter its mode and positions (every other mode handler does
+  // this too): without setMode the plotter still drew the RED Tx goal post
+  // and bars of the mode we switched away from, because CPlotter::m_mode
+  // never became "PI4" -- and the PI4 branches in DrawOverlay never fired.
+  // PI4 being RX-only, its branches draw green only. (DG2YCB 2026-11-21)
+  m_wideGraph->setMode (m_mode);
+  m_wideGraph->setTol (ui->sbFtol->value ());
+  m_wideGraph->setRxFreq (ui->RxFreqSpinBox->value ());
+  m_wideGraph->setTxFreq (ui->TxFreqSpinBox->value ());
+  // behind the "PI4" at column 19: the 8-char base-38 text, then measured
+  // width in Hz, sync marker and sync strength (see pi4_decode)
+  ui->lh_decodes_headings_label->setText("  UTC   dB   DT Freq     " + tr ("Message").leftJustified (30) + "  Width  Sync");
+  ui->rh_decodes_headings_label->setText("  UTC   dB   DT Freq     " + tr ("Message"));
+  if (m_tci_audio && ui->bandComboBox->currentText()!="OOB")
+    Q_EMIT m_config.transceiver_period(m_TRperiod);
+  if (!m_tci_audio) {
+    m_modulator->setTRPeriod(m_TRperiod); // TODO - not thread safe
+    m_detector->setTRPeriod(m_TRperiod); // TODO - not thread safe
+  }
+  m_fastGraph->setTRPeriod(m_TRperiod);
+  ui->lh_decodes_title_label->setText(tr ("Band Activity"));
+  ui->rh_decodes_title_label->setText(tr ("Rx Frequency"));
+  ui->band_hopping_group_box->setChecked(false);
+  ui->band_hopping_group_box->setVisible(false);
+  //                       01234567890123456789012345678901234567
+  displayWidgets(nWidgets("001101000000000000110001000000000000000"));
+  fast_config(m_bFastMode);
+  statusChanged();
+  ui->labDXped->setVisible(false);
+  check_button_color();
+}
+
+// Runs on the single worker thread of m_pi4_pool (watcher3 ->
+// fast_decode_done). d2 holds the raw int16 capture at 12 kHz; live it
+// starts 2 s before the minute, disk it is the [slot - 3 s, +33 s] window
+// assembled in decode() (see there); the ported MSHV decoder wants
+// WAV-scaled doubles (/32768), which is what pi4_test's readWav() does too. A
+// thread_local Pi4Decoder keeps MSHV's avgpi4 averaging history across
+// periods, exactly like one long-lived DecoderMs; Clear Avg resets it.
+// skip: the :30 period (CW ID and carrier only) is not decoded.
+// Lines use the fast-mode layout, i6.6,i4,f5.1,i5,a4,a28,... : UTC, SNR,
+// DT (relative to the full minute), absolute probe frequency, then the
+// 8-char base-38 text with the [Avg]/[Nor] flag appended, the measured width
+// in Hz, the sync marker (*, #, $, **) and the sync strength.
+void MainWindow::pi4_decode (short const * d2, int npts, int nutc, int ftol, int nfqso, bool skip,
+                             int pad, float dtCorr, int * nmsg)
+{
+  static thread_local pi4::Pi4Decoder dec;
+  static thread_local std::vector<double> dd;
+  int n=nmsg ? *nmsg : 0;                // nmsg: append to the lines of earlier frames
+  m_msg[n][0]=0;
+  if (m_pi4_clearAvg.fetchAndStoreOrdered (0)) dec.reset ();
+  if (skip or npts <= 0) return;
+  dd.resize (npts);
+  for (int i=0; i<npts; i++) dd[i]=d2[i]/32768.0;
+  // MSHV keys its averaging to the minute (HHMM). The Rx spin box IS the
+  // lowest tone (tx_nfqsopi4 anchor), WS convention like FT8: left guard
+  // rail / goal post / decode Freq column all show that tone (DG2YCB).
+  // But syncpi4() searches candidate LOWEST tones inside
+  // [passed - 3*mode4*df +/- (ntol - mode4/2*df)]  (df = 0.5*12000/2048
+  // = 2.93 Hz decoder bins): the loop bins carry the -3*mode4 shift and
+  // mode4/2 bins are clipped at each end. Passing (box, Tol) raw centres
+  // the search 25.9 Hz above the lowest tone with half-width Tol-58.6 --
+  // so Tol <= 59 left an EMPTY loop and Tol < ~90 missed the signal
+  // entirely (verified 2026-11-21 with pi4_tol_probe on synthesized
+  // beacons: raw failed below Tol 100, compensated decoded down to 5).
+  // Compensate here so the GUI pair (Rx = lowest tone, Tol = +/- allowed
+  // lowest-tone deviation) is exactly what the decoder searches for:
+  constexpr double df_pi4 = 0.5*12000.0/2048.0;
+  int const ntol = ftol + (int)(20.0*df_pi4 + 0.5);              // Tol + 59
+  double const nf_anchor = nfqso + 40.0*(3.0*df_pi4 - 8.142857); // box + 25.85
+  auto const real=[] (pi4::DecodeResult const& d) {
+    return d.sync != "$" and !d.message.empty() and d.message != "?";
+  };
+  auto decodes=dec.decodePi4 (dd.data (), npts, nutc/100, 1, ntol, 40,
+                              nf_anchor);
+  // A file that already starts 3 s before the slot (pi4_file slices, files
+  // cut with MSHV's pre-roll) has its frame too late behind the zeros:
+  // decode it once more without them. The averaging takes one entry per
+  // minute and frequency, so this adds no second entry.
+  if (pad > 0 and npts - pad >= 25*12000 and std::none_of (decodes.begin (), decodes.end (), real))
+    decodes=dec.decodePi4 (dd.data () + pad, npts - pad, nutc/100, 1, ntol, 40,
+                           nf_anchor);
+  for (auto const& d : decodes) {
+    if (n >= 99) break;
+    // MSHV prints diagnostics too: '$' = sync below threshold, empty or '?'
+    // = sync passed but Fano failed. The WS decode window shows only real
+    // decodes (DG2YCB, 2026-11-18).
+    if (!real (d)) continue;
+    std::string slot=d.message;
+    // No [Nor]/[Avg] flag text (PI-RX convention): an averaged decode is
+    // already recognizable by its ** sync marker. The %-28.28s field width
+    // keeps the Width/Sync columns at their header position in both cases.
+    if (slot.empty ()) slot="*no msg*";
+    snprintf (m_msg[n], sizeof m_msg[n], "%06d%4d%5.1f%5d PI4 %-28.28s %6.1f %-2s %3d",
+              nutc, d.snr, d.dt + dtCorr, d.freq, slot.c_str (), d.width,
+              d.sync.c_str (), d.nsync);
+    ++n;
+  }
+  m_msg[n][0]=0;
+  if (nmsg) *nmsg=n;
 }
 
 void MainWindow::on_actionMSK144_triggered()
@@ -13490,17 +15355,24 @@ void MainWindow::switch_mode (Mode mode)
     if (!keepTx5) ui->tx5->setCurrentText("");  // clear tx5
   }
   msk144qsy = false;     // MSK144 QSY
+  if (last_mode == "FST4W" && m_mode != "FST4W") {
+    // Put back this mode's Rx marker: FST4W had its own Rx center on the
+    // Wide Graph (WSJT-X 3.3.0-beta11 5069ae81f)
+    m_wideGraph->setRxFreq (conversationalMode () ? ui->RxFreqSpinBox_2->value ()
+                                                  : ui->RxFreqSpinBox->value ());
+  }
   if (last_mode != m_mode) {
     no_a7_decodes = true;  // Don't allow a7 decodes during the first period because they can be leftovers from the previous mode
     QTimer::singleShot ((int(1500.0*m_TRperiod)), [=] {no_a7_decodes = false;});
+    if (m_wideGraph) m_wideGraph->setDecodeLabelsSuspended(false);  // new mode: "Max 10 decodes" guard rearms
   }
   if (m_mode != "Q65" && m_specOp==SpecOp::Q65_PILEUP) {
       m_config.setSpecial_None();
       m_specOp=m_config.special_op_id();
-      ui->tx1->setEnabled(true);
-      ui->txb1->setEnabled(true);
    }
+  apply_tx1_state();   // re-derive tx1/txb1 state after the mode change (also fixes Q65_Pileup -> normal Q65)
   m_fastGraph->setMode(m_mode);
+  Detector::setContinuousPeriods (conversationalMode ());   // the audio runs on across the period boundary
   m_config.frequencies ()->filter (m_config.region (), mode, true); // filter on current time
   auto const& row = m_config.frequencies ()->best_working_frequency (m_freqNominal);
   if (!keep_frequency) {
@@ -13532,12 +15404,13 @@ void MainWindow::switch_mode (Mode mode)
   }
   QTimer::singleShot (500, [=] {
     if (!(m_mode=="Echo" or ((m_mode=="Q65" or m_mode=="JT65") && m_config.decode_at_52s()))
+        && !m_cwRadioActive   // "Own Echo (CW with radio)" needs the window
         && ui->actionAstronomical_data->isChecked () && m_config.auto_astro()) ui->actionAstronomical_data->setChecked (false);
   });
   check_band_limits();
   check_button_color();
   last_mode = m_mode;
-  bool const jtty = m_mode=="JTTY";
+  bool const jtty = conversationalMode();
   ui->autoButton->setEnabled(!jtty);
   ui->autoButton->setVisible(!jtty);
   // F1-F8 send the JTTY macros, so these menu shortcuts must not take the keys
@@ -13550,7 +15423,7 @@ void MainWindow::WSPR_config(bool b)
   ui->rh_decodes_widget->setVisible(!b);     // UR disable for AL + widescreen version
   ui->controls_stack_widget->setCurrentIndex (b && m_mode != "Echo" ? 2 : 0);
   if(m_mode=="Echo") ui->controls_stack_widget->setCurrentIndex(3);
-  if(m_mode=="JTTY") ui->controls_stack_widget->setCurrentIndex(1);
+  if(conversationalMode()) ui->controls_stack_widget->setCurrentIndex(1);
   ui->QSO_controls_widget->setVisible (!b);
   ui->DX_controls_widget->setVisible (!b or (m_mode=="Echo"));
   ui->WSPR_controls_widget->setVisible (b);
@@ -13585,7 +15458,9 @@ void MainWindow::fast_config(bool b)
   m_bFastMode=b;
   ui->TxFreqSpinBox->setEnabled(!b);
   ui->sbTR->setVisible(b);
-  if(b and (m_bFast9 or m_mode=="MSK144")) {
+  if(b and (m_bFast9 or m_mode=="MSK144" or m_mode=="FSK441")) {
+    // PI4 deliberately NOT in this list: it runs the fast engine for the
+    // 30 s decode but shows the normal wide graph (DG2YCB 2026-11-21).
     m_wideGraph->hide();
     m_fastGraph->showNormal();
   } else {
@@ -13619,7 +15494,10 @@ void MainWindow::on_TxFreqSpinBox_valueChanged(int n)
       ui->TxFreqSpinBox->setStyleSheet("");
     }
   }
+  // Keyboard modes (JTTY/RTTY/PSK31/CW) and Q65/JT65 force their own audio frequencies and must not
+  // overwrite the TxFreq_old memory, so the FT modes can restore the operator's values on return.
   if (m_mode != "MSK144" && m_mode != "FST4W" && m_mode != "WSPR" && m_mode != "Echo" && m_mode != "FreqCal"
+      && !conversationalMode() && m_mode != "Q65" && m_mode != "JT65"
       && m_specOp!=SpecOp::FOX) {
       QTimer::singleShot (200, [=] {m_settings->setValue("TxFreq_old",ui->TxFreqSpinBox->value());});
   }
@@ -13642,13 +15520,19 @@ void MainWindow::on_RxFreqSpinBox_valueChanged(int n)
       return;
     }
   }
-  m_wideGraph->setRxFreq(n);
+  if (m_mode != "FST4W") m_wideGraph->setRxFreq(n);  // FST4W shows its own Rx center
   if (m_mode == "FreqCal") {
     setRig ();
   }
+  // Same exclusion law as TxFreq_old above: keyboard modes + Q65/JT65 force their own audio frequencies.
   if (m_mode != "MSK144" && m_mode != "FST4W" && m_mode != "WSPR" && m_mode != "Echo" && m_mode != "FreqCal"
+      && m_mode != "PI4"
+      && !conversationalMode() && m_mode != "Q65" && m_mode != "JT65"
       && !(SpecOp::HOUND == m_specOp && m_config.superFox())) {
       QTimer::singleShot (200, [=] {m_settings->setValue("RxFreq_old",ui->RxFreqSpinBox->value());});
+  }
+  if (m_mode == "PI4") {   // beacon-monitor memory, like FST4W_RxFreq (DG2YCB)
+      QTimer::singleShot (200, [=] {m_settings->setValue("PI4_RxFreq",ui->RxFreqSpinBox->value());});
   }
   statusUpdate ();
 }
@@ -13699,6 +15583,7 @@ void MainWindow::on_actionRXfHigh_triggered() { m_nFT8RXfSens=3; ui->actionRXfHi
 
 void MainWindow::on_actionClaimQmapClicks_toggled(bool checked)
 {
+  if (!mem_qmap_meta.isAttached()) return;   // not connected to WS-MAP/EME65
   QmapMetaLayout meta;
   mem_qmap_meta.lock();
   std::memcpy(&meta, static_cast<char*>(mem_qmap_meta.data()), sizeof(meta));
@@ -13725,52 +15610,418 @@ void MainWindow::on_actionClaimQmapClicks_toggled(bool checked)
   mem_qmap_meta.unlock();
 }
 
+// Decode menu: the WS -> WS double-click relay (see WsRelayClick). Made here,
+// not in mainwindow.ui, so the .ui variants need no change.
+void MainWindow::setupWsRelayActions()
+{
+  if (m_actionWsRelaySend) return;
+  // Menu entries from mainwindow.ui (Decode menu, after the QMAP items).
+  m_actionWsRelaySend = ui->actionWsRelaySend;
+  m_actionWsRelayAccept = ui->actionWsRelayAccept;
+  m_actionTxLink = ui->actionTxLink;
+  auto const toggled = [this] (bool) {
+    bool const any = m_actionWsRelaySend->isChecked () || m_actionWsRelayAccept->isChecked ();
+    if (any) attachWsRelay ();
+    else if (mem_ws_relay.isAttached ()) mem_ws_relay.detach ();
+  };
+  connect (m_actionWsRelaySend, &QAction::toggled, this, toggled);
+  connect (m_actionWsRelayAccept, &QAction::toggled, this, toggled);
+  connect (m_actionTxLink, &QAction::toggled, this, &MainWindow::setTxLink);
+  m_actionDialLinkSend = ui->actionDialLinkSend;
+  m_actionDialLinkFollow = ui->actionDialLinkFollow;
+  // A WS either sends its dial or follows another one, never both: two
+  // instances could chase each other.
+  connect (m_actionDialLinkSend, &QAction::toggled, this, [this] (bool on) {
+      if (on) m_actionDialLinkFollow->setChecked (false);
+      setDialLink ();
+    });
+  connect (m_actionDialLinkFollow, &QAction::toggled, this, [this] (bool on) {
+      if (on) m_actionDialLinkSend->setChecked (false);
+      setDialLink ();
+    });
+  // Only the operator's tick asks which instance to follow (not the restore).
+  connect (m_actionDialLinkFollow, &QAction::triggered, this, [this] (bool on) {
+      if (on) pickDialFollow ();
+    });
+}
+
+// Decode > One Tx at a time with other WS instances. See Network/WsTxLink.hpp.
+void MainWindow::setTxLink (bool on)
+{
+  if (!on)
+    {
+      delete m_txLink;            // says RX first if it was keyed
+      m_txLink = nullptr;
+      return;
+    }
+  if (m_txLink) return;
+  m_txLink = new WsTxLink {QCoreApplication::applicationName (), this};
+  m_txLink->onPeerArmed = [this] (QString const& who) {
+      if (!m_auto) return;
+      auto_tx_mode (false);
+      QString name {who};
+      name.replace ("_-_", " - ");
+      showStatusMessage (tr ("Enable Tx turned off: Tx enabled in %1").arg (name));
+    };
+  if (!m_txLink->start ())
+    {
+      showStatusMessage (tr ("One Tx at a time: UDP port 52737 not available"));
+      delete m_txLink;
+      m_txLink = nullptr;
+      return;
+    }
+  if (m_transmitting) m_txLink->setLocalTx (true);
+}
+
+// Decode > Send my dial to other WS instances / Follow the dial of another
+// WS instance (V follows H, N1AV 2026-12-28). See Network/WsDialLink.hpp.
+void MainWindow::setDialLink ()
+{
+  bool const send = m_actionDialLinkSend && m_actionDialLinkSend->isChecked ();
+  bool const follow = m_actionDialLinkFollow && m_actionDialLinkFollow->isChecked ();
+  if (!send && !follow)
+    {
+      delete m_dialLink;
+      m_dialLink = nullptr;
+      return;
+    }
+  if (!m_dialLink)
+    {
+      m_dialLink = new WsDialLink {QCoreApplication::applicationName (), this};
+      m_dialLink->onDial = [this] (QString const& who, quint64 hz) {followDial (who, hz);};
+      if (!m_dialLink->start ())
+        {
+          showStatusMessage (tr ("Dial link: UDP port 52738 not available"));
+          delete m_dialLink;
+          m_dialLink = nullptr;
+          return;
+        }
+    }
+  m_dialFollowOtherBand = false;
+  m_dialFollowLastHz = 0;
+  m_dialLink->setSending (send);
+  if (send && m_rigState.online () && !m_rigState.ptt () && !m_transmitting
+      && m_rigState.frequency () > 1000000 && m_rigState.frequency () <= kMaxDialHz)
+    m_dialLink->setDial (m_rigState.frequency ());
+}
+
+// The operator ticked "Follow the dial of another WS instance": listen for
+// the senders a moment (they repeat every 2 s), then ask which one.
+void MainWindow::pickDialFollow ()
+{
+  if (!m_dialLink) return;
+  showStatusMessage (tr ("Looking for WS instances that send their dial..."));
+  {
+    QEventLoop wait;
+    QTimer::singleShot (2500, &wait, &QEventLoop::quit);
+    wait.exec (QEventLoop::ExcludeUserInputEvents);
+  }
+  if (!m_dialLink || !m_actionDialLinkFollow->isChecked ()) return;
+  auto const show = [] (QString n) {return n.replace ("_-_", " - ").replace ('_', ' ');};
+  QStringList names;
+  for (auto const& n : m_dialLink->senders ()) names << show (n);
+  QString const own = show (m_dialLink->name ());
+  names.removeAll (own);
+  QString const last = show (m_dialFollowName);
+  if (!last.isEmpty () && !names.contains (last)) names << last;
+  if (names.isEmpty ())
+    {
+      MessageBox::information_message (this, tr ("No WS instance sends its dial. Tick Decode > "
+                                                 "\"Send my dial to other WS instances\" in the "
+                                                 "instance to follow (the H one), then try again."));
+      m_actionDialLinkFollow->setChecked (false);
+      return;
+    }
+  bool ok = false;
+  int const cur = qMax (0, names.indexOf (last));
+  QString const pick = QInputDialog::getItem (this, tr ("Follow the dial of"),
+                                              tr ("WS instance to follow:"), names, cur, false, &ok);
+  if (!ok || pick.isEmpty ())
+    {
+      m_actionDialLinkFollow->setChecked (false);
+      return;
+    }
+  m_dialFollowName = pick;
+  m_dialFollowName.replace (' ', '_');
+  m_dialFollowOtherBand = false;
+  m_dialFollowLastHz = 0;
+  showStatusMessage (tr ("Following the dial of %1").arg (pick));
+}
+
+void MainWindow::followDial (QString const& who, quint64 hz)
+{
+  if (!m_actionDialLinkFollow || !m_actionDialLinkFollow->isChecked ()) return;
+  if (who != m_dialFollowName) return;
+  if (m_transmitting || m_rigState.ptt () || !m_rigState.online ()) return;
+  if (hz <= 1000000 || hz > kMaxDialHz) return;
+  // Same band only: the other WS changing band must not pull this receiver
+  // onto another band (transverter, antenna).
+  QString const theirs = m_config.bands ()->find (hz);
+  QString const ours = m_config.bands ()->find (m_rigState.frequency ());
+  if (theirs != ours || theirs.isEmpty () || theirs == "OOB")
+    {
+      if (!m_dialFollowOtherBand)
+        {
+          QString name {who};
+          showStatusMessage (tr ("Not following %1: it is on %2, this WS on %3")
+                             .arg (name.replace ("_-_", " - ")).arg (theirs).arg (ours));
+        }
+      m_dialFollowOtherBand = true;
+      return;
+    }
+  m_dialFollowOtherBand = false;
+  // The sender repeats its dial every 2 s: act on a change only, so a rig
+  // that rounds the dial is not commanded again and again.
+  if (hz == m_dialFollowLastHz) return;
+  m_dialFollowLastHz = hz;
+  if (m_rigState.frequency () == hz) return;
+  // setRig adds this WS's own Doppler correction back (zero with Doppler
+  // tracking off, as it should be in the follower), so the rig lands on hz.
+  qint64 const target = static_cast<qint64> (hz) - m_astroCorrection.rx;
+  if (target <= 1000000) return;
+  setRig (static_cast<Frequency> (target));
+}
+
+bool MainWindow::attachWsRelay()
+{
+  if (mem_ws_relay.isAttached ()) return true;
+  int const size = 1024;
+  bool created = false;
+  if (!mem_ws_relay.attach ()) {
+    created = mem_ws_relay.create (size);
+    if (!created && !mem_ws_relay.attach ()) return false;   // lost a create race: attach
+  }
+  mem_ws_relay.lock ();
+  if (created) std::memset (mem_ws_relay.data (), 0, size);
+  WsRelayClick cur;
+  std::memcpy (&cur, mem_ws_relay.data (), sizeof cur);
+  // Start at the click already there: an old one is not a new one.
+  s_lastWsRelaySeq = (cur.magic == kWsRelayMagic) ? cur.seq : 0;
+  mem_ws_relay.unlock ();
+  return true;
+}
+
+void MainWindow::sendWsRelayClick(QString const& line, Qt::KeyboardModifiers modifiers)
+{
+  if (!m_actionWsRelaySend || !m_actionWsRelaySend->isChecked ()) return;
+  if (conversationalMode () || line.trimmed ().isEmpty ()) return;
+  if (!attachWsRelay ()) return;
+  WsRelayClick c;
+  std::memset (&c, 0, sizeof c);
+  c.magic = kWsRelayMagic;
+  QByteArray const who = QCoreApplication::applicationName ().toUtf8 ().left (sizeof c.sender - 1);
+  std::memcpy (c.sender, who.constData (), who.size ());
+  QByteArray const mode = m_mode.toUtf8 ().left (sizeof c.mode - 1);
+  std::memcpy (c.mode, mode.constData (), mode.size ());
+  QByteArray const text = line.toUtf8 ().left (sizeof c.line - 1);
+  std::memcpy (c.line, text.constData (), text.size ());
+  c.dial_hz = static_cast<qint64> (m_freqNominal);
+  c.msk144_base_hz = static_cast<qint64> (m_msk144basefreq);
+  c.modifiers = (modifiers.testFlag (Qt::ControlModifier) ? 1 : 0)
+              | (modifiers.testFlag (Qt::AltModifier) ? 2 : 0)
+              | (modifiers.testFlag (Qt::ShiftModifier) ? 4 : 0);
+  c.text2 = m_decodedText2 ? 1 : 0;
+  mem_ws_relay.lock ();
+  WsRelayClick cur;
+  std::memcpy (&cur, mem_ws_relay.data (), sizeof cur);
+  c.seq = ((cur.magic == kWsRelayMagic) ? cur.seq : 0) + 1;
+  std::memcpy (mem_ws_relay.data (), &c, sizeof c);
+  mem_ws_relay.unlock ();
+  s_lastWsRelaySeq = c.seq;   // ours: not to be replayed here
+}
+
+void MainWindow::pollWsRelay()
+{
+  if (!m_actionWsRelayAccept || !m_actionWsRelayAccept->isChecked ()) return;
+  if (!attachWsRelay ()) return;
+  WsRelayClick c;
+  mem_ws_relay.lock ();
+  std::memcpy (&c, mem_ws_relay.data (), sizeof c);
+  mem_ws_relay.unlock ();
+  if (c.magic != kWsRelayMagic || c.seq == s_lastWsRelaySeq) return;
+  s_lastWsRelaySeq = c.seq;
+  c.sender[sizeof c.sender - 1] = 0;
+  c.mode[sizeof c.mode - 1] = 0;
+  c.line[sizeof c.line - 1] = 0;
+  QString const sender = QString::fromUtf8 (c.sender);
+  if (sender == QCoreApplication::applicationName ()) return;
+  QString const mode = QString::fromUtf8 (c.mode);
+  QString const line = QString::fromUtf8 (c.line);
+  if (conversationalMode () || mode != m_mode) {
+    statusBar ()->showMessage (tr ("Double-click from %1 not taken: it is in %2, this WS in %3")
+                               .arg (sender, mode, m_mode), 8000);
+    return;
+  }
+  if (c.dial_hz <= 0 || static_cast<Frequency> (c.dial_hz) > kMaxDialHz) return;
+  if (static_cast<Frequency> (c.dial_hz) != m_freqNominal) setRig (static_cast<Frequency> (c.dial_hz));
+  if (m_mode == "MSK144" && c.msk144_base_hz > 0) {
+    m_msk144basefreq = static_cast<Frequency> (c.msk144_base_hz);
+    msk144qsy = c.dial_hz != c.msk144_base_hz;
+  }
+  Qt::KeyboardModifiers mods;
+  if (c.modifiers & 1) mods |= Qt::ControlModifier;
+  if (c.modifiers & 2) mods |= Qt::AltModifier;
+  if (c.modifiers & 4) mods |= Qt::ShiftModifier;
+  bool const text2 = m_decodedText2;
+  m_decodedText2 = c.text2 != 0;
+  m_wsRelayLine = line;
+  doubleClickOnCall (mods);
+  m_wsRelayLine.clear ();
+  m_decodedText2 = text2;
+  statusBar ()->showMessage (tr ("Double-click from %1: %2").arg (sender, line.simplified ()), 8000);
+}
+
+// Decode > Connect WS with WS-MAP/EME65. Off, this instance holds none of the
+// segments shared with WS-MAP/EME65, so nothing passes either way: no dial for
+// WS-MAP to follow, no clicks, decodes, DX call, Tx flag or claim (DG2YCB: a
+// second, band-hopping instance on the same source dragged WS-MAP's receiver
+// from band to band).
+void MainWindow::attachQmap()
+{
+  int const memSize = 4096;
+  {
+    const QString key = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_qmap")
+                                                  : QString("mem_qmap_%1").arg(m_qmapSubscribeId);
+    mem_qmap.setKey(key);
+    std::fprintf(stderr, "[wsjtx] mem_qmap key: %s (QMAP source %d)\n",
+                 key.toUtf8().constData(), m_qmapSubscribeId);
+  }
+  // Two instances starting together: the other one may create it between our
+  // attach and create, so attach again. Without it data() is null (crash).
+  if(!mem_qmap.attach() && !mem_qmap.create(memSize)) mem_qmap.attach();
+  ipc_qmap = (int*)mem_qmap.data();
+  if (ipc_qmap) {
+  mem_qmap.lock();
+  // Start the click cursor at whatever click_seq the segment already holds,
+  // read BEFORE the memset below. Zeroing the segment does not retire an
+  // old click: a running QMAP re-pushes its own copy of the struct on its
+  // next period, sequence and click_start_qso included. A cursor of 0 would
+  // then see that restored sequence as a fresh click and act on it.
+  std::memcpy(&qmapcom, static_cast<char*>(mem_qmap.data()), sizeof(qmapcom));
+  m_lastQmapClickSeq = qmapcom.click_seq;
+  qmapClickActedBefore (qmapcom);     // and never act on it when it comes back
+  memset(ipc_qmap,0,memSize);         //Zero all of QMAP shared memory
+  mem_qmap.unlock();
+  }
+
+  // Item 4: attach/create the forward-decode segment MAP65 pushes its decode
+  // stream into. Start the read cursor at the current head so we don't replay
+  // whatever was already in the ring at launch.
+  {
+    const QString fkey = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_qmap_fwd")
+                                                  : QString("mem_qmap_fwd_%1").arg(m_qmapSubscribeId);
+    mem_qmap_fwd.setKey(fkey);
+    if (!mem_qmap_fwd.attach()) {
+      if (mem_qmap_fwd.create(sizeof(QmapFwd))) {
+        mem_qmap_fwd.lock(); memset(mem_qmap_fwd.data(), 0, sizeof(QmapFwd)); mem_qmap_fwd.unlock();
+      }
+    }
+    if (mem_qmap_fwd.isAttached()) {
+      ipc_fwd = (QmapFwd*)mem_qmap_fwd.data();
+      m_lastFwdSeq = ipc_fwd->write_seq;
+    }
+    std::fprintf(stderr, "[wsjtx] mem_qmap_fwd key: %s attached=%d\n",
+                 fkey.toUtf8().constData(), mem_qmap_fwd.isAttached());
+  }
+  {
+    const QString key = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_qmap_ft8")
+                                                 : QString("mem_qmap_ft8_%1").arg(m_qmapSubscribeId);
+    mem_qmap_ft8.setKey(key);
+    if (!mem_qmap_ft8.attach()) {
+      if (mem_qmap_ft8.create(sizeof(QmapFt8Fwd))) {
+        mem_qmap_ft8.lock(); memset(mem_qmap_ft8.data(), 0, sizeof(QmapFt8Fwd)); mem_qmap_ft8.unlock();
+      }
+    }
+    if (mem_qmap_ft8.isAttached()) {
+      ipc_ft8 = (QmapFt8Fwd*)mem_qmap_ft8.data();
+      m_lastFt8Seq = ipc_ft8->write_seq;
+    }
+    std::fprintf(stderr, "[wsjtx] mem_qmap_ft8 key: %s attached=%d\n",
+                 key.toUtf8().constData(), mem_qmap_ft8.isAttached());
+  }
+  {
+    const QString key = (m_qmapSubscribeId <= 1) ? QStringLiteral("mem_eme65_list")
+                                                 : QString("mem_eme65_list_%1").arg(m_qmapSubscribeId);
+    mem_eme65_list.setKey(key);
+    if (!mem_eme65_list.attach()) {
+      if (mem_eme65_list.create(sizeof(Eme65List))) {
+        mem_eme65_list.lock(); memset(mem_eme65_list.data(), 0, sizeof(Eme65List)); mem_eme65_list.unlock();
+      }
+    }
+    if (mem_eme65_list.isAttached()) {
+      ipc_eme = (Eme65List*)mem_eme65_list.data();
+      m_lastEmeSeq = ipc_eme->write_seq;
+    }
+    std::fprintf(stderr, "[wsjtx] mem_eme65_list key: %s attached=%d\n",
+                 key.toUtf8().constData(), mem_eme65_list.isAttached());
+  }
+
+  {
+    const int metaId = (m_qmapSubscribeId <= 1) ? 1 : m_qmapSubscribeId;
+    mem_qmap_meta.setKey(QString("mem_qmap_meta_%1").arg(metaId));
+    if (!mem_qmap_meta.attach()) {
+      if (mem_qmap_meta.create(sizeof(QmapMetaLayout))) {
+        mem_qmap_meta.lock();
+        memset(mem_qmap_meta.data(), 0, sizeof(QmapMetaLayout));
+        mem_qmap_meta.unlock();
+      }
+    }
+  }
+}
+
+void MainWindow::detachQmap()
+{
+  sourcePresence.withdraw ();
+  if (m_iHoldQmapClaim) ui->actionClaimQmapClicks->setChecked(false);   // hand the claim back first
+  mem_qmap.detach();
+  mem_qmap_fwd.detach();
+  mem_qmap_ft8.detach();
+  mem_eme65_list.detach();
+  mem_qmap_meta.detach();
+  ipc_qmap = nullptr;
+  ipc_fwd = nullptr;
+  ipc_ft8 = nullptr;
+  ipc_eme = nullptr;
+  m_qmapClaimOk = false;
+  if (!m_qmapConfigName.isEmpty()) {   // the title's [WS-MAP: ...] came from the meta segment
+    m_qmapConfigName.clear();
+    setWindowTitle (program_title ());
+  }
+}
+
 void MainWindow::switchQmapSource(int newId)
 {
-  if (newId < 0 || newId > 4) newId = 0;
+  if (newId < 1 || newId > 4) newId = 1;
   if (newId == m_qmapSubscribeId) return;
 
   m_qmapSubscribeId = newId;
-
-  int const memSize = 4096;
-  const QString key = (newId <= 1) ? QStringLiteral("mem_qmap")
-                                    : QString("mem_qmap_%1").arg(newId);
-  mem_qmap.detach();
-  mem_qmap.setKey(key);
-  if (!mem_qmap.attach()) mem_qmap.create(memSize);
-  ipc_qmap = (int*)mem_qmap.data();
-  mem_qmap.lock();
-  // Cursor from the new segment's own click_seq, read before the memset --
-  // see the startup attach for why 0 is wrong here.
-  std::memcpy(&qmapcom, static_cast<char*>(mem_qmap.data()), sizeof(qmapcom));
-  m_lastQmapClickSeq = qmapcom.click_seq;
-  memset(ipc_qmap, 0, memSize);
-  mem_qmap.unlock();
-  std::fprintf(stderr, "[wsjtx] mem_qmap key: %s (QMAP source %d, live switch)\n",
-               key.toUtf8().constData(), newId);
-
-  const int metaId = (newId <= 1) ? 1 : newId;
-  mem_qmap_meta.detach();
-  mem_qmap_meta.setKey(QString("mem_qmap_meta_%1").arg(metaId));
-  if (!mem_qmap_meta.attach()) {
-    if (mem_qmap_meta.create(sizeof(QmapMetaLayout))) {
-      mem_qmap_meta.lock();
-      memset(mem_qmap_meta.data(), 0, sizeof(QmapMetaLayout));
-      mem_qmap_meta.unlock();
-    }
-  }
-  m_qmapConfigName.clear();  // force window-title refresh from the new segment's config_name
-
-  if (m_iHoldQmapClaim) {
-    m_iHoldQmapClaim = false;
-    ui->actionClaimQmapClicks->blockSignals(true);
-    ui->actionClaimQmapClicks->setChecked(false);
-    ui->actionClaimQmapClicks->blockSignals(false);
-  }
-  m_qmapClaimOk = false;
+  if (!m_qmapConnected) return;   // the new source applies when connected again
+  detachQmap();
+  attachQmap();
 }
 
-void MainWindow::on_actionQmapSourceAuto_triggered() { switchQmapSource(0); }
+// Decode > WS-MAP/EME65 source: what runs on each Instance ID right now, and
+// which other WS is connected to it.
+void MainWindow::listQmapSources()
+{
+  QAction * const acts[] = {ui->actionQmapSource1, ui->actionQmapSource2,
+                            ui->actionQmapSource3, ui->actionQmapSource4};
+  for (int id = 1; id <= 4; ++id) {
+    QStringList sources, users;
+    for (auto const& e : source_presence::running (id)) {
+      QString const name = QString::fromUtf8 (e.name);
+      if (e.kind == source_presence::Ws) users << name;
+      else if (e.flags & source_presence::SendsNothing)
+        sources << QString {"%1 (%2)"}.arg (name, tr ("\"Send data to WS\" is off"));
+      else sources << name;
+    }
+    QString text = QString::number (id) + "   "
+      + (sources.isEmpty () ? tr ("not running") : sources.join (" + "));
+    if (!users.isEmpty ()) text += "   [" + tr ("in use by %1").arg (users.join (", ")) + "]";
+    acts[id - 1]->setText (text.replace ('&', "&&"));
+  }
+}
+
 void MainWindow::on_actionQmapSource1_triggered()    { switchQmapSource(1); }
 void MainWindow::on_actionQmapSource2_triggered()    { switchQmapSource(2); }
 void MainWindow::on_actionQmapSource3_triggered()    { switchQmapSource(3); }
@@ -13893,7 +16144,7 @@ void MainWindow::on_reset_cabrillo_log_action_triggered ()
       m_score=0;
       if (m_ActiveStationsWidget) {
         m_ActiveStationsWidget->setScore(0);
-        if(m_mode=="Q65") m_ActiveStationsWidget->setRate(0);
+        showQ65QsoCount();             // from the ADIF log, which keeps its records
       }
     }
 }
@@ -13904,6 +16155,32 @@ void MainWindow::on_actionExport_Cabrillo_log_triggered()
     {
       MessageBox::information_message (this, tr ("Cabrillo Log saved"));
     }
+}
+
+// A Cabrillo log for the ARRL EME contest from the ADIF log, on the
+// dialog's own contest days. Active Stations' "on days" are only the first
+// suggestion; after that the two are kept apart, so log work never changes
+// what is used while operating. (G3WDG, WSJT-X 3.3.0-beta8)
+void MainWindow::exportEmeCabrillo()
+{
+  QSet<QDate> days;
+  if (m_ActiveStationsWidget)
+    {
+      days = m_ActiveStationsWidget->chosenDays ();
+    }
+  else
+    {
+      SettingsGroup group {m_settings, "ActiveStations"};
+      for (auto const& text : m_settings->value ("WantedDayList").toStringList ())
+        {
+          auto const day = QDate::fromString (text, Qt::ISODate);
+          if (day.isValid ()) days.insert (day);
+        }
+    }
+  auto const adif = m_config.my_log ();
+  EmeCabrilloDialog dialog {m_settings, adif, m_config.my_callsign (), m_config.my_grid (), days,
+                            QFileInfo {adif}.absolutePath (), this};
+  dialog.exec ();
 }
 
 void MainWindow::on_actionErase_wsjtx_log_adi_triggered()
@@ -13984,6 +16261,7 @@ void MainWindow::band_changed (Frequency f)
   // Don't allow a7 decodes during the first period because they can be leftovers from the previous band
   no_a7_decodes = true;
   QTimer::singleShot ((int(1500.0*m_TRperiod)), [=] {no_a7_decodes = false;});
+  if (m_wideGraph) m_wideGraph->setDecodeLabelsSuspended(false);  // new band: "Max 10 decodes" guard rearms
 
   // Set the attenuation value if options are checked
   if (m_config.pwrBandTxMemory() && !m_tune) {
@@ -14109,7 +16387,7 @@ void MainWindow::on_tuneButton_clicked (bool checked)
   }
   if (!checked) {
       tuneATU_Timer.stop ();    // stop tune watchdog when stopping Tune manually
-      ui->tuneButton->setText("Tune");
+      ui->tuneButton->setText(tr("&Tune"));
   }
   static bool lastChecked = false;
   if (lastChecked == checked) return;
@@ -14166,7 +16444,7 @@ void MainWindow::stopTuneATU()
   tuneATU_Timer.stop ();        // stop tune watchdog when stopping Tune manually
   on_tuneButton_clicked(false);
   m_bTxTime=false;
-  ui->tuneButton->setText("Tune");
+  ui->tuneButton->setText(tr("&Tune"));
 }
 
 void MainWindow::on_stopTxButton_clicked()                    // Stop Tx
@@ -14206,7 +16484,56 @@ void MainWindow::rigOpen ()
   ui->readFreq->setText ("");
   ui->readFreq->setEnabled (true);
   m_config.transceiver_online ();
+  // A reopened rig is a new Transceiver at its defaults; with TCI audio that
+  // is a 120 s period, so FT8 decoded once every 120 s after the TCI server
+  // came back until a mode button was pressed (N6NU 2026-10-05).
+  if (m_tci_audio && m_TRperiod > 0.0) {
+    Q_EMIT m_config.transceiver_period (m_TRperiod);
+    Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+  }
   m_config.sync_transceiver (true, true);
+}
+
+// Watchdog for a decoder that stops being started while audio keeps
+// coming in (N6NU 2026-10-05: FT8 decoded only every 120 s for hours).
+// Logs the state to the syslog and re-applies the mode, as pressing the
+// mode button did. The clock only runs while monitoring live audio in a
+// fixed-period mode without transmitting.
+void MainWindow::checkDecodeStall()
+{
+  qint64 const now = QDateTime::currentMSecsSinceEpoch();
+  bool const watch = m_monitoring && !m_diskData && !m_transmitting && !m_tune
+                     && g_iptt == 0 && (m_mode=="FT8" or m_mode=="FT4" or m_mode=="FT2")
+                     && m_TRperiod > 0.0 && now - m_msLastDataSink < 2000;
+  if (!watch || m_TRperiod != m_stallTRperiod) {
+    m_stallTRperiod = m_TRperiod;
+    m_msLastDecode = now;                 // the clock starts when watching starts
+    return;
+  }
+  if (now - m_msLastDecode < qint64 (3000.0 * std::max (m_TRperiod, 10.0))) return;
+  bool const fix = now - m_msLastStallFix > 600000;   // recover at most every 10 min
+  LOG_ERROR ("decode stall: no decode for " << (now - m_msLastDecode) / 1000 << " s"
+             << " mode=" << m_mode << " TRperiod=" << m_TRperiod << " nsps=" << m_nsps
+             << " hsymStop=" << m_hsymStop << " ihsym=" << m_ihsym
+             << " kin=" << dec_data.params.kin << " decoderBusy=" << m_decoderBusy
+             << " tci_audio=" << m_tci_audio << " FFTSize=" << m_FFTSize
+             << " band=" << ui->bandComboBox->currentText ()
+             << (fix ? " -> re-applying the mode" : " -> already re-applied recently"));
+  m_msLastDecode = now;
+  if (!fix) return;
+  m_msLastStallFix = now;
+  if (m_decoderBusy) decodeDone ();
+  // Re-send only what sets the decode cadence. The mode handler would do
+  // that too, but also forces Auto Seq on and resets Ftol and Hold Tx Freq.
+  m_wideGraph->setPeriod (m_TRperiod, m_nsps);
+  if (m_tci_audio) {
+    Q_EMIT m_config.transceiver_period (m_TRperiod);
+    Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+  } else {
+    m_modulator->setTRPeriod (m_TRperiod);
+    m_detector->setTRPeriod (m_TRperiod);
+  }
+  showStatusMessage (tr ("Decoding had stalled; the %1 period was re-applied").arg (m_mode));
 }
 
 void MainWindow::on_pbR2T_clicked()
@@ -14250,7 +16577,16 @@ void MainWindow::setXIT(int n, Frequency base)
   m_XIT = 0;
   if (!(m_bSimplex || (SpecOp::FOX==m_specOp && m_config.superFox()))) {
     // m_bSimplex is false, so we can use split mode if requested
-    if (m_config.split_mode () && (!m_config.enable_VHF_features () ||
+    // Below 48 MHz split in every mode (W4DXX: JTTY, RTTY, Q65 on HF). From
+    // 6 m up the no-split rule is keyed to the EME delay setting "Decode
+    // after EME delay" (decode_at_52s), not to the VHF/UHF features: EME
+    // work needs the Tx dial tracking the signal, everyone else keeps the
+    // 1500-2000 Hz audio window. With EME delay on, only FT* and FST4 split
+    // anyway, as before. 48 MHz, not 50: well clear of the 6 m band edge,
+    // also for the "CQ nnn" base, which carries the previous XIT. The test
+    // is on the Rx dial (base), never on the shifted Tx dial, so it cannot
+    // flip back and forth. With a transverter, switch Fake It off.
+    if (m_config.split_mode () && (!m_config.decode_at_52s () || base < 48000000 ||
         m_mode.startsWith ("FT") || m_mode=="FST4")) {
       // Don't use XIT for VHF & up
       m_XIT=(n/500)*500 - 1500;
@@ -14288,9 +16624,13 @@ void MainWindow::setFreq4(int rxFreq, int txFreq)
   if ((m_mode=="Q65" or m_mode=="JT65") && ui->actionDisable_clicks_on_waterfall->isVisible() && ui->actionDisable_clicks_on_waterfall->isChecked()
       && !(Qt::AltModifier & QApplication::keyboardModifiers ())) return;
   if (m_mode=="ECHO") return; // we do not adjust rx/tx for echo mode -- always 1500Hz
+  if (m_mode=="FST4W") {      // Tx only: don't copy the beacon center into the QSO Rx frequency
+    ui->WSPRfreqSpinBox->setValue(txFreq);
+    return;
+  }
   if (ui->RxFreqSpinBox->isEnabled () && !(SpecOp::HOUND==m_specOp && m_config.superFox() &&
       (rxFreq < 700 or rxFreq > 800))) ui->RxFreqSpinBox->setValue(rxFreq);
-  if(m_mode=="WSPR" or m_mode=="FST4W") {
+  if(m_mode=="WSPR") {
     ui->WSPRfreqSpinBox->setValue(txFreq);
   } else {
     if (ui->TxFreqSpinBox->isEnabled ()) {
@@ -14314,6 +16654,10 @@ void MainWindow::setFreq4(int rxFreq, int txFreq)
     }
   }
 }
+
+// Settling-window echo filter (rigEchoStale / setRig)
+static constexpr qint64 kRigSettleMs = 2000;
+static constexpr qint64 kRigNearHz = 50;
 
 void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const& s)
 {
@@ -14396,13 +16740,35 @@ void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const&
     {
       // initializing
       on_monitorButton_clicked (!(m_config.monitor_off_at_startup() or m_mode=="Echo"));
+      // At startup FT4, FT2 and others skip sending the period while the band
+      // still shows "OOB", so TCI audio stayed at its 120 s default (KC8YDS/
+      // N8HRZ: FT4 Tx silent until a mode change). Send it once the rig is up.
+      if (m_tci_audio && m_TRperiod > 0.0)
+        Q_EMIT m_config.transceiver_period (m_TRperiod);
     }
-  if (s.frequency () != old_state.frequency () || s.split () != m_splitMode)
+  // PTT just dropped after a QSY made during Tx: send the new Rx dial instead
+  // of taking the rig's old one back (see setRig).
+  bool const rx_qsy_now = m_rxQsyPending && old_state.ptt () && !s.ptt () && !m_transmitting;
+  if (rx_qsy_now)
+    {
+      m_rxQsyPending = false;
+      m_splitMode = s.split ();
+      setRig (m_freqNominal);
+    }
+  else if (s.frequency () != old_state.frequency () || s.split () != m_splitMode)
     {
       m_splitMode = s.split ();
-      if (!s.ptt ())
+      if (!s.ptt () && rigEchoStale (s.frequency ()))
         {
-          m_freqNominal = s.frequency () - m_astroCorrection.rx;
+          // a stale echo of the dial WS just set: ignore it, see rigEchoStale
+        }
+      else if (!s.ptt ())
+        {
+          // A rig read-back below the Doppler correction (OmniRig reports 0 while it
+          // does not know the VFO yet) would wrap the unsigned dial to ~1.8e19 Hz, and
+          // astroUpdate then keeps it there (SM4GGC: dial 9223372036854.775 MHz, band OOB).
+          if (s.frequency () > 1000000 && s.frequency () <= kMaxDialHz)
+            m_freqNominal = s.frequency () - m_astroCorrection.rx;
           if (old_freqNominal != m_freqNominal)
             {
               m_freqTxNominal = m_freqNominal;
@@ -14440,6 +16806,36 @@ void MainWindow::handle_transceiver_update (Transceiver::TransceiverState const&
   update_dynamic_property (ui->readFreq, "state", "ok");
   ui->readFreq->setEnabled (false);
   ui->readFreq->setText (s.split () ? "S" : "");
+
+  // Decode > Send my dial: the Rx dial the rig reports, Doppler included.
+  // Not while keyed: without split the rig then shows the Tx dial.
+  if (m_dialLink && m_actionDialLinkSend && m_actionDialLinkSend->isChecked ()
+      && s.online () && !s.ptt () && !m_transmitting
+      && s.frequency () > 1000000 && s.frequency () <= kMaxDialHz)
+    m_dialLink->setDial (s.frequency ());
+}
+
+// After WS sends a dial, the rig or a bridge can report the pre-command dial
+// one last time (CAT latency, a poll in flight): taking it put the dial back
+// on the old frequency (DL1SUZ 2026-12-15: MSK button from a QSY QRG back to
+// 144.360; FT8 -> MSK on the SDRplay bridge jumped back and forth). That
+// echo is recognisable: it is the dial the rig had before the command, which
+// WS knows. Within a settling window such an echo is ignored; every other
+// read-back is taken at once, so the operator's VFO is never held back
+// (SM4GGC 2026-12-17: holding read-backs made WS fight the operator's knob).
+static bool rigNear (Radio::Frequency a, Radio::Frequency b)
+{
+  return qAbs (static_cast<qint64> (a) - static_cast<qint64> (b)) <= kRigNearHz;
+}
+
+bool MainWindow::rigEchoStale (Frequency rig_hz)
+{
+  if (!m_rigSetHz) return false;                       // no set pending
+  if (QDateTime::currentMSecsSinceEpoch () - m_rigSetMs >= kRigSettleMs)
+    { m_rigSetHz = 0; return false; }                  // settling window over
+  if (rigNear (rig_hz, m_rigSetOldHz)) return true;    // the pre-command dial: a stale echo
+  m_rigSetHz = 0;                                      // a new dial: the operator, take it
+  return false;
 }
 
 void MainWindow::handle_transceiver_failure (QString const& reason)
@@ -14454,13 +16850,33 @@ void MainWindow::handle_transceiver_failure (QString const& reason)
 
 void MainWindow::rigFailure (QString const& reason)
 {
-  if (m_first_error)
+  ++m_rigFailureSeq;
+  m_rigFailureMs = QDateTime::currentMSecsSinceEpoch ();
+  // With TCI the server going away is routine - the SDR software or the
+  // bridge restarts and comes back by itself - so reopen the rig quietly
+  // every 5 s and only after two minutes of that show the dialog; a later
+  // reopen that succeeds takes the dialog down again (Andreas and Uwe,
+  // 2026-10-06). The reopen re-sends the audio period (rigOpen).
+  if (m_tci)
+    {
+      if (!m_rigRetryTimer)
+        {
+          m_rigRetryTimer = new QTimer (this);
+          m_rigRetryTimer->setSingleShot (true);
+          connect (m_rigRetryTimer, &QTimer::timeout, this, &MainWindow::rigRetryTick);
+        }
+      ++m_rigRetries;
+      showStatusMessage (tr ("Rig: %1 - reconnecting (%2)").arg (reason.simplified ()).arg (m_rigRetries));
+      m_rigRetryTimer->start (5000);
+      if (m_rigRetries < 24 || m_rigErrorMessageBox.isVisible ()) return;
+    }
+  else if (m_first_error)
     {
       // one automatic retry
       QTimer::singleShot (0, this, SLOT (rigOpen ()));
       m_first_error = false;
+      return;
     }
-  else
     {
       if (m_splash && m_splash->isVisible ()) m_splash->hide ();
       m_rigErrorMessageBox.setDetailedText (reason + "\n\nTimestamp: "
@@ -14500,6 +16916,32 @@ void MainWindow::rigFailure (QString const& reason)
         }
       m_first_error = true;     // reset
     }
+}
+
+void MainWindow::rigRetryTick ()
+{
+  auto const recovered = [this] () {
+    m_rigRetries = 0;
+    showStatusMessage (tr ("Rig: back online"));
+    if (m_rigErrorMessageBox.isVisible ()) m_rigErrorMessageBox.reject ();   // its exec() returns with no button
+  };
+  // Retry or Settings may have brought the rig back meanwhile: no failure
+  // since the last one for a while and the rig is up - stop here.
+  if (m_config.is_transceiver_online ()
+      && QDateTime::currentMSecsSinceEpoch () - m_rigFailureMs > 4500)
+    {
+      recovered ();
+      return;
+    }
+  const int seq = m_rigFailureSeq;
+  rigOpen ();
+  // A failed reopen reports within a couple of seconds (RemoteHostClosed,
+  // "TCI SDR is not switched on") and restarts the timer from rigFailure();
+  // no failure in 4.5 s means it worked.
+  QTimer::singleShot (4500, this, [this, seq, recovered] () {
+    if (seq != m_rigFailureSeq || !m_config.is_transceiver_online ()) return;
+    recovered ();
+  });
 }
 
 void MainWindow::transmit (double snr)
@@ -14573,18 +17015,20 @@ void MainWindow::transmit (double snr)
     }
   }
 
-  if (m_mode == "JTTY") {
+  if (conversationalMode()) {
     m_dateTimeSentTx3=QDateTime::currentDateTimeUtc();
     toneSpacing=-2.0;                     //Transmit a pre-computed, filtered waveform.
     double txt=m_nsym_jtty*384.0/12000.0;
     if (m_tci_audio) {
       // the TCI transceiver plays JTTY text from its own queue, fed by execute_jtty_tones
       Q_EMIT m_config.transceiver_modulator_start(m_mode, qMax(m_nsym_jtty, 1), 384.0,
-             m_tune ? ui->TxFreqSpinBox->value() : 1500.0, toneSpacing, false, false, snr,
+             m_tune ? ui->TxFreqSpinBox->value() - m_XIT : 1500.0, toneSpacing, false, false, snr,
              m_tune ? m_TRperiod : txt);
     } else if (m_tune) {
+      // subtract m_XIT like every other mode's tune path: the Tx dial is
+      // XIT-shifted, so a raw TxFreqSpinBox lands m_XIT Hz too high
       Q_EMIT sendMessage (m_mode, qMax(m_nsym_jtty, 1),
-             384.0, ui->TxFreqSpinBox->value(), toneSpacing, m_soundOutput,
+             384.0, ui->TxFreqSpinBox->value() - m_XIT, toneSpacing, m_soundOutput,
              m_config.audio_output_channel(), false, false, snr, m_TRperiod);
     } else {
       TxEvidence::TxRequest request;
@@ -14709,6 +17153,40 @@ void MainWindow::transmit (double snr)
              true,true,snr,m_TRperiod);
     } else {
       Q_EMIT sendMessage (m_mode, nsym, double(m_nsps), f0, m_toneSpacing,
+                          m_soundOutput, m_config.audio_output_channel (),
+                          true, true, snr, m_TRperiod);
+    }
+  }
+
+  if (m_mode == "FSK441") {
+    // 4-FSK at 441 baud, tones 882/1323/1764/2205 Hz; the fast Modulator
+    // repeats the tone pattern until the period ends. Samples per symbol
+    // are given at 12000 Hz like for every other mode (MSK144: 6); the
+    // Modulator multiplies by 4 for its 48000 Hz output.
+    auto const mode=fsk441::Mode::FSK441;
+    m_toneSpacing=fsk441::baud (mode);
+    double const f0=fsk441::tone_hz (mode, 0);
+    double const sps=12000.0/fsk441::baud (mode);
+    m_FFTSize = 7 * 512;
+    if (m_tci_audio) Q_EMIT m_config.transceiver_blocksize (m_FFTSize);
+    else Q_EMIT FFTSize (m_FFTSize);
+    // the tones of the message being sent, made here and not left to the
+    // guiUpdate () tick that follows PTT: startTx2 () can run first, and then
+    // the Modulator would start with the previous message's symbol count
+    // (none at all on the first transmission after selecting the mode)
+    QString text;
+    if(m_ntx == 1) text=ui->tx1->text();
+    if(m_ntx == 2) text=ui->tx2->text();
+    if(m_ntx == 3) text=ui->tx3->text();
+    if(m_ntx == 4) text=ui->tx4->text();
+    if(m_ntx == 5) text=ui->tx5->currentText();
+    if(m_ntx == 6) text=ui->tx6->text();
+    int const nsym=fsk441_tones (text) > 0 ? m_fsk441_nsym : 3;
+    if (m_tci_audio) {
+      Q_EMIT m_config.transceiver_modulator_start(m_mode, nsym, sps, f0, m_toneSpacing,
+             true,true,snr,m_TRperiod);
+    } else {
+      Q_EMIT sendMessage (m_mode, nsym, sps, f0, m_toneSpacing,
                           m_soundOutput, m_config.audio_output_channel (),
                           true, true, snr, m_TRperiod);
     }
@@ -14957,6 +17435,8 @@ void MainWindow::on_sbFtol_valueChanged(int value)
     if (m_mode=="FT8") m_settings->setValue ("Ftol_SF", ui->sbFtol->value());
     if (m_mode=="Q65") m_settings->setValue ("Ftol_Q65", ui->sbFtol->value());
     if (m_mode=="MSK144") m_settings->setValue ("Ftol_MSK144", ui->sbFtol->value());
+    if (m_mode=="FSK441") m_settings->setValue ("Ftol_FSK441", ui->sbFtol->value());
+    if (m_mode=="PI4") m_settings->setValue ("Ftol_PI4", ui->sbFtol->value());
     if (m_mode=="JT65") m_settings->setValue ("Ftol_JT65", ui->sbFtol->value ());
     if (m_mode=="JT4") m_settings->setValue ("Ftol_JT4", ui->sbFtol->value());
     if (m_mode=="JT9") m_settings->setValue ("Ftol_JT9", ui->sbFtol->value ());
@@ -15036,6 +17516,7 @@ void MainWindow::on_sbTR_valueChanged(int value)
     if (m_mode=="Q65") m_settings->setValue ("TRPeriod_Q65", ui->sbTR->value ());
     if (m_mode=="FST4") m_settings->setValue ("TRPeriod_FST4", ui->sbTR->value ());
     if (m_mode=="JT9") m_settings->setValue ("TRPeriod", ui->sbTR->value ());
+    if (m_mode=="FSK441") m_settings->setValue ("TRPeriod_FSK441", ui->sbTR->value ());
     if (m_mode=="MSK144") {
       if (m_currentBand=="2m" or m_currentBand=="1.25m") m_msk144_tr2 = ui->sbTR->value ();
       else if (m_currentBand=="6m" or m_currentBand=="4m") m_msk144_tr6 = ui->sbTR->value ();
@@ -15462,7 +17943,8 @@ void MainWindow::p1ReadFromStdout()                        //p1readFromStdout
           const int hhmm = rxFields.at(0).toInt(&ok_t);
           if (ok_t) t_sec = (hhmm / 100) * 3600 + (hhmm % 100) * 60;
           m_wideGraph->addDecodeLabel(audio_hz, wspr_call,
-                                      /*is_cq=*/false, t_sec, grid);
+                                      /*is_cq=*/false, t_sec, grid,
+                                      /*to_me=*/false);
         }
       }
 
@@ -15658,7 +18140,9 @@ void MainWindow::on_WSPRfreqSpinBox_valueChanged(int n)
 
 void MainWindow::on_sbFST4W_RxFreq_valueChanged(int n)
 {
-  m_wideGraph->setRxFreq(n);
+  // Only FST4W's own marker: restoring this value in another mode moved
+  // that mode's Rx marker (WSJT-X 3.3.0-beta11 5069ae81f)
+  if (m_mode == "FST4W") m_wideGraph->setRxFreq(n);
   statusUpdate ();
 }
 
@@ -15757,6 +18241,7 @@ void MainWindow::WSPR_scheduling ()
 void MainWindow::astroUpdate ()
 {
   if (m_astroWidget) {
+    updateRadioCwMode ();
     // no Doppler correction while CTRL pressed allows manual tuning
     if (Qt::ControlModifier & QApplication::queryKeyboardModifiers ()) return;
     if (m_tci && (ui->bandComboBox->currentText()=="OOB")) {
@@ -15767,6 +18252,12 @@ void MainWindow::astroUpdate ()
     auto correction = m_astroWidget->astroUpdate(QDateTime::currentDateTimeUtc (),
          m_config.my_grid(), m_hisGrid,m_freqNominal,"Echo" == m_mode,
          m_transmitting,m_auto,!m_config.tx_QSY_allowed (),m_TRperiod);
+    // A bogus dial (or a NaN from astrosub) gives int-overflow Doppler near +/-2^30 Hz;
+    // never tune the rig with that.
+    if (m_freqNominal > 1000000000000ull || qAbs (correction.rx) > 1000000 || qAbs (correction.dop) > 1000000) {
+      m_astroCorrection = {};
+      return;
+    }
     m_fDop=correction.dop;
     m_fSpread=correction.width;
     m_tEcho=correction.techo;
@@ -15821,13 +18312,94 @@ void MainWindow::astroUpdate ()
       } else {
         m_astroCorrection = {};
       }
-    if(!(m_tci && inSettings)) setRig ();
+    // Not in the first second of a period: another WS that shares the radio
+    // (H and V, VK2CMP) starts to transmit then, and our Rx dial, sent at the
+    // same moment, would move its Tx. The next second is soon enough.
+    bool const periodStart = !m_transmitting && m_TRperiod >= 15.0
+      && std::fmod (QDateTime::currentMSecsSinceEpoch () / 1000.0, m_TRperiod) < 1.0;
+    if(!(m_tci && inSettings) && !periodStart) setRig ();
     m_fAudioShift=m_fDop - correction.rx;
   }
 }
 
+// "Own Echo (CW with radio)" (Astro DopplerMethod 6): the radio works in CW mode
+// and the operator keys it with a real Morse key, while WS keeps feeding the rig
+// the TX frequency (see setRig). Entering the mode switches the rig to CW;
+// Configuration::transceiver_cw_radio makes sure set_cached_mode () does not undo
+// that with the USB/DIG_U data mode on the next rig command. Leaving the mode
+// restores the data mode.
+// The Doppler correction is exactly the Own Echo one (rx = m_dop00, tx = 0 in
+// astro.cpp), so the echo returns onto the Rx dial as in Own Echo.
+// At the switch the nominal is shifted by (audio frequency + Offset); with the Own
+// Echo correction applying on both sides of the switch the dial then lands on
+// the law Uwe verified on the FT-991 (2026-12-21):
+//     Own Echo dial + Rx audio frequency = new dial
+// i.e. onto the carrier's actual frequency, where the CW dial makes the carrier
+// sound at the pitch.
+// The Offset spin box (Astro window, range -5000..+5000 Hz, default 0, step 10 Hz)
+// is a per-rig fine adjustment; it is grayed out unless the mode is active and
+// applies immediately while it is; a negative value reverses the direction.
+// leave = true ends the mode although the option is still selected (window or
+// program closing).
+void MainWindow::updateRadioCwMode (bool leave)
+{
+  if (!m_astroWidget) return;
+  bool const want = !leave && (m_astroWidget->DopplerMethod () == 6);
+  if (want == m_cwRadioActive) return;
+  if (want)
+    {
+      // no sane dial yet (rig not read back) - retry on the next call
+      if (m_freqNominal <= 1000000) return;
+      m_cwRadioActive = want;
+      qint32 const audio = conversationalMode () ? ui->RxFreqSpinBox_2->value ()
+                                                 : ui->RxFreqSpinBox->value ();
+      m_cwRadioOffsetHz = audio + m_astroWidget->cwQsy ();
+      m_freqNominal += m_cwRadioOffsetHz;
+      // Walter (2026-12-22): also switch WS into CW mode so the operator can
+      // receive CW on top of it. keep_frequency suppresses switch_mode's
+      // bandComboBox -> band_changed -> setRig(best_working_frequency) reset,
+      // which would otherwise overwrite the shifted m_freqNominal, and (with the
+      // guard in on_actionCW_triggered) the 1500 Hz audio reset. The audio
+      // frequency is read above, before the mode switch.
+      m_cwRadioPrevMode = m_mode;
+      if (m_mode != "CW")
+        {
+          keep_frequency = true;
+          on_actionCW_triggered ();
+          keep_frequency = false;
+        }
+    }
+  else
+    {
+      m_cwRadioActive = want;
+      m_freqNominal -= m_cwRadioOffsetHz;
+      m_cwRadioOffsetHz = 0;
+      // Return to the mode the user had before entering "Own Echo (CW with
+      // radio)"; keep_frequency again so the restored dial is not overwritten
+      // by the band reset.
+      // Not if the operator picked another mode meanwhile.
+      if (m_mode == "CW" && !m_cwRadioPrevMode.isEmpty () && m_mode != m_cwRadioPrevMode)
+        {
+          keep_frequency = true;
+          set_mode (m_cwRadioPrevMode);
+          keep_frequency = false;
+        }
+      m_cwRadioPrevMode.clear ();
+    }
+  m_config.transceiver_cw_radio (want);
+  setRig (m_freqNominal);
+  displayDialFrequency ();
+}
+
 void MainWindow::setRig (Frequency f)
 {
+  // No dial above 1 THz. A negative or NaN frequency cast to Frequency lands
+  // near 2^63 Hz (SM4GGC: 9223372036854.775 MHz, Doppler and band then go
+  // wild and stay there); never take or send that.
+  if (f > kMaxDialHz) {
+    qWarning () << "setRig: ignoring a bogus dial frequency of" << f << "Hz";
+    return;
+  }
   if (f) {
     m_freqNominal = f;
     genCQMsg ();
@@ -15837,12 +18409,37 @@ void MainWindow::setRig (Frequency f)
   if (m_mode == "FreqCal" && m_frequency_list_fcal_iter != m_config.frequencies ()->end ()) {
     m_freqNominal = m_frequency_list_fcal_iter->frequency_ - ui->RxFreqSpinBox->value ();
   }
+  // A QSY during Tx (an MSK144 "CQ 375" or Ctrl+double-click while our own
+  // period runs) can only move the Tx dial now: with split / Fake It the rig's
+  // Rx dial stays put, and when PTT drops the rig reports the old frequency,
+  // which then became the dial again (DL1SUZ 2026-12-15: back to 144.360).
+  // Remember it and set the Rx dial once PTT is down.
+  if (f && m_transmitting
+      && (!m_config.tx_QSY_allowed ()
+          || (m_config.split_mode () && !(m_config.superFox() && m_specOp==SpecOp::FOX))))
+    m_rxQsyPending = true;
   if (m_transmitting && !m_config.tx_QSY_allowed ()) return;
   if ((m_monitoring || m_transmitting) && m_config.transceiver_online ()) {
     if (m_transmitting && m_config.split_mode () && !(m_config.superFox() && m_specOp==SpecOp::FOX)) {
       m_config.transceiver_tx_frequency (m_freqTxNominal + m_astroCorrection.tx);
     } else {
-      m_config.transceiver_frequency (m_freqNominal + m_astroCorrection.rx);
+      Frequency const cmd = m_freqNominal + m_astroCorrection.rx;
+      // Only a dial WS sets (f) opens the settling window. With Doppler
+      // tracking on, setRig () comes every second: those must never hold
+      // back the operator's VFO (SM4GGC 2026-12-17).
+      if (f) m_rigSetOldHz = m_rigState.frequency ();
+      m_config.transceiver_frequency (cmd);
+      if (f)
+        {
+          m_rigSetHz = cmd;
+          m_rigSetMs = QDateTime::currentMSecsSinceEpoch ();
+        }
+      // "Own Echo (CW with radio)" (DopplerMethod 6): the operator keys the
+      // rig with a real Morse key, so WS never sees its own PTT - but the TX
+      // VFO must keep tracking the Doppler correction every second.
+      if (!m_transmitting && m_astroWidget && m_astroWidget->DopplerMethod () == 6
+          && m_config.split_mode ())
+        m_config.transceiver_tx_frequency (m_freqTxNominal + m_astroCorrection.tx);
     }
   }
 }
@@ -15851,7 +18448,7 @@ void MainWindow::fastPick(int x0, int x1, int y)
 {
   float pixPerSecond=12000.0/512.0;
   if(m_TRperiod<30.0) pixPerSecond=12000.0/256.0;
-  if(m_mode!="MSK144") return;
+  if(m_mode!="MSK144" and m_mode!="FSK441") return;
   if(!m_decoderBusy) {
     dec_data.params.newdat=0;
     dec_data.params.nagain=1;
@@ -16051,7 +18648,7 @@ void MainWindow::tx_watchdog (bool triggered)
       if (m_tune) stop_tuning ();
       if (m_auto) auto_tx_mode (false);
       // Highlight watchdog label red when watchdog stops TXing, and keep the value
-      if (m_config.watchdog () && m_mode!="WSPR" && m_mode!="FST4W") {
+      if (m_config.watchdog () && m_mode!="WSPR" && m_mode!="FST4W" && m_mode!="PI4") {
         watchdog_label.setStyleSheet ("QLabel{color: #ffffff; background-color: #ff0000}");
         watchdog_label.setText (tr (" WD:0m "));
       }
@@ -16105,7 +18702,7 @@ void MainWindow::on_cbCQonly_toggled(bool)
 void MainWindow::on_cbAutoSeq_toggled(bool b)
 {
   ui->respondComboBox->setVisible((m_mode.startsWith ("FT") or m_mode=="FST4"
-      or m_mode=="Q65" or m_mode=="MSK144" or m_mode=="JT65" or m_mode=="JT9") and b);
+      or m_mode=="Q65" or m_mode=="MSK144" or m_mode=="FSK441" or m_mode=="JT65" or m_mode=="JT9") and b);
   if(m_mode=="JT65") {
     if(b) m_autoSeqJT65 = true;
     else  m_autoSeqJT65 = false;
@@ -16199,16 +18796,54 @@ void MainWindow::readWidebandDecodes()
   QString dxcall;
   QString dxgrid4;
   QStringList list;
-  float f[100];
-  int indx[100];
+  float f[kMaxActiveRows];
+  int indx[kMaxActiveRows];
+  // Ages are measured from the time of the last QMAP line parsed above. When
+  // this refresh was triggered by the FT8-wide ingest (no Q65 lines pending)
+  // that time is still 0 and every entry would look a day old: use the clock.
+  if(nhr==0 and nmin==0 and nsec==0) {
+    const QTime nowUtc=QDateTime::currentDateTimeUtc().time();
+    nhr=nowUtc.hour(); nmin=nowUtc.minute(); nsec=nowUtc.second();
+  }
   int maxAge=m_ActiveStationsWidget->maxAge();
+
+  // Worked = in the ADIF log on the station's band, any mode, and only on
+  // the Active Stations' chosen days (UTC) if any. An EME65 row carries its
+  // own dial: its band, not WS's (EME65 on 432 with WS on 144, SM4GGC); the
+  // others take the current band. With no known band, nothing counts as
+  // worked (an empty band would match every band).
+  QString const band = activeStationsBand ();
+  auto const days = m_ActiveStationsWidget->wantedDays ();
+  auto const worked = [&] (QString const& call, qint64 dial_hz) {
+    QString b = band;
+    if (dial_hz > 0) {
+      b = m_config.bands ()->find (static_cast<Frequency> (dial_hz));
+      if (b == Bands::oob ()) b.clear ();
+    }
+    return !b.isEmpty () && m_logBook.call_worked_on_band (call, b, days);
+  };
+
+  // In JT65 the table is EME65's list while that feed is live (JT65 and Q65
+  // rows, wider mode column), else WS's own JT65 list.
+  const bool emeList = m_mode=="JT65" && emeIngestActive();
+  if (m_mode=="JT65" && !emeList && !wideIngestActive()) {
+    if (m_activeListEme) {
+      m_activeListEme = false;
+      ARRL_Digi_Display();
+    }
+    return;
+  }
 
   m_ActiveStationsWidget->setClickOK(false);
   int k=0;
 
   for(i=m_EMECall.begin(); i!=m_EMECall.end(); i++) {
     bool bSkip=false;
-    if(m_ActiveStationsWidget->wantedOnly() and m_EMEworked[i.key()]) bSkip=true;
+    // EME65's JT65 rows only in its own list, FT-wide rows never there
+    const QString& sm=i->submode;
+    if(emeList ? (sm=="FT8" || sm=="FT4" || sm=="FT2" || sm=="JTTY" || sm=="RTTY")
+               : sm.startsWith("JT65")) bSkip=true;
+    if(m_ActiveStationsWidget->wantedOnly() and worked(i.key(), i->dial_hz)) bSkip=true;
     if(m_ActiveStationsWidget->readyOnly() and !i->ready2call) bSkip=true;
     if(!bSkip) {
       int snr=i->nsnr;
@@ -16216,17 +18851,39 @@ void MainWindow::readWidebandDecodes()
       int odd=0;
       if(submode.left(2)=="30" and (i->t%60)==0) odd=1;
       if(submode.left(2)=="60" and (i->t%120)==0) odd=1;
-      int age=(3600*nhr + 60*nmin + nsec - (i->t))/60;
+      if(submode=="FT8" and (i->t%30)==0) odd=1;      // QMAP wide rows: 1 = first slot
+      if(submode=="FT4" and (i->t%15)<7) odd=1;       // (FT4 second half is stamped :08)
+      if(submode.startsWith("JT65") and (i->t%120)==0) odd=1;
+      // Age in T/R sequences, which is what the Max Age tooltip promises. A
+      // 30 s mode's sequence is half a minute, so dividing by 60 counted
+      // every Q65-30 row as half its real age and let Max Age hold rows for
+      // twice the number set. The wide FT rows keep minutes on purpose: at
+      // 15 s (FT8) or 7.5 s (FT4) a sequence count would make every Max Age
+      // already in use cut 4-8x sooner, which is not what this fixes.
+      // DL1SUZ, 2026-11-01.
+      int elapsed=3600*nhr + 60*nmin + nsec - (i->t);
+      if(elapsed<0) elapsed += 86400;                    // across UTC midnight
+      int age=elapsed / (submode.left(2)=="30" ? 30 : 60);
       char c2[3]={32,32,0};
-      if(age<0) age += 1440;
-      if(age<=maxAge) {
+      if(age<=maxAge and k<kMaxActiveRows) {
         dxcall=(i.key()+"     ").left(8);
         dxgrid4=(i->grid4+"... ").left(4);
-        if(!m_EMEworked[dxcall.trimmed()]) c2[0]=35;       //# for not in log
+        if(!worked(dxcall.trimmed(), i->dial_hz)) c2[0]=35; //# for not worked
         if(i->ready2call) c2[1]=42;                        //* for ready to call
-        t1=t1.asprintf("%7.3f %5.1f  %+03d  %3s  %8s %4s %3d %3d %2s\n",i->frx,i->fsked,snr,
+        // The decode's own UTC, to the second. The seconds are what tell the
+        // two halves of a Q65-30 minute apart, and the list had nothing but
+        // an age in whole minutes to go on (DL1SUZ, 2026-11-01). Appended at
+        // the END of the row: callSandP2() reads these fields by position.
+        // Seconds of the day; the bound also lets gcc 14 see the hhmmss fits
+        // (-Werror=format-truncation on the Pi builds otherwise).
+        const int tsec=qBound(0,i->t,86399);
+        char utc[8];
+        std::snprintf(utc,sizeof(utc),"%02d%02d%02d",
+                      tsec/3600,(tsec/60)%60,tsec%60);
+        t1=t1.asprintf(emeList ? "%7.3f %5.1f  %+03d %5s  %8s %4s %3d %3d %2s %6s\n"
+                               : "%7.3f %5.1f  %+03d  %3s  %8s %4s %3d %3d %2s %6s\n",i->frx,i->fsked,snr,
                        submode.toLatin1().constData(),dxcall.toLatin1().constData(),
-                       dxgrid4.toLatin1().constData(),odd,age,c2);
+                       dxgrid4.toLatin1().constData(),odd,age,c2,utc);
         f[k]=i->fsked;
         list.append(t1);
         k++;
@@ -16250,14 +18907,41 @@ void MainWindow::readWidebandDecodes()
 
   if(m_ActiveStationsWidget != NULL) {
     m_ActiveStationsWidget->erase();
-    m_ActiveStationsWidget->displayRecentStations(m_mode,t);
+    // In FT8/FT4 this list comes from QMAP's wide feed: show it with its own
+    // header (Frx/Fsked/Mode) rather than the narrowband FT layout.
+    m_activeListEme = emeList;
+    m_activeListWide = !emeList && (m_mode!="Q65") && wideIngestActive();
+    m_ActiveStationsWidget->displayRecentStations(emeList ? QString("EME65")
+                                                  : m_activeListWide ? QString("FT-wide") : m_mode, t);
     m_ActiveStationsWidget->setClickOK(true);
   }
-  if(ipc_qmap[2]!=0) {
+  if(ipc_qmap && ipc_qmap[2]!=0) {
     m_fetched=0;
     ipc_qmap[0]=0;
     ipc_qmap[2]=0;
   }
+  showQ65QsoCount();
+}
+
+// Band for the Q65 / FT-wide Active Stations worked checks: the current band,
+// or the band of the dial frequency before one has been set; empty when
+// neither is a known band (out of band).
+QString MainWindow::activeStationsBand() const
+{
+  auto band = !m_currentBand.isEmpty () ? m_currentBand
+    : m_config.bands ()->find (m_freqNominal);
+  return band == Bands::oob () ? QString {} : band;
+}
+
+// Q65 "QSOs:" = different stations worked on this band (ADIF log, any mode),
+// only on the Active Stations' chosen days if any; 0 with no known band.
+// (G3WDG's WSJT-X 3.3.0-beta8 Active Stations change, ported.)
+void MainWindow::showQ65QsoCount()
+{
+  if (!m_ActiveStationsWidget || (m_mode != "Q65" && !m_activeListEme)) return;
+  auto const band = activeStationsBand ();
+  m_ActiveStationsWidget->setRate (band.isEmpty () ? 0
+    : m_logBook.calls_worked_on_band (band, m_ActiveStationsWidget->wantedDays ()));
 }
 
 // -------------------------- Code for FT8 DXpedition Mode ---------------------------
@@ -17253,7 +19937,7 @@ void MainWindow::write_all(QString txRx, QString message, QDateTime const& rxTim
 
     t = t.asprintf("%5d",ui->TxFreqSpinBox->value());
     if (txRx=="Tx") msg="   0  0.0" + t + " " + message;
-    if (m_mode=="JTTY" and txRx=="Rx") msg=jttyAllTxtMessage(message);
+    if (conversationalMode() and txRx=="Rx") msg=jttyAllTxtMessage(message);
     auto time = QDateTime::currentDateTimeUtc ();
     if( (txRx=="Rx" || txRx=="Ck") && !m_bFastMode ) time=m_dateTimeSeqStart;
     if (txRx=="Rx" && rxTime.isValid ()) time=rxTime;
@@ -17263,7 +19947,7 @@ void MainWindow::write_all(QString txRx, QString message, QDateTime const& rxTim
   } else {
      t = t.asprintf("%10.3f ",m_freqNominal/1.e6);
   }
-    if (m_diskData and !(m_mode=="JTTY" and txRx=="Tx")) {
+    if (m_diskData and !(conversationalMode() and txRx=="Tx")) {
       if (m_fileDateTime.size()==11) {
         line=m_fileDateTime + "  " + t + txRx + " " + mode_string + msg;
       } else {
@@ -17355,8 +20039,13 @@ void MainWindow::set_mode (QString const& mode)
     else if ("JT65" == mode) on_actionJT65_triggered ();
     else if ("Q65" == mode) on_actionQ65_triggered ();
     else if ("JTTY" == mode) on_actionJTTY_triggered ();
+    else if ("RTTY" == mode) on_actionRTTY_triggered ();
+    else if ("PSK31" == mode) on_actionPSK31_triggered ();
+    else if ("CW" == mode) on_actionCW_triggered ();
     else if ("FreqCal" == mode) on_actionFreqCal_triggered ();
     else if ("MSK144" == mode) on_actionMSK144_triggered ();
+    else if ("FSK441" == mode) on_actionFSK441_triggered ();
+    else if ("PI4" == mode) on_actionPI4_triggered ();
     else if ("WSPR" == mode) on_actionWSPR_triggered ();
     else if ("Echo" == mode) on_actionEcho_triggered ();
 }
@@ -17525,9 +20214,9 @@ void MainWindow::on_ft4Button_clicked()
 }
 
 
-void MainWindow::on_ft2Button_clicked()
+void MainWindow::on_jttyButton_clicked()
 {
-    on_actionFT2_triggered();
+    on_actionJTTY_triggered();
 }
 
 void MainWindow::on_msk144Button_clicked()
@@ -17547,6 +20236,11 @@ void MainWindow::on_q65Button_clicked()
 void MainWindow::on_jt65Button_clicked()
 {
     on_actionJT65_triggered();
+}
+
+void MainWindow::on_pskButton_clicked()
+{
+    on_actionPSK31_triggered();
 }
 
 void MainWindow::on_echoButton_clicked()
@@ -17622,6 +20316,25 @@ void MainWindow::on_pb60E_clicked()
     ui->sbTR->setValue(60);
     ui->sbSubmode->setValue(4);
     ui->TxFreqSpinBox->setValue(700);
+}
+
+// Switch to the mode a band-hopping frequency was given (right-click on its spin box).
+void MainWindow::bhSelectMode(QString const& mode)
+{
+  if (mode == "FT4")         on_actionFT4_triggered();
+  else if (mode == "FT2")    on_actionFT2_triggered();
+  else if (mode == "FSK441") on_actionFSK441_triggered();
+  else if (mode == "JTTY")   on_actionJTTY_triggered();
+  else if (mode == "MSK144") on_actionMSK144_triggered();
+  else if (mode == "PSK31")  on_actionPSK31_triggered();
+  else if (mode == "RTTY")   on_actionRTTY_triggered();
+  else if (mode == "CW")     on_actionCW_triggered();
+  else if (mode == "Q65")    on_actionQ65_triggered();
+  else if (mode == "JT65")   on_actionJT65_triggered();
+  else if (mode == "JT9")    on_actionJT9_triggered();
+  else if (mode == "FST4")   on_actionFST4_triggered();
+  else if (mode == "PI4")    on_actionPI4_triggered();
+  else                       on_actionFT8_triggered();
 }
 
 void MainWindow::bandHoppingTimer()
@@ -17961,11 +20674,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f1);
-            if (QRG1FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[1]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -17979,11 +20688,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f2);
-            if (QRG2FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[2]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -17997,11 +20702,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f3);
-            if (QRG3FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[3]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -18015,11 +20716,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f4);
-            if (QRG4FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[4]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -18033,11 +20730,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f5);
-            if (QRG5FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[5]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -18051,11 +20744,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f6);
-            if (QRG6FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[6]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -18069,11 +20758,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f7);
-            if (QRG7FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[7]);
             ui->pbBandHopping->setChecked(true);
             startIndex = nextStartIndex;
             return;
@@ -18087,11 +20772,7 @@ void MainWindow::bandHopping()
             keep_frequency = true;
             QTimer::singleShot (250, [=] {keep_frequency = false;});
             setRig (f8);
-            if (QRG8FT2) {
-              on_actionFT2_triggered();
-            } else {
-              on_actionFT8_triggered();
-            }
+            bhSelectMode (QRGmode[8]);
             ui->pbBandHopping->setChecked(true);
             startIndex = 0;
             return;
@@ -18296,6 +20977,16 @@ void MainWindow::check_band_limits()
   }
 }
 
+void MainWindow:: on_actionShow_PSK_button_triggered ()
+{
+  if (ui->actionShow_PSK_button->isChecked()) {
+    ui->pskButton->setVisible(true);
+  } else {
+    ui->pskButton->setVisible(false);
+  }
+  check_button_color();
+}
+
 void MainWindow::check_msk144_TRperiod()
 {
   m_currentBand=m_config.bands()->find(m_freqNominal);
@@ -18309,7 +21000,7 @@ void MainWindow::check_msk144_TRperiod()
 void MainWindow::check_button_color()
 {
   // Yellow background for the DX Call and Enable Tx buttons when the rig is allowed to Tx automatically
-  if((((m_mode.startsWith ("FT") or m_mode=="Q65" or m_mode=="FST4" or m_mode=="MSK144" or m_mode=="JT65" or m_mode=="JT9" or m_mode=="JT4") &&
+  if((((m_mode.startsWith ("FT") or m_mode=="Q65" or m_mode=="FST4" or m_mode=="MSK144" or m_mode=="FSK441" or m_mode=="JT65" or m_mode=="JT9" or m_mode=="JT4") &&
         m_specOp==SpecOp::NONE && ui->cbAutoSeq->isChecked() && ui->cbAutoSeq->isChecked()
         && m_config.Wait_features_enabled()) or m_specOp==SpecOp::HOUND) && (m_hisCall!="" or (m_mode=="FT8" && m_specOp==SpecOp::HOUND))) {
     if (ui->DX_Call_Button->isChecked()) {
@@ -18490,27 +21181,51 @@ void MainWindow::check_button_color()
       ui->ft8Button->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
     }
   }
-  if (m_mode=="FT4") {
-    ui->ft4Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+  if (m_mode=="FT4" or m_mode=="FT2") {
+    if (m_mode=="FT4") {
+      ui->ft4Button->setText("FT4");
+      ui->ft4Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
+    if (m_mode=="FT2") {
+      ui->ft4Button->setText("FT2");
+      ui->ft4Button->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
   } else {
+    ui->ft4Button->setText("FT4");
     if (m_useDarkStyle) {
       ui->ft4Button->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none; min-width: 3em;}");
     } else {
       ui->ft4Button->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
     }
   }
-  if (m_mode=="FT2") {
-    ui->ft2Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+  if (m_mode=="JTTY" or m_mode=="RTTY") {
+    if (m_mode=="JTTY") {
+      ui->jttyButton->setText("JTTY");
+      ui->jttyButton->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
+    if (m_mode=="RTTY") {
+      ui->jttyButton->setText("RTTY");
+      ui->jttyButton->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
   } else {
+    ui->jttyButton->setText("JTTY");
     if (m_useDarkStyle) {
-      ui->ft2Button->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none; min-width: 3em;}");
+      ui->jttyButton->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none; min-width: 3em;}");
     } else {
-      ui->ft2Button->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
+      ui->jttyButton->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
     }
   }
-  if (m_mode=="MSK144") {
-    ui->msk144Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+  if (m_mode=="MSK144" or m_mode=="FSK441") {
+    if (m_mode=="MSK144") {
+      ui->msk144Button->setText("MSK");
+      ui->msk144Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
+    if (m_mode=="FSK441") {
+      ui->msk144Button->setText("FSK");
+      ui->msk144Button->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
   } else {
+    ui->msk144Button->setText("MSK");
     if (m_useDarkStyle) {
       ui->msk144Button->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none; min-width: 3em;}");
     } else {
@@ -18526,13 +21241,38 @@ void MainWindow::check_button_color()
       ui->q65Button->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
     }
   }
-  if (m_mode=="JT65") {
-    ui->jt65Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+  if (m_mode=="JT65" or m_mode=="JT9") {
+    if (m_mode=="JT65") {
+      ui->jt65Button->setText("JT65");
+      ui->jt65Button->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
+    if (m_mode=="JT9") {
+      ui->jt65Button->setText("JT9");
+      ui->jt65Button->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none; min-width: 3em;}");
+    }
   } else {
+    ui->jt65Button->setText("JT65");
     if (m_useDarkStyle) {
       ui->jt65Button->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none; min-width: 3em;}");
     } else {
       ui->jt65Button->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none; min-width: 3em;}");
+    }
+  }
+  if (m_mode=="PSK31" or m_mode=="CW") {
+    if (m_mode=="PSK31") {
+      ui->pskButton->setText("PSK");
+      ui->pskButton->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
+    }
+    if (m_mode=="CW") {
+      ui->pskButton->setText("CW");
+      ui->pskButton->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
+    }
+  } else {
+    ui->pskButton->setText("PSK");
+    if (m_useDarkStyle) {
+      ui->pskButton->setStyleSheet("QPushButton {background-color: #505F69; border: 1px solid #32414B; color: #F0F0F0; border-radius: 4px; padding: 3px; outline: none;}");
+    } else {
+      ui->pskButton->setStyleSheet("QPushButton {background-color: #e1e1e1; border: 1px solid #adadad; border-radius: 0px; padding: 3px; outline: none;}");
     }
   }
   if (m_mode=="Echo" && ui->echoButton->isVisible()) {
@@ -18831,8 +21571,11 @@ void MainWindow::check_button_color()
         }
       }
       if (band=="4m" or band=="1.25m" ) {
+        if (band=="4m") ui->pb2->setText("4");
+        if (band=="1.25m") ui->pb2->setText("1.25");
         ui->pb2->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
       } else {
+        ui->pb2->setText("2");
         if (band=="2m") {
           ui->pb2->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
         } else {
@@ -18844,8 +21587,10 @@ void MainWindow::check_button_color()
         }
       }
       if (band=="23cm") {
+        ui->pb70->setText("23");
         ui->pb70->setStyleSheet("QPushButton {background-color: #ffff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
       } else {
+        ui->pb70->setText("70");
         if (band=="70cm") {
           ui->pb70->setStyleSheet("QPushButton {background-color: #00ff00; color: #000000; border: 1px solid #32414B; border-radius: 5px; padding: 3px; outline: none;}");
         } else {
@@ -18921,45 +21666,14 @@ void MainWindow::check_button_color()
         ui->cbCQonly->setText("CQ only");
     }
   }
-  if (QRG1FT2) {
-    ui->sbQRG1->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG1->setStyleSheet("");
-  }
-  if (QRG2FT2) {
-    ui->sbQRG2->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG2->setStyleSheet("");
-  }
-  if (QRG3FT2) {
-    ui->sbQRG3->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG3->setStyleSheet("");
-  }
-  if (QRG4FT2) {
-    ui->sbQRG4->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG4->setStyleSheet("");
-  }
-  if (QRG5FT2) {
-    ui->sbQRG5->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG5->setStyleSheet("");
-  }
-  if (QRG6FT2) {
-    ui->sbQRG6->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG6->setStyleSheet("");
-  }
-  if (QRG7FT2) {
-    ui->sbQRG7->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG7->setStyleSheet("");
-  }
-  if (QRG8FT2) {
-    ui->sbQRG8->setStyleSheet("QSpinBox{color: #000000; background-color: #ffacda}");
-  } else {
-    ui->sbQRG8->setStyleSheet("");
+  {
+    QSpinBox* const sbQRG[9] = {nullptr, ui->sbQRG1, ui->sbQRG2, ui->sbQRG3, ui->sbQRG4,
+                                ui->sbQRG5, ui->sbQRG6, ui->sbQRG7, ui->sbQRG8};
+    for (int n = 1; n <= 8; ++n) {
+      QString const c = bhModeColor (QRGmode[n]);
+      sbQRG[n]->setStyleSheet (c.isEmpty () ? QString {}
+                               : "QSpinBox{color: #000000; background-color: " + c + "}");
+    }
   }
 }
 
@@ -19455,6 +22169,39 @@ void MainWindow::remove_old_files(const QString &directoryPath, int daysOld)
             }
         }
     }
+}
+
+// The My Call and DX alerts of the conversational modes (JTTY, RTTY, PSK, CW): the
+// FT modes' MyCall.wav / DXcall.wav, each at most every 10 s, as their lines come in
+// continuously. My Call stays silent while we transmit (our own text read back).
+// Returns true when it played.
+bool MainWindow::playJttyAlert (bool myCall)
+{
+  if (!m_config.alert_Enabled()) return false;
+  if (myCall ? (!m_config.alert_MyCall() || m_transmitting)
+             : (!m_config.alert_DXcall() || m_muted)) return false;
+  qint64& lastMs = myCall ? m_jttyMyCallAlertMs : m_jttyDxAlertMs;
+  qint64 const now = QDateTime::currentMSecsSinceEpoch();
+  if (lastMs && now - lastMs < 10000) return false;
+  lastMs = now;
+  QString const wav = myCall ? "MyCall.wav" : "DXcall.wav";
+  QString audioPath = QCoreApplication::applicationDirPath() + "/sounds" + m_config.voicesPath() + "/";
+#ifdef WIN32
+  QAudioFormat format;
+  format.setCodec("audio/pcm");
+  format.setSampleRate (48000);
+  format.setChannelCount (1);
+  format.setSampleSize (16);
+  format.setSampleType(QAudioFormat::SignedInt);
+  QAudioOutput* audio = new QAudioOutput(format, this);
+  QFile *effect1 = new QFile(this);
+  effect1->setFileName(QString("%1/%2").arg(audioPath, wav));
+  effect1->open(QIODevice::ReadOnly);
+  audio->start(effect1);
+#else
+  QSound::play(audioPath + wav);  // for Linux and macOS
+#endif
+  return true;
 }
 
 void MainWindow::alertQSYmessage ()

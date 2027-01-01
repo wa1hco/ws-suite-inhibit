@@ -1,6 +1,7 @@
 #include "plotter.h"
 #include <math.h>
 #include <algorithm>
+#include <vector>
 #include <QAction>
 #include <QFont>
 #include <QFontMetrics>
@@ -109,10 +110,13 @@ QSize CPlotter::sizeHint() const
 void CPlotter::resizeEvent(QResizeEvent* )                    //resizeEvent()
 {
   if(!size().isValid()) return;
+  bool const resized = m_Size != size();
   if( m_Size != size() or (m_bReference != m_bReference0) or
       m_Percent2DScreen != m_Percent2DScreen0) {
     m_Size = size();
-    m_w = m_Size.width();
+    // Linux window managers may ignore the Wide Graph's maximum width; the
+    // column buffers (m_sum, the wide spectrum) hold MAX_SCREENSIZE (DM7AK)
+    m_w = qMin(m_Size.width(), MAX_SCREENSIZE);
     m_h = m_Size.height();
     m_h2 = m_Percent2DScreen*m_h/100.0;
     if(m_h2>m_h-30) m_h2=m_h-30;
@@ -139,6 +143,9 @@ void CPlotter::resizeEvent(QResizeEvent* )                    //resizeEvent()
     m_x=0;
   }
   DrawOverlay();
+  // Redraw the saved history, as WSJT-X 3.2 does: a resized Wide Graph
+  // went black and started again from the top.
+  if(resized and m_bScaleOK) drawSavedWaterfall();
 }
 
 void CPlotter::paintEvent(QPaintEvent *)                                // paintEvent()
@@ -202,13 +209,24 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
   // actually visible (fade-out, scroll, dropped rows all handled).
   m_clickableLabels.clear();
 
+  // A decode reports its lowest tone (RTTY: the lower tone, PSK/QPSK: the
+  // lower edge). Center these labels on the signal, as the Rx marker shows
+  // it (FT8/FT4/JTTY as in WSJT-X 3.3.0-beta13). Other modes keep the
+  // decoded frequency. Clicks still use the decoded frequency (freq_hz).
+  double tone_center_hz = 0.0;
+  if (m_mode == "FT8")       tone_center_hz = 0.5 * 7 * 12000.0 / 1920.0;
+  else if (m_mode == "FT4")  tone_center_hz = 0.5 * 3 * 12000.0 / 576.0;
+  else if (m_mode == "FT2")  tone_center_hz = 0.5 * 3 * 12000.0 / 288.0;
+  else if (m_mode == "JTTY") tone_center_hz = 0.5 * 3 * 12000.0 / 384.0;
+  else if (m_mode == "RTTY") tone_center_hz = 0.5 * 170.0;
+  else if (m_mode == "PSK31") tone_center_hz = 0.5 * (m_pskBaud > 0.0 ? m_pskBaud : 31.25);
+
   // Sort left-to-right so the stacking pass below assigns rows in
   // order of x-position. List is bounded by WideGraph at kDecodeLabelMax.
   QList<DecodeLabel> sorted = m_decodeLabels;
   std::sort(sorted.begin(), sorted.end(),
-            [this](const DecodeLabel& a, const DecodeLabel& b) {
-                return XfromFreq(static_cast<float>(a.freq_hz))
-                     < XfromFreq(static_cast<float>(b.freq_hz));
+            [](const DecodeLabel& a, const DecodeLabel& b) {
+                return a.freq_hz < b.freq_hz;
             });
 
   QFont font("Arial", static_cast<int>(m_decodeFontSize), QFont::Bold);
@@ -227,10 +245,15 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
   // scale). Bottom edge = m_h1 (resize event computes m_h1 = m_h-m_h2,
   // and the 2D-spectrum / divider starts there). Same anchor convention
   // as QMAP/MAP65 — Top stacks down from y=30; Bottom stacks up from
-  // m_h1 so labels sit just above the divider.
+  // m_h1 so labels sit just above the divider; BelowTop stacks down
+  // from y=30 + kDecodeLabelBelowTopOffsetPx so the newest waterfall
+  // traces at the very top stay visible.
   constexpr int waterfall_top_y = 30;
   const int waterfall_bottom_y  = m_h1;
   const bool stack_from_bottom  = (m_decodeLabelPosition == DecodeLabelPosition::Bottom);
+  const int  stack_from_top_y   = (m_decodeLabelPosition == DecodeLabelPosition::BelowTop)
+      ? waterfall_top_y + kDecodeLabelBelowTopOffsetPx
+      : waterfall_top_y;
   int row_right_edge[max_rows];
   for (int i = 0; i < max_rows; ++i) row_right_edge[i] = -1000;
 
@@ -254,7 +277,7 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
   };
 
   for (const auto& l : sorted) {
-    const int x = XfromFreq(static_cast<float>(l.freq_hz));
+    const int x = XfromFreq(static_cast<float>(l.freq_hz + tone_center_hz));
     // Stations copying me (Q65): "#" = proven over the air by the station's
     // own Q65 "#", check mark = reported by LiveCQ. The DX can pick his next
     // caller from stations demonstrably copying him.
@@ -272,19 +295,25 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     if (row >= max_rows) continue;      // out of rows — drop
     row_right_edge[row] = rect_x + rect_w;
 
-    // Top-anchor: row 0 at top of upper waterfall, stacks down.
-    // Bottom-anchor: row 0 just above divider, stacks up.
+    // Top-anchor: row 0 at the top anchor (y=30, or y=30+offset for
+    // BelowTop), stacks down. Bottom-anchor: row 0 just above
+    // divider, stacks up.
     const int y_top = stack_from_bottom
         ? (waterfall_bottom_y - row_height * (row + 1))
-        : (waterfall_top_y    + row_height * row);
+        : (stack_from_top_y   + row_height * row);
     const QRect rect(rect_x, y_top, rect_w, row_height);
     // Background priority (highest to lowest):
     //   1. Active callsign (= what's in WSJT-X's DX Call entry)
-    //   2. CQ mesages
-    //   3. Other messages
+    //   2. Calling me (latest message is addressed to my call)
+    //   3. CQ mesages (gray when worked before on this band)
+    //   4. Other messages
     QColor bg;
     if (l.is_active) {
       bg = QColor(255, 0, 0, 230);      // red
+    } else if (l.is_to_me) {
+      bg = QColor(255, 140, 0, 230);    // orange
+    } else if (l.is_cq && l.worked) {
+      bg = QColor(195, 195, 195, 230);  // gray = worked before
     } else if (l.is_cq) {
       bg = QColor(100, 255, 100, 230);  // green
     } else {
@@ -305,8 +334,10 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     // Tick from label down to the actual signal x — anchors the eye
     // when stacking is deep. Match the callsign colour for cohesion.
     QColor tick_col;
-    if (l.is_active)    tick_col = QColor(255, 0, 0, 230);      // red
-    else if (l.is_cq)   tick_col = QColor(100, 255, 100, 230);  // green
+    if (l.is_active)     tick_col = QColor(255, 0, 0, 230);      // red
+    else if (l.is_to_me) tick_col = QColor(255, 140, 0, 230);    // orange
+    else if (l.is_cq && l.worked) tick_col = QColor(195, 195, 195, 230);  // gray
+    else if (l.is_cq)    tick_col = QColor(100, 255, 100, 230);  // green
     else                tick_col = QColor(255, 255, 0, 230);    // yellow
     painter.setPen(applyAlpha(tick_col));
     // Tick points toward the visible signal trace: down (toward the
@@ -319,7 +350,7 @@ void CPlotter::paintDecodeLabels(QPainter& painter)
     QColor text_col;
     if (l.is_active) {
       text_col = QColor(255, 255, 255);  // white
-    } else if (l.is_cq) {
+    } else if (l.is_to_me || l.is_cq) {
       text_col = QColor(0, 0, 0);        // black
     } else {
       text_col = QColor(255, 255, 0);    // yellow
@@ -459,12 +490,12 @@ void CPlotter::draw(float swide[], bool bScroll, bool bRed)
     QString t;
     if(m_nUTC<0) {
       auto start = qt_truncate_date_time_to (QDateTime::currentDateTimeUtc(), m_TRperiod * 1e3)
-        .toString ((m_TRperiod < 60.) or (m_mode=="JTTY") ? "hh:mm:ss" : "hh:mm");
+        .toString ((m_TRperiod < 60.) or (m_mode=="JTTY") or (m_mode=="RTTY") or (m_mode=="PSK31") ? "hh:mm:ss" : "hh:mm");
       t = QString {"%1    %2"}.arg (start, m_rxBand);
     } else {
       auto hr = m_nUTC / 10000;
       auto start = QTime {hr, (m_nUTC - 10000 * hr) / 100, m_nUTC % 100}
-         .toString ((m_TRperiod < 60.) or (m_mode=="JTTY") ? "hh:mm:ss" : "hh:mm");
+         .toString ((m_TRperiod < 60.) or (m_mode=="JTTY") or (m_mode=="RTTY") ? "hh:mm:ss" : "hh:mm");
       t = QString {"%1    %2"}.arg (start).arg (m_rxBand);
     }
     QRect rect{5, -2, m_w-10, painter1.fontMetrics().ascent()};
@@ -563,15 +594,22 @@ void CPlotter::drawRed(int ia, int ib, float swide[])
 void CPlotter::replot()
 {
   resizeEvent(NULL);
-  float swide[m_w];
+  drawSavedWaterfall();
+}
+
+void CPlotter::drawSavedWaterfall()
+{
+  if(m_bReplot or m_w<1) return;
+  // draw() reads up to the 5 kHz column, which can lie past m_w
+  std::vector<float> swide(std::max(m_w, MAX_SCREENSIZE), 0.0f);
   m_bReplot=true;
   for(int irow=0; irow<m_h1; irow++) {
     m_j=irow;
-    plotsave_(swide,&m_w,&m_h1,&irow);
-    draw(swide,false,false);
+    plotsave_(swide.data(),&m_w,&m_h1,&irow);
+    draw(swide.data(),false,false);
   }
   if(m_mode=="Q65" and m_bQ65_Sync) {
-    draw(swide,false,true);
+    draw(swide.data(),false,true);
   }
   update();                                    //trigger a new paintEvent
   m_bReplot=false;
@@ -703,6 +741,9 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
   float bw=9.0*12000.0/m_nsps;               //JT9
   if(m_mode=="FT8") bw=7*12000.0/1920.0;     //FT8
   if(m_mode=="JTTY") bw=3*12000.0/384.0;     //JTTY
+  if(m_mode=="RTTY") bw=170.0;               //RTTY: 170 Hz
+  if(m_mode=="PSK31") bw=(m_pskBaud > 0.0 ? m_pskBaud : 31.25); //PSK bandwidth
+  if(m_mode=="CW") bw=(m_cwWpm > 0 ? std::max(50.0, 2.0 * m_cwWpm) : 100.0); //CW filter BW
   if(m_mode=="FT4") bw=3*12000.0/576.0;      //FT4
   if(m_mode=="FT2") bw=3*12000.0/288.0;      //FT2
   if(m_mode.startsWith("FST4")) {
@@ -769,6 +810,7 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
     if(m_nSubMode==1) bw=2*bw;   //B
     if(m_nSubMode==2) bw=4*bw;   //C
   }
+  if(m_mode=="PI4") bw=3*234.375f;                //4-FSK: lowest tone .. highest tone
 
   painter0.setPen(penGreen);
   if(m_mode=="WSPR") {
@@ -795,7 +837,7 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
   int yTxTop=12;
   int yRxBottom=yTxTop + 2*yh + 4;
   if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="Q65"
-      or m_mode.startsWith("FST4")) {
+      or m_mode=="RTTY" or m_mode=="PSK31" or m_mode=="CW" or m_mode.startsWith("FST4")) {
 
     if(m_mode=="FST4" and !m_bSingleDecode) {
       x1=XfromFreq(m_nfa);
@@ -806,7 +848,16 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
       painter0.drawLine(x2,25,x2-5,20);
     }
 
-    if(m_mode=="Q65" or m_mode=="JTTY" or (m_mode=="JT65" and m_bVHF) or (m_mode=="FT8" and m_bSuperHound)) {
+    if(m_mode=="RTTY") {
+      // RTTY: Rx is the lower tone. The goal post spans lower tone .. upper tone
+      // (the shift); the F Tol range is not drawn for RTTY.
+      painter0.setPen(penGreen);
+      x1=XfromFreq(m_rxFreq);
+      x2=XfromFreq(m_rxFreq+bw);             //bw = shift
+      painter0.drawLine(x1,26,x2,26);
+      painter0.drawLine(x1,20,x1,26);
+      painter0.drawLine(x2,20,x2,26);
+    } else if(m_mode=="Q65" or m_mode=="JTTY" or (m_mode=="JT65" and m_bVHF) or (m_mode=="FT8" and m_bSuperHound)) {
       painter0.setPen(penGreen);
       x1=XfromFreq(m_rxFreq-m_tol);
       x2=XfromFreq(m_rxFreq+m_tol);
@@ -828,6 +879,17 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
       if(m_mode=="FT8" and m_bSuperHound) x6=XfromFreq(m_rxFreq+1500.0);
       painter0.drawLine(x6,20,x6,26);
 
+    } else if(m_mode=="CW") {
+      // CW is a single carrier: goal post = carrier tick plus a horizontal
+      // line spanning the nominal CW filter width (bw, see the bw block
+      // above), centred on the carrier. Carrier tick in Q65 style (y=20..26).
+      painter0.setPen(penGreen);
+      x1=XfromFreq(m_rxFreq-0.5f*bw);
+      x2=XfromFreq(m_rxFreq+0.5f*bw);
+      painter0.drawLine(x1,26,x2,26);
+      x1=XfromFreq(m_rxFreq);
+      painter0.drawLine(x1,20,x1,26);
+
     } else {
       // Draw the green goal post
       painter0.setPen(penGreen);
@@ -844,6 +906,20 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
     }
   }
 
+  float pi4x1=-1e9f, pi4x2=-1e9f;    // PI4 marks, also used by the bars below
+  if(m_mode=="PI4") {
+    // WS convention: the Rx spin box is the lowest tone of the signal.
+    // Q65-style with adjustable tolerance: two verticals (lowest .. highest
+    // tone) and a bottom line spanning Rx +/- Tol around the left vertical.
+    painter0.setPen(penGreen);
+    float xt1=XfromFreq(m_rxFreq-m_tol), xt2=XfromFreq(m_rxFreq+m_tol);
+    painter0.drawLine(xt1,26,xt2,26);
+    pi4x1=XfromFreq(m_rxFreq);
+    painter0.drawLine(pi4x1,20,pi4x1,26);
+    pi4x2=XfromFreq(m_rxFreq+bw);               // highest tone
+    painter0.drawLine(pi4x2,20,pi4x2,26);
+  }
+
   QPainter overPainter(&m_DialOverlayPixmap);
   if (m_bars) {
     if (!overPainter.isActive()) overPainter.begin(this);
@@ -851,12 +927,15 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
     overPainter.fillRect(0, 0, m_Size.width(), m_h, Qt::transparent);
   }
 
-  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="Q65" or m_mode.startsWith("FST4")) {
-    x1=XfromFreq(m_rxFreq);
+  if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="Q65" or m_mode.startsWith("FST4")
+     or m_mode=="RTTY" or m_mode=="PSK31" or m_mode=="CW") {
+    x1=XfromFreq(m_rxFreq);                    //PSK31 and RTTY too: left edge = Rx frequency
     if(m_mode=="FT8" and m_bSuperHound) {
       x2=XfromFreq(m_rxFreq+1500);
+    } else if(m_mode=="CW") {
+      x2=x1;                                   //CW: single carrier, one rail only
     } else {
-      x2=XfromFreq(m_rxFreq+bw);
+      x2=XfromFreq(m_rxFreq+bw);               //RTTY: bw = shift (lower tone .. upper tone)
     }
     if (m_bars) {
       overPainter.setPen(Qt::green);                   // Rx bars
@@ -864,11 +943,17 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
     }
   }
 
+  if(m_mode=="PI4" and m_bars) {         // green guard rails on the waterfall,
+    overPainter.setPen(Qt::green);       // Rx only (receive mode, no red)
+    overPainter.drawLine(pi4x1,0,pi4x1,m_h); overPainter.drawLine(pi4x2,0,pi4x2,m_h);
+  }
+
   // red bars
   if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="Q65" or m_mode.startsWith("FST4")
-     or m_mode.mid(0,4)=="WSPR") {
-    x1=XfromFreq(m_txFreq); x2=XfromFreq(m_txFreq+bw);
+     or m_mode.mid(0,4)=="WSPR" or m_mode=="RTTY" or m_mode=="PSK31" or m_mode=="CW") {
+    x1=XfromFreq(m_txFreq); x2=XfromFreq(m_txFreq+bw);   //RTTY: lower tone .. upper tone (bw = shift)
     if(m_mode=="FT8" and m_bSuperFox) x2=XfromFreq(m_txFreq+1500.0);
+    if(m_mode=="CW") x2=x1;                              //CW: single carrier, one rail only
     if(m_mode=="WSPR") {
       bw=4*12000.0/8192.0;                  //WSPR
       x1=XfromFreq(m_txFreq-0.5*bw); x2=XfromFreq(m_txFreq+0.5*bw);
@@ -881,16 +966,18 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
 
   // red goal post
   if(m_mode.startsWith("FT") or m_mode.startsWith("JT") or m_mode=="Q65" or m_mode.startsWith("FST4")
-      or m_mode.mid(0,4)=="WSPR") {
+      or m_mode.mid(0,4)=="WSPR" or m_mode=="RTTY" or m_mode=="PSK31" or m_mode=="CW") {
     painter0.setPen(penRed);
     x1=XfromFreq(m_txFreq);
     if(m_mode=="FT8" and m_bSuperFox) {
       x2=XfromFreq(m_txFreq+1500.0);
+    } else if(m_mode=="CW") {
+      x2=x1;                                  //CW: single carrier, one tick only
     } else {
-      x2=XfromFreq(m_txFreq+bw);
+      x2=XfromFreq(m_txFreq+bw);              //RTTY: Tx is the lower tone, posts on both tones (bw = shift)
     }
     if(m_mode=="WSPR") {
-      bw=4*12000.0/8192.0;                  //WSPR
+      bw=4*12000.0/8192.0;                    //WSPR
       x1=XfromFreq(m_txFreq-0.5*bw);
       x2=XfromFreq(m_txFreq+0.5*bw);
     }
@@ -904,7 +991,8 @@ void CPlotter::DrawOverlay()                   //DrawOverlay()
   if (m_bars) {
     if (!hoverPainter.isActive()) hoverPainter.begin(this);
 //    if(m_mode=="FT8" and m_bSuperHound) bw=1500;  // not useful for the white bars
-    int fwidth=XfromFreq(m_rxFreq+bw)-XfromFreq(m_rxFreq);;
+    float hbw=(m_mode=="CW" ? 0.0f : bw);      //CW: single carrier, no hover width (RTTY: bw = shift)
+    int fwidth=XfromFreq(m_rxFreq+hbw)-XfromFreq(m_rxFreq);;
     hoverPainter.setCompositionMode(QPainter::CompositionMode_Source);
     hoverPainter.fillRect(0, 0, m_Size.width(), m_h, Qt::transparent);
     hoverPainter.setPen(QPen(Qt::white));              // white bars
@@ -1098,7 +1186,11 @@ void CPlotter::mouseReleaseEvent (QMouseEvent * event)
     //  - populate the DX Call field via callsignClicked
     //  - move the RX bars to that signal's audio offset
     //  - leave TX alone (matches plain-click semantics elsewhere in this
-    //    handler and respects Hold Tx Freq implicitly)
+    //    handler and respects Hold Tx Freq implicitly) -- except in the
+    //    keyboard modes (JTTY, RTTY, PSK31, CW): there Tx follows Rx, as a
+    //    double-click on the call in the decode text does, so the reply
+    //    lands on the clicked station (DC0ED, DG2YCB 2026-12-22). A click
+    //    elsewhere in the waterfall still moves Rx only.
     // Modifier-clicks fall through to the existing tune-and-split logic.
     if (!shift && !ctrl && !m_clickableLabels.isEmpty()) {
       const QPoint p = event->pos();
@@ -1106,7 +1198,8 @@ void CPlotter::mouseReleaseEvent (QMouseEvent * event)
         const auto& hit = m_clickableLabels[i];
         if (hit.rect.contains(p)) {
           emit callsignClicked(hit.callsign, hit.freq_hz, hit.even_period, hit.grid);
-          emit setFreq1(hit.freq_hz, m_txFreq);
+          bool const keyboardMode = m_mode == "JTTY" || m_mode == "RTTY" || m_mode == "PSK31" || m_mode == "CW";
+          emit setFreq1(hit.freq_hz, keyboardMode ? hit.freq_hz : m_txFreq);
           emit freezeDecode1(1);
           return;
         }
@@ -1140,7 +1233,9 @@ void CPlotter::mouseDoubleClickEvent (QMouseEvent * event)
     bool rightbutton = (event->button() & Qt::RightButton);
     bool leftbutton = (event->button() & Qt::LeftButton);
     bool ctrl = (event->modifiers() & Qt::ControlModifier);
-  if (leftbutton and m_mode=="JTTY" and !ctrl) {
+  // All keyboard modes pick by time, so any QSO on the waterfall can be read
+  // in the right pane (CW and PSK added, Uwe 2026-11-15).
+  if (leftbutton and (m_mode=="JTTY" or m_mode=="RTTY" or m_mode=="CW" or m_mode=="PSK31") and !ctrl) {
     // Waterfall region is screen y in [30,30+m_h1); row 0 (newest) is at
     // the top, growing downward -- see the m_j=0 draw + scroll(0,1,...) in
     // draw(). Ctrl+double-click still falls through below for the old,

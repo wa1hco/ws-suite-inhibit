@@ -3,17 +3,17 @@
 
 image::settings-tx_macros.png["Impostazioni, scheda Tx Macros",align="center"]
 
-Le macro Tx sono brevi messaggi a testo libero che invii spesso, come `TNX 73 GL`.
+Le macro Tx sono brevi messaggi a testo libero inviati spesso, come `TNX 73 GL`.
 Compaiono nell'elenco a discesa del messaggio *Tx5* nella finestra principale.
 
 ==== Elenco delle macro
 
 [cols="2,5",options="header"]
 |===
-|Impostazione |Cosa fa
+|Impostazione |Funzione
 
 |Campo di testo e *Aggiungi*
-|Scrivi un messaggio e fai clic su *Aggiungi* per aggiungerlo in fondo all'elenco. Si possono digitare
+|Scrivere un messaggio e fare clic su *Aggiungi* per accodarlo all'elenco. Si possono digitare
 solo i caratteri ammessi nei messaggi; il testo viene convertito in maiuscolo.
 
 |*Elimina*
@@ -21,14 +21,14 @@ solo i caratteri ammessi nei messaggi; il testo viene convertito in maiuscolo.
 rimuove il messaggio sotto il cursore se non è selezionato nulla.
 
 |Elenco
-|Le macro nell'ordine dell'elenco a discesa *Tx5*. Trascina e rilascia per riordinarle.
-Fai doppio clic su un messaggio per modificarlo. Clic, kbd:[Shift]+clic e
+|Le macro nell'ordine dell'elenco a discesa *Tx5*. Trascinare e rilasciare per riordinarle.
+Un doppio clic su un messaggio permette di modificarlo. Clic, kbd:[Shift]+clic e
 kbd:[Ctrl]+clic selezionano più messaggi.
 |===
 
 NOTE: Un messaggio a testo libero è limitato a 13 caratteri, spazi inclusi.
 
-TIP: Puoi anche scrivere un messaggio in *Tx5* nella finestra principale e premere
-kbd:[Enter]; viene aggiunto all'elenco. In FT8, FT4, FST4, MSK144 e Q65,
+TIP: Si può anche scrivere un messaggio in *Tx5* nella finestra principale e premere
+kbd:[Enter]; il messaggio viene aggiunto all'elenco. In FT8, FT4, FST4, MSK144 e Q65,
 in un messaggio che inizia con `$DX` (o `$DXCALL`) quella parola viene sostituita, all'invio,
 dal nominativo base presente in *Nominativo DX*.

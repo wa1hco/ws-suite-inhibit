@@ -11,7 +11,7 @@ image::settings-frequencies.png["Ajustes, pestaña Frecuencias",align="center"]
 
 |*Cadencia* / *Intercepción*
 |Corrige un error conocido del dial de su equipo: +
-`frecuencia del equipo = Intercepción + (1 + Cadencia / 1 000 000) × f` +
+`rig frequency = Intercept + (1 + Slope / 1 000 000) × f` +
 con *Intercepción* en Hz y *Cadencia* en ppm. Las frecuencias enviadas al equipo y
 leídas de él se corrigen, de modo que WS muestra la frecuencia real. Deje
 ambos en 0 si su equipo es preciso.
@@ -46,7 +46,7 @@ puede haber una entrada preferida por banda y modo.
 |Su propia etiqueta para la entrada, mostrada en el selector de banda.
 
 |*Fecha/hora inicio* / *Fecha/hora fin*
-|La entrada solo se ofrece en este período, p. ej. para una DXpedition. Vacío = siempre.
+|La entrada solo se ofrece en este período, p. ej. para una DXpedición. Vacío = siempre.
 |===
 
 Haga clic derecho en la tabla para estas acciones:
@@ -72,8 +72,34 @@ Si hay entradas seleccionadas, WS pregunta si debe guardar solo esas.
 |*Fusionar ...*
 |Añade a la lista las entradas de un archivo `.qrg` o `.qrg.json`.
 
+|*Añadir frecuencias sugeridas ...*
+|Abre la lista de frecuencias incorporadas (vea más abajo).
+
 |*Reiniciar*
 |Restablece la lista predeterminada (WS pregunta antes).
+|===
+
+===== Frecuencias sugeridas
+
+Cuando una nueva versión de WS trae frecuencias que faltan en su lista,
+aparece una nota sobre la tabla: _Hay nuevas frecuencias sugeridas
+disponibles_. Puede añadirlas sin reiniciar su lista.
+
+[cols="2,5",options="header"]
+|===
+|Control |Qué hace
+
+|*Ver sugerencias...*
+|Abre *Añadir frecuencias sugeridas*: una lista de las frecuencias incorporadas
+con *Banda*, *Modo*, *Región*, *Frecuencia de dial*, *Descripción* y
+*Estado* (*Nueva*, o ya en su lista). Fíltrela por *Banda* y *Modo*,
+o con *Solo sugerencias nuevas*, *Mostrar frecuencias ya incluidas en mi lista* y
+*Mostrar solo las seleccionadas*. Marque las que desee y haga clic en *Añadir seleccionadas*.
+Se conservan cuando cierra *Ajustes* con *OK*.
+
+|*Ocultar*
+|Oculta la nota. Solo vuelve a aparecer cuando una versión posterior trae más
+frecuencias nuevas.
 |===
 
 ==== Información de la estación

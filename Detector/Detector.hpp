@@ -2,6 +2,7 @@
 #define DETECTOR_HPP__
 #include "Audio/AudioDevice.hpp"
 #include <QScopedArrayPointer>
+#include <atomic>
 
 //
 // output device that distributes data in predefined chunks via a signal
@@ -31,6 +32,14 @@ public:
   Q_SIGNAL void framesWritten (qint64) const;
   Q_SLOT void setBlockSize (unsigned);
 
+  // N6NU: in the chat modes (JTTY, RTTY, PSK, CW) the decoders run on across
+  // the period boundary, so the block begun before it goes into the new
+  // period instead of being dropped (up to 0.29 s of audio: RTTY lost
+  // characters there). Off in the other modes, where it would shift DT.
+  // TCITransceiver follows it too.
+  static void setContinuousPeriods (bool on) {continuousPeriods_ = on;}
+  static bool continuousPeriods () {return continuousPeriods_;}
+
 protected:
   qint64 readData (char * /* data */, qint64 /* maxSize */) override
   {
@@ -53,6 +62,7 @@ private:
   // data (a signals worth) at
   // the input sample rate
   unsigned m_bufferPos;
+  static std::atomic<bool> continuousPeriods_;
 };
 
 #endif

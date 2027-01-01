@@ -1,0 +1,130 @@
+[[WORKING_WITH_WS]]
+== Együttműködés a WS-sel
+
+A WS-MAP és a WS ugyanazon a számítógépen osztott memórián keresztül
+kommunikál; a WS két kapcsolóján kívül nincs mit beállítani:
+
+* A menu:Dekódolás[WS összekapcsolása a WS-MAP/EME65-tel] (alapértelmezésben
+  bekapcsolva) maga a teljes kapcsolat. Kikapcsolva az a WS semmit nem
+  cserél a WS-MAP-pel.
+* A menu:Dekódolás[WS-MAP/EME65 forrás] választja ki a WS-MAP példányt:
+  *1* (alapértelmezés) és *4* között, ugyanaz a szám, mint a WS-MAP *Instance ID*-je
+  (lásd <<MULTI_INSTANCE>>).
+
+A WS-MAP-ben a menu:View[Click to synchronize WS] (alapértelmezésben
+bekapcsolva) kapcsolja be és ki a kattintásokat.
+
+A WS oldalát a WS felhasználói kézikönyve írja le (menu:Dekódolás[WS-MAP lefoglalása]
+több WS-példányhoz egyetlen WS-MAP-en).
+
+[[CLICK_TO_WORK]]
+=== Kattintásos összeköttetés (click-to-work)
+
+Kattintson egy hívójelre a vízesésen, a Band Mapben, egy chatablak
+állomáslistájában vagy a dekódolási lista egy sorára:
+
+* *egyszeres kattintás* átadja az állomást a WS-nek: *DX Hívójel*, *DX QRA*
+  (ha az üzenet tartalmazott ilyet), a frekvencia, az üzemmód vagy almód és
+  a Tx periódus (páros/páratlan), amelyben az állomásnak válaszolni kell;
+* *dupla kattintás* az összeköttetést is elindítja: a WS bekapcsolja a *Tx
+  enged* gombot, ha a *Dupla klikk a hívójelre, Tx engedélyezése*
+  beállítása be van kapcsolva.
+
+Hogy a WS mit kezd a frekvenciával, az az üzemmódtól függ:
+
+[cols="2,5",options="header"]
+|===
+|Üzemmód |Amit a WS kap
+
+|Q65
+|A sked-frekvenciát (*Fsked*): a WS úgy állítja be a tárcsafrekvenciáját,
+hogy az állomás az *Offset* értéken legyen. A WS-ben Q65 üzemmódban, a *VHF
+és almód funkciók engedélyezése* opcióval működik.
+
+|FT8, FT4, FT2 wide
+|Az állomás saját RF-frekvenciáját. A WS a tárcsafrekvenciát és az
+audio-eltolást a *Click tunes WS* (<<FT8_WIDE_SETTINGS>>) szerint állítja
+be. Egy Fox jelein belüli kattintás a WS-t a Fox legalsó adatfolyamára
+hangolja, normál üzemmódban. Ezek a kattintások attól függetlenül
+működnek, hogy a WS milyen üzemmódban van.
+
+|JTTY wide
+|A WS JTTY-re vált, és ráhangol az állomásra.
+
+|RTTY wide
+|A WS RTTY-re vált, és ráhangol az állomásra (csak vétel).
+|===
+
+Egy dekódolástól távoli kattintás a vízesésen (kbd:[Ctrl]+kattintás a
+széles vízesésen, vagy kattintás a nagyított vízesésen) hívójel nélkül
+hangolja a WS-t arra a frekvenciára.
+
+A kiválasztott állomás pirosan jelenik meg a vízesésen, sorai pedig
+világospirosan. A WS visszaküldi a saját *DX Hívójel* értékét: ha azt a
+WS-ben megváltoztatja vagy törli, a WS-MAP követi. A WS-MAP-ben a
+kiválasztás törléséhez kattintson jobb gombbal az *Erase* gombra.
+
+[[FOLLOW_BAND]]
+=== A WS sávot vált, a WS-MAP követi
+
+Az, hogy a WS-MAP vevője hogyan követi a WS-t, az IQ-bemenettől függ:
+
+[cols="2,5",options="header"]
+|===
+|Bemenet |Hogyan követi
+
+|SDR bridge
+|A bridge követi a WS sávját (saját CAT-kapcsolatán át), a WS-MAP pedig a
+bridge adatfolyamát.
+
+|FlexRadio
+|A WS-MAP azt a slice-ot követi, amelyet a WS használ: *FlexRadio (direct)*
+rig beállítással a WS közli a WS-MAP-pel, melyik slice az, akkor is, ha a
+WS Radio panel ablakában vált, vagy ha a WS saját slice-ot használ. Más
+rignél: a TX slice-ot vagy a *Slice* alatt beállítottat. Lásd <<IQ_FLEX>>.
+
+|RTL-SDR, SDRplay
+|Bekapcsolt menu:Frequency[Follow WS] mellett a WS-MAP kiolvassa a WS
+tárcsafrekvenciáját, és oda mozgatja a 192 kHz-es ablakát. Ha 15 s-ig nem
+érkezik tárcsafrekvencia a WS-ből, az állapotsor jelzi: ellenőrizze a
+WS-ben a *WS összekapcsolása a WS-MAP/EME65-tel* és a *WS-MAP/EME65 forrás*
+beállítást, vagy válasszon frekvenciát a *Frequency* menüben.
+|===
+
+Amikor az adatfolyam sávot vált, a széles üzemmódok dekódolási ablaka, a
+Wide Graph nézete és a Band Map vele együtt mozog (lásd <<WIDE_MODES>>).
+
+[[TX_MUTE]]
+=== Amíg a WS ad
+
+A WS jelzi a WS-MAP-nek, amikor ad. A WS-MAP ekkor
+
+* elnémítja az IQ-adatokat, hogy a saját jele ne jusson el a spektrumig és
+  a dekóderekig (a némítás kicsit korábban kezdődik, és egy blokkal a WS
+  adásának vége után ér véget, hogy a vevő magához térhessen);
+* megállítja a vízesést, hacsak nincs bekapcsolva a
+  menu:View[Continuous Waterfall];
+* *WS Transmitting* feliratot mutat az állapotsorban;
+* kihagyja azt a Q65 félpercet vagy percet és azokat a széles üzemmódú
+  periódusokat, amelyekben a WS adott (lásd <<SKIPPED_PERIODS>>).
+
+[[MULTI_INSTANCE]]
+=== Több WS-MAP
+
+Egyszerre legfeljebb négy WS-MAP példány futhat, például sávonként vagy
+vevőnként egy. Mindegyiknek szüksége van:
+
+* saját beállításfájlra: indítsa `wsmap --rig-name <name>` paranccsal
+  (a `wsmap-<name>.ini` fájlt használja, ugyanúgy írva, mint a WS saját
+  `--rig-name` kapcsolója) vagy `wsmap --config <file>` paranccsal;
+* saját *Instance ID* értékre (1-4) és igény szerint egy *Name* névre
+  (*I/O Devices* fül); mindkettő megjelenik az ablakcímekben;
+* hálózati bemenet esetén saját UDP *Port* értékre, amelyet a bridge-ben
+  is be kell állítani.
+
+Minden példánynak saját munkamappája van (`instance-2` ... `instance-4`,
+lásd <<FILES>>). A WS-ben a menu:Dekódolás[WS-MAP/EME65 forrás] választja
+ki azt a példányt, amellyel egy WS-példány együttműködik.
+
+Összeállítások H/V-hez, két rádióhoz és két sávhoz:
+link:ws-main_hu.html#HV_INSTANCES[WS felhasználói kézikönyv, H/V és több példány].

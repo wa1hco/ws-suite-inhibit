@@ -34,3 +34,4 @@ of an existing WSJT-X installation.
 
 To run several instances at the same time, start each one with its own
 `--rig-name=NAME`; every instance then keeps its own settings file.
+Setups for H/V, two radios and two bands: <<HV_INSTANCES>>.

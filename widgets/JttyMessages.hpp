@@ -142,6 +142,8 @@ namespace Jtty
     QString configuredExchange;
     QString grid;
     int snr {-10};                       // report for %R: SNR of the decode picked as DX call
+    QString nextCall;                    // %Q: the "Call Next" box; empty = the DX call
+    int gridLength {4};                  // %G: 4 in the Contest set, 6 in FT8 and Custom (Uwe)
 
     NativeMacroContext () = default;
 
@@ -303,24 +305,87 @@ namespace Jtty
     return templates[functionKey - 1];
   }
 
-  // The F1-F8 message set in use: Contest and FT8 come with defaults, Custom
-  // is the user's own eight (started from the Contest set). Each set keeps its
-  // own edits under its own settings keys.
-  enum class MessageStyle : qint8 { Contest = 0, Ft8 = 1, Custom = 2 };
+  // Templates of the "Custom" set: a simple, quick QSO on F1-F4. F5-F8 are
+  // empty on purpose, for the operator's own texts (Uwe); an empty field sends
+  // nothing. My call is in F2 twice: WS enters a caller in DX Call only when
+  // the call was received twice. " 73 " logs the QSO: F4 only.
+  inline QString customStyleMacroTemplate (int functionKey)
+  {
+    switch (functionKey) {
+    case 1: return QStringLiteral ("CQ CQ de %M %M CQ");
+    case 2: return QStringLiteral ("%H de %M %M k");
+    case 3: return QStringLiteral ("%H de %M tnx ur 599 599 %G %G k");
+    case 4: return QStringLiteral ("%H RRR tnx fr QSO 73 de %M sk");
+    default: return {};
+    }
+  }
+
+  // The F1-F8 message sets. Contest and FT8 come with built-in defaults, RTTY
+  // with conversational QSO defaults, and Custom with a few short starters
+  // (the rest left blank). Each set keeps its own edits under its own settings
+  // keys. The enum values are stable and are what gets persisted
+  // (JTTY_MessageStyle) -- never renumber them; the combo display order is
+  // independent of the enum values (messageStyleFromComboIndex below).
+  enum class MessageStyle : qint8 { Contest = 0, Ft8 = 1, Custom = 2, Rtty = 3 };
+
+  // Combo display order is Contest, FT8, RTTY, Custom. Rtty's enum value (3)
+  // is not contiguous with its combo position, so map explicitly, never cast.
+  inline MessageStyle messageStyleFromComboIndex (int index)
+  {
+    static constexpr MessageStyle order[] = {
+      MessageStyle::Contest, MessageStyle::Ft8, MessageStyle::Rtty, MessageStyle::Custom };
+    int const n = static_cast<int> (sizeof (order) / sizeof (order[0]));
+    if (index < 0 || index >= n) return MessageStyle::Contest;
+    return order[index];
+  }
+
+  inline int messageStyleToComboIndex (MessageStyle style)
+  {
+    switch (style) {
+    case MessageStyle::Contest: return 0;
+    case MessageStyle::Ft8: return 1;
+    case MessageStyle::Rtty: return 2;
+    case MessageStyle::Custom: return 3;
+    }
+    return 0;
+  }
 
   inline QString messageStyleSettingsKey (MessageStyle style, int functionKey)
   {
     switch (style) {
     case MessageStyle::Ft8: return QStringLiteral ("JTTY_FT8_msg%1").arg (functionKey);
     case MessageStyle::Custom: return QStringLiteral ("JTTY_CUSTOM_msg%1").arg (functionKey);
+    case MessageStyle::Rtty: return QStringLiteral ("JTTY_RTTY_msg%1").arg (functionKey);
     default: return QStringLiteral ("JTTY_msg%1").arg (functionKey);
     }
   }
 
+  // Conversational QSO macros for the RTTY set (Uwe). F5 is left blank, for
+  // the operator's name and QTH; an empty field sends nothing.
+  inline QString rttyStyleMacroTemplate (int functionKey)
+  {
+    static QString const templates[] {
+      QStringLiteral ("CQ CQ CQ de %M %M %M pse k"),
+      QStringLiteral ("%H %H de %M %M %M k"),
+      QStringLiteral ("%H de %M tnx call ur 599 599 loc %G %G %H de %M k"),
+      QStringLiteral ("%H de %M r r tnx ur 599 599 loc %G %G %H de %M k"),
+      QString {},                                   // F5: blank, for name and QTH
+      QStringLiteral ("%H de %M sri no copy pse agn agn %H de %M k"),
+      QStringLiteral ("QRZ? QRZ? de %M %M k"),
+      QStringLiteral ("%H de %M tnx fer nice QSO gl es cuagn 73 %H de %M sk")
+    };
+    if (functionKey < 1 || functionKey > 8) return {};
+    return templates[functionKey - 1];
+  }
+
   inline QString messageStyleDefaultTemplate (MessageStyle style, int functionKey)
   {
-    return style == MessageStyle::Ft8
-      ? ft8StyleMacroTemplate (functionKey) : nativeMacroTemplate (functionKey);
+    switch (style) {
+    case MessageStyle::Ft8: return ft8StyleMacroTemplate (functionKey);
+    case MessageStyle::Custom: return customStyleMacroTemplate (functionKey);
+    case MessageStyle::Rtty: return rttyStyleMacroTemplate (functionKey);
+    default: return nativeMacroTemplate (functionKey);
+    }
   }
 
   inline QString nativeGridMacroTemplate (int functionKey)
@@ -374,15 +439,23 @@ namespace Jtty
     return QString::asprintf ("%+03d", snr);
   }
 
+  // %Q, the station called next ("TU NOW %Q ..."): the "Call Next" box when
+  // it holds a call, else the DX call as before (Uwe, 2026-11-15).
+  inline QString queuedCall (NativeMacroContext const& context)
+  {
+    QString const next = context.nextCall.trimmed ().toUpper ();
+    return next.isEmpty () ? context.hisCall : next;
+  }
+
   inline QString expandLiteralMacro (QString macroTemplate,
                                      NativeMacroContext const& context)
   {
     macroTemplate.replace (QStringLiteral ("%M"), context.myCall);
     macroTemplate.replace (QStringLiteral ("%H"), context.hisCall);
-    macroTemplate.replace (QStringLiteral ("%Q"), context.hisCall);
+    macroTemplate.replace (QStringLiteral ("%Q"), queuedCall (context));
     macroTemplate.replace (QStringLiteral ("%N"), formatSerialNumber (context.serialNumber));
     macroTemplate.replace (QStringLiteral ("%E"), nativeExchangeFieldText (context));
-    macroTemplate.replace (QStringLiteral ("%G"), context.grid.trimmed ().toUpper ().left (4));
+    macroTemplate.replace (QStringLiteral ("%G"), context.grid.trimmed ().toUpper ().left (context.gridLength));
     macroTemplate.replace (QStringLiteral ("%R"), formatSnr (context.snr));
     return macroTemplate;
   }
@@ -776,22 +849,24 @@ namespace Jtty
       appendCall (CallAction::Call, hisCall);
       result.text = hisCall;
       break;
-    case 6:
-      if (!isNativeCall (hisCall)) return invalid (QStringLiteral ("Queued callsign is not a native Call8 callsign"));
-      appendCall (CallAction::TuNowCall, hisCall);
+    case 6: {
+      QString const queued = normalizedNativeCall (queuedCall (context));
+      if (!isNativeCall (queued)) return invalid (QStringLiteral ("Queued callsign is not a native Call8 callsign"));
+      appendCall (CallAction::TuNowCall, queued);
       if (macroTemplate == legacyNativeMacroTemplate (6)) {
         if (context.serialNumber < 0 || context.serialNumber >= (1 << 17)) {
           return invalid (QStringLiteral ("Serial number must be between 0 and 131071"));
         }
         appendSerial ();
         result.text = QStringLiteral ("TU NOW %1 599 %2").arg (
-            hisCall, formatSerialNumber (context.serialNumber));
+            queued, formatSerialNumber (context.serialNumber));
       } else {
         auto const exchange = appendExchange ();
         if (!exchange.valid) return invalid (exchange.error);
-        result.text = QStringLiteral ("TU NOW %1 %2").arg (hisCall, exchange.text);
+        result.text = QStringLiteral ("TU NOW %1 %2").arg (queued, exchange.text);
       }
       break;
+    }
     case 7:
       if (!isNativeCall (hisCall)) return invalid (QStringLiteral ("DX callsign is not a native Call8 callsign"));
       appendCall (CallAction::CallAgn, hisCall);
@@ -934,6 +1009,7 @@ namespace Jtty
     float sequenceStart {0.f};
     bool complete {false};
     int snr {-10};
+    int wpm {0};
   };
 
   inline bool shouldApplyToQsoHistory (bool alreadyPresent, float frequency,

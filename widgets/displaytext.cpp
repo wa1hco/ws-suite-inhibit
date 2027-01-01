@@ -160,9 +160,11 @@ void DisplayText::insertText(QString const& text, QColor bg, QColor fg
   auto format = cursor.blockCharFormat ();
   format.setFont (char_font_);
   block_format.clearBackground ();
+  format.clearBackground ();
   if (bg.isValid ())
     {
       block_format.setBackground (bg);
+      format.setBackground (bg);
     }
   format.clearForeground ();
   if (fg.isValid ())
@@ -549,6 +551,11 @@ void DisplayText::displayDecodedText(DecodedText const& decodedText, QString con
   m_bDisplayPoints=bDisplayPoints;
   m_bPrincipalPrefix=ppfx;
   muted=alertsMuted;
+  if (mode == "PI4")            // beacon text: plain line, no highlighting, no alerts
+    {
+      insertText (decodedText.string ().trimmed ());
+      return;
+    }
   QColor bg;
   QColor fg;
   bool CQcall = false;
@@ -581,10 +588,26 @@ void DisplayText::displayDecodedText(DecodedText const& decodedText, QString con
   if(!dxGrid.contains(grid_regexp)) dxGrid="";
   // Emit one signal per decode line for the waterfall callsign overlay.
   if (!dxCall.isEmpty() && !dxCall.startsWith('<')) {
+    // "Calling me": the first message word is my call (full or base call).
+    bool to_me = false;
+    if (!myCall.isEmpty()) {
+      QString const to_call = decodedText.call();
+      to_me = !to_call.isEmpty()
+          && (to_call == myCall
+              || Radio::base_callsign(to_call) == Radio::base_callsign(myCall));
+    }
+    // Worked before on this band (same log lookup as Filters > Highlight
+    // callsigns worked before on band); WideGraph shows it only while
+    // that menu item is checked.
+    bool worked = false;
+    bool countryB4, gridB4, continentB4, CQZoneB4, ITUZoneB4;
+    logBook.match (dxCall, mode, dxGrid, logBook.countries ()->lookup (dxCall), worked,
+                   countryB4, gridB4, continentB4, CQZoneB4, ITUZoneB4, currentBand);
     emit decodedCallsign(static_cast<double>(decodedText.frequencyOffset()),
                          dxCall,
                          CQcall,
-                         static_cast<int>(decodedText.timeInSeconds()),dxGrid);
+                         static_cast<int>(decodedText.timeInSeconds()),dxGrid,
+                         to_me, worked);
   }
   message = message.left (message.indexOf (QChar::Nbsp)).trimmed (); // strip appended info
   QString extra;
@@ -732,31 +755,34 @@ void DisplayText::displayDecodedText(DecodedText const& decodedText, QString con
         }
     }
 
-  if (myCall.size ())
-    {
-      QString regexp {"[ <]" + myCall + "[ >]"};
-      if (Radio::is_compound_callsign (myCall))
-        {
-          regexp = "(?:" + regexp + "|[ <]" + Radio::base_callsign (myCall) + "[ >])";
-        }
-      if ((decodedText.clean_string () + " ").contains (QRegularExpression {regexp}))
-        {
+    if (myCall.size ()) {
+    QString regexp {"[ <]" + myCall + "[ >]"};
+    if (mode == "FSK441" && decodedText.string().contains(" " + myCall + " ")) {
+      highlight_types types {Highlight::MyCall};
+      set_colours (m_config, &bg, &fg, types);
+      if (m_config->alert_MyCall()) play_MyCall = true;
+    } else {
+      if (Radio::is_compound_callsign (myCall)) {
+        regexp = "(?:" + regexp + "|[ <]" + Radio::base_callsign (myCall) + "[ >])";
+      }
+      if ((decodedText.clean_string() + " ").contains (QRegularExpression {regexp})) {
         QStringList tw;
         if (mode == "FT8" or mode == "FT4" or mode == "MSK144") {
           tw=decodedText.string().mid(24).split(" ",SkipEmptyParts);
         } else {
           tw=decodedText.string().mid(22).split(" ",SkipEmptyParts);
         }
-          if ((tw.size () > 0 && tw[0].contains(Radio::base_callsign(myCall))) or decodedText.clean_string().contains("; " + myCall)) {
-            highlight_types types {Highlight::MyCall};
-            set_colours (m_config, &bg, &fg, types);
-            if (m_config->alert_MyCall()) play_MyCall = true;
-          } else {
-            highlight_types types {Highlight::Tx};
-            set_colours (m_config, &bg, &fg, types);
-          }
+        if ((tw.size () > 0 && tw[0].contains(Radio::base_callsign(myCall))) or decodedText.clean_string().contains("; " + myCall)) {
+          highlight_types types {Highlight::MyCall};
+          set_colours (m_config, &bg, &fg, types);
+          if (m_config->alert_MyCall()) play_MyCall = true;
+        } else {
+          highlight_types types {Highlight::Tx};
+          set_colours (m_config, &bg, &fg, types);
         }
+      }
     }
+  }
 
   if (m_config->GridMap() && !m_bDisplayPoints) {
       if (ppfx) {               //NJ0A
@@ -835,6 +861,7 @@ void DisplayText::displayTransmittedText(QString text, QString modeTx, qint32 tx
     if(modeTx=="Q65") t1=" :  ";
     if(modeTx=="JT65") t1=" #  ";
     if(modeTx=="MSK144") t1=" &  ";
+    if(modeTx=="FSK441") t1=" !  ";
     if(modeTx=="FST4") t1=" `  ";
     QString t2;
     t2 = t2.asprintf("%4d",txFreq);
@@ -948,32 +975,97 @@ namespace
   }
 }
 
+namespace
+{
+  bool is_callsign_text (QString const& text)
+  {
+    if (text.isEmpty () || text.size () > 32)
+      {
+        return false;
+      }
+    return std::all_of (text.cbegin (), text.cend (), [] (QChar c) {
+      return (c >= QChar {'A'} && c <= QChar {'Z'})
+          || (c >= QChar {'a'} && c <= QChar {'z'})
+          || (c >= QChar {'0'} && c <= QChar {'9'})
+          || c == QChar {'/'}
+          || c == QChar {'<'}
+          || c == QChar {'>'};
+    });
+  }
+
+  QTextCursor find_callsign (QTextDocument const& document, QString const& callsign, QTextCursor cursor)
+  {
+    auto const continues_callsign = [] (QChar c) {
+      return c.isLetterOrNumber () || c == QLatin1Char {'/'};
+    };
+    while (!(cursor = document.find (callsign, cursor)).isNull ())
+      {
+        auto start = cursor.selectionStart ();
+        auto end = cursor.selectionEnd ();
+        auto before = document.characterAt (start - 1);
+        auto after = document.characterAt (end);
+        if (before == QLatin1Char {'<'})
+          {
+            --start;
+            before = document.characterAt (start - 1);
+          }
+        if (after == QLatin1Char {'>'})
+          {
+            ++end;
+            after = document.characterAt (end);
+          }
+        if (continues_callsign (before) || continues_callsign (after))
+          {
+            continue;
+          }
+        if (start != cursor.selectionStart () || end != cursor.selectionEnd ())
+          {
+            cursor.setPosition (start);
+            cursor.setPosition (end, QTextCursor::KeepAnchor);
+          }
+        return cursor;
+      }
+    return cursor;
+  }
+
+  int constexpr max_highlighted_calls {5000};
+}
+
 void DisplayText::highlight_callsign (QString const& callsign, QColor const& bg,
                                       QColor const& fg, bool last_period_only)
 {
-  auto regexp = callsign;
-  if (!callsign.size () || callsign == "" || callsign == " " || callsign == "0")
+  if (callsign == "CLEARALL!")
+    {
+      highlighted_calls_.clear ();
+      return;
+    }
+  if (callsign == "0" || !is_callsign_text (callsign))
     {
       return;
     }
-  if (callsign == "CLEARALL!")  // programmatic means of clearing all highlighting
-  {
-    highlighted_calls_.clear();
-    return;
-  }
-  // allow for hashed callsigns and escape any regexp metacharacters
-  QRegularExpression target {QString {"<?"}
-                             + regexp.replace (QLatin1Char {'+'}, QLatin1String {"\\+"})
-                                 .replace (QLatin1Char {'.'}, QLatin1String {"\\."})
-                                 .replace (QLatin1Char {'?'}, QLatin1String {"\\?"})
-                             + QString {">?"}
-                             , QRegularExpression::DontCaptureOption};
+
+  bool const apply_highlight {bg.isValid () || fg.isValid ()};
+  if (!last_period_only)
+    {
+      auto const key = callsign.toUpper ();
+      if (apply_highlight)
+        {
+          if (highlighted_calls_.size () >= max_highlighted_calls && !highlighted_calls_.contains (key))
+            {
+              return;
+            }
+          highlighted_calls_.insert (key, qMakePair (bg, fg));
+        }
+      else
+        {
+          highlighted_calls_.remove (key);
+        }
+    }
+
   QTextCharFormat old_format {currentCharFormat ()};
   QTextCursor cursor {document ()};
   if (last_period_only)
     {
-      // highlight each instance of the given callsign (word) in the
-      // current period
       cursor.movePosition (QTextCursor::End);
       QTextCursor period_start {cursor};
       QTextCursor prior {cursor};
@@ -983,60 +1075,16 @@ void DisplayText::highlight_callsign (QString const& callsign, QColor const& bg,
           period_start = prior;
         }
       cursor = period_start;
-      while (!cursor.isNull ())
-        {
-          cursor = document ()->find (target, cursor, QTextDocument::FindWholeWords);
-          if (!cursor.isNull () && cursor.hasSelection ())
-            {
-              if (bg.isValid () || fg.isValid ())
-                {
-                  update_selection (cursor, bg, fg);
-                }
-              else
-                {
-                  reset_selection (cursor);
-                }
-            }
-        }
     }
-  else
+  while (!(cursor = find_callsign (*document (), callsign, cursor)).isNull ())
     {
-      auto pos = highlighted_calls_.find (callsign);
-      if (bg.isValid () || fg.isValid ())
+      if (apply_highlight)
         {
-          auto colours = qMakePair (bg, fg);
-          if (pos == highlighted_calls_.end ())
-            {
-              pos = highlighted_calls_.insert (callsign.toUpper (), colours);
-            }
-          else
-            {
-              pos.value () = colours; // update colours
-            }
-          while (!cursor.isNull ())
-            {
-              cursor = document ()->find (target, cursor, QTextDocument::FindWholeWords);
-              if (!cursor.isNull () && cursor.hasSelection ())
-                {
-                  update_selection (cursor, bg, fg);
-                }
-            }
+          update_selection (cursor, bg, fg);
         }
       else
         {
-          if (pos != highlighted_calls_.end ())
-            {
-              highlighted_calls_.erase (pos);
-            }
-          QTextCursor cursor {document ()};
-          while (!cursor.isNull ())
-            {
-              cursor = document ()->find (target, cursor, QTextDocument::FindWholeWords);
-              if (!cursor.isNull () && cursor.hasSelection ())
-                {
-                  reset_selection (cursor);
-                }
-            }
+          reset_selection (cursor);
         }
     }
   setCurrentCharFormat (old_format);

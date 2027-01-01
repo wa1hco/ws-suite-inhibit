@@ -1,0 +1,296 @@
+[[INPUTS]]
+== Vevőbemenetek
+
+Az EME65-nek egy 96 kHz (vagy 128, 192, illetve 256 kHz) széles ablak I/Q-adataira van
+szüksége. A forrást a Settings *I/O Devices* fülén választhatja ki
+(<<SETTINGS_IO>>).
+
+[cols="2,5",options="header"]
+|===
+|Bemenet |Mire használható
+
+|*Network* (alapértelmezés)
+|Linrad formátumú UDP-adatok egy SDR bridge-ből (a programcsomag
+FlexRadio, SDRplay, RTL-SDR és egyéb bridge-ei) vagy a Linradból. Egy vagy
+két polarizáció. A középfrekvencia az adatfolyammal együtt érkezik.
+
+|*SoundCard*
+|Hangkártyára kötött I/Q audiokimenetű vevő: polarizációnként két
+csatorna, *Xpol* esetén négy.
+
+|*FlexRadio*
+|Egy FlexRadio közvetlenül a hálózatról, bridge nélkül. *Xpol* esetén két
+SCU-val rendelkező rádión: H és V a rádió két vevőjén.
+
+|*RTL-SDR*
+|Egy USB-s RTL-SDR dongle, bridge nélkül. Egy polarizáció.
+
+|*SDRplay*
+|Egy USB-s SDRplay RSP, bridge nélkül. *Xpol* esetén RSPduo-n: H és V a
+két tuneren.
+|===
+
+A mintavételi sebesség (*96000 Hz*, *128000 Hz*, *192000 Hz*, *256000 Hz*,
+vagy hálózati Linradhoz
+*95238 Hz*) az EME65 beállítása: az EME65 nem az adatfolyamból veszi,
+ezért a bridge-et vagy a Linradot ugyanerre a sebességre kell állítani. A
+96000 Hz fölötti sebességre vagy arról való váltás az EME65 újraindítását igényli.
+
+[[INPUT_NETWORK]]
+=== Network (SDR bridge-ek, Linrad)
+
+Állítsa be a bridge Linrad-kimenetét (vagy a Linrad hálózati kimenetét)
+úgy, hogy erre a számítógépre, az itt megadott *Port* portra
+(alapértelmezés 50004), az itt megadott mintavételi sebességgel küldjön.
+Az adatfolyam középfrekvenciája plusz az *Fadd* (<<SETTINGS_STATION>>)
+adja a Wide Graph közepét, hacsak ott nincs bekapcsolva a *Force Center
+Freq*. Az állapotsor *Receiving I1* (egy polarizáció) vagy *I2* (kettő)
+feliratot mutat; lásd <<STATUS_BAR>>.
+
+[[INPUT_SOUNDCARD]]
+=== SoundCard
+
+Válassza ki a bemeneti eszközt a listában (oszlopok: eszközszám,
+csatornák, API és név). Windowson a lista MME-eszközöket kínál, és ha a
+telepített PortAudio könyvtár támogatja, ASIO-eszközöket is: egyes két
+polarizációhoz használt négycsatornás kártyák mind a négy bemenetet csak
+ASIO-n keresztül adják. Csak a kiválasztott mintavételi sebességet
+támogató eszközök jelennek meg. A *Swap I/Q* és a *Gain* csak a
+hangkártyára vonatkozik. A vételi frekvenciát a Wide Graph *Force Center
+Freq* opciójával állítsa be (egyébként az EME65 144,125 MHz-et feltételez).
+
+[[INPUT_FLEX]]
+=== FlexRadio
+
+image::settings-io_devices-flex.png["I/O Devices, kiválasztott FlexRadio bemenettel",align="center"]
+
+Az EME65 maga kapcsolódik a rádióhoz. Válassza ki a rádiót a *Radio*
+listában: a hálózaton hallott rádiók (súgószövegük megmondja, fut-e rajtuk
+SmartSDR, és van-e szabad kliens-hely), *First radio found*, vagy *At this
+address:* a mezőbe írt IP-címmel, olyan rádióhoz, amelyhez a broadcast nem
+jut el (másik alhálózat, VPN).
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*H (X)*
+|Az 1. vevő antennaportja, a H (X) polarizáció: ANT1, ANT2, RX_A, RX_B
+vagy egy transverterport (XVTA, XVTB). Alapértelmezés ANT1.
+
+|*V (Y)*
+|A 2. vevő antennaportja, a V (Y) polarizáció, *Xpol* esetén használatos.
+Alapértelmezés ANT2. A rádió másik SCU-ján kell lennie (FLEX-6600, 6700,
+8600): az RX_A és az XVTA egy SCU-n osztozik, az RX_B és az XVTB a
+másikon; az ANT1 és az ANT2 ahhoz kerül, amelyik szabad. Piros
+figyelmeztetés jelenik meg, ha a H és a V egy SCU-n osztozik.
+
+|*Own panadapters* / *Attach to SmartSDR*
+|*Own panadapters*: az EME65 önálló kliens, és a H-t és a V-t a Wide
+Graph középfrekvenciáján nyitja meg; nincs szükség SmartSDR-re, de a
+rádiónak szabad kliens-helyre van szüksége. *Attach to SmartSDR*: az EME65
+a SmartSDR vagy egy Maestro által nyitott panadaptereket továbbítja (H a H
+antennán, V a V antennán, azonos frekvencián), és követi azok hangolását.
+
+|*V follows H*
+|*Attach to SmartSDR* és *Xpol* esetén (alapértelmezésben bekapcsolva,
+azonnal érvényes): a SmartSDR és a Maestro minden panadaptert önállóan
+újra középre állít, amikor egy slice-t kihangolnak belőle, így a H és a V
+hamar kHz-ekkel elcsúszik egymástól. Amint mindkét panadapter 1 másodpercig
+nem mozdul, az EME65 a V panadapterét a H középfrekvenciájára viszi, a V-n
+lévő slice-t a H-n lévő slice frekvenciájára hangolja (adás közben soha),
+és kalibrál. Kikapcsolva a V kimarad, amíg a két panadaptert kézzel
+azonos középfrekvenciára nem állítja.
+
+|*Calibrate H/V after each retune*
+|*Xpol* esetén (alapértelmezésben bekapcsolva): a középfrekvencia minden
+változása után a 2. vevő kb. 3 másodpercre a H antennára kapcsol, időben
+és fázisban az 1. vevőhöz igazodik, majd visszatér a V-re. Kikapcsolva
+minden áthangolás után újra meg kell keresni a *Dphi* értéket. Az EME65
+induláskor mindig kalibrál.
+|===
+
+* Saját panadapterekkel a Wide Graph középfrekvencia-mezője és a Radio
+panel *Frequency* mezője mindkét vevőt hangolja.
+* Egy SCU-s rádió (például FLEX-6400) csak H-t ad.
+* *Own panadapters*, ha egy másik állomás (SmartSDR, egy Maestro) már a
+sávon tartja a panadaptereit: a rádiónak nem marad panadaptere az EME65
+számára. Az EME65 ilyenkor egyáltalán nem jelentkezik be a rádióba, így
+nem zavarhatja azt az állomást; a Radio panel a *Not connected* állapotot
+és annak okát mutatja, és az EME65 30 másodpercenként újra próbálkozik.
+Használja az *Attach to SmartSDR* módot, vagy indítsa az EME65-öt a
+SmartSDR előtt.
+* *Attach to SmartSDR*, ha nincs SmartSDR vagy Maestro a rádión: a Radio
+panel *Waiting for SmartSDR* üzenetet mutat, és az EME65 5
+másodpercenként újra próbálkozik.
+* A mintavételi sebesség 96 vagy 192 kHz (128 és 256 kHz nem); a *Port* nincs használatban.
+* Az EME65 slice-ai soha nem adnak.
+* Az állapotüzenetek az állapotsorban jelennek meg; az EME65 az adatmappában
+lévő `flexradio.log` fájlba is kiírja őket.
+
+A Radio panel a vevőket, erősítésüket és szintjüket mutatja
+(<<RADIO_PANEL>>).
+
+[[INPUT_RTLSDR]]
+=== RTL-SDR
+
+image::settings-io_devices-rtl.png["I/O Devices, kiválasztott RTL-SDR bemenettel",align="center"]
+
+Egy vevő, *Xpol* nélkül. Az ablak (96-256 kHz) a Wide Graph
+középfrekvenciáján helyezkedik el, a dongle LO-ja az ablak alatt van, így
+a DC-tüske kívül marad. Az áthangoláshoz írja be a frekvenciát a Wide
+Graph középfrekvencia-mezőjébe. Windowson az `rtlsdr.dll` az EME65-tel
+együtt települ; a dongle-hoz WinUSB-meghajtó kell (Zadig). A könyvtár
+nélkül a választógomb szürke, és súgószövege megmondja az okát.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*RTL-SDR:*
+|A dongle az USB-sorozatszámával, vagy *First dongle found*.
+
+|*Gain*
+|Rögzített tuner-erősítés (alapértelmezés 29,7 dB). A rögzített
+erősítés periódusról periódusra állandóan tartja a zajszintet.
+
+|*Correction*
+|A dongle órajelének frekvenciakorrekciója ppm-ben: pozitív, ha az
+állomásokat túl alacsonyan mutatja (144 MHz-en 1 ppm 144 Hz).
+
+|*AGC*
+|A tuner saját AGC-je a rögzített erősítés helyett. EME-hez a kikapcsolt
+állapot jobb.
+
+|*Bias-T (LNA power)*
+|Árammal látja el a koaxkábelen át az árbocra szerelt előerősítőt (RTL-SDR
+Blog V3/V4 és más bias-tee-vel rendelkező dongle-ok). Győződjön meg róla,
+hogy az előerősítő 4,5 V-os tápellátásra készült, és a vonalon semmi mást nem zavar az
+egyenfeszültség.
+
+|*Level*
+|Kimeneti szint dB-ben (alapértelmezés -40 dB), lásd <<INPUT_LEVEL>>. A
+módosítás azonnal érvényesül; a *Cancel* visszaállítja a régi szintet.
+|===
+
+[[INPUT_SDRPLAY]]
+=== SDRplay
+
+image::settings-io_devices-sdrplay.png["I/O Devices, kiválasztott SDRplay bemenettel",align="center"]
+
+Egy vevő, vagy *Xpol* esetén egy RSPduo két tunere (<<INPUT_RSPDUO>>). Az
+ablak a Wide Graph középfrekvenciáján helyezkedik el, az LO az ablak
+alatt van. Telepített SDRplay API szükséges hozzá (az sdrplay.com-ról,
+mint az SDRuno-hoz); nélküle a választógomb szürke, és súgószövege
+megmondja az okát. Egy RSP-t egyszerre csak egy program használhat.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*SDRplay:*
+|Az RSP a sorozatszámával, vagy *First RSP found*.
+
+|*Tuner*
+|Csak RSPduo: *1 (A)* vagy *2 (B)* tuner, mindkettő saját antennaporttal.
+Csak a 2. tuneren van bias-T.
+
+|*Correction*
+|Frekvenciakorrekció ppm-ben, mint az RTL-SDR-nél.
+
+|*LNA state*
+|0 = legnagyobb erősítés, magasabb = kevesebb (alapértelmezés 2).
+Automatikusan lecsökken arra a legmagasabb állapotra, amely az RSP-nek az
+adott sávon van.
+
+|*IF AGC*
+|Az API KF-AGC-je a rögzített erősítéscsökkentés helyett. EME-hez a
+kikapcsolt állapot jobb: bekapcsolva a zajszint megugrik, amikor erős
+jelek jönnek és mennek.
+
+|*IF gain red.*
+|Rögzített KF-erősítéscsökkentés, 20-59 dB (alapértelmezés 40): több =
+kisebb erősítés.
+
+|*Bias-T (LNA power)*
+|Az RSP 4,7 V-os feszültségével látja el az árbocra szerelt előerősítőt
+(RSP1A/1B, RSP2, RSPdx, RSPduo a 2. tuneren).
+
+|*Level*
+|Kimeneti szint dB-ben (alapértelmezés -25 dB), lásd <<INPUT_LEVEL>>. A
+módosítás azonnal érvényesül; a *Cancel* visszaállítja a régi szintet.
+|===
+
+Az *LNA state*, az *IF AGC* és az *IF gain red.* az *OK*
+megnyomásakor lép életbe, a bemenet újraindítása nélkül.
+
+[[INPUT_XVTR]]
+==== Transverter mögött (RTL-SDR, SDRplay)
+
+Ha az RTL-SDR vagy az SDRplay egy transverter középfrekvenciáján (IF) ül
+(például 28 MHz egy 2 m-es transverter mögött), használja az *I/O Devices*
+fül *Transverter (RTL-SDR, SDRplay)* mezőjét:
+
+. Írja be az *SDR IF (MHz)* értéket, ahol az egyes sávok eleje kijön a
+  transverterből (pl. 28).
+. Jelölje be a transverteren keresztül menő sávokat. Egy sáv bejelölése kitölti
+  annak *Fadd (MHz)* értékét: a sáv eleje mínusz az IF (2 m: 144 - 28 = 116). A *Fill ticked
+  bands* az összes bejelölt sort kitölti (felülírja). Minden Fadd érték szerkeszthető.
+. A *Station* fülön az *Fadd* maradjon 0.
+. A valódi frekvenciát írja be a Wide Graph középfrekvencia-mezőjébe, pl. 144.13.
+
+Az EME65 ekkor az SDR-t erre a frekvenciára hangolja, levonva a sáv Fadd
+értékét (28,13 MHz), és az RF frekvenciát mutatja. Egy be nem jelölt sávon lévő
+frekvenciára az SDR közvetlenül hangol, és a *Station* fül egyetlen *Fadd*
+értékét használja. A mező a többi bemenetnél szürke: az SDR bridge-eknek saját,
+sávonkénti transverterlistájuk van.
+
+[[INPUT_RSPDUO]]
+==== RSPduo mint H/V vevő
+
+Bekapcsolt *Xpol* és kiválasztott RSPduo esetén az EME65 mindkét tunert
+ugyanazon a frekvencián futtatja: H a *Tuner* alatt választott tuneren, V
+a másikon. Ha az RSPduo nem szabad kéttuneres használatra (egy másik
+program használ egy tunert), vagy az RSP nem RSPduo, az EME65 egy vevőt
+használ, és az állapotsor ezt jelzi. A két tuner közötti fázis minden
+áthangoláskor és minden indításkor változik: utána keresse meg újra a
+*Dphi* értéket (<<XPOL>>).
+
+[[INPUT_LEVEL]]
+=== A szint beállítása
+
+A beépített RTL-SDR és SDRplay bemeneteknél a *Level* a Linrad First FFT
+amplitúdójának szerepét tölti be: úgy állítsa be, hogy jel nélkül az
+állapotsorban az *Rx noise* kb. 20 dB-t mutasson. Magasabb érték levágja
+az erős jeleket; jóval alacsonyabb elveszíti a gyengéket. Ha az *Rx noise*
+10 másodpercig 0-t mutat, a bemenet állapotsora jelzi, hogy a szint túl alacsony. Tartsa
+rögzítve a vevő erősítését (AGC kikapcsolva), hogy a zajszint és a
+Napzaj periódusról periódusra összehasonlítható maradjon.
+
+[[XPOL]]
+=== Két polarizáció (Xpol)
+
+Kapcsolja be az *Xpol* opciót a *Station* fülön, ha a bemenet két
+polarizációt szolgáltat: Linrad vagy kétcsatornás bridge, négycsatornás
+hangkártya, két SCU-s FlexRadio vagy RSPduo. Az EME65 ekkor minden jel
+polarizációját megkeresi, a *Pol* oszlopban mutatja, és javaslatot tesz a
+Tx polarizációra.
+
+[cols="2,5",options="header"]
+|===
+|Beállítás |Funkció
+
+|*+* / *x*
+|Vízszintesen és függőlegesen (*+*), vagy 45°-ban (*x*) elhelyezett
+antennák.
+
+|*Dphi*
+|A két csatorna közötti fáziseltolás fokban (-180 és 180 között), a
+vételi utak fáziskülönbségének korrigálására.
+
+|menu:Setup[Find Delta Phi]
+|A legutóbbi periódust a QSO-frekvencián 12 fázislépéssel dekódolja, és a
+legjobban illeszkedő értéket kiírja a főablakba (`Best-fit Dphi =
+... deg`). Ezt adja meg *Dphi* értékként. *Xpol* és egy JT65 jel
+szükséges hozzá a QSO-frekvencián.
+|===

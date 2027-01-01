@@ -1,0 +1,154 @@
+[[WINDOWS]]
+== Messages、Band Map 與其他視窗
+
+[[MESSAGES]]
+=== Messages
+
+// SCREENSHOT: image::EME65-messages.png[Messages window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+由 menu:View[Messages] 開啟。它列出最近幾分鐘內的所有寬頻解碼，
+每次解碼後重新寫入：欄位為 `Freq DF Pol UTC dB`、
+訊息，以及代表 JT65 的 `#` 或代表 Q65 的 `:`。勾選 **Xpol** 時，若 JT65 行的
+訊息中含有網格，還會顯示應該用來發射的極化：
+使用 `+` 天線時為 **H** 或 **V**，使用 `x` 天線時為 `/` 或 `\`。kHz
+只有在與上一行不同時才會顯示。
+
+[cols="2,5",options="header"]
+|===
+|控制項 |功能
+
+|**CQ Only**
+|只顯示 CQ 訊息。
+
+|**CQ{asterisk} Only**
+|只顯示您尚未通聯過的電臺的 CQ 訊息（在 Band Map 中以
+{asterisk} 標示）。
+
+|**Last 3 CQs**
+|同一則 CQ（同一電臺、同一訊息）只顯示最新的 3 行。
+其中第一行以 (+N) 結尾：有 N 行較早的未顯示。預設
+開啟。LiveCQ 與 PSK Reporter 仍會收到每一筆解碼。
+
+|按一下／按兩下
+|選取該電臺（請參閱 <<CLICK_ACTIONS>>）。
+|===
+
+* 顏色代表解碼的新舊程度：**Newest**、**2nd**、**3rd**、**Oldest**
+（請參閱 <<SETTINGS_COLORS>>）。每種顏色涵蓋 **Timeout** 的四分之一，
+至少 3 分鐘。
+* 超過 **Timeout (min)**（<<SETTINGS_STATION>>，預設 20）的解碼
+會被捨棄。
+* 在繁忙的週期中，最新的解碼一律會保留：清單滿了時，
+最舊的行會先被移除。
+* menu:File[Erase Band Map and Messages]（或在 **Erase** 上快速按兩下）
+會清空此視窗與 Band Map。
+
+這裡顯示的解碼，也就是上傳到 LiveCQ 與 PSK
+Reporter 的解碼（請參閱 <<SETTINGS_LIVECQ>>）。
+
+[[BAND_MAP]]
+=== Band Map
+
+// SCREENSHOT: image::EME65-bandmap.png[Band Map window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+由 menu:View[Band Map] 開啟。在 **Timeout** 內聽到的每個電臺各佔一行：
+整數 MHz 以上的 kHz 與呼號，依頻率排序，
+視窗夠寬時分成兩欄顯示。呼號前的 {asterisk} 表示
+該電臺不在您的日誌（`wsjt.log`）中。顏色代表新舊程度，與
+**Messages** 相同。按一下或按兩下呼號即可選取該電臺（請參閱
+<<CLICK_ACTIONS>>）。
+
+[[ASTRO]]
+=== Astronomical Data
+
+// SCREENSHOT: image::EME65-astro.png[Astronomical Data window,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+由 menu:View[Astro Data]（kbd:[Shift+F10]）開啟。字型大小在
+**Station** 分頁中設定（**Astro Font Size**）。資料依據 **My
+Grid**、**DX Grid** 與接收頻率計算。
+
+[cols="1,4",options="header"]
+|===
+|行 |意義
+
+|**Az**、**El** |月球在您電臺處的方位角與仰角。
+|**MyDop** |您自己回波的都卜勒頻移（Hz）。
+|**DxAz**、**DxEl**、**DxDop** |月球在 DX 電臺處的方位角與仰角，以及您與 DX 電臺之間的都卜勒頻移。
+|**Dec** |月球的赤緯。
+|**SunAz**、**SunEl** |太陽的方位角與仰角。
+|**Tsky** |接收頻率下月球後方的天空溫度（K）。
+|**MNR** |您與 DX 電臺之間的極化偏移所造成的損耗（dB）（線性極化）。
+|**Dgrd** |與最佳情況相比，天空溫度與月球距離所造成的劣化量（dB）。
+|===
+
+EME65 每秒會將 `azel.dat` 寫入 **AzEl Directory**
+（<<SETTINGS_STATION>>），供天線追蹤程式使用：月球、太陽、都卜勒頻移以及
+QSO 頻率。
+
+**Pointing Tests**（核取方塊）會顯示以太陽雜訊進行指向測試的控制項：
+位置 **1** 至 **6**、**Offset**（度）與 **Dwell**（秒）；**Auto Cycle** 依序切換
+各偏移位置，**On Off** 則在對準太陽與偏離太陽之間
+交替切換。兩者都會將測得的雜訊寫入資料
+目錄中的 `pointing.out`，並將含偏移的太陽位置寫入 `azel.dat`。
+
+[[RADIO_PANEL]]
+=== Radio panel
+
+// SCREENSHOT: image::EME65-radio-panel.png[Radio panel,align="center"] -- missing, see SCREENSHOTS-NEEDED.md
+
+menu:View[Radio panel] 會開啟此面板。最上面一列末端的選擇方塊用來選擇
+檢視，EME65 會記住該選擇：**Full**、**Compact**（預設）或 **Mini**
+（電臺、slice、發射狀態以及一個功率與 SWR 表）。此面板用於
+內建的 FlexRadio 輸入；使用其他輸入時，面板會顯示提示。
+
+[cols="2,5",options="header"]
+|===
+|部分 |顯示內容
+
+|標題
+|電臺型號與暱稱、連線狀態（**Own panadapters**、**Attached to
+SmartSDR**、**Connecting to the radio**、**Waiting for SmartSDR**、**Not
+connected**），以及 EME65 跟隨的 slice。未連線時，狀態行會以紅色
+顯示原因（請參閱 <<INPUT_FLEX>>）。
+
+|接收機
+|H 與 V 各一行：天線連接埠與頻率，以及
+上一次 H/V 校準的結果（時間、移動的取樣數、轉動的角度、
+相關係數）。
+
+|**Frequency**
+|僅限自有全景頻譜：接收機的中心頻率，以 MHz 表示。輸入新頻率並
+按 kbd:[Enter] 即可重新調諧（Wide Graph 會跟著移動）。電臺發射時
+會拒絕變更。
+
+|**Calibrate H/V**
+|立即重新對齊 H 與 V：接收機 2 會切換到接收機 1 的天線約
+3 秒，然後再切回。
+
+|**H**、**V** 列
+|各接收機的 RF 增益（前置放大），以電臺的級數表示，使用
+自有全景頻譜時可設定，以及以 dBFS 表示的 IQ 電平。請讓 H 與 V 保持一致。沒有
+第二部接收機時，V 列會變成灰色並說明原因（**Xpol off**、**one SCU**、
+**not open**）。
+
+|天線、發射、放大器
+|slice 的天線、發射狀態、功率、SWR、ALC 與 PA 數值，以及
+電臺所配備的 Power Genius XL / Tuner Genius XL。唯讀。
+
+|狀態行
+|面板允許的操作，或最近一次發生的問題（例如沒有從電臺
+收到 IQ）。
+|===
+
+EME65 自己的 slice 從不發射。
+
+[[TX_TUNE]]
+=== Tx Tune
+
+image::txtune.png[Tx Tune 視窗,align="center"]
+
+menu:Setup[Tx Tune]（kbd:[Alt+T]）用於 EME65 本身的 I/Q 發射機
+輸出。**Tx Power** 設定輸出電平；**Enable Tx I/Q Adjustment**
+會啟用 I/Q 振幅與相位滑桿（粗調與微調），用來抑制
+不需要的邊帶；**Tune** 會持續發射 1270 Hz 的穩定單音，直到您
+再按一下它，或按 **OK** 或 **Cancel** 為止。

@@ -67,7 +67,8 @@ contains
       integer nappasses(0:5)    ! # of decoding passes for QSO States 0-5
       integer naptypes(0:5,4)   ! nQSOProgress, decoding pass
       integer mcq(29),mcqru(29),mcqfd(29),mcqtest(29),mcqww(29)
-      integer mrrr(19),m73(19),mrr73(19)
+      integer mrrr(19),m73(19),mrr73(19),mrr73a(19)
+      logical lrr73a
 
       logical nohiscall,unpk77_success
       logical first, dobigfft
@@ -94,6 +95,7 @@ contains
       data    mrrr/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,0,0,0,1/
       data     m73/0,1,1,1,1,1,1,0,1,0,0,1,0,1,0,0,0,0,1/
       data   mrr73/0,1,1,1,1,1,1,0,0,1,1,1,0,1,0,1,0,0,1/
+      data  mrr73a/0,1,1,1,1,1,1,0,1,0,0,1,0,0,1,1,0,0,1/  ! N6NU: RR73 as 3.3.0-beta4 sends it (32403)
       data rvec/0,1,0,0,1,0,1,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,1,1,0,1,1,0, &
          1,0,0,1,0,1,1,0,0,0,0,1,0,0,0,1,0,1,0,0,1,1,1,1,0,0,1,0,1, &
          0,1,0,1,0,1,1,0,1,1,1,1,1,0,0,0,1,0,1/
@@ -134,11 +136,12 @@ contains
          mrrr=2*mod(mrrr+rvec(59:77),2)-1
          m73=2*mod(m73+rvec(59:77),2)-1
          mrr73=2*mod(mrr73+rvec(59:77),2)-1
+         mrr73a=2*mod(mrr73a+rvec(59:77),2)-1
          nappasses(0)=2
          nappasses(1)=2
          nappasses(2)=2
-         nappasses(3)=2
-         nappasses(4)=2
+         nappasses(3)=3
+         nappasses(4)=3
          nappasses(5)=3
 
 ! iaptype
@@ -153,8 +156,8 @@ contains
          naptypes(0,1:4)=(/1,2,0,0/) ! Tx6 selected (CQ)
          naptypes(1,1:4)=(/2,3,0,0/) ! Tx1
          naptypes(2,1:4)=(/2,3,0,0/) ! Tx2
-         naptypes(3,1:4)=(/3,6,0,0/) ! Tx3
-         naptypes(4,1:4)=(/3,6,0,0/) ! Tx4
+         naptypes(3,1:4)=(/3,6,66,0/) ! Tx3  (66: type 6 with the beta4 RR73 bits)
+         naptypes(4,1:4)=(/3,6,66,0/) ! Tx4
          naptypes(5,1:4)=(/3,1,2,0/) ! Tx5
 
          mycall0=''
@@ -525,6 +528,8 @@ contains
                      llr_ap=llrc
                      iaptype=naptypes(nQSOProgress,ipass-5)
                      if(lapcqonly) iaptype=1
+                     lrr73a=iaptype.eq.66
+                     if(lrr73a) iaptype=6
 
 ! ncontest=0 : NONE
 !          1 : NA_VHF
@@ -590,6 +595,7 @@ contains
                         if(ncontest.le.5) then
                            apmask(1:77)=1   ! mycall, hiscall, RRR|73|RR73
                            if(iaptype.eq.6) llr_ap(1:77)=apmag*apbits(1:77)
+                           if(iaptype.eq.6 .and. lrr73a) llr_ap(59:77)=apmag*mrr73a
                         endif
                      endif
 

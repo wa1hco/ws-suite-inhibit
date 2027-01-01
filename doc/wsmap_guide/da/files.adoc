@@ -1,0 +1,58 @@
+[[FILES]]
+== Filer og mapper
+
+WS-MAP gemmer sine filer i sin egen datamappe: `%LOCALAPPDATA%\WSMAP`
+på Windows (menu:File[Open WS-MAP data directory] åbner den). Indstillinger fra
+en ældre QMAP-installation overtages én gang, ved første start.
+
+[cols="2,5",options="header"]
+|===
+|Fil eller mappe |Indhold
+
+|`wsmap.ini`
+|Indstillingerne (datamappe). En WS-MAP, der er startet med `--rig-name <name>`,
+bruger `wsmap-<name>.ini`.
+
+|`instance-1` ... `instance-4`
+|Arbejdsmappen for hver instans (efter *Instance ID*). Optagelser, eksporterede
+`.wav`-filer, `fadd.txt`, `azel.dat` og `pointing.out` havner her.
+
+|`instance-N\save`
+|Standard-*Save Directory* til optagelser.
+
+|`all_qmap.txt`
+|Alle dekodninger, én linje hver: Q65 og wide-modes (FT8, FT4, FT2, JTTY,
+RTTY). I datamappen for instans 1, i instansmappen for
+instans 2-4.
+
+|`wsmap.log`
+|Diagnosticering, med menu:File[Write log file] slået til: datamappen for
+instans 1, instansmappen for instans 2-4. Den forrige session
+gemmes som `wsmap.log.1`.
+
+|`fadd.txt`
+|Listen til *Fadd*-kontrollerne, én værdi (MHz) pr. linje.
+
+|`azel.dat`
+|Månens og Solens positioner, Doppler og den valgte frekvens, til
+antennestyring (i *AzEl Directory*).
+|===
+
+=== Kommandolinje
+
+[cols="2,5",options="header"]
+|===
+|Parameter |Funktion
+
+|`--rig-name <name>`
+|Bruger indstillingsfilen `wsmap-<name>.ini`, til en anden instans.
+
+|`--config <file>`
+|Bruger den angivne indstillingsfil.
+
+|`--samplerate <Hz>`
+|Kører ved denne IQ-rate og tilsidesætter indstillingen.
+
+|`--open <file>`
+|Åbner en optagelse ved opstart, som menu:File[Open] ville gøre.
+|===

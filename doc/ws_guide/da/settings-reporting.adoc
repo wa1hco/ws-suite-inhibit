@@ -14,6 +14,13 @@ image::settings-reporting.png["Indstillinger, fanen Rapportering",align="center"
 WS-datamappen. *Vælg* vælger en eksisterende `.adi`-fil eller navngiver en ny.
 Efter *OK* skifter WS til den fil og læser den igen for worked-before-status.
 
+|*Del logbog*
+|Flere WS-instanser, eller pc'er på et netværksdrev, logger i én ADIF-fil og ser
+hinandens QSO'er inden for få sekunder (worked-before-status, Aktive Stationer). Med
+flueben viser *Logbogens placering* den delte log, som standard loggen for det WS, der
+er startet uden `--rig-name`; indstil den samme fil i alle instanser. Uden flueben
+bruger denne instans sin egen log igen.
+
 |*Prompt mig for at logge QSO*
 |Åbner det delvist udfyldte vindue *Log QSO*, når du sender 73 eller en
 fritekstmeddelelse. Slår *Log automatisk* fra.
@@ -68,7 +75,8 @@ TIP: Upload til Cloudlog eller Wavelog sættes op på fanen *Avanceret*.
 |Sender dine stationsoplysninger og de stationer, du dekoder, til
 https://pskreporter.info[PSK Reporter]. Antenneteksten tages fra
 *Stations Information* på fanen *Frekvenser* for det aktuelle bånd.
-Dekodninger fra optagede filer spottes ikke.
+Dekodninger fra optagede filer spottes ikke. I RTTY, PSK og CW spotter WS
+de kaldesignaler, den læser i den modtagne tekst (se <<CONVERSATIONAL_MODES>>).
 
 |*Brug TCP/IP forbindelse*
 |Bruger TCP i stedet for UDP. Kun nødvendigt, hvis dine UDP-rapporter går tabt undervejs.
@@ -101,6 +109,12 @@ kilden til de grønne flueben og er påkrævet for *Q65 Pileup*-drift (fanen *Av
 |Sender kun CQ-meddelelser til din egen LiveCQ-server, f.eks.
 `\http://localhost:3000/api/livecq_update`. Gør intet, så længe URL'en er tom.
 Med *N6NU* slået fra hentes de grønne flueben fra denne server.
+
+|*Rx-polarisation:*
+|Til H/V-EME med én WS-instans pr. polarisation: den polarisation, denne
+WS-instans modtager, `H` eller `V` (`--` = ikke angivet). N6NU LiveCQ viser
+den sammen med dine dekodninger, så dine H- og V-rapporter af samme station
+kan skelnes. Indstil den én gang i hver instans.
 |===
 
 NOTE: Dekodninger fra optagede filer sendes kun til N6NU-serveren, markeret så

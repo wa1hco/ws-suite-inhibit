@@ -64,9 +64,10 @@ trabajado anteriormente. También pasan el filtro *Solo CQ*, que entonces se
 rotula *CQ/73*. Activado por defecto.
 
 |*Resaltar todos los mensajes*
-|Cada mensaje decodificado se resalta como un CQ y recibe las marcas de país y de
-trabajado anteriormente, no solo las llamadas CQ (y los mensajes 73 con la opción
-anterior). Desactivado por defecto.
+|Cada mensaje decodificado recibe las marcas de país y de trabajado
+anteriormente, no solo las llamadas CQ (y los mensajes 73 con la opción
+anterior). En estas otras líneas solo se resalta el nombre del país; el mensaje
+conserva sus colores normales. Desactivado por defecto.
 
 |*Resaltar naranja:* / *Resaltar azul:*
 |Texto blanco sobre fondo naranja / azul para los indicativos, locators,
@@ -116,7 +117,7 @@ vuelve a procesar el log. *Versión archivo CTY* muestra la versión en uso.
 mensaje no tiene un locator utilizable. *BD de estados por indicativo* muestra su tamaño y fecha.
 
 |*Descargar CALL3.TXT para uso terrestre* / *Descargar CALL3.TXT para EME*
-|Base de datos de indicativos y locators para el botón *Buscar* y para la búsqueda profunda
+|Base de datos de indicativos y locators para el botón *Buscar (L)* y para la búsqueda profunda
 de JT4/JT65; la versión EME está pensada para la búsqueda profunda de JT65. El archivo anterior
 se conserva como `CALL3_backup.TXT`. *Versión archivo CALL3* muestra la versión.
 |===

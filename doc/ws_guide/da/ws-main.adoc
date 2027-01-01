@@ -3,13 +3,20 @@
 :lang: da
 :toc: left
 :toc-title: Indhold
+:note-caption: Bemærk
+:tip-caption: Tip
+:important-caption: Vigtigt
+:warning-caption: Advarsel
+:caution-caption: Forsigtig
+:figure-caption: Figur
+:table-caption: Tabel
 :toclevels: 2
 :icons: font
 :imagesdir: ../en/images
 :experimental:
 :notitle:
 
-image::ws-header.png[WS - Weak Signal Digital Modes Suite,682,126]
+image::ws-header.png[WS - Weak Signal Digital Mode Suite,682,126]
 
 [discrete]
 == WS brugervejledning
@@ -20,13 +27,14 @@ image::ws-header.png[WS - Weak Signal Digital Modes Suite,682,126]
 WS er en programpakke til digital kommunikation med svage signaler i
 amatørradio: *WS* (hovedprogrammet), *WS-MAP* (bredbåndsmonitor til
 Q65/FT8) og *EME65* (bredbånds-JT65/Q65 til EME). WS udsprang af
-_WSJT-X_ og hed tidligere _WSJT-X Improved_. Alle modes og grundlæggende
+_WSJT-X_ og hed tidligere _WSJT-X Improved_. Modes fra WSJT-X og de grundlæggende
 betjeningsprocedurer er de samme som i WSJT-X; for dem er
 https://wsjt.sourceforge.io/wsjtx-doc/wsjtx-main-3.0.0-rc1.html[WSJT-X User Guide]
 fortsat referencen.
 
 Denne vejledning er bevidst kort. Den forklarer alle menuer og alle
-indstillinger i WS, og hvad WS tilføjer til WSJT-X.
+indstillinger i WS, og hvad WS tilføjer til WSJT-X, herunder tastaturmodes
+RTTY, PSK og CW (se <<CONVERSATIONAL_MODES>>).
 
 include::intro-variants.adoc[]
 
@@ -54,6 +62,8 @@ include::settings-general.adoc[]
 
 include::settings-radio.adoc[]
 
+include::flexradio.adoc[]
+
 include::settings-audio.adoc[]
 
 include::settings-txmacros.adoc[]
@@ -69,5 +79,7 @@ include::settings-advanced.adoc[]
 include::settings-alerts.adoc[]
 
 include::settings-filters.adoc[]
+
+include::hv-instances.adoc[]
 
 include::support.adoc[]

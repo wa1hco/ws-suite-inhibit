@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QThread>
 #include <QDebug>
+#include <QMetaObject>
 
 #include "moc_TransceiverBase.cpp"
 
@@ -269,6 +270,12 @@ void TransceiverBase::shutdown ()
 void TransceiverBase::stop () noexcept
 {
   CAT_TRACE ("stop");
+  if (stop_must_wait ())
+    {
+      CAT_TRACE ("stop deferred: still waiting in a nested event loop");
+      stop_deferred_ = true;
+      return;
+    }
   QString message;
   try
     {
@@ -292,6 +299,14 @@ void TransceiverBase::stop () noexcept
     {
       Q_EMIT finished ();
     }
+}
+
+void TransceiverBase::run_deferred_stop ()
+{
+  if (!stop_deferred_ || stop_must_wait ()) return;
+  stop_deferred_ = false;
+  // queued: the caller may still be inside this object
+  QMetaObject::invokeMethod (this, [this] {stop ();}, Qt::QueuedConnection);
 }
 
 void TransceiverBase::update_rx_frequency (Frequency rx)
