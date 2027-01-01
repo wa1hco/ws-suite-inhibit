@@ -2,7 +2,7 @@
 
 Low-latency TX Inhibit fork of Uwe DG2YCB's [WS Suite](https://sourceforge.net/projects/wsjt-x-improved/).
 
-This tree tracks WS Suite releases from SourceForge. The current import is WS 3.2.1, snapshot 260926. It adds the sole-writer TX Inhibit path: a dedicated UDP thread is the only writer of the RTS/DTR pin, so a KEY agent can hold transmit without aborting the FT8 sequence.
+This tree tracks WS Suite releases from SourceForge. The current import is WS 3.3.0, snapshot 270102. It adds the sole-writer TX Inhibit path: a dedicated UDP thread is the only writer of the RTS/DTR pin, so a KEY agent can hold transmit without aborting the FT8 sequence.
 
 Official WSJT-X betas with the same inhibit work are in the sister repository [wa1hco/wsjtx-inhibit](https://github.com/wa1hco/wsjtx-inhibit).
 
@@ -17,7 +17,7 @@ The upstream changelog remains in [`README`](README).
 | `qmap` | `wsmap` | WS-MAP, wideband Q65 monitor |
 | `wsjtx_app_version` | `ws_app_version` | Prints the CMake project version |
 
-`ws_app_version -v` reports `WS` plus the numeric version from `project()` in `CMakeLists.txt` (currently `WS 3.2.1`). Release tags add the SourceForge date or beta number and `-inhibit`.
+`ws_app_version -v` reports `WS` plus the numeric version from `project()` in `CMakeLists.txt` (currently `WS 3.3.0`). Release tags add the SourceForge date or beta number and `-inhibit`.
 
 ## CI
 
@@ -31,7 +31,7 @@ Pushing one of these tags builds an Ubuntu 24.04 `.deb` and a Windows `.exe`. Af
 
 | Tag | Example |
 |---|---|
-| Dated SourceForge snapshot | `v3.2.1-261010-inhibit` |
+| Dated SourceForge snapshot | `v3.3.0-270102-inhibit` |
 | Beta | `v3.3.0-beta1-inhibit` |
 | Release candidate | `v3.3.0-rc1-inhibit` |
 

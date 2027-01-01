@@ -51,6 +51,9 @@ private:
   void apply_physical_ptt (bool radiate);
   void start_tx_inhibit_gate ();
   void stop_tx_inhibit_gate ();
+  // True when this rig's PTT line is a local RTS/DTR pin the inhibit
+  // thread can write. Shared-rig CAT PTT is filtered by the gate instead.
+  bool inhibit_serial_ptt () const;
 
   bool ptt_on_ = false;
   bool do_pwr_;
@@ -58,7 +61,7 @@ private:
   bool do_swr_;
   bool do_alc_;
 
-  // True when PTT method is RTS or DTR.
+  // True when TX Inhibit is armed: local RTS/DTR, or shared-rig CAT.
   bool use_tx_inhibit_ = false;
   TxInhibitGate * inhibit_gate_ = nullptr;
 

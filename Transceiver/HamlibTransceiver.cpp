@@ -621,6 +621,16 @@ HamlibTransceiver::HamlibTransceiver (logger_type * logger,
 
 HamlibTransceiver::~HamlibTransceiver () = default;
 
+bool HamlibTransceiver::inhibit_serial_ptt () const
+{
+  if (!use_tx_inhibit_ || !m_->rig_)
+    {
+      return false;
+    }
+  auto const ptt = m_->rig_->state.pttport.type.ptt;
+  return RIG_PTT_SERIAL_RTS == ptt || RIG_PTT_SERIAL_DTR == ptt;
+}
+
 // N6NU: shared rig server (rigctld-ws). The server owns the rig and WS
 // talks to it through the NET rigctl back end like any other client.
 bool HamlibTransceiver::can_share (unsigned model)
@@ -1151,8 +1161,13 @@ void HamlibTransceiver::start_tx_inhibit_gate ()
     }
   // Child of this object → transceiver thread; DirectConnection to pin apply.
   inhibit_gate_ = new TxInhibitGate {this};
-  // physicalPtt stays a test signal. RTS/DTR is written only by the
-  // inhibit thread from ptt_intent and the inhibit flag.
+  // Local RTS/DTR is written only by the inhibit thread. A shared-rig
+  // client has no local pin, so the gate still keys CAT through Hamlib.
+  if (!inhibit_serial_ptt ())
+    {
+      connect (inhibit_gate_, &TxInhibitGate::physicalPtt,
+               this, &HamlibTransceiver::apply_physical_ptt, Qt::DirectConnection);
+    }
   connect (inhibit_gate_, &TxInhibitGate::inhibitChanged,
            this, &Transceiver::tx_inhibit_changed);
   // UDP bind problems are non-fatal: keep stock intent→pin path, log only.
@@ -1185,7 +1200,7 @@ void HamlibTransceiver::tx_inhibit_invalid (quint64 count)
 void HamlibTransceiver::stop_tx_inhibit_gate ()
 {
   // Drive the pin low on the inhibit thread before the port is closed.
-  if (use_tx_inhibit_) TxInhibitDrop::shutdown ();
+  if (inhibit_serial_ptt ()) TxInhibitDrop::shutdown ();
   if (!inhibit_gate_)
     {
       return;
@@ -1197,7 +1212,7 @@ void HamlibTransceiver::stop_tx_inhibit_gate ()
   // CAT PTT still goes through rig_set_ptt(). RTS/DTR already shut down.
   try
     {
-      if (!use_tx_inhibit_) apply_physical_ptt (false);
+      if (!inhibit_serial_ptt ()) apply_physical_ptt (false);
     }
   catch (...)
     {
@@ -1679,12 +1694,20 @@ void HamlibTransceiver::do_ptt (bool on)
     {
       ptt_on_ = on;
     }
-  if (use_tx_inhibit_)
+  if (inhibit_serial_ptt ())
     {
       // RTS/DTR: publish intent. The inhibit thread writes the pin.
       // rig_set_ptt() is not called, so it cannot race that write.
       update_PTT (on);
       TxInhibitDrop::set_ptt_intent (on);
+      return;
+    }
+  if (inhibit_gate_)
+    {
+      // Shared-rig CAT: the server owns the pin. Mix the hold here and
+      // let the gate key PTT through Hamlib.
+      inhibit_gate_->set_intent (on);
+      update_PTT (on);
       return;
     }
   apply_physical_ptt (on);

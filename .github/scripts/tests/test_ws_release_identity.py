@@ -192,7 +192,7 @@ class WorkflowContractTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("https://github.com/wa1hco/wsjtx-inhibit", readme)
         self.assertIn("https://sourceforge.net/projects/wsjt-x-improved/", readme)
-        self.assertIn("v3.2.1-261010-inhibit", readme)
+        self.assertIn("v3.3.0-270102-inhibit", readme)
         self.assertIn("v3.3.0-beta1-inhibit", readme)
 
 
